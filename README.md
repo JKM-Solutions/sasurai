@@ -6,7 +6,7 @@ Estilo visual inspirado en Hollow Knight / Silksong con identidad propia de tint
 
 ## Cómo jugarlo
 
-- En GitHub Pages: https://neonikito.github.io/sasurai/
+- En GitHub Pages: https://jkm-solutions.github.io/sasurai/
 - O abriendo `index.html` en cualquier navegador moderno (es el juego ya compilado, no necesita nada más).
 
 ## Controles
