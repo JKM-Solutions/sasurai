@@ -137,6 +137,13 @@ DICC.push({
   estados: [{ nombre: 'normal', draw(g, t) { HUDMON.ver = 128; HUDMON.masT = 1; HUDMON.mas = 5; g.save(); g.translate(-8, -64); drawMonHUD(g, t); g.restore(); } }],
 });
 
+// --- Omamori (45-omamori.js) ---
+for (const [id, d] of Object.entries(OMAMORI)) DICC.push({
+  sec: 'obj', id: 'om-' + id, nombre: 'Omamori: ' + d.nombre, jp: d.kanji, fuente: `OMAMORI.${id} · src/js/45-omamori.js · objeto «omamori» en Tiled (nombre «${id}»)`,
+  desc: `${d.desc} Ocupa ${d.ranuras} ranura${d.ranuras > 1 ? 's' : ''}.`, w: 24, h: 24, z: 5, dark: true,
+  estados: [{ nombre: 'colgando', draw(g, t) { softGlow(g, 12, 12, 14, '255,220,150', .35); amuleto(g, 12, 13, 1, d.color, d.kanji, t); } }],
+});
+
 // --- Terreno (tiles especiales) ---
 const tileCard = (id, nombre, jp, desc, fuente, fn) => DICC.push({
   sec: 'terr', id, nombre, jp, desc, fuente, w: 48, h: 32, z: 4, static: true,

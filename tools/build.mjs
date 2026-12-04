@@ -60,7 +60,7 @@ for (const m of world.maps) {
     if (layer.type !== 'objectgroup') continue;
     for (const o of layer.objects) {
       const cls = o.type || o.class, id = (o.name || '').trim();
-      if (!['npc', 'escena', 'puerta', 'lectura', 'vasija'].includes(cls)) { warnings.push(`${where}: objeto «${id}» con clase desconocida «${cls}» (usá npc, escena, puerta, lectura o vasija)`); continue; }
+      if (!['npc', 'escena', 'puerta', 'lectura', 'vasija', 'omamori'].includes(cls)) { warnings.push(`${where}: objeto «${id}» con clase desconocida «${cls}» (usá npc, escena, puerta, lectura, vasija u omamori)`); continue; }
       if (cls === 'vasija' && !(+id > 0)) { errors.push(`${where}: la vasija «${id}» tiene que llamarse con la cantidad de mon (p. ej. «25»)`); continue; }
       if (!id) { errors.push(`${where}: un objeto «${cls}» no tiene nombre (el nombre es el id)`); continue; }
       if (cls !== 'escena') objs.push({ t: cls, id, x: Math.round(o.x), y: Math.round(o.y) });

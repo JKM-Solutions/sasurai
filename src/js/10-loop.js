@@ -27,6 +27,7 @@ function step(dt) {
   updateEnemies(dt);
   updateJefe(dt);   // 42-jefes.js
   updateMoneda(dt);   // 43-moneda.js
+  updateOmamori(dt);   // 45-omamori.js
   combat();
   if (respawnT <= 0) hazards();
   if (respawnT <= 0 && state === 'play') interactions();

@@ -1,8 +1,8 @@
 /* ---------- Kōsuke, el buhonero (vendedor ambulante) ----------
    Aparece cerca de cada zona nueva con su baúl enorme. En la Aldea se metió en una tienda vacía de la
    Calle de los artesanos porque los soldados no lo dejan cruzar el puente.
-   Vende el mapa de la zona, rumores (pistas de secretos) y un fragmento de máscara; los omamori
-   llegan «con el próximo carro» (todavía no hay sistema de amuletos). Textos en BORRADOR. */
+   Vende el mapa de la zona, rumores (pistas de secretos), un fragmento de máscara, omamori (45-omamori.js)
+   y el cordón que suma una ranura. Textos en BORRADOR. */
 NPCS.kosuke = {
   nombre: 'Kōsuke', kanji: '商', color: '#b8892e', alto: 26,
   aspecto: { alto: 15, ropa: '#5a4a2a', hakama: '#2a2418', faja: '#2c5a5a', sombrero: 'kasa', colorSombrero: '#a08050', piel: '#dcb88e',
@@ -42,7 +42,7 @@ NPCS.kosuke = {
     else if (i === 1) {
       const charlas = [
         ['Si caés, la bolsa se te cae donde pisaste firme por última vez. Unos fuegos azules la cuidan.', 'Pero no esperan dos veces: si volvés a caer antes de buscarla, adiós mon.'],
-        ['¿Amuletos? Los omamori vienen en el próximo carro.', '…Si el carro llega. Los caminos están raros desde el incendio.'],
+        ['Los omamori se ponen al lado de una linterna. No me preguntes por qué: el fuego los despierta.', 'Y no te cuelgues todos: el cuerpo tiene lugar para pocos. Para más lugar, cordón. Tengo cordón.'],
         ['Las vasijas selladas son de la gente que escondía sus ahorros del recaudador.', 'Ya no las van a necesitar. Romperlas no es robar: es heredar.'],
       ];
       yield E.decir('kosuke', charlas[(save.charlas.kosuke || 0) % charlas.length]);
@@ -71,6 +71,13 @@ TIENDAS.kosuke = {
       desc: 'Un pedazo de máscara de laca. «Lo encontré en el camino», dice. No mira a los ojos.',
       hay: () => !save.flags['tienda:kosuke:fragmento'], dar() { save.flags['tienda:kosuke:fragmento'] = true; },
       *despues(E) { if (darFragmento()) yield* escenaRecuerdo(E, save.frags / 4 - 1); } },
+    ...[['gato', 60], ['iman', 40], ['nudo', 50]].map(([id, precio]) => ({ id: 'om-' + id, nombre: OMAMORI[id].nombre, kanji: OMAMORI[id].kanji, precio,
+      desc: OMAMORI[id].desc + ` (Omamori, ${OMAMORI[id].ranuras} ranura${OMAMORI[id].ranuras > 1 ? 's' : ''}.)`,
+      hay: () => !save.omamori.includes(id), dar() { darOmamori(id); } })),
+    { id: 'cordon', nombre: 'Cordón de amuletos', kanji: '紐', precio: 80,
+      desc: 'Un cordón trenzado de cinco colores. Una ranura más para omamori.',
+      hay: () => !save.flags['tienda:kosuke:cordon'],
+      dar() { save.flags['tienda:kosuke:cordon'] = true; save.ranuras++; showBanner('紐', 'Cordón de amuletos', `Ahora tenés ${save.ranuras} ranuras para omamori.`, 3.2); } },
   ],
   *vacia(E) { yield E.decir('kosuke', 'Me dejaste el baúl pelado. Volvé cuando llegue el carro.'); },
 };

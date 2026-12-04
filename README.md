@@ -126,6 +126,15 @@ El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, je
   (revela las salas sin pisar salvo las de propiedad `secreta`), rumores con pistas de secretos y un
   fragmento de máscara.
 
+## Omamori (amuletos)
+
+`src/js/45-omamori.js`: registro `OMAMORI[id]` (nombre, kanji, color, ranuras, desc). Se ponen y se sacan
+sólo junto a una linterna (↑); cada uno ocupa ranuras (empiezan en 3; Kōsuke vende un cordón que suma
+una). El efecto vive donde actúa, preguntando `om(id)`. Se consiguen en Tiled (objeto de clase
+`omamori`, nombre = id), en la tienda o como premio de un jefe (`darOmamori(id)`).
+Los de la Aldea: gato, iman y nudo (Kōsuke), arroz (recoveco del Camino), campana (Campanario),
+filo (nicho del Molino) y hoja (el Capitán).
+
 ## Visor del mapa y notas
 
 `visor.html` (también lo genera el build) muestra **todas las salas enteras**, renderizadas con el

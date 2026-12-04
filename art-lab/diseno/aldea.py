@@ -80,6 +80,7 @@ s.rect(53, 5, 53, 8, "X")                     # pared agrietada → recoveco
 s.pon(57, 8, "M")
 s.obj("lectura", "ofrenda-camino", 55, 8)
 s.obj("vasija", "20", 54, 8)                   # premio del recoveco
+s.obj("omamori", "arroz", 56, 8)               # el arroz de la ofrenda
 s.pon(30, 4, "f")
 SALAS_DEF["camino-del-exilio"] = s
 
@@ -161,6 +162,7 @@ s.rect(6, 23, 10, 23)                         # repisa frente al nicho
 s.rect(1, 23, 5, 23); s.rect(1, 1, 5, 19); s.rect(5, 20, 5, 22, "B")  # nicho tras barricada (iai); pared maciza arriba
 s.obj("lectura", "molinero", 2, 22)
 s.obj("vasija", "30", 4, 22)
+s.obj("omamori", "filo", 3, 22)                # detrás de la barricada: premio del iai
 s.pon(20, 31, "e"); s.pon(22, 9, "f")
 SALAS_DEF["molino-de-agua"] = s
 
@@ -175,6 +177,7 @@ s.rect(1, 4, 1, 6, "X"); s.abrir(0, 4, 0, 6); s.rect(1, 1, 1, 3)  # pared agriet
 s.rect(13, 4, 18, 4)                          # la campana (se llega desde la repisa de la derecha)
 s.obj("lectura", "campana", 15, 3)
 s.obj("vasija", "25", 17, 3)
+s.obj("omamori", "campana", 14, 3)             # la campanita, junto a la campana
 s.pon(18, 22, "f"); s.pon(8, 10, "f")
 SALAS_DEF["campanario"] = s
 

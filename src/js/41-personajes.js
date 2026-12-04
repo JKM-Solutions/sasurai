@@ -21,6 +21,7 @@ function prepararObjetos(room) {
   jefeReset();   // una pelea sin terminar se deshace (42-jefes.js)
   npcs = []; disparadores = []; puertas = []; npcCerca = null; puertaCerca = null;
   prepararMoneda(room);   // vasijas y bolsa perdida (43-moneda.js)
+  prepararOmamori(room);   // amuletos tirados en la sala (45-omamori.js)
   for (const o of room.objs || []) {
     if (o.t === 'npc') {
       const def = NPCS[o.id];

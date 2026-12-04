@@ -32,6 +32,6 @@ Ideas que el usuario va dejando mientras se trabaja. **No son para hacer ya**: v
   decenas de personajes y jefes, no en un puñado.
 
 ## Pendiente tras la Aldea completa (2026-12-04)
-- **Tiendas**: HECHO (mon, vasijas, bolsa al morir, Kōsuke). Falta: omamori (amuletos) para venderlos, y precios a balancear jugando.
+- **Tiendas**: HECHO (mon, vasijas, bolsa al morir, Kōsuke). Omamori HECHOS (7 en la Aldea). Falta: precios y efectos a balancear jugando.
 - **Títeres** para O-Tsuya, Tetsu, Gonbei, Kōsuke y el Capitán: hoy son figuras procedurales provisorias.
 - Biblia (`docs/biblia.md`) en borrador: falta la revisión del usuario.

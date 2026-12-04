@@ -12,8 +12,9 @@ let monedas = [], vasijas = [], bolsaAqui = null;
 const HUDMON = { ver: 0, mas: 0, masT: 0 };   // el contador sube de a poco; «+n» al juntar
 Object.assign(SFX, { mon: [1900, 2500, .05, 'square'], vasija: [180, 90, .1, 'square'], rompe: [320, 60, .22, 'sawtooth'], bolsa: [440, 990, .35, 'triangle'], nop: [160, 120, .14, 'square'] });
 
-function soltarMon(x, y, cuanto) {
+function soltarMon(x, y, cuanto, mult = 1) {
   let n = Array.isArray(cuanto) ? cuanto[0] + Math.floor(Math.random() * (cuanto[1] - cuanto[0] + 1)) : cuanto;
+  n = Math.round(n * mult);
   while (n > 0) {
     const v = n >= 10 ? 5 : 1; n -= v;   // de a 5 (las grandes) mientras haya mucho
     const a = -Math.PI / 2 + (Math.random() - .5) * 1.9, s = 110 + Math.random() * 120;
@@ -62,7 +63,7 @@ function updateMoneda(dt) {
   for (const m of monedas) {
     m.t += dt; m.giro += dt * (m.onGround ? 2 : 9);
     const dx = px - (m.x + 2), dy = py - (m.y + 2), d = Math.hypot(dx, dy);
-    if (m.t > .35 && d < 30 && respawnT <= 0) m.iman = true;
+    if (m.t > .35 && d < (om('iman') ? 90 : 30) && respawnT <= 0) m.iman = true;   // moneda imantada (45-omamori.js)
     if (m.iman) {   // se va derecho al ronin
       const s = 260 + m.t * 40; m.x += dx / (d || 1) * s * dt; m.y += dy / (d || 1) * s * dt;
       if (d < 7) { m.fin = true; ganarMon(m.v); sfx('mon'); particles.push({ x: m.x + 2, y: m.y + 2, vx: 0, vy: -30, life: .25, max: .25, c: C.kin, s: 1.2, g: 0 }); }
@@ -88,8 +89,9 @@ function perderBolsa() {
   if (!PERDER_BOLSA) return;
   const perdida = save.bolsa;
   save.bolsa = null;
-  if ((save.mon || 0) > 0 && !cur.interior) save.bolsa = { room: cur.key, x: Math.round(p.lastSafe.x + p.w / 2), y: Math.round(p.lastSafe.y + p.h), mon: save.mon };
-  if (save.bolsa) { save.mon = 0; HUDMON.ver = 0; }
+  const queda = om('nudo') ? Math.floor((save.mon || 0) / 2) : 0;   // nudo de la bolsa: la mitad se queda (45-omamori.js)
+  if ((save.mon || 0) - queda > 0 && !cur.interior) save.bolsa = { room: cur.key, x: Math.round(p.lastSafe.x + p.w / 2), y: Math.round(p.lastSafe.y + p.h), mon: save.mon - queda };
+  if (save.bolsa) { save.mon = queda; HUDMON.ver = queda; }
   writeSave();
   if (save.bolsa) showBanner('袋', 'Se te cayó la bolsa', `${save.bolsa.mon} mon quedaron en ${cur.name}.` + (perdida ? ' La anterior se perdió.' : ''), 3.4);
   else if (perdida) showBanner('袋', 'La bolsa se perdió', `${perdida.mon} mon que no vas a volver a ver.`, 3);

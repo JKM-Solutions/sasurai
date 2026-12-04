@@ -37,7 +37,7 @@ function avanzarEscena(valor) {
 }
 function terminarEscena() {
   escena = null; camGuion = null; escKeys.left = escKeys.right = false;
-  ESC.franjasObj = 0; ESC.caja = null; ESC.veloObj = 0; ESC.tienda = null;
+  ESC.franjasObj = 0; ESC.caja = null; ESC.veloObj = 0; ESC.tienda = null; ESC.amuletos = null;
 }
 // Se llama en cada paso fijo (10-loop.js). Lee pressed para avanzar textos y elegir.
 function updateEscena(dt) {
@@ -175,6 +175,7 @@ function drawEscenaUI(t) {
     g.globalAlpha = .75 + Math.sin(t * 4) * .2; g.fillStyle = 'rgba(6,6,14,.75)'; g.fillRect(sx - w / 2, sy - 9, w, 18);
     g.fillStyle = '#efe6d2'; g.fillText(tx, sx, sy + .5); g.globalAlpha = 1;
   }
+  drawAvisoLinterna(g, t);   // «↑ amuletos» (45-omamori.js)
   // franjas
   if (ESC.franjas > 0) {
     const e = ESC.franjas * ESC.franjas * (3 - 2 * ESC.franjas), bh = sh * .11 * e;
@@ -182,6 +183,7 @@ function drawEscenaUI(t) {
   }
   drawBarraJefe(g, sw, sh);
   if (ESC.tienda) drawTienda(g, sw, sh, t);
+  if (ESC.amuletos) drawAmuletos(g, sw, sh, t);
   if (ESC.caja) drawCaja(g, sw, sh, t);
   if (ESC.cartel) drawCartel(g, sw, sh);
   if (ESC.velo > 0) { g.fillStyle = `rgba(2,2,6,${ESC.velo})`; g.fillRect(0, 0, sw, sh); }

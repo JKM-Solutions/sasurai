@@ -102,6 +102,9 @@ JEFES.capitan = {
       '«…El señor Kuroda no quería tu muerte, ronin. Sólo quería que nadie llegara a la montaña.»',
       '«Lo que duerme ahí arriba… no es tu maestro. Ya no.»',
     ]);
+    yield E.decir(null, 'Del cuello del capitán cuelga un omamori manchado de óxido. Te lo da sin decir nada.');
+    darOmamori('hoja', true);
+    yield E.aviso(OMAMORI.hoja.kanji, OMAMORI.hoja.nombre, 'Omamori: cada tajo pega doble. Se equipa en una linterna (↑).', 4);
     yield E.aviso('橋', 'El puente quedó libre', 'El camino al Bosque de bambú está abierto.', 3.6);
   },
 };

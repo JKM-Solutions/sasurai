@@ -58,7 +58,8 @@ function pullLever(lv) {
   writeSave();
 }
 function damageEnemy(e, dir, aim) {
-  e.hp--; e.hurt = 0.2; hitstop = 0.06; sfx('hit');
+  e.hp -= om('hoja') ? 2 : 1; e.hurt = 0.2;   // hoja pesada: doble (45-omamori.js)
+  hitstop = 0.06; sfx('hit');
   if (e.kind === 'ashi') { e.kbT = 0.15; e.kb = dir * 150; e.vy = aim === 'up' ? -230 : aim === 'down' ? 60 : -140; e.dir = -dir; e.st = 'walk'; e.cd = 0.8; }
   const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
   burst(cx, cy, 5, [C.washi, e.kind === 'oni' ? C.oni : C.ashiHi], 120);
@@ -70,7 +71,8 @@ function damageEnemy(e, dir, aim) {
     inkSpray(cx, cy, 26, 0, 230, e.kind === 'ashi');
     strokes.push({ x: cx, y: cy, ang: (dir > 0 ? -.55 : Math.PI + .55), len: 48, t: .5, max: .5, w: 3.2, kill: 1 });
     burst(cx, cy, 10, e.kind === 'oni' ? [C.oni, C.oniHi, C.washi] : [C.shu, C.washi], 170);
-    if (MON_POR[e.kind]) soltarMon(cx, cy, MON_POR[e.kind]);   // 43-moneda.js
+    if (MON_POR[e.kind]) soltarMon(cx, cy, MON_POR[e.kind], om('gato') ? 1.5 : 1);   // 43-moneda.js
+    bajaParaArroz();   // 45-omamori.js
   }
 }
 const spearBox = e => ({ x: e.dir > 0 ? e.x + e.w : e.x - 9, y: e.y + 6, w: 9, h: 3 });
@@ -116,6 +118,9 @@ function updateEnemies(dt) {
 function combat() {
   if (p.atkT > 0) {
     const hb = attackBox();
+    if (om('filo')) {   // filo largo: el tajo llega más lejos (45-omamori.js)
+      if (p.atkDir === 'up') { hb.y -= 8; hb.h += 8; } else if (p.atkDir === 'down') hb.h += 8; else { hb.w += 9; if (p.face < 0) hb.x -= 9; }
+    }
     for (const e of enemies) {
       if (!e.alive || p.hitSet.has(e) || !overlap(hb, e)) continue;
       p.hitSet.add(e); damageEnemy(e, p.face, p.atkDir);
@@ -198,6 +203,7 @@ function interactions() {
   }
   pickups = pickups.filter(k => !k.taken);
   interaccionesNPC();   // hablar con NPCs y disparadores de escena (41-personajes.js)
+  interaccionLinterna();   // ↑ en la linterna: amuletos (45-omamori.js)
 }
 
 // un fragmento de máscara (del mundo o comprado). Devuelve true si completó una máscara (toca recuerdo).

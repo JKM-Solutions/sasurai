@@ -6,7 +6,7 @@
                                                         entidades; conserva propiedades y la capa «objetos»)
   python3 tools/salas.py crear <sala> <archivo> <x> <y> nombre=… tema=… zona=… [interior=1 estilo=…]
                                                       → sala nueva en el mundo (x, y en píxeles, múltiplos de 16)
-  python3 tools/salas.py objetos <sala> <json>         → reemplaza la capa «objetos»: [{"t":"npc|puerta|lectura|vasija","id":…,"x":…,"y":…}
+  python3 tools/salas.py objetos <sala> <json>         → reemplaza la capa «objetos»: [{"t":"npc|puerta|lectura|vasija|omamori","id":…,"x":…,"y":…}
                                                         o {"t":"escena","id":…,"x":…,"y":…,"w":…,"h":…}] en píxeles
   python3 tools/salas.py analizar [sala…]             → alcance por habilidades y plataformas que no llevan a nada
 
@@ -267,7 +267,7 @@ def analizar(salas: list[str]) -> None:
     todas = [Path(m["fileName"]).stem for m in mundo["maps"]]
     for sala in salas or todas:
         m = cargar(sala)
-        objs = [o for L in m["layers"] if L["type"] == "objectgroup" for o in L["objects"] if (o.get("type") or o.get("class")) in ("npc", "puerta", "lectura", "vasija")]
+        objs = [o for L in m["layers"] if L["type"] == "objectgroup" for o in L["objects"] if (o.get("type") or o.get("class")) in ("npc", "puerta", "lectura", "vasija", "omamori")]
         prop = {q['name']: q['value'] for q in m.get('properties', [])}
         sin = set(filter(None, str(prop.get('analisis_sin_entrada', '')).split(',')))
         avisos = analizar_sala(sala, grilla(m), objs, sin)

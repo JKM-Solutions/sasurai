@@ -10,7 +10,7 @@ const hash = (x, y) => { let h = x * 374761393 + y * 668265263; h = (h ^ (h >> 1
 let prefs = { sound: true };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
 const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} };
-const defaultSave = () => ({ abilities: { double: false, dash: false }, got: [], broken: [], visited: [], levers: [], frags: 0, shrine: null, time: 0, deaths: 0, done: false, flags: {}, charlas: {}, mon: 0, bolsa: null, mapas: {} });
+const defaultSave = () => ({ abilities: { double: false, dash: false }, got: [], broken: [], visited: [], levers: [], frags: 0, shrine: null, time: 0, deaths: 0, done: false, flags: {}, charlas: {}, mon: 0, bolsa: null, mapas: {}, omamori: [], equipados: [], ranuras: 3 });
 const maxHpFor = s => 5 + Math.floor((s.frags || 0) / 4);
 let slot = 1;
 const slotKey = n => SAVE_KEY + '-' + n;
