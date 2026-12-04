@@ -116,6 +116,28 @@ const MOVS = {
       andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) e.st = 'base';
     }
   },
+  // perros y lobos: acechan agazapados, saltan en arco a morder y retroceden de un brinco
+  cazador(e, d, dt, v) {
+    const k = e.alerta ? 1.4 : 1;
+    if (e.st === 'base') {
+      andar(e, dt, e.dir * d.vel * k);
+      if (respawnT <= 0 && v.d < (d.vista || 150) && Math.abs(v.dy) < 30 && e.cd <= 0) { e.st = 'acecha'; e.dir = Math.sign(v.dx) || e.dir; }
+    } else if (e.st === 'acecha') {   // se acerca despacio, agachado, hasta la distancia de salto
+      e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, Math.abs(v.dx) > (d.salta || 58) ? e.dir * d.vel * .7 * k : 0, false);
+      if (Math.abs(v.dx) <= (d.salta || 58) + 4 || v.d > (d.vista || 150) * 1.3) { e.st = v.d > (d.vista || 150) * 1.3 ? 'base' : 'prepara'; e.stT = (d.prep || .35) / k; }
+    } else if (e.st === 'prepara') {
+      andar(e, dt, 0, false); e.stT -= dt;
+      if (e.stT <= 0 && e.onGround) { e.st = 'ataque'; e.vy = -(d.saltoV || 300); e.vx = e.dir * (d.velAtq || 200) * k; e.aire = true; sfx('lunge'); }
+    } else if (e.st === 'ataque') {   // en el aire: la mordida va adelante
+      andar(e, dt, undefined, false);
+      e.golpe = { x: e.dir > 0 ? e.x + e.w - 2 : e.x - 8, y: e.y + 1, w: 10, h: 7 };
+      if (e.onGround && e.vy >= 0 && e.aire) { e.aire = false; e.st = 'retrocede'; e.stT = .3; e.vy = -150; e.vx = -e.dir * 110; }
+    } else if (e.st === 'retrocede') {
+      andar(e, dt, undefined, false); e.stT -= dt;
+      if (e.stT <= 0 && e.onGround) { e.vx = 0; e.st = 'acecha'; e.cd = (d.cdAtq || .9) / k; }
+    }
+  },
   salta(e, d, dt, v) {
     andar(e, dt, undefined, false);
     if (e.onGround && e.vy >= 0) {
@@ -349,7 +371,8 @@ function spriteBestia(e, t) {
   if ((st === 'oculto') && S.oculto) return pickFrame(S.oculto, 4, t + e.anim);
   if (st === 'colgado' && S.colgado) return pickFrame(S.colgado, 2, t + e.anim);
   if (e.aire && S.aire) return pickFrame(S.aire, 6, e.anim);
-  if (st === 'prepara' && S.prepara) return pickFrame(S.prepara, 12, t);
+  if ((st === 'prepara' || st === 'acecha') && S.prepara) return pickFrame(S.prepara, st === 'acecha' ? 4 : 12, t);
+  if (st === 'retrocede') return pickFrame(S.base, 14, e.anim);
   if ((st === 'ataque' || st === 'lanza') && S.ataque) return pickByProgress(S.ataque, 1 - Math.max(0, e.stT) / .3);
   return pickFrame(S.base, 8, e.anim + (e.def.tipo === 'trampa' || e.def.tipo === 'rueda' ? t : 0));
 }

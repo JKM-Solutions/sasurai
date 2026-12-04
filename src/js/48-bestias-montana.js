@@ -68,7 +68,7 @@ B('farolero', { nombre: 'Farolero', kanji: '灯番', zona: 'ciudad', w: 11, h: 1
     if (toca) { g.fillStyle = C.shu; g.font = `700 8px ${SERIF}`; g.textAlign = 'center'; g.fillText('!', 0, -20 + Math.sin(t * 20)); }
   } });
 
-B('perro-guardia', { nombre: 'Perro guardián', kanji: '番犬', zona: 'ciudad', w: 16, h: 10, hp: 3, vel: 26, persigue: true, embiste: true, alcance: 130, prep: .3, velAtq: 210, atq: .8, cdAtq: 1.3,
+B('perro-guardia', { nombre: 'Perro guardián', kanji: '番犬', zona: 'ciudad', w: 16, h: 10, hp: 3, vel: 26, tipo: 'cazador', vista: 130, prep: .3, velAtq: 210, salta: 60, saltoV: 300, cdAtq: 1.3,
   dibujar: dibujarPerro('#3a3024', '#c8b090') });
 
 // ================= Muralla y torre =================
@@ -140,7 +140,7 @@ B('chispa', { nombre: 'Chispa viva', kanji: '火花', zona: 'forja', w: 5, h: 5,
   } });
 
 // ================= Paso nevado =================
-B('lobo', { nombre: 'Lobo de nieve', kanji: '狼', zona: 'paso', w: 16, h: 10, hp: 3, vel: 30, persigue: true, embiste: true, alcance: 140, prep: .3, velAtq: 220, atq: .9, cdAtq: 1.2,
+B('lobo', { nombre: 'Lobo de nieve', kanji: '狼', zona: 'paso', w: 16, h: 10, hp: 3, vel: 30, tipo: 'cazador', vista: 140, prep: .3, velAtq: 230, salta: 66, saltoV: 320, cdAtq: 1.2,
   dibujar: dibujarPerro('#c8d0dc', '#e8eef5') });
 
 B('karasu', { nombre: 'Karasu-tengu', kanji: '烏天狗', zona: 'paso', w: 12, h: 14, hp: 3, tipo: 'tirador', vuela: true, vel: 20, vista: 180, prep: .55, cdAtq: 2,

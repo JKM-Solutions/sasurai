@@ -32,7 +32,7 @@ function dibujarPerro(c1, c2) {
     g.strokeStyle = c1; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-6.5, -7); g.quadraticCurveTo(-9, -10 + Math.sin(ph) , -10, -8); g.stroke();
   };
 }
-B('perro', { nombre: 'Perro de guerra', kanji: '戦犬', zona: 'aldea', w: 16, h: 10, hp: 2, vel: 24, persigue: true, embiste: true, alcance: 120, prep: .35, velAtq: 190, atq: .8, cdAtq: 1.4,
+B('perro', { nombre: 'Perro de guerra', kanji: '戦犬', zona: 'aldea', w: 16, h: 10, hp: 2, vel: 24, tipo: 'cazador', vista: 120, prep: .35, velAtq: 190, salta: 56, saltoV: 290, cdAtq: 1.4,
   dibujar: dibujarPerro('#2a1c18', '#4a2e26') });
 
 function dibujarCuervo(cuerpo, ala, ojo) {
