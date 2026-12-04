@@ -129,6 +129,15 @@ function brushEdge(g, x0, y0, x1, y1, nx, ny) {
 function drawStatic(g, q) {
   const r = seeded(q.seed + 5), x = q.x, y = q.y;
   g.save(); g.lineCap = 'round';
+  const ps = prefs.sprite !== false && ENT_SPRITES['p-' + q.kind];   // títere del prop (art-lab/pixelforge/scripts/props_puppet.py)
+  if (ps) {
+    const vs = Object.values(ps), img = vs[q.seed % vs.length] && vs[q.seed % vs.length][0];
+    if (spriteReady(img)) {
+      g.imageSmoothingEnabled = false;
+      g.drawImage(img, x - img.naturalWidth / 2 * .375, y - (img.naturalHeight - 1.5) * .375, img.naturalWidth * .375, img.naturalHeight * .375);
+      g.imageSmoothingEnabled = true; g.restore(); return;
+    }
+  }
   if (STATIC_EXTRA[q.kind]) { STATIC_EXTRA[q.kind](g, q, r, 0); g.restore(); return; }   // decorados de los biomas nuevos (21d-biomas.js)
   switch (q.kind) {
     case 'spears':
