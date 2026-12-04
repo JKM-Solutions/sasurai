@@ -208,7 +208,7 @@ B('gusano', { nombre: 'Gusano de ceniza', kanji: '灰蟲', zona: 'cuevas', w: 14
     g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,120,60,.9)'; circle(g, 8.3, -4.2 + (1 - k) * 4, .7); g.restore();
   } });
 
-B('minero', { nombre: 'Minero hueco', kanji: '坑夫', zona: 'cuevas', w: 12, h: 14, hp: 3, vel: 18, persigue: true, golpe: [12, 10], alcance: 26, prep: .6, atq: .25, cdAtq: 1.5, luz: 50, luzRgb: '255,190,110',
+B('minero', { nombre: 'Minero hueco', kanji: '坑夫', zona: 'cuevas', w: 12, h: 14, hp: 3, tipo: 'minero', vel: 16, vista: 150, cdAtq: 1.8, luz: 50, luzRgb: '255,190,110',
   dibujar(g, e, t) {
     const ph = e.anim * 6, at = e.st === 'ataque', prep = e.st === 'prepara';
     patas(g, [-1.5, 1.5], -5.5, 5.5, ph, '#2a2420', 2.2);

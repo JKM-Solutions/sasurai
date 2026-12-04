@@ -116,6 +116,33 @@ const MOVS = {
       andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) e.st = 'base';
     }
   },
+  // minero hueco: lejos clava el pico y caen piedras del techo sobre vos; cerca, golpe al piso con onda corta
+  minero(e, d, dt, v) {
+    if (e.st === 'base') {
+      if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, e.dir * d.vel);
+      if (e.cd <= 0 && v.d < d.vista && respawnT <= 0) { e.derrumbe = Math.abs(v.dx) > 40; e.st = 'prepara'; e.stT = e.derrumbe ? .8 : .6; }
+    } else if (e.st === 'prepara') {
+      andar(e, dt, 0, false); e.stT -= dt;
+      if (e.stT <= 0) {
+        e.st = 'ataque'; e.stT = .35; shake = Math.max(shake, .2); sfx('hit');
+        if (e.derrumbe) {   // piedras desde el techo, alrededor del jugador
+          for (let k = 0; k < 4; k++) {
+            const x = Math.max(TILE * 2, Math.min(W - TILE * 2, p.x + p.w / 2 + (k - 1.5) * 22 + (Math.random() - .5) * 10));
+            let y = p.y - 8; while (y > TILE && !isSolid(Math.floor(x / TILE), Math.floor((y - 4) / TILE))) y -= TILE;
+            const yt = isSolid(Math.floor(x / TILE), Math.floor((y - 4) / TILE)) ? (Math.floor((y - 4) / TILE) + 1) * TILE + 3 : y;   // justo debajo del techo
+            balas.push({ x, y: yt, vx: 0, vy: 20 + k * 15, g: 420, r: 2.8, vida: 3, tipo: 'semilla', guiada: 0 });
+          }
+        } else {   // golpe: onda corta a los dos lados
+          for (const s of [-1, 1]) balas.push({ x: e.x + e.w / 2 + s * 8, y: e.y + e.h - 3, vx: s * 120, vy: 0, g: 0, r: 2.6, vida: .45, tipo: 'semilla', guiada: 0 });
+        }
+      }
+    } else if (e.st === 'ataque') {
+      andar(e, dt, 0, false);
+      if (!e.derrumbe && e.stT > .2) e.golpe = golpeDe(e, { golpe: [14, 10] });
+      e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = d.cdAtq || 1.8; }
+    }
+  },
   // monje guerrero: cerca gira la naginata (pega a los dos lados); a media distancia, estocada larga que lo arrastra
   sohei(e, d, dt, v) {
     if (e.st === 'base') {
