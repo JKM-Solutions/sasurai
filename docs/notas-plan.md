@@ -17,3 +17,10 @@ Ideas que el usuario va dejando mientras se trabaja. **No son para hacer ya**: v
 - Transiciones entre escenas/zonas.
 - Entrada de jefes: escena de presentación del jefe (cartel con nombre, cámara, música) y sus
   transiciones (inicio del combate, cambio de fase, derrota).
+
+### Diseño de niveles: nada que no lleve a ningún lado
+- Hoy hay plataformas que no llevan a ningún lado y rincones donde no hay nada. Regla: cada
+  plataforma, rama o recoveco tiene que llevar a algo (un secreto, un objeto, un atajo, un personaje,
+  una vista) o no va.
+- El usuario marca estos casos (y otras ideas) en el visor de escenarios (`visor.html`), que guarda
+  las notas en `docs/notas-mapa.json`.

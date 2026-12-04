@@ -54,6 +54,7 @@ function render(t) {
   if (shake > 0 && !REDUCED) { const m = Math.min(1, shake * 4) * 2.2 * S; sx = (Math.random() - .5) * m; sy = (Math.random() - .5) * m; }
   drawLayer(A.far, sx * .3, sy * .3);
   ctx.globalAlpha = .75 + .25 * Math.sin(t * .4); ctx.fillStyle = A.fog; ctx.fillRect(0, 0, pw, ph); ctx.globalAlpha = 1;
+  if (A.back) drawLayer(A.back, sx * .45, sy * .45);
   drawLayer(A.mid, sx * .6, sy * .6);
   drawRays(t);
 

@@ -275,6 +275,8 @@ function ensureArt0(room) {
   const A = room.art, T = TH[room.theme];
   if (!A.far) {
     A.far = makeLayer(0.25, (g, w, h) => drawFar(room, T, g, w, h));
+    const B = BIOMA[room.theme];
+    A.back = B && B.back ? makeLayer(0.4, (g, w, h) => B.back(room, T, g, w, h)) : null;   // plano intermedio (sólo biomas rediseñados)
     A.mid = makeLayer(0.55, (g, w, h) => drawMid(room, T, g, w, h));
     A.fg = makeLayer(1.3, (g, w, h) => drawFg(room, T, g, w, h));
     const sky = ctx.createLinearGradient(0, 0, 0, cv.height);
