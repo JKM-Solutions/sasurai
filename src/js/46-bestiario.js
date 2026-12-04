@@ -116,6 +116,29 @@ const MOVS = {
       andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) e.st = 'base';
     }
   },
+  // monje guerrero: cerca gira la naginata (pega a los dos lados); a media distancia, estocada larga que lo arrastra
+  sohei(e, d, dt, v) {
+    if (e.st === 'base') {
+      if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, e.dir * d.vel);
+      if (e.cd <= 0 && Math.abs(v.dy) < 26 && respawnT <= 0) {
+        if (Math.abs(v.dx) < 34) { e.st = 'molinete'; e.stT = .95; sfx('dash'); }
+        else if (Math.abs(v.dx) < 96) { e.st = 'prepara'; e.stT = .55; }
+      }
+    } else if (e.st === 'molinete') {   // gira y avanza despacio
+      andar(e, dt, e.dir * d.vel * .6, false);
+      e.golpe = { x: e.x - 16, y: e.y - 6, w: e.w + 32, h: e.h + 4 };
+      e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = d.cdAtq || 1.4; }
+    } else if (e.st === 'prepara') {
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .36; sfx('lunge'); }
+    } else if (e.st === 'ataque') {     // estocada: la naginata adelante y el cuerpo atrás de ella
+      if (andar(e, dt, e.dir * 175, false)) e.stT = 0;
+      e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 30, y: e.y + 4, w: 30, h: 6 };
+      e.stT -= dt; if (e.stT <= 0) { e.st = 'abierto'; e.stT = .65; }
+    } else if (e.st === 'abierto') {
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = d.cdAtq || 1.4; }
+    }
+  },
   // samurái de guardia: avanza con la guardia alta; si le pegás de frente contragolpea; tajo grande y queda abierto
   samurai(e, d, dt, v) {
     if (e.st === 'base') {

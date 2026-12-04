@@ -41,7 +41,7 @@ B('arcabucero', { nombre: 'Arcabucero', kanji: '鉄砲', zona: 'ciudad', w: 12, 
 B('ninja', { nombre: 'Ninja', kanji: '忍者', zona: 'ciudad', w: 10, h: 14, hp: 3, tipo: 'ninja', vel: 34, vista: 140, persigue: true, kunai: true, golpe: [14, 8], cdAtq: 1.8,
   dibujar: dibujarNinja('#2c2c42', '#7a4a8a') });
 
-B('sohei', { nombre: 'Monje guerrero', kanji: '僧兵', zona: 'ciudad', w: 13, h: 16, hp: 4, vel: 20, persigue: true, golpe: [26, 8], alcance: 40, prep: .6, atq: .3, cdAtq: 1.6,
+B('sohei', { nombre: 'Monje guerrero', kanji: '僧兵', zona: 'ciudad', w: 13, h: 16, hp: 4, tipo: 'sohei', vel: 20, vista: 150, cdAtq: 1.5,
   dibujar(g, e, t) {
     const ph = e.anim * 6, at = e.st === 'ataque', prep = e.st === 'prepara';
     patas(g, [-1.7, 1.7], -5.5, 5.5, e.st === 'base' ? ph : 0, '#1a1418', 2.6);
