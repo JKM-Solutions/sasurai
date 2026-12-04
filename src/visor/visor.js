@@ -15,6 +15,7 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const _luz = drawLighting, _bolsillos = drawPocketCover;
 drawLighting = (t, sx, sy) => { if (VIS.luz) _luz(t, sx, sy); };
 drawPocketCover = g => { if (!VIS.ocultos) _bolsillos(g); };
+drawPlayer = () => {}; drawScarf = () => {};   // el protagonista no va en el visor (su bufanda quedaba estirada en diagonal)
 const imgs = {};                                 // key -> canvas con la sala entera
 
 function capturar(r) {
