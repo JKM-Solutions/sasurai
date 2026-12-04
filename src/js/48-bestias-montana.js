@@ -72,7 +72,7 @@ B('perro-guardia', { nombre: 'Perro guardián', kanji: '番犬', zona: 'ciudad',
   dibujar: dibujarPerro('#3a3024', '#c8b090') });
 
 // ================= Muralla y torre =================
-B('tronera', { nombre: 'Arquero de tronera', kanji: '狭間', zona: 'muralla', w: 12, h: 14, hp: 2, tipo: 'tirador', firme: true, vista: 200, prep: .6, cdAtq: 1.8,
+B('tronera', { nombre: 'Arquero de tronera', kanji: '狭間', zona: 'muralla', w: 12, h: 14, hp: 2, tipo: 'tronera', firme: true, vista: 200, prep: .6, cdAtq: 1.8,
   tiro: { vel: 230, arco: 20, g: 80, tipo: 'flecha', n: 2 },
   dibujar(g, e, t) {
     const asoma = e.st === 'prepara' ? 1 : .35 + Math.sin(e.anim) * .1;
@@ -91,7 +91,7 @@ B('halcon', { nombre: 'Halcón de cetrería', kanji: '鷹', zona: 'muralla', w: 
   dibujar: dibujarCuervo('#5a4030', '#7a5a40', '255,220,80') });
 
 // ================= Forja de Kanemori =================
-B('salamandra', { nombre: 'Salamandra', kanji: '火蜥蜴', zona: 'forja', w: 14, h: 6, hp: 2, vel: 30, persigue: true, golpe: [14, 6], alcance: 30, prep: .4, atq: .35, cdAtq: 1.4, luz: 50, luzRgb: '255,130,50',
+B('salamandra', { nombre: 'Salamandra', kanji: '火蜥蜴', zona: 'forja', w: 14, h: 6, hp: 2, tipo: 'salamandra', vista: 150, vel: 30, persigue: true, golpe: [14, 6], alcance: 30, prep: .4, atq: .35, cdAtq: 1.4, luz: 50, luzRgb: '255,130,50',
   dibujar(g, e, t) {
     const ph = e.anim * 10;
     patas(g, [-4, -2, 3, 5], -3, 3, ph, '#3a1408', 1.3);
@@ -103,7 +103,7 @@ B('salamandra', { nombre: 'Salamandra', kanji: '火蜥蜴', zona: 'forja', w: 14
     if (e.st === 'ataque') { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { softGlow(g, 9 + i * 2.4, -4 + Math.sin(t * 40 + i) * 1.2, 4, '255,150,60', .7); } g.restore(); }
   } });
 
-B('golem', { nombre: 'Gólem de escoria', kanji: '鉄塊', zona: 'forja', w: 16, h: 18, hp: 8, vel: 12, persigue: true, firme: true, golpe: [18, 14], alcance: 30, prep: .8, atq: .3, cdAtq: 2, luz: 40, luzRgb: '255,110,40',
+B('golem', { nombre: 'Gólem de escoria', kanji: '鉄塊', zona: 'forja', w: 16, h: 18, hp: 8, tipo: 'golem', vista: 150, vel: 12, persigue: true, firme: true, golpe: [18, 14], alcance: 30, prep: .8, atq: .3, cdAtq: 2, luz: 40, luzRgb: '255,110,40',
   dibujar(g, e, t) {
     const ph = e.anim * 4, prep = e.st === 'prepara', at = e.st === 'ataque';
     g.fillStyle = '#2a2622'; g.fillRect(-5, -5, 3.5, 5); g.fillRect(1.5, -5, 3.5, 5);
@@ -130,7 +130,7 @@ B('oni-herrero', { nombre: 'Oni herrero', kanji: '鬼', zona: 'forja', w: 14, h:
     g.fillStyle = '#5a3a20'; g.fillRect(0, -.6, 9, 1.2); g.fillStyle = '#3a3a44'; g.fillRect(8, -3, 4, 6); g.restore();
   } });
 
-B('chispa', { nombre: 'Chispa viva', kanji: '火花', zona: 'forja', w: 5, h: 5, hp: 1, tipo: 'vuela', persigue: true, vel: 40, velP: 95, vista: 120, erratico: true, giro: 3, amp: 12, luz: 46, luzRgb: '255,180,80',
+B('chispa', { nombre: 'Chispa viva', kanji: '火花', zona: 'forja', w: 5, h: 5, hp: 1, tipo: 'chispa', vuelaDibujo: true, persigue: true, vel: 40, velP: 95, vista: 120, erratico: true, giro: 3, amp: 12, luz: 46, luzRgb: '255,180,80',
   dibujar(g, e, t) {
     g.translate(0, -2.5); g.save(); g.globalCompositeOperation = 'lighter';
     softGlow(g, 0, 0, 6, '255,170,70', .9);
@@ -181,7 +181,7 @@ B('bola', { nombre: 'Bola de nieve', kanji: '雪玉', zona: 'paso', w: 14, h: 14
     g.fillStyle = '#7a7a80'; circle(g, -4, 2, 1.2);
   } });
 
-B('yeti', { nombre: 'Yeti de los picos', kanji: '雪男', zona: 'paso', w: 18, h: 20, hp: 8, vel: 18, persigue: true, firme: true, golpe: [18, 14], alcance: 30, prep: .7, atq: .3, cdAtq: 1.8,
+B('yeti', { nombre: 'Yeti de los picos', kanji: '雪男', zona: 'paso', w: 18, h: 20, hp: 8, tipo: 'yeti', vista: 150, vel: 18, persigue: true, firme: true, golpe: [18, 14], alcance: 30, prep: .7, atq: .3, cdAtq: 1.8,
   dibujar(g, e, t) {
     const ph = e.anim * 4, prep = e.st === 'prepara', at = e.st === 'ataque';
     patas(g, [-3, 3], -6, 6, e.st === 'base' ? ph : 0, '#b8c0cc', 4);
@@ -194,7 +194,7 @@ B('yeti', { nombre: 'Yeti de los picos', kanji: '雪男', zona: 'paso', w: 18, h
   } });
 
 // ================= Santuario del maestro =================
-B('komainu', { nombre: 'Komainu de piedra', kanji: '狛犬', zona: 'santuario', w: 14, h: 12, hp: 5, tipo: 'salta', vel: 100, salto: 330, vista: 140, cdSalto: 1.4, firme: true, golpe: [8, 10],
+B('komainu', { nombre: 'Komainu de piedra', kanji: '狛犬', zona: 'santuario', w: 14, h: 12, hp: 5, tipo: 'komainu', vel: 100, salto: 330, vista: 140, cdSalto: 1.4, firme: true, golpe: [8, 10],
   dibujar(g, e, t) {
     const aire = e.aire;
     g.fillStyle = '#6a6a72'; g.fillRect(-5, -4, 3, 4); g.fillRect(2, -4, 3, 4);
@@ -208,7 +208,7 @@ B('komainu', { nombre: 'Komainu de piedra', kanji: '狛犬', zona: 'santuario', 
     g.strokeStyle = C.shu; g.lineWidth = .7; g.beginPath(); g.moveTo(2, -8.5); g.quadraticCurveTo(4, -6.5, 6.5, -7.5); g.stroke();   // cordón
   } });
 
-B('ofuda', { nombre: 'Ofuda vivo', kanji: '札', zona: 'santuario', w: 8, h: 10, hp: 1, tipo: 'vuela', persigue: true, vel: 18, velP: 40, vista: 140, giro: 1.5, amp: 8,
+B('ofuda', { nombre: 'Ofuda vivo', kanji: '札', zona: 'santuario', w: 8, h: 10, hp: 1, tipo: 'ofuda', vuelaDibujo: true, persigue: true, vel: 18, velP: 40, vista: 140, giro: 1.5, amp: 8,
   dibujar(g, e, t) {
     g.translate(0, -5); g.rotate(Math.sin(t * 4 + e.anim) * .3);
     g.fillStyle = '#efe4c8'; g.fillRect(-3, -5, 6, 10);

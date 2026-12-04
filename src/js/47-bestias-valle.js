@@ -70,7 +70,7 @@ B('aldeano', { nombre: 'Aldeano de ceniza', kanji: '灰人', zona: 'aldea', w: 1
   } });
 
 // ================= Bosque de bambú =================
-B('kodama', { nombre: 'Kodama', kanji: '木霊', zona: 'bosque', w: 10, h: 12, hp: 2, tipo: 'tirador', vista: 150, prep: .55, cdAtq: 2,
+B('kodama', { nombre: 'Kodama', kanji: '木霊', zona: 'bosque', w: 10, h: 12, hp: 2, tipo: 'kodama', vista: 150, prep: .55, cdAtq: 2,
   tiro: { vel: 150, arco: 120, g: 380, tipo: 'semilla', r: 2 }, luz: 30, luzRgb: '200,255,220',
   dibujar(g, e, t) {
     const tilt = Math.sin(e.anim * 3) * (e.st === 'prepara' ? .5 : .15);
@@ -82,7 +82,7 @@ B('kodama', { nombre: 'Kodama', kanji: '木霊', zona: 'bosque', w: 10, h: 12, h
     g.strokeStyle = '#e8f0e0'; g.lineWidth = .9; g.beginPath(); g.moveTo(-2.5, -4); g.lineTo(-5, -2); g.moveTo(2.5, -4); g.lineTo(5, -3 - (e.st === 'prepara' ? 2 : 0)); g.stroke();
   } });
 
-B('saru', { nombre: 'Mono saru', kanji: '猿', zona: 'bosque', w: 11, h: 11, hp: 2, tipo: 'salta', vel: 110, salto: 380, vista: 140, cdSalto: .9, golpe: [8, 8],
+B('saru', { nombre: 'Mono saru', kanji: '猿', zona: 'bosque', w: 11, h: 11, hp: 2, tipo: 'saru', vel: 110, salto: 380, vista: 140, cdSalto: .9, golpe: [8, 8],
   dibujar(g, e, t) {
     const aire = e.aire;
     patas(g, [-2, 2], -4, aire ? 3 : 4, aire ? 1 : 0, '#3a2418', 1.8);
@@ -127,7 +127,7 @@ function dibujarNinja(traje, banda) {
 B('shinobi', { nombre: 'Shinobi del humo', kanji: '忍', zona: 'bosque', w: 10, h: 14, hp: 3, tipo: 'shinobi', vel: 30, vista: 130, cdAtq: 2.4,
   dibujar: dibujarNinja('#34463c', '#7aa06a') });
 
-B('tanuki', { nombre: 'Tanuki bromista', kanji: '狸', zona: 'bosque', w: 12, h: 12, hp: 3, tipo: 'salta', vel: 90, salto: 300, vista: 130, oculto: true, despierta: 40, surge: .5, golpe: [8, 8],
+B('tanuki', { nombre: 'Tanuki bromista', kanji: '狸', zona: 'bosque', w: 12, h: 12, hp: 3, tipo: 'tanuki', vel: 90, salto: 300, vista: 130, oculto: true, despierta: 40, surge: .5, golpe: [8, 8],
   dibujar(g, e, t) {
     if (e.st === 'oculto') {   // disfrazado de jizō de piedra... con cola
       g.fillStyle = '#6a6a72'; g.fillRect(-3.5, -9, 7, 9); circle(g, 0, -10.5, 3.2);
@@ -223,7 +223,7 @@ B('minero', { nombre: 'Minero hueco', kanji: '坑夫', zona: 'cuevas', w: 12, h:
   } });
 
 // ================= Arrozales anegados =================
-B('kakashi', { nombre: 'Espantapájaros kakashi', kanji: '案山子', zona: 'arrozales', w: 12, h: 18, hp: 3, tipo: 'gira', firme: true, alcance: 40, golpe: [16, 8], cdAtq: 1.5,
+B('kakashi', { nombre: 'Espantapájaros kakashi', kanji: '案山子', zona: 'arrozales', w: 12, h: 18, hp: 3, tipo: 'kakashi', firme: true, alcance: 40, golpe: [16, 8], cdAtq: 1.5,
   dibujar(g, e, t) {
     const gira = e.st === 'ataque' ? e.anim * 30 : e.st === 'prepara' ? Math.sin(t * 40) * .1 : Math.sin(t * 1.5) * .05;
     g.fillStyle = '#5a4028'; g.fillRect(-.7, -12, 1.4, 12);
