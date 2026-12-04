@@ -95,6 +95,15 @@ function drawAshigaru(g, e, t, mono) {
 }
 function drawOnibi(g, e, t) {
   const x = e.x + e.w / 2, y = e.y + e.h / 2, fl = Math.sin(t * 14 + e.anim) * .6;
+  const spr = prefs.sprite !== false ? onibiSprite(e, t) : null;
+  if (spr) {   // títere: art-lab/pixelforge/scripts/onibi_puppet.py
+    const O = ONI_SPR;
+    g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, x, y, 26, '110,220,190', .45); g.restore();
+    g.save(); g.translate(x, y); g.scale(e.dir || 1, 1); g.imageSmoothingEnabled = false;
+    g.drawImage(e.hurt > 0 ? tinted(spr, '#ffffff') : spr, -O.cx * O.px, -O.cy * O.px, spr.naturalWidth * O.px, spr.naturalHeight * O.px);
+    g.imageSmoothingEnabled = true; g.restore();
+    return;
+  }
   g.save(); g.globalCompositeOperation = 'lighter';
   softGlow(g, x, y, 26, '110,220,190', .45);
   const flash = e.hurt > 0;

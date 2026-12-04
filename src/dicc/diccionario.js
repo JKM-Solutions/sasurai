@@ -74,10 +74,10 @@ DICC.push({
     { nombre: 'cadáver', draw(g, t) { drawAshigaru(g, { x: 14, y: 10, w: 12, h: 14, dir: 1, st: 'walk', anim: 0, hurt: 0, kbT: 0, alive: false }, t, '#07060c'); } },
   ],
 });
-const oni = (extra) => (g, t) => drawOnibi(g, Object.assign({ x: 10, y: 10 + Math.sin(t * 2) * 2, w: 10, h: 10, anim: 0, hurt: 0 }, extra), t);
+const oni = (extra) => (g, t) => drawOnibi(g, Object.assign({ x: 10, y: 10 + Math.sin(t * 2) * 2, w: 10, h: 10, anim: 0, hurt: 0, dir: 1 }, extra), t);
 DICC.push({
   sec: 'enem', id: 'onibi', nombre: 'Onibi', jp: '鬼火', fuente: 'src/js/23-entities-art.js · drawOnibi · tile «onibi» (f)',
-  desc: 'Fuego fatuo que flota y persigue. 1 golpe.', w: 30, h: 30, z: 5, dark: true,
+  desc: 'Fuego fatuo: patrulla de lado a lado subiendo y bajando, y suelta chispas. 1 golpe. Títere: art-lab/pixelforge/scripts/onibi_puppet.py.', w: 30, h: 30, z: 5, dark: true,
   estados: [{ nombre: 'flotando', draw: oni() }, { nombre: 'golpeado', draw: oni({ hurt: 1 }) }],
 });
 

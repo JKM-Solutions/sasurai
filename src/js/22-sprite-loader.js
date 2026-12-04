@@ -88,3 +88,10 @@ function ashigaruSprite(e, t) {
   if (e.st === 'lunge') return pickByProgress(S.lunge, 1 - Math.max(0, e.stT) / 0.32);
   return pickFrame(S.walk, 8, e.anim);
 }
+
+// Onibi: lienzo 40×48, centro del cuerpo en (20, 30), misma densidad que el PJ
+const ONI_SPR = { px: 0.375, cx: 20, cy: 30 };
+function onibiSprite(e, t) {
+  const S = ENT_SPRITES.onibi; if (!S) return null;
+  return pickFrame(S.float, 9, t + (e.anim || 0) * 0.37);
+}
