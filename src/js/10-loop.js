@@ -52,10 +52,40 @@ function renderInterp(t, alpha) {
     for (const [e, x, y] of en) { e.x = x; e.y = y; }
   }
 }
+/* Calidad escalonada: si el promedio pasa de 20 ms por cuadro durante 2,5 s, baja un escalón y vuelve a medir.
+   escalón 1: sin bloom ni distorsión · 2: resolución interna 75 % · 3: resolución interna 55 % */
+const RES_SCALE = [1, 0.75, 0.55];
+document.addEventListener('visibilitychange', () => { winT0 = 0; winsVistas = 0; });   // volver a la pestaña no cuenta como lentitud
+let resLevel = 0;
+let winT0 = 0, winN = 0, winsVistas = 0;
+function ajusteCalidad(now) {   // mide con el reloj real (el dt del juego viene recortado a 0,1 s)
+  if (state !== 'play') { winT0 = 0; return; }
+  if (!winT0) { winT0 = now; winN = 0; return; }
+  winN++;
+  if (now - winT0 < 2500) return;
+  const media = (now - winT0) / 1000 / winN; winT0 = now; winN = 0;
+  if (++winsVistas < 2) return;               // la primera ventana (carga de la sala) no cuenta
+  if (media <= 0.02) return;                  // promedio real de la ventana: < 50 fps sostenido
+  if (quality) quality = 0;
+  else if (resLevel < RES_SCALE.length - 1) { resLevel++; fit(); }
+}
+/* Contador de fps: agregar ?fps a la dirección */
+const fpsBox = /[?&]fps\b/.test(location.search) ? Object.assign(document.createElement('div'), {
+  style: 'position:fixed;left:6px;bottom:6px;z-index:99;font:12px monospace;color:#fff;background:#000a;padding:3px 6px;border-radius:4px;pointer-events:none' }) : null;
+if (fpsBox) document.body.appendChild(fpsBox);
+let fpsN = 0, fpsT0 = 0, fpsPeor = 0;
+function medirFps(now, dt) {
+  fpsN++; fpsPeor = Math.max(fpsPeor, dt);
+  if (now - fpsT0 < 500) return;
+  const fps = fpsN * 1000 / (now - fpsT0);
+  fpsBox.textContent = `${fps.toFixed(0)} fps · prom ${(perfAvg * 1000).toFixed(1)} ms · peor ${(fpsPeor * 1000).toFixed(0)} ms · ${quality ? 'bloom' : 'sin bloom'} · res ${Math.round(RES_SCALE[resLevel] * 100)}% · ${cv.width}×${cv.height}`;
+  fpsN = 0; fpsT0 = now; fpsPeor = 0;
+}
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   perfAvg += (dt - perfAvg) * .05; perfT += dt;
-  if (quality && perfT > 5 && perfAvg > 0.03) quality = 0;   // equipos lentos: sin bloom ni distorsión
+  ajusteCalidad(now);
+  if (fpsBox) medirFps(now, dt);
   if (state === 'play') { acc += dt; while (acc >= STEP && state === 'play') { prevSnap = snapState(); step(STEP); acc -= STEP; } }
   else { acc = 0; prevSnap = null; clock += dt; if (cur) { updateAmb(dt); updateWorld(dt); updateScarf(); updateCam(dt); } }
   if (state === 'play' && prevSnap) renderInterp(now / 1000, Math.min(1, acc / STEP)); else render(now / 1000);

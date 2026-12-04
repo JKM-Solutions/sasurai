@@ -28,11 +28,17 @@ function bloom() {
   ctx.globalAlpha = .35; ctx.drawImage(bl1, 0, 0, cv.width, cv.height);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 }
+let shimBuf = null;
 function heatShimmer(t) {
-  const y0 = Math.floor(cv.height * .58), st = Math.max(3, Math.round(cv.height / 140)), amp = cv.height / 540 * 1.5;
+  // Una sola copia de la franja inferior por cuadro y las tiras se dibujan desde ahí.
+  // (Antes cada tira copiaba el lienzo sobre sí mismo: ~70 copias completas por cuadro, mortal en celulares.)
+  const y0 = Math.floor(cv.height * .58), hh = cv.height - y0, st = Math.max(3, Math.round(cv.height / 140)), amp = cv.height / 540 * 1.5;
+  if (!shimBuf || shimBuf.width !== cv.width || shimBuf.height !== hh) shimBuf = mk(cv.width, hh);
+  const sg = shimBuf.getContext('2d');
+  sg.globalCompositeOperation = 'copy'; sg.drawImage(cv, 0, y0, cv.width, hh, 0, 0, cv.width, hh);
   for (let y = y0; y < cv.height; y += st) {
-    const off = Math.sin(t * 5 + y * .06) * amp * ((y - y0) / (cv.height - y0));
-    ctx.drawImage(cv, 0, y, cv.width, st, off, y, cv.width, st);
+    const off = Math.sin(t * 5 + y * .06) * amp * ((y - y0) / hh);
+    ctx.drawImage(shimBuf, 0, y - y0, cv.width, st, off, y, cv.width, st);
   }
 }
 function drawLayer(L, ox, oy) {

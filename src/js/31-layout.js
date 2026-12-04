@@ -13,7 +13,7 @@ function fit() {
   resizeCanvas(w, h);
 }
 function resizeCanvas(w, h) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2) * RES_SCALE[resLevel];   // resLevel lo baja el ajuste automático (10-loop.js)
   let pw = Math.round(w * dpr), ph = Math.round(h * dpr);
   const k = Math.min(1, 1100 / ph, 2000 / pw); pw = Math.round(pw * k); ph = Math.round(ph * k);
   if (pw === cv.width && ph === cv.height && vignette) return;
