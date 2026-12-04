@@ -52,7 +52,7 @@ const TH = {
               rock: '#0c1a22', rockHi: '#162a34', edge: '#24485a', top: '#2a6a6a', topHi: '#70c8c0', style: 'cave', dark: .55, rays: '120,220,230',
               amb: { kind: 'spore', c: ['#9ae8f0', '#60c0d0'], vx: 1, vy: -14, rate: .4, from: 'bottom' } },
   tinta:    { sky: ['#050407', '#0e0b12', '#1a141e'], fog: '200,190,210', far: '#121016', far2: '#0c0a10', mid: '#07060a', fg: '#000000',
-              rock: '#0a090c', rockHi: '#18161c', edge: '#c8bfae', top: '#1a181e', topHi: '#e8e0d0', roof: '#0a090c', style: 'block', dark: .5, rays: null,
+              rock: '#0a090c', rockHi: '#18161c', edge: '#4a4450', top: '#1a181e', topHi: '#e8e0d0', roof: '#0a090c', style: 'cave', dark: .5, rays: null,
               amb: { kind: 'spore', c: ['#e8e0d0', '#9a9098', '#c8303a'], vx: 0, vy: -6, rate: .3, from: 'any' } },
   torii:    { sky: ['#12040a', '#2e0a14', '#5a1820'], fog: '255,140,110', far: '#3a0e16', far2: '#2a0a10', mid: '#18060a', fg: '#060102',
               rock: '#1e0a0c', rockHi: '#361418', edge: '#7a2a26', top: '#c8402e', topHi: '#f08a5a', style: 'wood', dark: .3, rays: '255,170,120',

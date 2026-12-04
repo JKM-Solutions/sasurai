@@ -69,13 +69,14 @@ function buildDeco(room) {
         d.banners.push({ x: x * 16 + 3 + r() * 10, y: y * 16, h: 22 + r() * 6, torn: room.theme === 'aldea' });
       else if (r() < .1 && !d.statics.some(q => Math.abs(q.x - x * 16) < 40)) {
         const kinds = { aldea: ['spears', 'armor', 'barrel'], bambu: ['jizo', 'stump', 'jizo'], castillo: ['sign', 'spears', 'barrel'], cueva: ['crystal', 'mush', 'crystal'], casa: ['barrel', 'candles', 'barrel'], templo: ['candles', 'offering', 'candles'],
-          arrozal: ['jizo', 'stump', 'barrel'], ciudad: ['sign', 'barrel', 'candles'], dojo: ['armor', 'spears', 'candles'], minas: ['barrel', 'crystal', 'spears'],
-          nieve: ['jizo', 'stump', 'offering'], sumergida: ['crystal', 'mush', 'jizo'], tinta: ['offering', 'jizo', 'candles'], torii: ['offering', 'candles', 'jizo'] }[room.theme] || ['barrel'];
+          arrozal: ['gavilla', 'tinaja', 'jizo', 'gavilla'], ciudad: ['andon', 'maceta', 'barrel', 'sign'], dojo: ['armor', 'spears', 'candles'], minas: ['yunque', 'carbon', 'pico', 'carbon'],
+          nieve: ['yukimi', 'pinito', 'pinito', 'jizo'], sumergida: ['coral', 'alga', 'alga', 'crystal'], tinta: ['charco', 'pincel', 'charco'], torii: ['kitsune', 'toriichico', 'kitsunebi'] }[room.theme] || ['barrel'];
         const kind = kinds[Math.floor(r() * kinds.length)], sx = x * 16 + 3 + r() * 10, sy = y * 16;
         d.statics.push({ kind, x: sx, y: sy, seed: Math.floor(r() * 1000) });
         if (kind === 'crystal') d.lights.push({ x: sx, y: sy - 4, r: 42, rgb: '110,220,190' });
         if (kind === 'candles') d.lights.push({ x: sx, y: sy - 6, r: 46, rgb: '255,170,90', flick: 1 });
         if (kind === 'mush') d.lights.push({ x: sx, y: sy - 3, r: 26, rgb: '120,200,255' });
+        if (STATIC_LUZ[kind]) d.lights.push({ x: sx, y: sy - 8, r: STATIC_LUZ[kind][0], rgb: STATIC_LUZ[kind][1], flick: 1 });
       }
     }
   }

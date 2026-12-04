@@ -129,6 +129,7 @@ function brushEdge(g, x0, y0, x1, y1, nx, ny) {
 function drawStatic(g, q) {
   const r = seeded(q.seed + 5), x = q.x, y = q.y;
   g.save(); g.lineCap = 'round';
+  if (STATIC_EXTRA[q.kind]) { STATIC_EXTRA[q.kind](g, q, r, 0); g.restore(); return; }   // decorados de los biomas nuevos (21d-biomas.js)
   switch (q.kind) {
     case 'spears':
       for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + (r() - .5) * .9, len = 9 + r() * 9, bx = x + (i - 1) * 3;

@@ -134,6 +134,11 @@ El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, je
   rincones con curva sin mover lo que se pisa (la piedra tallada del castillo queda recta).
 - El mapa (`28-map.js`) dibuja el contorno del espacio libre de cada sala con el color de su zona, sin cajas.
 - Analizador: una «plataforma» es un bloque sólido suelto; lo que sale de la pared o del piso es terreno.
+- Salas en L y en T (`formas_de_sala`: las celdas sin bocas se vuelven roca), pozos angostos y «la roca abraza el
+  camino» (`abrazar_camino`: el aire lejos de lo pisable se vuelve roca; distancia `abrazo` por bioma).
+- `21d-biomas.js`: fondos propios (lejos, medio, primer plano) de arrozales, ciudad, dōjō, forja, paso, sumergida,
+  tinta y torii, y sus decorados con luz (gavillas, andon, yunques y carbón, linternas yukimi, corales y algas,
+  charcos de tinta, zorros de piedra…) que dibuja `drawStatic`.
 
 ## Enemigos (bestiario)
 
