@@ -248,7 +248,7 @@ B('sellador', { nombre: 'Monje sellador', kanji: '封僧', zona: 'santuario', w:
   } });
 
 // ================= Aldea sumergida =================
-B('kappa-viejo', { nombre: 'Kappa anciano', kanji: '老河童', zona: 'sumergida', w: 12, h: 14, hp: 4, tipo: 'salta', vel: 100, salto: 340, vista: 150, cdSalto: 1.2, golpe: [8, 10],
+B('kappa-viejo', { nombre: 'Kappa anciano', kanji: '老河童', zona: 'sumergida', w: 12, h: 14, hp: 4, tipo: 'kappa', plato: true, vel: 22, vista: 150, cdAtq: 1.3,
   dibujar: dibujarKappa('#3a6a5a', true) });
 
 B('anguila', { nombre: 'Anguila', kanji: '鰻', zona: 'sumergida', w: 18, h: 6, hp: 2, tipo: 'vuela', persigue: true, vel: 45, velP: 70, vista: 120, giro: 1.8, amp: 5, ondas: 3, rango: 80, luz: 26, luzRgb: '120,220,230',

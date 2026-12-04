@@ -292,5 +292,5 @@ function dibujarKappa(piel, viejo) {
     g.strokeStyle = piel; g.lineWidth = 1.2; g.beginPath(); g.moveTo(2, -9); g.lineTo(e.aire || e.st === 'ataque' ? 7 : 4.5, e.aire ? -12 : -6); g.stroke();
   };
 }
-B('kappa', { nombre: 'Kappa', kanji: '河童', zona: 'arrozales', w: 12, h: 14, hp: 3, vel: 30, persigue: true, embiste: true, alcance: 44, prep: .35, velAtq: 160, atq: .25, cdAtq: 1.3,
+B('kappa', { nombre: 'Kappa', kanji: '河童', zona: 'arrozales', w: 12, h: 14, hp: 3, tipo: 'kappa', plato: true, vel: 22, vista: 150, cdAtq: 1.3,
   dibujar: dibujarKappa('#4a8a5a', false) });

@@ -116,6 +116,27 @@ const MOVS = {
       andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) e.st = 'base';
     }
   },
+  // kappa: empujón de sumo si estás cerca, escupitajo en arco si no; si le pegás desde arriba se le vuelca el plato
+  kappa(e, d, dt, v) {
+    if (e.st === 'base') {
+      if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, e.dir * d.vel);
+      if (e.cd <= 0 && v.d < d.vista && Math.abs(v.dy) < 30 && respawnT <= 0) { e.empuja = Math.abs(v.dx) < 50; e.st = e.empuja ? 'prepara' : 'escupe'; e.stT = e.empuja ? .45 : .5; e.tiro = 0; }
+    } else if (e.st === 'prepara') {
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .28; sfx('lunge'); }
+    } else if (e.st === 'ataque') {   // el empujón
+      if (andar(e, dt, e.dir * 160, false)) e.stT = 0;
+      e.golpe = { x: e.dir > 0 ? e.x + e.w - 2 : e.x - 8, y: e.y + 3, w: 10, h: e.h - 5 };
+      if (p.inv > .9 && overlap(p, { x: e.x - 12, y: e.y, w: e.w + 24, h: e.h })) p.vx = e.dir * 300;   // te arroja lejos
+      e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = d.cdAtq || 1.3; }
+    } else if (e.st === 'escupe') {
+      andar(e, dt, 0, false); e.stT -= dt;
+      if (!e.tiro && e.stT < .25) { e.tiro = 1; const [vx] = apuntar(e, 150); disparar(e, vx, -170, { tipo: 'nieve', g: 380, r: 3 }); }
+      if (e.stT <= 0) { e.st = 'base'; e.cd = d.cdAtq || 1.3; }
+    } else if (e.st === 'aturdido') {   // el plato vacío: se tambalea y recibe más daño
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = .4; }
+    }
+  },
   // samurái acorazado: carga con el hombro (no frena aunque le pegues) o barrido bajo que hay que saltar
   acorazado(e, d, dt, v) {
     if (e.st === 'base') {
@@ -512,6 +533,10 @@ function bestiaRecibe(e, dir, aim) {
   const chispa = () => { sfx('bloqueo'); hitstop = .05; for (let i = 0; i < 7; i++) particles.push({ x: e.x + e.w / 2 - dir * e.w * .4, y: e.y + e.h * .45, vx: -dir * (40 + Math.random() * 120), vy: (Math.random() - .5) * 140, life: .22, max: .22, c: i % 2 ? '#fff4d0' : C.kin, s: .7, g: 200, a: 1 }); };
   if (d.invulnerable) { chispa(); return false; }
   if (e.oculto || e.st === 'oculto') { e.st = 'base'; e.oculto = false; }
+  if (d.plato) {   // kappa: desde arriba se le vuelca el agua del plato; aturdido, cada tajo pega uno más
+    if (e.st === 'aturdido') e.hp -= 1;
+    else if (aim === 'down') { e.st = 'aturdido'; e.stT = 1.6; e.vx = 0; for (let i = 0; i < 8; i++) particles.push({ x: e.x + e.w / 2, y: e.y + 2, vx: (Math.random() - .5) * 90, vy: -60 - Math.random() * 60, life: .6, max: .6, c: '#9ae0f0', s: .8, g: 400, a: 1 }); }
+  }
   if (d.guardia && e.st !== 'abierto' && e.st !== 'ataque' && e.st !== 'prepara' && aim !== 'down' && aim !== 'up' && dir === -e.dir) {
     chispa(); p.vx = -dir * 150; e.dir = -dir;
     if (d.contra && e.st !== 'contra') { e.st = 'contra'; e.stT = .22; sfx('slash'); }   // el samurái contragolpea
