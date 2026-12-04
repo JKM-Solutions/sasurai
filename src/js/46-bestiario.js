@@ -116,6 +116,21 @@ const MOVS = {
       andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) e.st = 'base';
     }
   },
+  // arcabucero: se arrodilla y apunta (la mecha avisa), tiro muy rápido; después recarga y queda expuesto
+  arcabucero(e, d, dt, v) {
+    if (e.st === 'base') {
+      if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, v.d < d.vista ? 0 : e.dir * d.vel);
+      if (e.cd <= 0 && v.d < d.vista && Math.abs(v.dy) < 28 && respawnT <= 0) { e.st = 'prepara'; e.stT = d.prep || 1.1; }
+    } else if (e.st === 'prepara') {
+      andar(e, dt, 0, false); e.dir = Math.sign(v.dx) || e.dir; e.stT -= dt;
+      if (e.stT <= 0) { disparar(e, e.dir * 380, 0, { tipo: 'bala', r: 2 }); e.st = 'ataque'; e.stT = .3; shake = Math.max(shake, .15); }
+    } else if (e.st === 'ataque') {
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'recarga'; e.stT = d.recarga || 1.7; }
+    } else if (e.st === 'recarga') {
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = .3; }
+    }
+  },
   // minero hueco: lejos clava el pico y caen piedras del techo sobre vos; cerca, golpe al piso con onda corta
   minero(e, d, dt, v) {
     if (e.st === 'base') {

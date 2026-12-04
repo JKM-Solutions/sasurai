@@ -23,7 +23,7 @@ function dibujarSamurai(armadura, adorno, pesado) {
 B('samurai', { nombre: 'Samurái de guardia', kanji: '侍', zona: 'ciudad', w: 12, h: 15, hp: 4, tipo: 'samurai', vel: 20, vista: 150, guardia: true, contra: true, alcance: 30, prep: .7, cdAtq: 1.4,
   dibujar: dibujarSamurai('#2a2438', '#8a5a9a', false) });
 
-B('arcabucero', { nombre: 'Arcabucero', kanji: '鉄砲', zona: 'ciudad', w: 12, h: 14, hp: 2, tipo: 'tirador', recto: true, vista: 220, prep: 1.1, cdAtq: 2.8,
+B('arcabucero', { nombre: 'Arcabucero', kanji: '鉄砲', zona: 'ciudad', w: 12, h: 14, hp: 2, tipo: 'arcabucero', vel: 18, recto: true, vista: 220, prep: 1.1, recarga: 1.7,
   tiro: { vel: 360, tipo: 'bala', r: 2 }, tiroY: .45,
   dibujar(g, e, t) {
     const prep = e.st === 'prepara';
