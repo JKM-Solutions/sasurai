@@ -34,7 +34,7 @@ function crearBestia(id, fx, fy, invocado) {   // fx, fy: donde pisa
   const d = BESTIAS[id];
   const e = { kind: 'bestia', id, def: d, x: fx - d.w / 2, y: fy - d.h, w: d.w, h: d.h, vx: 0, vy: 0,
     dir: Math.random() < .5 ? -1 : 1, hp: d.hp, max: d.hp, hurt: 0, kbT: 0, kb: 0, alive: true, onGround: false,
-    anim: Math.random() * 6, st: d.oculto && !invocado ? 'oculto' : (d.tipo === 'techo' || d.tipo === 'murcielago') && !invocado ? 'colgado' : 'base', stT: 0, cd: .6 + Math.random() * 1.2,
+    anim: Math.random() * 6, st: d.oculto && !invocado ? 'oculto' : (d.tipo === 'techo' || d.tipo === 'murcielago' || d.tipo === 'arana') && !invocado ? 'colgado' : 'base', stT: 0, cd: .6 + Math.random() * 1.2,
     x0: fx - d.w / 2, y0: fy - d.h, oculto: !!d.oculto && !invocado, golpe: null, aire: false, invocado: !!invocado };
   if (d.tipo === 'techo' && !invocado) {   // subir hasta tocar el techo
     while (e.y > 2 && !isSolid(Math.floor((e.x + e.w / 2) / TILE), Math.floor((e.y - 1) / TILE))) e.y -= 1;
@@ -610,6 +610,150 @@ const MOVS = {
     if (e.st === 'base' && e.cd <= 0 && Math.abs(v.dx) < 30 && Math.abs(v.dy) < 20) { e.st = 'ataque'; e.stT = .2; sfx('slash'); }
     if (e.st === 'ataque') { e.golpe = golpeDe(e, d); e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = d.cdAtq || 1.3; } }
   },
+  // avispa: se queda quieta en el aire, apunta y se dispara en línea recta; tres veces seguidas y descansa
+  avispa(e, d, dt, v) {
+    if (e.st === 'base') {
+      e.vx += ((v.d < d.vista ? Math.sign(v.dx) * 30 : e.dir * d.vel) - e.vx) * Math.min(1, dt * 2);
+      e.vy = (e.y0 + Math.sin(e.anim * 3) * 4 - e.y) * 3; if (Math.abs(e.vx) > 3) e.dir = Math.sign(e.vx); volar(e, dt);
+      if (e.cd <= 0 && v.d < d.vista && respawnT <= 0) { e.st = 'prepara'; e.stT = .45; e.tandas = 3; }
+    } else if (e.st === 'prepara') {   // se frena y apunta
+      e.vx *= .85; e.vy *= .85; volar(e, dt); e.dir = Math.sign(v.dx) || e.dir; e.stT -= dt;
+      if (e.stT <= 0) { const [vx, vy] = apuntar(e, 300); e.vx = vx; e.vy = vy; e.st = 'ataque'; e.stT = .32; sfx('dash'); }
+    } else if (e.st === 'ataque') {
+      volar(e, dt); e.golpe = { x: e.x, y: e.y, w: e.w, h: e.h }; e.stT -= dt;
+      if (e.stT <= 0) { e.tandas--; if (e.tandas > 0) { e.st = 'prepara'; e.stT = .28; } else { e.st = 'base'; e.y0 = e.y; e.cd = 1.6; } }
+    }
+  },
+  // langosta: salta en arcos largos para caerte encima; en el aire te lastima, al caer levanta polvo
+  langosta(e, d, dt, v) {
+    if (e.st === 'base') {
+      if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, 0, false);
+      if (e.onGround && e.cd <= 0 && respawnT <= 0) { e.st = 'prepara'; e.stT = .3; }
+    } else if (e.st === 'prepara') {
+      andar(e, dt, 0, false); e.stT -= dt;
+      if (e.stT <= 0) {
+        const cerca = v.d < d.vista, dx = cerca ? v.dx : e.dir * 60;
+        e.vy = -300; e.vx = Math.max(-190, Math.min(190, dx / .85)); e.dir = Math.sign(e.vx) || e.dir; e.st = 'aire'; e.onGround = false; sfx('brinco');
+      }
+    } else if (e.st === 'aire') {
+      andar(e, dt, undefined, false); if (e.vy > 0) e.golpe = { x: e.x - 1, y: e.y, w: e.w + 2, h: e.h + 2 };
+      if (e.onGround) { e.vx = 0; e.st = 'base'; e.cd = .7 + Math.random() * .4; for (let i = 0; i < 5; i++) particles.push({ x: e.x + e.w / 2, y: e.y + e.h, vx: (Math.random() - .5) * 60, vy: -20 - Math.random() * 30, life: .4, max: .4, c: '#8a8a5a', s: .7, g: 200, a: 1 }); }
+    }
+  },
+  // tsuchigumo chica: baja por su hilo hasta tu altura, te escupe tela en abanico y vuelve a subir
+  arana(e, d, dt, v) {
+    if (e.st === 'colgado') {
+      e.vx = 0; e.vy = 0; e.y = e.y0 + Math.sin(e.anim * 1.5) * 1.2;
+      if (Math.abs(v.dx) < 70 && v.dy > 0 && respawnT <= 0 && e.cd <= 0) { e.st = 'baja'; e.ty = Math.min(p.y + p.h - e.h, e.y0 + 140); }
+      return;
+    }
+    if (e.st === 'baja') {   // por el hilo
+      const y0 = e.y; e.y = Math.min(e.ty, e.y + 120 * dt);
+      if (isSolid(Math.floor((e.x + e.w / 2) / TILE), Math.floor((e.y + e.h) / TILE))) e.y = y0;
+      if (e.y >= e.ty - .5 || e.y === y0) { e.st = 'prepara'; e.stT = .4; e.tiros = 2; }
+    } else if (e.st === 'prepara') {
+      e.dir = Math.sign(v.dx) || e.dir; e.stT -= dt;
+      if (e.stT <= 0) {
+        e.st = 'ataque'; e.stT = .3;
+        for (let k = -1; k <= 1; k++) { const [vx, vy] = apuntar(e, 170); const a = k * .3, c = Math.cos(a), s = Math.sin(a); disparar(e, vx * c - vy * s, vx * s + vy * c, { tipo: 'tela', r: 2.4, vida: 1.6 }); }
+      }
+    } else if (e.st === 'ataque') {
+      e.stT -= dt; if (e.stT <= 0) { e.tiros--; if (e.tiros > 0) { e.st = 'prepara'; e.stT = .5; } else e.st = 'sube'; }
+    } else if (e.st === 'sube') {
+      e.y = Math.max(e.y0, e.y - 90 * dt); if (e.y <= e.y0) { e.st = 'colgado'; e.cd = 2; }
+    }
+    e.golpe = null;
+  },
+  // onibi de colmena: el enjambre se abre, cada fueguito se planta a tu alrededor y después se cierran sobre vos
+  onibi(e, d, dt, v) {
+    if (e.st === 'base') {
+      const dx = p.x - e.x, dy = p.y - e.y, n = Math.hypot(dx, dy) || 1;
+      if (v.d < d.vista && v.d > 50) { e.vx += (dx / n * d.vel - e.vx) * dt * 2; e.vy += (dy / n * d.vel - e.vy) * dt * 2; } else { e.vx *= .95; e.vy = (e.y0 + Math.sin(e.anim) * 5 - e.y) * 1.5; }
+      volar(e, dt);
+      if (e.cd <= 0 && v.d < d.vista && respawnT <= 0) { e.st = 'prepara'; e.stT = .6; }
+    } else if (e.st === 'prepara') {
+      e.vx *= .9; e.vy *= .9; volar(e, dt); e.stT -= dt;
+      if (e.stT <= 0) {
+        e.st = 'ataque'; e.stT = 1.4;
+        const ox = e.x + e.w / 2, oy = e.y + e.h / 2, px = p.x + p.w / 2, py = p.y + p.h / 2;
+        for (let k = 0; k < 4; k++) {   // se plantan en un anillo y a los .6 s salen hacia vos
+          const a = k * Math.PI / 2 + Math.PI / 4, tx = px + Math.cos(a) * 40, ty = py + Math.sin(a) * 34;
+          balas.push({ x: ox, y: oy, vx: (tx - ox) / .5, vy: (ty - oy) / .5, g: 0, r: 2.6, vida: 2.4, para: .5, luego: { t: .6, vel: 150 }, tipo: 'onibi', guiada: 0 });
+        }
+        sfx('humo');
+      }
+    } else if (e.st === 'ataque') {
+      e.vx *= .9; e.vy *= .9; volar(e, dt); e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = 2.4; }
+    }
+  },
+  // serpiente de bambú: se enrosca con la cabeza en alto y se estira en una estocada larguísima
+  serpiente(e, d, dt, v) {
+    if (e.st === 'base') {
+      if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, e.dir * d.vel);
+      if (e.cd <= 0 && Math.abs(v.dx) < 70 && Math.abs(v.dy) < 18 && respawnT <= 0) { e.st = 'prepara'; e.stT = .55; }
+    } else if (e.st === 'prepara') {
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .26; sfx('lunge'); }
+    } else if (e.st === 'ataque') {
+      if (andar(e, dt, e.dir * 150, false)) e.stT = 0;
+      e.golpe = { x: e.dir > 0 ? e.x + e.w - 2 : e.x - 30, y: e.y - 2, w: 32, h: 7 };
+      e.stT -= dt; if (e.stT <= 0) { e.st = 'retrae'; e.stT = .45; }
+    } else if (e.st === 'retrae') {
+      andar(e, dt, -e.dir * 40, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = 1.3; }
+    }
+  },
+  // gusano de ceniza: viaja enterrado y salta en arco de delfín por encima tuyo, para enterrarse del otro lado
+  gusano(e, d, dt, v) {
+    if (e.st === 'base' || e.st === 'enterrado') {
+      if (e.st === 'enterrado') { e.oculto = true; e.stT -= dt; }
+      e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, Math.abs(v.dx) > 30 ? e.dir * (e.st === 'enterrado' ? 70 : d.vel) : 0);
+      if (e.cd <= 0 && Math.abs(v.dx) < 46 && Math.abs(v.dy) < 30 && respawnT <= 0 && (e.st === 'base' || e.stT <= 0)) { e.st = 'prepara'; e.stT = .4; e.oculto = false; }
+    } else if (e.st === 'prepara') {
+      andar(e, dt, 0, false); e.stT -= dt;
+      if (e.stT <= 0) { e.st = 'salto'; e.vy = -300; e.vx = e.dir * 120; e.onGround = false; sfx('brinco'); }
+    } else if (e.st === 'salto') {
+      andar(e, dt, undefined, false); e.golpe = { x: e.x - 2, y: e.y - 2, w: e.w + 4, h: e.h + 4 };
+      if (e.onGround) { e.vx = 0; e.st = 'enterrado'; e.stT = 1.1; e.cd = 1.4; shake = Math.max(shake, .1); }
+    }
+  },
+  // anguila: nada ondulando; se carga (chispea) y larga una descarga en anillo
+  anguila(e, d, dt, v) {
+    if (e.st === 'base') {
+      const dx = p.x - e.x; e.dir = Math.sign(dx) || e.dir;
+      e.vx += ((v.d < d.vista ? Math.sign(dx) * d.velP : e.dir * d.vel) - e.vx) * dt * 2;
+      e.vy = (Math.max(e.y0 - 40, Math.min(e.y0 + 40, p.y)) - e.y) * (v.d < d.vista ? 1.2 : 0) + Math.sin(e.anim * 3) * 20;
+      if (e.x < e.x0 - 120 || e.x > e.x0 + 120) e.dir = Math.sign(e.x0 - e.x);
+      volar(e, dt);
+      if (e.cd <= 0 && v.d < 70 && respawnT <= 0) { e.st = 'prepara'; e.stT = .7; }
+    } else if (e.st === 'prepara') {   // chispea: se ve venir
+      e.vx *= .9; e.vy *= .9; volar(e, dt); e.stT -= dt;
+      if (e.stT <= 0) {
+        e.st = 'ataque'; e.stT = .3; shake = Math.max(shake, .1);
+        for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; balas.push({ x: e.x + e.w / 2, y: e.y + e.h / 2, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, g: 0, r: 2.2, vida: .55, tipo: 'rayo', guiada: 0 }); }
+      }
+    } else if (e.st === 'ataque') {
+      volar(e, dt); e.golpe = { x: e.x - 6, y: e.y - 6, w: e.w + 12, h: e.h + 12 }; e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = 2.2; }
+    }
+  },
+  // pez linterna: flota quieto con el señuelo; si te acercás te chupa hacia la boca y muerde
+  pez(e, d, dt, v) {
+    if (e.st === 'base') {
+      e.vx += ((v.d < d.vista ? Math.sign(v.dx) * d.vel : 0) - e.vx) * dt; e.vy = (e.y0 + Math.sin(e.anim) * 5 - e.y) * 1.5;
+      if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir; volar(e, dt);
+      if (e.cd <= 0 && v.d < 64 && respawnT <= 0) { e.st = 'prepara'; e.stT = .9; }
+    } else if (e.st === 'prepara') {   // abre la boca y chupa el agua: te arrastra hacia él
+      e.vx *= .9; e.vy *= .9; volar(e, dt); e.stT -= dt;
+      const bx = e.x + e.w / 2 + e.dir * 8, by = e.y + e.h / 2, dx = bx - (p.x + p.w / 2), dy = by - (p.y + p.h / 2), n = Math.hypot(dx, dy) || 1;
+      if (n < 90) { p.x += dx / n * 55 * dt; if (!p.onGround) p.vy += dy / n * 200 * dt; }
+      if (e.stT <= 0) { e.st = 'ataque'; e.stT = .3; sfx('slash'); }
+    } else if (e.st === 'ataque') {   // mordisco
+      e.vx = e.dir * 80; volar(e, dt);
+      e.golpe = { x: e.dir > 0 ? e.x + e.w - 4 : e.x - 10, y: e.y, w: 14, h: e.h };
+      e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = 1.8; }
+    }
+  },
   // cuervo de ceniza: planea y se tira en una U que pasa por donde estás y lo deja del otro lado
   cuervo(e, d, dt, v) {
     if (e.st === 'base') {
@@ -723,6 +867,7 @@ function actualizarBalas(dt) {
       b.vx += (dx / n * vel - b.vx) * Math.min(1, dt * b.guiada); b.vy += (dy / n * vel - b.vy) * Math.min(1, dt * b.guiada);
     }
     if (b.para !== undefined && (b.para -= dt) <= 0 && b.vx) { b.vx = 0; b.vy = 0; }   // ofuda que se clava en el aire
+    if (b.luego && b.para <= 0 && (b.luego.t -= dt) <= 0) { const dx = p.x + p.w / 2 - b.x, dy = p.y + p.h / 2 - b.y, n = Math.hypot(dx, dy) || 1; b.vx = dx / n * b.luego.vel; b.vy = dy / n * b.luego.vel; b.luego = null; b.para = undefined; }
     b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vida -= dt;
     if (b.x < -10 || b.x > W + 10 || b.y < -40 || b.y > H + 10) b.vida = 0;
     else if (isSolid(Math.floor(b.x / TILE), Math.floor(b.y / TILE))) {
@@ -809,6 +954,9 @@ function drawBalas(g, t) {
     else if (b.tipo === 'fuego') { g.globalCompositeOperation = 'lighter'; softGlow(g, 0, 0, 9, '255,140,60', .8); g.fillStyle = '#ffd080'; circle(g, 0, 0, 2); }
     else if (b.tipo === 'viento') { g.strokeStyle = 'rgba(220,240,255,.75)'; g.lineWidth = 1.2; g.beginPath(); g.arc(-3, 0, 5, -1.1, 1.1); g.stroke(); g.beginPath(); g.arc(-7, 0, 4, -1, 1); g.stroke(); }
     else if (b.tipo === 'pico') { g.rotate(-a); g.fillStyle = '#e8f6ff'; g.beginPath(); g.moveTo(0, -7); g.lineTo(-2.6, 3); g.lineTo(2.6, 3); g.fill(); g.fillStyle = '#8ac0e0'; g.beginPath(); g.moveTo(0, -7); g.lineTo(0, 3); g.lineTo(2.6, 3); g.fill(); }
+    else if (b.tipo === 'tela') { g.strokeStyle = 'rgba(235,235,245,.9)'; g.lineWidth = .6; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(-3, (k - 1) * 1.4); g.lineTo(3, -(k - 1) * 1.4); g.stroke(); } g.fillStyle = '#f0f0f8'; circle(g, 0, 0, 1); }
+    else if (b.tipo === 'onibi') { g.rotate(-a); g.globalCompositeOperation = 'lighter'; softGlow(g, 0, 0, 8, '110,230,200', .6); g.fillStyle = '#8af0d8'; g.beginPath(); g.moveTo(-2, 1.5); g.quadraticCurveTo(0, -5 + Math.sin(t * 9) * 1, 2, 1.5); g.fill(); g.fillStyle = '#e8fff8'; circle(g, 0, .6, 1); }
+    else if (b.tipo === 'rayo') { g.globalCompositeOperation = 'lighter'; softGlow(g, 0, 0, 6, '150,230,255', .7); g.strokeStyle = '#e8fbff'; g.lineWidth = .9; g.beginPath(); g.moveTo(-3, 0); g.lineTo(-1, -1.5); g.lineTo(1, 1.2); g.lineTo(3, -.4); g.stroke(); }
     else if (b.tipo === 'nieve') { g.fillStyle = '#f4f8ff'; circle(g, 0, 0, b.r); g.fillStyle = 'rgba(180,200,230,.6)'; circle(g, .8, .8, b.r * .5); }
     else { g.fillStyle = '#6a4a2a'; circle(g, 0, 0, b.r); g.fillStyle = '#9a7a4a'; circle(g, -.5, -.5, b.r * .45); }   // semilla
     g.restore();

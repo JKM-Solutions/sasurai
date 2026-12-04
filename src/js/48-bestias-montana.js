@@ -251,7 +251,7 @@ B('sellador', { nombre: 'Monje sellador', kanji: '封僧', zona: 'santuario', w:
 B('kappa-viejo', { nombre: 'Kappa anciano', kanji: '老河童', zona: 'sumergida', w: 12, h: 14, hp: 4, tipo: 'kappa', plato: true, vel: 22, vista: 150, cdAtq: 1.3,
   dibujar: dibujarKappa('#3a6a5a', true) });
 
-B('anguila', { nombre: 'Anguila', kanji: '鰻', zona: 'sumergida', w: 18, h: 6, hp: 2, tipo: 'vuela', persigue: true, vel: 45, velP: 70, vista: 120, giro: 1.8, amp: 5, ondas: 3, rango: 80, luz: 26, luzRgb: '120,220,230',
+B('anguila', { nombre: 'Anguila', kanji: '鰻', zona: 'sumergida', w: 18, h: 6, hp: 2, tipo: 'anguila', vuelaDibujo: true, persigue: true, vel: 45, velP: 70, vista: 120, giro: 1.8, amp: 5, ondas: 3, rango: 80, luz: 26, luzRgb: '120,220,230',
   dibujar(g, e, t) {
     g.translate(0, -3); const ph = e.anim * 10;
     for (let i = 0; i < 10; i++) { const x = -9 + i * 2, y = Math.sin(ph - i * .7) * 1.6; g.fillStyle = i % 2 ? '#2a3a3a' : '#344848'; circle(g, x, y, 1.9 - Math.abs(i - 7) * .08); }
@@ -274,7 +274,7 @@ B('ahogado', { nombre: 'Ahogado', kanji: '溺', zona: 'sumergida', w: 11, h: 14,
     g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(150,230,240,.5)'; circle(g, -2, -14 - (t * 8 % 6), .5); g.restore();
   } });
 
-B('pez', { nombre: 'Pez linterna', kanji: '提灯魚', zona: 'sumergida', w: 12, h: 9, hp: 2, tipo: 'vuela', persigue: true, vel: 14, velP: 36, vista: 110, giro: 1, amp: 6, luz: 90, luzRgb: '190,255,230',
+B('pez', { nombre: 'Pez linterna', kanji: '提灯魚', zona: 'sumergida', w: 12, h: 9, hp: 2, tipo: 'pez', vuelaDibujo: true, persigue: true, vel: 14, velP: 36, vista: 110, giro: 1, amp: 6, luz: 90, luzRgb: '190,255,230',
   dibujar(g, e, t) {
     g.translate(0, -4.5);
     g.fillStyle = '#1a1e2a'; ellipse(g, 0, 0, 6, 4.2);

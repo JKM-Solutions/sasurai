@@ -96,7 +96,7 @@ B('saru', { nombre: 'Mono saru', kanji: '猿', zona: 'bosque', w: 11, h: 11, hp:
     g.strokeStyle = '#5a3a24'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(1, -8); g.lineTo(aire ? 6 : 4, aire ? -12 : -5); g.stroke();
   } });
 
-B('serpiente', { nombre: 'Serpiente de bambú', kanji: '竹蛇', zona: 'bosque', w: 16, h: 6, hp: 2, vel: 34, persigue: true, embiste: true, alcance: 50, prep: .3, velAtq: 170, atq: .25, cdAtq: 1.3,
+B('serpiente', { nombre: 'Serpiente de bambú', kanji: '竹蛇', zona: 'bosque', w: 16, h: 6, hp: 2, tipo: 'serpiente', vista: 140, vel: 34, persigue: true, embiste: true, alcance: 50, prep: .3, velAtq: 170, atq: .25, cdAtq: 1.3,
   dibujar(g, e, t) {
     const ph = e.anim * 8, n = 8;
     for (let i = n; i >= 0; i--) {
@@ -146,7 +146,7 @@ B('tanuki', { nombre: 'Tanuki bromista', kanji: '狸', zona: 'bosque', w: 12, h:
     g.fillStyle = '#c8b070'; g.save(); g.translate(-3, -12.5); g.rotate(-.4); g.fillRect(-2.5, -.5, 5, 1); g.restore();   // hoja en la cabeza
   } });
 
-B('avispa', { nombre: 'Avispa', kanji: '蜂', zona: 'bosque', w: 6, h: 6, hp: 1, tipo: 'vuela', persigue: true, vel: 30, velP: 70, vista: 110, erratico: true, giro: 3, amp: 6, rango: 30,
+B('avispa', { nombre: 'Avispa', kanji: '蜂', zona: 'bosque', w: 6, h: 6, hp: 1, tipo: 'avispa', vuelaDibujo: true, persigue: true, vel: 30, velP: 70, vista: 110, erratico: true, giro: 3, amp: 6, rango: 30,
   dibujar(g, e, t) {
     g.translate(0, -3);
     g.fillStyle = 'rgba(230,240,255,.5)'; const a = Math.sin(t * 60) * .6; ellipse(g, -.5, -2.2, 2.2, 1, a); ellipse(g, .8, -2.2, 2, .9, -a);
@@ -170,7 +170,7 @@ B('murcielago', { nombre: 'Murciélago', kanji: '蝙蝠', zona: 'cuevas', w: 10,
     ojos(g, 1, -.6, '255,80,80', .35, 1.8);
   } });
 
-B('arana', { nombre: 'Tsuchigumo chica', kanji: '土蜘蛛', zona: 'cuevas', w: 12, h: 8, hp: 2, tipo: 'techo', luego: 'patrulla', vel: 36, persigue: true, embiste: true, alcance: 46, prep: .3, velAtq: 150, atq: .25, suelta: 26,
+B('arana', { nombre: 'Tsuchigumo chica', kanji: '土蜘蛛', zona: 'cuevas', w: 12, h: 8, hp: 2, tipo: 'arana', vuelaDibujo: true, luego: 'patrulla', vel: 36, persigue: true, embiste: true, alcance: 46, prep: .3, velAtq: 150, atq: .25, suelta: 26,
   dibujar(g, e, t) {
     const colg = e.st === 'colgado';
     if (colg) { g.strokeStyle = 'rgba(220,220,230,.5)'; g.lineWidth = .3; g.beginPath(); g.moveTo(0, -e.h); g.lineTo(0, -e.h - 8); g.stroke(); g.scale(1, -1); g.translate(0, e.h); }
@@ -185,7 +185,7 @@ B('arana', { nombre: 'Tsuchigumo chica', kanji: '土蜘蛛', zona: 'cuevas', w: 
     ojos(g, 3.6, -4.6, '255,60,60', .3, .9); ojos(g, 3.3, -3.6, '255,60,60', .25, .9);
   } });
 
-B('colmena', { nombre: 'Onibi de colmena', kanji: '群鬼火', zona: 'cuevas', w: 12, h: 12, hp: 3, tipo: 'vuela', persigue: true, vel: 18, velP: 34, vista: 130, giro: 1.2, luz: 70, luzRgb: '110,220,190',
+B('colmena', { nombre: 'Onibi de colmena', kanji: '群鬼火', zona: 'cuevas', w: 12, h: 12, hp: 3, tipo: 'onibi', vuelaDibujo: true, persigue: true, vel: 18, velP: 34, vista: 130, giro: 1.2, luz: 70, luzRgb: '110,220,190',
   dibujar(g, e, t) {
     g.translate(0, -6); g.save(); g.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 3; i++) {
@@ -196,7 +196,7 @@ B('colmena', { nombre: 'Onibi de colmena', kanji: '群鬼火', zona: 'cuevas', w
     g.restore();
   } });
 
-B('gusano', { nombre: 'Gusano de ceniza', kanji: '灰蟲', zona: 'cuevas', w: 14, h: 7, hp: 3, vel: 22, persigue: true, oculto: true, despierta: 40, surge: .5, embiste: true, alcance: 40, prep: .35, velAtq: 140, atq: .3,
+B('gusano', { nombre: 'Gusano de ceniza', kanji: '灰蟲', zona: 'cuevas', w: 14, h: 7, hp: 3, tipo: 'gusano', vista: 140, vel: 22, persigue: true, oculto: true, despierta: 40, surge: .5, embiste: true, alcance: 40, prep: .35, velAtq: 140, atq: .3,
   dibujar(g, e, t) {
     if (e.st === 'oculto') { g.fillStyle = '#4a4040'; for (let i = 0; i < 4; i++) circle(g, -5 + i * 3.4, -.5 - Math.abs(Math.sin(t * 2 + i)) * .8, 1.4); return; }
     const k = e.st === 'surge' ? 1 - e.stT / .5 : 1, ph = e.anim * 7;
@@ -239,7 +239,7 @@ B('kakashi', { nombre: 'Espantapájaros kakashi', kanji: '案山子', zona: 'arr
     if (e.st === 'prepara') ojos(g, .9, -14, '255,90,60', .45, 2);
   } });
 
-B('langosta', { nombre: 'Langosta', kanji: '蝗', zona: 'arrozales', w: 6, h: 5, hp: 1, tipo: 'vuela', persigue: true, vel: 40, velP: 85, vista: 120, erratico: true, giro: 2.4, amp: 14, rango: 70,
+B('langosta', { nombre: 'Langosta', kanji: '蝗', zona: 'arrozales', w: 6, h: 5, hp: 1, tipo: 'langosta', persigue: true, vel: 40, vista: 150, erratico: true, giro: 2.4, amp: 14, rango: 70,
   dibujar(g, e, t) {
     g.translate(0, -2.5);
     g.fillStyle = 'rgba(220,230,180,.45)'; const a = Math.sin(t * 50) * .5; ellipse(g, -1, -1.5, 3, 1, a);
