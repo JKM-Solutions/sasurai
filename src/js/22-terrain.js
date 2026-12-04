@@ -212,6 +212,7 @@ function sideEdge(g, T, X, Y, d, rnd) {
 }
 // Pared agrietada: casi igual a la roca, con grietas finas como pista
 function cracks(g, X, Y, rnd) {
+  if (drawTileSpr(g, 'agrietada', X, Y)) return;
   g.save(); g.beginPath(); g.rect(X, Y, TILE, TILE); g.clip();
   g.lineCap = 'round';
   for (let k = 0; k < 2; k++) {
@@ -225,6 +226,7 @@ function cracks(g, X, Y, rnd) {
 }
 // Portón de madera con herrajes (horizontal si está en un piso)
 function gate(g, X, Y, horiz) {
+  if (drawTileSpr(g, horiz ? 'porton_h' : 'porton_v', X, Y)) return;
   g.fillStyle = '#2a1a10'; g.fillRect(X, Y, TILE, TILE);
   g.fillStyle = '#5a3c22';
   for (let k = 0; k < 4; k++) { if (horiz) g.fillRect(X, Y + 1 + k * 3.8, TILE, 3); else g.fillRect(X + 1 + k * 3.8, Y, 3, TILE); }
@@ -233,6 +235,7 @@ function gate(g, X, Y, horiz) {
   g.strokeStyle = 'rgba(3,2,8,.8)'; g.lineWidth = .5; g.strokeRect(X + .25, Y + .25, TILE - .5, TILE - .5);
 }
 function barricade(g, X, Y, isTop, isBottom, rnd) {
+  if (drawTileSpr(g, isTop && isBottom ? 'barricada_sola' : isTop ? 'barricada_top' : isBottom ? 'barricada_bottom' : 'barricada_mid', X, Y)) return;
   g.fillStyle = '#0d0907'; g.fillRect(X + 1, Y, 14, TILE);
   for (let k = 0; k < 3; k++) {
     const px = X + 1.2 + k * 4.6, w = 4.2, top = isTop ? Y + 1 + k % 2 * 1.4 : Y;
@@ -248,6 +251,7 @@ function barricade(g, X, Y, isTop, isBottom, rnd) {
   for (const ry of [Y + 4, Y + 12]) { g.fillRect(X + .6, ry, 14.8, 1.3); g.fillStyle = 'rgba(80,60,30,.8)'; for (let k = 0; k < 6; k++) g.fillRect(X + 1 + k * 2.5, ry, .4, 1.3); g.fillStyle = '#b89a62'; }
 }
 function stakes(g, X, Y, rnd) {
+  if (drawTileSpr(g, 'estacas', X, Y)) return;
   for (let k = 0; k < 4; k++) {
     const bx = X + 2 + k * 3.8, tipY = Y + 4 + rnd() * 4, lean = (rnd() - .5) * 3, w = 1.6;
     const gr = g.createLinearGradient(0, tipY, 0, Y + TILE);

@@ -57,12 +57,15 @@ function playerSpriteFor(o) {
 /* ---------- Sprites de otras entidades (src/sprites/<entidad>/<estado>/frame_N.png) ----------
    ENT_SPRITES.ashigaru.walk = [Image, ...]. Igual que el PJ: si no cargó, el llamador dibuja por código. */
 const ENT_SPRITES = {};
+// El terreno se arma una vez por sala: si se armó antes de que cargaran los tiles, rearmarlo al terminar.
+let entPend = 0;
+function entCargada() { if (--entPend === 0 && typeof cur !== 'undefined' && cur && cur.art) cur.art.terrain = null; }
 (function loadEntitySprites() {
   for (const [cat, sets] of Object.entries(SPRITES || {})) {
     if (cat === 'player') continue;
     ENT_SPRITES[cat] = {};
     for (const [name, val] of Object.entries(sets)) {
-      ENT_SPRITES[cat][name] = (Array.isArray(val) ? val : [val]).map(u => { const i = new Image(); i.src = u; return i; });
+      ENT_SPRITES[cat][name] = (Array.isArray(val) ? val : [val]).map(u => { const i = new Image(); entPend++; i.onload = i.onerror = entCargada; i.src = u; return i; });
     }
   }
 })();
@@ -104,3 +107,15 @@ function drawSpr(g, img, ax, ay) {
   g.imageSmoothingEnabled = true;
 }
 const objSpr = (cat, name, fps, t) => { const S = ENT_SPRITES[cat]; return S && S[name] ? pickFrame(S[name], fps, t) : null; };
+
+// Tiles especiales (art-lab/pixelforge/scripts/tiles_puppet.py): 43×43 px por tile de 16 unidades.
+// Cada nombre tiene variantes; se elige por posición (hash), sin consumir el azar del terreno.
+function drawTileSpr(g, name, X, Y) {
+  if (prefs.sprite === false) return false;
+  const S = ENT_SPRITES.tile, v = S && S[name];
+  if (!v || !v.length) return false;
+  const img = v[Math.floor(hash(X, Y) * v.length) % v.length];
+  if (!spriteReady(img)) return false;
+  g.imageSmoothingEnabled = false; g.drawImage(img, X, Y, TILE, TILE); g.imageSmoothingEnabled = true;
+  return true;
+}

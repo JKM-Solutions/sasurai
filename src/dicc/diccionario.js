@@ -252,5 +252,5 @@ function animar(now) {
 fit();
 setupWorld(false);
 state = 'play';
-const esperar = Object.values(PLAYER_SPRITES).flat().filter(i => !spriteReady(i)).map(i => new Promise(r => { i.onload = i.onerror = r; }));
+const esperar = [...Object.values(PLAYER_SPRITES).flat(), ...Object.values(ENT_SPRITES).flatMap(c => Object.values(c).flat())].filter(i => !spriteReady(i)).map(i => new Promise(r => { i.onload = i.onerror = r; }));
 Promise.all(esperar).then(armar);
