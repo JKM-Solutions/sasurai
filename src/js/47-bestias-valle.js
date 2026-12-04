@@ -2,7 +2,7 @@
    (motor y tipos en 46-bestiario.js; dibujos provisorios: origen en los pies, mirando a la derecha) */
 
 // ================= Aldea quemada =================
-B('arquero', { nombre: 'Ashigaru arquero', kanji: '弓足軽', zona: 'aldea', w: 12, h: 14, hp: 2, tipo: 'tirador', vista: 170, prep: .7, cdAtq: 2.2,
+B('arquero', { nombre: 'Ashigaru arquero', kanji: '弓足軽', zona: 'aldea', w: 12, h: 14, hp: 2, tipo: 'arquero', vel: 18, distMin: 64, vista: 180, prep: .7, cdAtq: 2,
   tiro: { vel: 200, arco: 40, g: 160, tipo: 'flecha' }, color: C.ashi,
   dibujar(g, e, t) {
     const tensa = e.st === 'prepara' ? Math.min(1, 1 - e.stT / .7) : 0;

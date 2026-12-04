@@ -116,6 +116,31 @@ const MOVS = {
       andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) e.st = 'base';
     }
   },
+  // arquero: mantiene la distancia, tira directo y a veces una andanada en arco que cae alrededor tuyo
+  arquero(e, d, dt, v) {
+    const piso = lado => isSolid(Math.floor((e.x + e.w / 2 + lado * 14) / TILE), Math.floor((e.y + e.h + 4) / TILE));
+    if (e.st === 'base' || e.st === 'retrocede') {
+      const cerca = v.d < (d.distMin || 64) && Math.abs(v.dy) < 30, huye = -(Math.sign(v.dx) || 1);
+      if (cerca && piso(huye) && respawnT <= 0) { e.st = 'retrocede'; e.dir = -huye; andar(e, dt, huye * d.vel * 2.2, false); }
+      else { if (e.st === 'retrocede') e.st = 'base'; andar(e, dt, v.d < d.vista ? 0 : e.dir * d.vel); }
+      if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
+      if (e.cd <= 0 && v.d < d.vista && respawnT <= 0 && !cerca) {
+        e.andanada = Math.random() < .34 && v.d > 60; e.st = e.andanada ? 'alto' : 'prepara'; e.stT = e.andanada ? .85 : (d.prep || .6);
+      }
+    } else if (e.st === 'prepara' || e.st === 'alto') {
+      andar(e, dt, 0, false); e.dir = Math.sign(v.dx) || e.dir; e.stT -= dt;
+      if (e.stT <= 0) {
+        if (e.andanada) {   // tres flechas al cielo, que caen cerca tuyo
+          const T = 1.5;
+          for (let k = -1; k <= 1; k++) disparar(e, (v.dx + k * 26) / T, -225, { g: 300, tipo: 'flecha', vida: 4 });
+        } else { const [vx, vy] = apuntar(e, 220); disparar(e, vx, vy - 30, { g: 110, tipo: 'flecha' }); }
+        e.st = 'ataque'; e.stT = .3;
+      }
+    } else if (e.st === 'ataque') {
+      andar(e, dt, 0, false); e.stT -= dt;
+      if (e.stT <= 0) { e.st = 'base'; e.cd = (d.cdAtq || 1.8) * (e.andanada ? 1.4 : 1); }
+    }
+  },
   // perros y lobos: acechan agazapados, saltan en arco a morder y retroceden de un brinco
   cazador(e, d, dt, v) {
     const k = e.alerta ? 1.4 : 1;
@@ -371,6 +396,7 @@ function spriteBestia(e, t) {
   if ((st === 'oculto') && S.oculto) return pickFrame(S.oculto, 4, t + e.anim);
   if (st === 'colgado' && S.colgado) return pickFrame(S.colgado, 2, t + e.anim);
   if (e.aire && S.aire) return pickFrame(S.aire, 6, e.anim);
+  if (S[st] && !['base', 'prepara', 'ataque'].includes(st)) return pickFrame(S[st], st === 'retrocede' ? 12 : 6, st === 'retrocede' ? e.anim : t);   // estados propios (retrocede, alto…)
   if ((st === 'prepara' || st === 'acecha') && S.prepara) return pickFrame(S.prepara, st === 'acecha' ? 4 : 12, t);
   if (st === 'retrocede') return pickFrame(S.base, 14, e.anim);
   if ((st === 'ataque' || st === 'lanza') && S.ataque) return pickByProgress(S.ataque, 1 - Math.max(0, e.stT) / .3);
