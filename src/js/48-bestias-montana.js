@@ -84,7 +84,7 @@ B('tronera', { nombre: 'Arquero de tronera', kanji: '狭間', zona: 'muralla', w
     if (e.st === 'prepara') { g.strokeStyle = '#c8b088'; g.lineWidth = .8; g.beginPath(); g.moveTo(0, -8); g.lineTo(5, -8); g.stroke(); }
   } });
 
-B('acorazado', { nombre: 'Samurái acorazado', kanji: '鎧武者', zona: 'muralla', w: 14, h: 16, hp: 6, vel: 16, persigue: true, guardia: true, firme: true, golpe: [20, 12], alcance: 32, prep: .65, atq: .28, cdAtq: 1.6,
+B('acorazado', { nombre: 'Samurái acorazado', kanji: '鎧武者', zona: 'muralla', w: 14, h: 16, hp: 6, tipo: 'acorazado', vel: 14, vista: 160, guardia: true, firme: true, cdAtq: 1.6,
   dibujar: dibujarSamurai('#1e2236', '#c8382a', true) });
 
 B('halcon', { nombre: 'Halcón de cetrería', kanji: '鷹', zona: 'muralla', w: 12, h: 8, hp: 2, tipo: 'vuela', picada: true, vel: 36, vista: 160, velAtq: 280, cdAtq: 1.5, vuelaDibujo: true,

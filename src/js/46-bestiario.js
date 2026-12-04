@@ -116,6 +116,27 @@ const MOVS = {
       andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) e.st = 'base';
     }
   },
+  // samurái acorazado: carga con el hombro (no frena aunque le pegues) o barrido bajo que hay que saltar
+  acorazado(e, d, dt, v) {
+    if (e.st === 'base') {
+      if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, e.dir * d.vel);
+      if (e.cd <= 0 && v.d < d.vista && Math.abs(v.dy) < 26 && respawnT <= 0) { e.carga = Math.abs(v.dx) > 50; e.st = 'prepara'; e.stT = e.carga ? .55 : .7; }
+    } else if (e.st === 'prepara') {
+      andar(e, dt, 0, false); e.stT -= dt;
+      if (e.stT <= 0) { e.st = e.carga ? 'carga' : 'ataque'; e.stT = e.carga ? .8 : .35; sfx(e.carga ? 'lunge' : 'slash'); }
+    } else if (e.st === 'carga') {
+      if (andar(e, dt, e.dir * 190, false)) { e.stT = 0; shake = Math.max(shake, .3); }
+      e.golpe = { x: e.dir > 0 ? e.x + e.w - 4 : e.x - 6, y: e.y + 2, w: 10, h: e.h - 4 };
+      e.stT -= dt; if (e.stT <= 0) { e.st = 'abierto'; e.stT = .7; }
+    } else if (e.st === 'ataque') {   // barrido bajo: pega al ras del piso
+      andar(e, dt, 0, false);
+      e.golpe = { x: e.x - 18, y: e.y + e.h - 6, w: e.w + 36, h: 6 };
+      e.stT -= dt; if (e.stT <= 0) { e.st = 'abierto'; e.stT = .6; }
+    } else if (e.st === 'abierto') {
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = d.cdAtq || 1.6; }
+    }
+  },
   // ninja de la ciudad: salta atrás tirando un abanico de kunai, después te cruza con un tajo de pasada
   ninja2(e, d, dt, v) {
     if (e.st === 'base') {
