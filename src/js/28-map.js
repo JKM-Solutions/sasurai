@@ -1,4 +1,6 @@
 /* ---------- Mapa ---------- */
+const ZONA_COLOR = {"Camino del exilio": "#8a6a4a", "Aldea quemada": "#c8503a", "Bosque de bambú": "#4a8a4a", "Cuevas del pozo": "#3a6a8a", "Arrozales anegados": "#8aa04a", "Ciudad del castillo": "#a0708a", "Arena de los kenshi": "#b08040", "Muralla y torre del castillo": "#5a5a8a", "Forja de Kanemori": "#c87a3a", "Paso nevado": "#9ab0c8", "Santuario del maestro": "#d0a040", "Aldea sumergida": "#3a8a8a", "Del otro lado": "#2a2a3a", "Mil torii": "#c83a3a"};
+const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
 // Pantalla completa de mapa (M o Tab): muestra la forma real de cada sala visitada.
 function toggleMap() {
   if (state === 'play' || state === 'pause') { state = 'map'; show(null); for (const k in keys) keys[k] = false; sfx('ui'); }
@@ -24,17 +26,24 @@ function drawMapScreen(t) {
   for (const r of vis) {
     const rx = ox + r.x * k, ry = oy + r.y * k, here = r === cur, pisada = save.visited.includes(r.key);
     g.globalAlpha = pisada ? 1 : .45;
-    // interior: celdas libres en papel, terreno en tinta
-    g.fillStyle = 'rgba(239,230,210,.05)'; g.fillRect(rx, ry, r.w * k, r.h * k);
-    g.fillStyle = here ? 'rgba(239,230,210,.42)' : 'rgba(239,230,210,.24)';
+    // como en Hollow Knight: el espacio libre relleno apenas y su CONTORNO con el color de la zona (nada de cajas)
+    const col = ZONA_COLOR[r.zone] || '#efe6d2';
+    const libre = (x, y) => x >= 0 && y >= 0 && x < r.nc && y < r.nr && !'#BXGK'.includes(r.grid[y][x]);
+    g.fillStyle = here ? 'rgba(239,230,210,.22)' : hexA(col, .16);
     g.beginPath();   // un solo relleno: sin costuras entre celdas
-    for (let y = 0; y < r.nr; y++) for (let x = 0; x < r.nc; x++) {
-      const ch = r.grid[y][x];
-      if (ch !== '#' && ch !== 'B') g.rect(rx + x * c - .2, ry + y * c - .2, c + .4, c + .4);
-    }
+    for (let y = 0; y < r.nr; y++) for (let x = 0; x < r.nc; x++) if (libre(x, y)) g.rect(rx + x * c - .2, ry + y * c - .2, c + .4, c + .4);
     g.fill();
-    g.strokeStyle = here ? C.shu : 'rgba(239,230,210,.45)'; g.lineWidth = here ? 1.6 : 1;
-    g.strokeRect(rx, ry, r.w * k, r.h * k);
+    g.strokeStyle = here ? C.shu : hexA(col, .9); g.lineWidth = here ? 1.4 : .9; g.lineCap = 'round';
+    g.beginPath();
+    for (let y = 0; y < r.nr; y++) for (let x = 0; x < r.nc; x++) {
+      if (!libre(x, y)) continue;
+      const X = rx + x * c, Y = ry + y * c;
+      if (!libre(x, y - 1) && y > 0) { g.moveTo(X, Y); g.lineTo(X + c, Y); }
+      if (!libre(x, y + 1) && y < r.nr - 1) { g.moveTo(X, Y + c); g.lineTo(X + c, Y + c); }
+      if (!libre(x - 1, y) && x > 0) { g.moveTo(X, Y); g.lineTo(X, Y + c); }
+      if (!libre(x + 1, y) && x < r.nc - 1) { g.moveTo(X + c, Y); g.lineTo(X + c, Y + c); }
+    }
+    g.stroke();
     if (r.w * k > 60) { g.fillStyle = here ? '#efe6d2' : 'rgba(239,230,210,.6)'; g.font = `500 ${Math.min(11, r.w * k / 9)}px ${SANS}`; g.fillText(r.name, rx + r.w * k / 2, ry + r.h * k + 8); }
     g.globalAlpha = 1;
     if (save.bolsa && save.bolsa.room === r.key) {   // la bolsa perdida

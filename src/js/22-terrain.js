@@ -43,7 +43,7 @@ function buildTerrain(room) {
 
   // 3. esquinas exteriores redondeadas
   g.globalCompositeOperation = 'destination-out';
-  const rr = T.style === 'block' ? 1.2 : 3.5;
+  const rr = T.style === 'block' ? 1.2 : T.style === 'wood' ? 4 : 7.5;   // tierra/cueva: esquinas bien redondas (forma orgánica)
   for (const [x, y] of cells) {
     const X = x * TILE, Y = y * TILE;
     for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
@@ -55,6 +55,22 @@ function buildTerrain(room) {
     }
   }
   g.globalCompositeOperation = 'source-over';
+  // 3b. rincones interiores: donde el piso (o el techo) se junta con una pared, la roca hace curva
+  if (T.style !== 'block') {
+    const fr = T.style === 'wood' ? 3 : 6.5;
+    g.fillStyle = T.rock;
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      if (!open(x, y) || at(x, y) !== '.') continue;
+      for (const [sx, sy] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {   // pared al costado sx y piso/techo en sy
+        if (sol(x + sx, y) && sol(x, y + sy) && sol(x + sx, y + sy)) {
+          const cx = x * TILE + (sx > 0 ? TILE : 0), cy = y * TILE + (sy > 0 ? TILE : 0);
+          g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx - sx * fr, cy); g.quadraticCurveTo(cx, cy, cx, cy - sy * fr); g.closePath();
+          g.moveTo(cx, cy); g.lineTo(cx - sx * fr, cy); g.arc(cx - sx * fr, cy - sy * fr, fr, sy > 0 ? (sx > 0 ? Math.PI / 2 : Math.PI / 2) : -Math.PI / 2, sy > 0 ? (sx > 0 ? 0 : Math.PI) : (sx > 0 ? 0 : Math.PI), sx * sy > 0); g.lineTo(cx, cy);
+          g.fill();
+        }
+      }
+    }
+  }
 
   // 4. sombra interior: oscurece lejos de las superficies
   for (const [x, y] of cells) {
@@ -79,6 +95,8 @@ function buildTerrain(room) {
     if (oR) sideEdge(g, T, X + TILE, Y, 1, rnd);
   }
 
+  suavizarTerreno(c, room, R, T, at);   // silueta orgánica: esquinas redondas y rincones con curva
+  g.setTransform(R, 0, 0, R, 0, 0);
   // 6. barricadas y estacas
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     const ch = room.grid[y][x];
@@ -320,4 +338,30 @@ function ensureArt0(room) {
     A.grade = gd;
   }
   if (!A.terrain) A.terrain = buildTerrain(room);
+}
+
+/* Silueta orgánica (como Hollow Knight): máscara de lo sólido → desenfoque → corte al 50 %.
+   Los bordes rectos largos quedan en su lugar (lo que se pisa no cambia); las esquinas salientes se
+   redondean y los rincones se rellenan con curva. La piedra tallada (estilo «block») queda recta. */
+let _mascaraBuf = null;
+function suavizarTerreno(c, room, R, T, at) {
+  if (T.style === 'block') return;
+  const k = .5, u = TILE * R * k, pad = 2, mw = Math.ceil((COLS + pad * 2) * u), mh = Math.ceil((ROWS + pad * 2) * u);
+  const m = mk(mw, mh), mg = m.getContext('2d');
+  mg.fillStyle = '#fff';
+  const solido = (x, y) => '#X'.includes(at(Math.max(0, Math.min(COLS - 1, x)), Math.max(0, Math.min(ROWS - 1, y))));   // afuera: como el borde
+  for (let y = -pad; y < ROWS + pad; y++) for (let x = -pad; x < COLS + pad; x++) if (solido(x, y)) mg.fillRect((x + pad) * u, (y + pad) * u, u + .6, u + .6);
+  const b = mk(mw, mh), bg = b.getContext('2d');
+  bg.filter = `blur(${(u * .42).toFixed(1)}px)`; bg.drawImage(m, 0, 0); bg.filter = 'none';
+  const img = bg.getImageData(0, 0, mw, mh), d = img.data;
+  for (let i = 3; i < d.length; i += 4) { const a = d[i] / 255, s = Math.max(0, Math.min(1, (a - .44) / .12)); d[i] = s * s * (3 - 2 * s) * 255; d[i - 1] = d[i - 2] = d[i - 3] = 255; }
+  bg.putImageData(img, 0, 0);
+  const g = c.getContext('2d');
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true;
+  const sx = pad * u, sy = pad * u, sw = COLS * u, sh = ROWS * u;
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(b, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  // los rincones que la curva agregó: roca detrás de lo ya pintado
+  bg.globalCompositeOperation = 'source-in'; bg.fillStyle = T.rock; bg.fillRect(0, 0, mw, mh);
+  g.globalCompositeOperation = 'destination-over'; g.drawImage(b, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  g.restore();
 }

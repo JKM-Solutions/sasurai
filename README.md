@@ -123,6 +123,18 @@ El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, je
   argolla `A`/abanico con corriente `V`) y salas `oscuro` (farol). Las propiedades `jefe`, `minijefe` y
   `habilidad` de cada sala las muestra el visor.
 
+## Forma orgánica (como Hollow Knight)
+
+- `mundo.py` → `Construccion.organico()`, por bioma (`PERFIL`): techo que baja ondulado o en cúpula, paredes de
+  espesor irregular, piso en lomas, pasillos que son túneles, salientes de roca pegadas a la pared, repisas que
+  son rocas (más gruesas al medio, con punta), estalactitas y columnas colgantes; después alisa muescas y
+  dientes y sella el aire encerrado. Cada cambio se valida con el modelo de salto: si corta un camino, se deshace.
+  En los biomas abiertos (bosque, arrozales, paso, torii, ciudad) las bocas entre salas son altas: el paisaje sigue.
+- `22-terrain.js` → `suavizarTerreno()`: máscara de lo sólido desenfocada y cortada al 50 %: esquinas redondas y
+  rincones con curva sin mover lo que se pisa (la piedra tallada del castillo queda recta).
+- El mapa (`28-map.js`) dibuja el contorno del espacio libre de cada sala con el color de su zona, sin cajas.
+- Analizador: una «plataforma» es un bloque sólido suelto; lo que sale de la pared o del piso es terreno.
+
 ## Enemigos (bestiario)
 
 - `src/js/46-bestiario.js`: el motor. `BESTIAS[id]` son datos (zona, tamaño, vida, mon, tipo y parámetros) más un

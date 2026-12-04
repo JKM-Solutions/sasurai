@@ -81,6 +81,7 @@ class Con:
         self.madre = madre or a
         self.porton = porton
         self.r0 = None   # lado: fila del mundo (tiles) donde empieza la boca
+        self.alto = 3    # lado: alto de la boca (en los biomas abiertos, más alta: el paisaje sigue)
         self.c0 = None   # vert: columna del mundo (tiles) donde empieza el agujero
         a.cons.append(self); b.cons.append(self)
 
@@ -129,6 +130,8 @@ def unir(a, b, madre=None, porton=None, r0=None, c0=None, rng=None, celda=None):
             c.r0 = cy * CH + ALTURA_PORTON[porton]
         else:
             c.r0 = r0 if r0 is not None else cy * CH + 12           # al ras del piso de la celda
+            if porton is None and r0 is None and a.zona == b.zona and TEMA[a.zona] in ABIERTOS:
+                c.alto = 7
     else:
         cx = celda if celda is not None else rng.choice(comp)
         c.c0 = c0 if c0 is not None else cx * CW + rng.randint(11, 15)   # al centro: lejos de las bocas laterales
@@ -792,7 +795,9 @@ class Construccion:
                 pared = 0 if o.cx < s.cx else W - 1
                 hacia = 1 if pared == 0 else -1
                 r = c.r0 - s.ty
-                G.abrir(pared, r, pared, r + 2)
+                G.abrir(pared, r - (c.alto - 3), pared, r + 2)
+                if c.alto > 3:   # boca alta del paisaje abierto: que nada la tape
+                    self.reservar(min(pared, pared + hacia * 5), r - (c.alto - 3) - 1, max(pared, pared + hacia * 5), r + 2)
                 if pt in ALTURA_PORTON and madre:
                     # boca alta: sólo una repisita de llegada (el que baja desde la otra sala cae al piso)
                     xs = sorted((pared, pared + hacia * (1 if pt == "yamori" else 2)))   # yamori: al ras de la pared lisa (si sobresale, no se pasa trepando)
@@ -957,7 +962,7 @@ class Construccion:
         n = max(1, W // 14)
         # montículos / escalones en el piso
         for _ in range(n):
-            x0 = rng.randint(3, W - 8); L = rng.randint(3, 7); k = rng.choice([1, 1, 2, 2, 3])
+            x0 = rng.randint(3, W - 10); L = rng.randint(4, 9); k = rng.choice([1, 1, 1, 2])
             if all(libre_piso(x) for x in range(x0 - 1, x0 + L + 1)):
                 self.probar(lambda: G.rect(x0, H - 2 - k, x0 + L - 1, H - 3))
         # fosos con estacas (no en arrozal/dojo; menos en la ciudad)
@@ -1024,6 +1029,164 @@ class Construccion:
                     c2 = self.piso_libre(cerca=c[0] + 4, evitar=usados + [c[0]])
                     if c2:
                         G.g[c2[1]][c2[0]] = "M"
+
+    # ---------------- forma orgánica (como Hollow Knight: ninguna sala es una caja) ----------------
+    def protegidas(self):
+        """Celdas que tienen que seguir libres: bocas, anclas y el aire arriba de cada repisa/piso pisable."""
+        G, W, H = self.g, self.s.W, self.s.H
+        prot = set(self.reservado)
+        for y in range(1, H - 1):
+            for x in range(1, W - 1):
+                if G.g[y][x] in SOLIDO and G.g[y - 1][x] not in SOLIDO:
+                    for k in range(1, 4):
+                        prot.add((x, y - k))
+                if G.g[y][x] not in ".#":
+                    for dx in (-1, 0, 1):
+                        for dy in (-2, -1, 0, 1):
+                            prot.add((x + dx, y + dy))
+        for (x, y) in self.anclas + self.vedadas:
+            for dx in range(-2, 3):
+                for dy in range(-3, 1):
+                    prot.add((x + dx, y + dy))
+        return prot
+
+    def rellenar(self, celdas):
+        """Pone terreno en las celdas libres no protegidas; valida; si rompe algo, deshace. True si quedó."""
+        G = self.g
+        prot = self.protegidas()
+        poner = [(x, y) for (x, y) in celdas if 0 < x < G.w - 1 and 0 < y < G.h - 1 and G.g[y][x] == "." and (x, y) not in prot]
+        if not poner:
+            return False
+        antes = [f[:] for f in G.g]
+        for (x, y) in poner:
+            G.g[y][x] = "#"
+        if not self.valida():
+            G.g = antes
+            return False
+        return True
+
+    def ruido(self, n, amp, suave=1.0):
+        """Una curva suave de n valores en [0, amp]: suma de senos con fases al azar."""
+        rng = self.rng
+        ondas = [(rng.uniform(.05, .16) / suave, rng.uniform(0, 6.3), rng.uniform(.5, 1)) for _ in range(3)]
+        vals = [sum(a * math.sin(f * i + ph) for (f, ph, a) in ondas) for i in range(n)]
+        lo, hi = min(vals), max(vals)
+        return [round((v - lo) / ((hi - lo) or 1) * amp) for v in vals]
+
+    def organico(self):
+        s, G, rng = self.s, self.g, self.rng
+        W, H = s.W, s.H
+        perfil = PERFIL.get(TEMA[s.zona], PERFIL["aldea"])
+        if s.tipo == "jefe" or s.zona == "camino":
+            perfil = dict(perfil, piso=0, pilares=0, tunel=0)
+        intentos = lambda fn: any(fn(k) for k in (1, .6, .35))
+        # 1. túnel: un pasillo de una celda de alto con bocas al ras del piso baja el techo
+        bocas_altas = any(a[1] < H - 4 for a in self.anclas)
+        if s.ch == 1 and not bocas_altas and not any(c.tipo == "vert" for c in s.cons) and rng.random() < perfil["tunel"]:
+            alto = rng.randint(5, 7)
+            curva = self.ruido(W, 3)
+            intentos(lambda k: self.rellenar([(x, y) for x in range(1, W - 1) for y in range(1, H - 2 - alto - round(curva[x] * k))]))
+        # 2. techo: ondulado o en cúpula
+        if perfil["domo"] and s.ch >= 1:
+            cx, r = W / 2, W / 2
+            prof = [round(perfil["techo"] * (1 - math.sqrt(max(0, 1 - ((x - cx) / r) ** 2))) + 1) for x in range(W)]
+        else:
+            prof = self.ruido(W, perfil["techo"] * (1 + .4 * (s.ch - 1)), perfil["suave"])
+        intentos(lambda k: self.rellenar([(x, y) for x in range(1, W - 1) for y in range(1, 1 + round(prof[x] * k))]))
+        # 3. paredes de espesor irregular (las dos)
+        for lado in (0, 1):
+            esp = self.ruido(H, perfil["paredes"], perfil["suave"])
+            intentos(lambda k: self.rellenar([((x if lado == 0 else W - 1 - x), y) for y in range(1, H - 1) for x in range(1, 1 + round(esp[y] * k))]))
+        # 4. piso con lomas: mesetas de 4 a 9 tiles, saltos de 1 o 2 entre ellas
+        if perfil["piso"]:
+            x, alt = 1, 0
+            celdas = []
+            while x < W - 1:
+                largo = rng.randint(5, 12)
+                alt = max(0, min(perfil["piso"], alt + rng.choice([-1, -1, 0, 1, 1] if perfil["piso"] < 3 or TEMA[s.zona] != "arrozal" else [-2, -1, 0, 1, 2])))
+                for xx in range(x, min(W - 1, x + largo)):
+                    for y in range(H - 2 - alt, H - 2):
+                        celdas.append((xx, y))
+                x += largo
+            intentos(lambda k: self.rellenar([c for c in celdas if c[1] >= H - 2 - round(perfil["piso"] * k)]))
+        # 5. repisas que se pegan a la pared: salientes de roca (con el apoyo en cuña)
+        if perfil["salientes"]:
+            for y in range(2, H - 3):
+                for (x0, paso) in ((1, 1), (W - 2, -1)):
+                    x = x0
+                    while 0 < x < W - 1 and G.g[y][x] == "." and abs(x - x0) < 4:
+                        x += paso
+                    if 0 < x < W - 1 and abs(x - x0) < 4 and G.g[y][x] == "#" and G.g[y - 1][x] == "." and G.g[y + 1][x] == "." and rng.random() < perfil["salientes"]:
+                        cuña = [(xx, y) for xx in range(min(x0, x), max(x0, x) + 1)] + [(xx, y + 1) for xx in range(min(x0, x - paso), max(x0, x - paso) + 1)]
+                        self.rellenar(cuña)
+        # 6. estalactitas bajo las repisas y columnas colgantes
+        for y in range(2, H - 4):
+            for x in range(2, W - 2):
+                if G.g[y][x] == "#" and G.g[y - 1][x] == "." and G.g[y + 1][x] == "." and G.g[y][x - 1] == "#" and G.g[y][x + 1] == "#" and rng.random() < perfil["gotas"]:
+                    self.rellenar([(x, y + 1)])
+        self.repisas_roca()
+        self.alisar()
+        self.sellar_bolsas()
+        for _ in range(perfil["pilares"]):
+            x = rng.randint(3, W - 4); largo = rng.randint(2, 4 + s.ch * 2)
+            y0 = next((y for y in range(1, H - 1) if G.g[y][x] == "."), None)
+            if y0:
+                self.rellenar([(xx, y) for y in range(y0, y0 + largo) for xx in (x, x + (1 if y - y0 < largo // 2 else 0))])
+
+    def repisas_roca(self):
+        """Las repisas sueltas (barras de 1 tile) se vuelven rocas: más gruesas en el medio, con una punta abajo."""
+        G, W, H = self.g, self.s.W, self.s.H
+        for y in range(2, H - 4):
+            x = 1
+            while x < W - 1:
+                if G.g[y][x] == "#" and G.g[y - 1][x] == "." and G.g[y + 1][x] == ".":
+                    x0 = x
+                    while x + 1 < W - 1 and G.g[y][x + 1] == "#" and G.g[y + 1][x + 1] == ".":
+                        x += 1
+                    x1 = x
+                    if x1 - x0 >= 3:
+                        celdas = [(xx, y + 1) for xx in range(x0 + 1, x1)]
+                        m = (x0 + x1) // 2
+                        celdas += [(m, y + 2)] + ([(m + 1, y + 2)] if x1 - x0 >= 5 else [])
+                        self.rellenar(celdas)
+                x += 1
+
+    def alisar(self):
+        """Borde más orgánico: rellena muescas de aire (≥5 vecinos sólidos) y saca los dientes de 1 tile."""
+        G, W, H = self.g, self.s.W, self.s.H
+        sol = lambda x, y: not (0 <= x < W and 0 <= y < H) or G.g[y][x] in SOLIDO
+        for _ in range(2):
+            muescas = [(x, y) for y in range(1, H - 1) for x in range(1, W - 1)
+                       if G.g[y][x] == "." and sum(sol(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy) >= 5]
+            if muescas:
+                self.rellenar(muescas)
+        # dientes: columnas de 1 tile colgando del techo (aire a los dos lados): se recortan
+        antes = [f[:] for f in G.g]
+        for y in range(2, H - 2):
+            for x in range(2, W - 2):
+                if G.g[y][x] == "#" and not sol(x - 1, y) and not sol(x + 1, y) and sol(x, y - 1) and not sol(x, y + 1):
+                    G.g[y][x] = "."
+        if not self.valida():
+            G.g = antes
+
+    def sellar_bolsas(self):
+        """Rellena el aire encerrado que no se comunica con el espacio de la sala (quedan feos y no sirven)."""
+        G, W, H = self.g, self.s.W, self.s.H
+        abierto = lambda x, y: G.g[y][x] not in SOLIDO
+        semillas = [(x, y) for y in range(H) for x in range(W) if (x in (0, W - 1) or y in (0, H - 1)) and abierto(x, y)]
+        semillas += [a for a in self.anclas if abierto(*a)]
+        vis = set(semillas)
+        q = deque(semillas)
+        while q:
+            x, y = q.popleft()
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (x + dx, y + dy)
+                if 0 <= n[0] < W and 0 <= n[1] < H and n not in vis and abierto(*n):
+                    vis.add(n); q.append(n)
+        for y in range(1, H - 1):
+            for x in range(1, W - 1):
+                if G.g[y][x] == "." and (x, y) not in vis:
+                    G.g[y][x] = "#"
 
     def podar(self):
         """Saca las repisas sueltas (1 tile de grosor, aire arriba y abajo) que no hacen falta para unir las bocas."""
@@ -1143,6 +1306,7 @@ class Construccion:
                     ok = False
             if ok and self.valida():
                 self.podar()
+                self.organico()
                 self.adornos()
                 self.valida()
                 self.contenido()
@@ -1410,6 +1574,25 @@ def escribir(plantilla, s: Sala, g: Grid, props):
     m["nextlayerid"], m["nextobjectid"] = lid + 1, len(objs) + 1
     (MAPS / f"{s.key}.tmj").write_text(json.dumps(m, ensure_ascii=False, indent=1))
 
+
+# forma orgánica por bioma: techo (cuánto baja), paredes (espesor), piso (alto de las lomas), suave (largo de
+# las ondas), domo (cúpula), túnel (prob. de que un pasillo sea túnel), salientes, gotas (estalactitas), pilares
+ABIERTOS = {"bambu", "arrozal", "nieve", "torii", "ciudad"}   # al aire libre: bocas altas entre salas
+PERFIL = {
+    "aldea":     dict(techo=3, paredes=1, piso=1, suave=1.4, domo=False, tunel=0, salientes=.2, gotas=0, pilares=0),
+    "bambu":     dict(techo=4, paredes=2, piso=2, suave=1.2, domo=False, tunel=.15, salientes=.35, gotas=.05, pilares=0),
+    "cueva":     dict(techo=6, paredes=5, piso=2, suave=.8, domo=False, tunel=.45, salientes=.6, gotas=.35, pilares=3),
+    "arrozal":   dict(techo=3, paredes=1, piso=3, suave=1.8, domo=False, tunel=0, salientes=.2, gotas=0, pilares=0),
+    "ciudad":    dict(techo=2, paredes=1, piso=2, suave=2.5, domo=False, tunel=.1, salientes=.1, gotas=0, pilares=0),
+    "dojo":      dict(techo=3, paredes=0, piso=0, suave=3, domo=True, tunel=0, salientes=0, gotas=0, pilares=0),
+    "castillo":  dict(techo=2, paredes=2, piso=1, suave=3, domo=False, tunel=.2, salientes=.15, gotas=0, pilares=0),
+    "minas":     dict(techo=5, paredes=4, piso=2, suave=.9, domo=False, tunel=.4, salientes=.5, gotas=.3, pilares=2),
+    "nieve":     dict(techo=3, paredes=3, piso=3, suave=1.1, domo=False, tunel=.15, salientes=.45, gotas=.2, pilares=0),
+    "templo":    dict(techo=5, paredes=1, piso=1, suave=2, domo=True, tunel=.1, salientes=.2, gotas=0, pilares=0),
+    "sumergida": dict(techo=6, paredes=4, piso=2, suave=.8, domo=False, tunel=.35, salientes=.5, gotas=.4, pilares=2),
+    "tinta":     dict(techo=7, paredes=5, piso=1, suave=.7, domo=False, tunel=.2, salientes=.3, gotas=.5, pilares=3),
+    "torii":     dict(techo=3, paredes=1, piso=1, suave=2, domo=False, tunel=.1, salientes=.2, gotas=0, pilares=0),
+}
 
 # minijefes y jefes (src/js/49-jefes-zonas.js): el nombre del boceto → id del jefe
 JEFE_IDS = [("Sargento del tambor", "sargento"), ("Gran tanuki", "gran-tanuki"), ("Tetsu, duelo 2", "tetsu2"), ("Tsuchigumo", "tsuchigumo"),

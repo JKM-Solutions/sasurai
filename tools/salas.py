@@ -215,8 +215,18 @@ def analizar_sala(sala: str, g: list[list[str]], objs: list[dict], sin_entrada: 
                         t.add((x + dx, 0))
         return t
 
-    def apoyado(s):   # bloque que sale del piso (montículo, escalón): no es una plataforma
-        return any(all(g[yy][x] in SOLIDO for yy in range(y + 1, h)) for (x, y) in s)
+    # terreno unido al marco de la sala (paredes, piso, techo, salientes): lo que no está unido flota (plataforma)
+    unido = set((x, y) for y in range(h) for x in range(w) if (x in (0, w - 1) or y in (0, h - 1)) and g[y][x] in SOLIDO)
+    cola_u = deque(unido)
+    while cola_u:
+        x, y = cola_u.popleft()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (x + dx, y + dy)
+            if 0 <= q[0] < w and 0 <= q[1] < h and q not in unido and g[q[1]][q[0]] in SOLIDO:
+                unido.add(q); cola_u.append(q)
+
+    def apoyado(s):   # parado sobre terreno unido al marco (montículo, escalón de pared, saliente): no es una plataforma
+        return any((x, y + 1) in unido for (x, y) in s)
 
     avisos = []
     # entradas reales: pisos junto a una salida de la sala
