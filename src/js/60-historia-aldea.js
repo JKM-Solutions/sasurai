@@ -119,7 +119,7 @@ Object.assign(LECTURAS, {
     'Una piedra marca el comienzo del camino. Las letras están gastadas por la lluvia:',
     '«El que baja por este camino deja su nombre en la aldea. No vuelve a llevarlo.»'] },
   'ofrenda-camino': { forma: 'lapida', kanji: '供', lineas: [
-    'Una ofrenda escondida detrás de la grieta: un cuenco de arroz y el pedazo de una máscara.',
+    'Una ofrenda escondida detrás de la grieta, al lado del molino: un cuenco de arroz y el pedazo de una máscara.',
     'El arroz está fresco. Alguien sigue viniendo hasta acá.'] },
   bando: { forma: 'cartel', kanji: '令', lineas: [
     'Bando del señor Kuroda, clavado en el techo del puesto:',

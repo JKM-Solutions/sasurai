@@ -132,7 +132,7 @@ El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, je
 sólo junto a una linterna (↑); cada uno ocupa ranuras (empiezan en 3; Kōsuke vende un cordón que suma
 una). El efecto vive donde actúa, preguntando `om(id)`. Se consiguen en Tiled (objeto de clase
 `omamori`, nombre = id), en la tienda o como premio de un jefe (`darOmamori(id)`).
-Los de la Aldea: gato, iman y nudo (Kōsuke), arroz (recoveco del Camino), campana (Campanario),
+Los de la Aldea: gato, iman y nudo (Kōsuke), arroz (ofrenda escondida en el Molino), campana (Campanario),
 filo (nicho del Molino) y hoja (el Capitán).
 
 ## Visor del mapa y notas

@@ -114,10 +114,66 @@ function drawLectura(g, d, t) {
   if (!save.flags['leido:' + d.id]) { g.fillStyle = `rgba(255,220,150,${.5 + Math.sin(t * 3 + x) * .3})`; circle(g, x, y - 23, .9); }   // sin leer: chispa
 }
 // Afuera: entrada iluminada con alero y noren. Adentro: shōji corredizo con la noche detrás.
-// cartel del noren según adónde lleva la puerta: tienda 商, si no casa 宿
-function cartelPuerta(d) {
-  if (d._k === undefined) { const o = buscarPuerta(d.id, cur.key); d._k = o && o.room.estilo === 'tienda' ? '商' : '宿'; }
-  return d._k;
+// adónde lleva la puerta: el estilo del interior decide la fachada y el cartel del noren
+function estiloPuerta(d) {
+  if (d._est === undefined) { const o = buscarPuerta(d.id, cur.key); d._est = o ? o.room.estilo || '' : ''; }
+  return d._est;
+}
+const cartelPuerta = d => ({ tienda: '商', bodega: '蔵' })[estiloPuerta(d)] || '宿';
+/* Fachada alrededor de la puerta (afuera): sin esto se ve una puerta sola en el aire.
+   64 de ancho y ~60 de alto sobre el piso (techo hasta 78 de ancho): dejar ese lugar libre en la sala.
+   tienda: kanban 萬屋, mercancía y farol · farol: casa con faroles de papel en el alero ·
+   bodega: depósito (kura) de revoque blanco con zócalo de tejas · otro: casa común. */
+function drawFachada(g, d, t) {
+  const x = d.x, y = d.y, est = estiloPuerta(d), r = seeded(d.x * 7 + d.y);
+  const bw = 64, bh = est === 'bodega' ? 64 : 56, x0 = x - bw / 2, top = y - bh;
+  g.save();
+  if (est === 'bodega') {   // kura: revoque claro, zócalo namako, techo pesado
+    g.fillStyle = '#34312e'; g.fillRect(x0, top, bw, bh);
+    g.fillStyle = 'rgba(20,16,14,.35)'; g.fillRect(x0, top, bw, 14);   // hollín arriba
+    g.fillStyle = '#1e1c22'; g.fillRect(x0, y - 18, bw, 18);
+    g.strokeStyle = 'rgba(150,150,160,.45)'; g.lineWidth = .7;
+    for (let k = 0; k < 9; k++) { const cx = x0 + 4 + k * 7.5; g.beginPath(); g.moveTo(cx - 3, y - 9); g.lineTo(cx, y - 15); g.lineTo(cx + 3, y - 9); g.lineTo(cx, y - 3); g.closePath(); g.stroke(); }
+    g.fillStyle = '#1a1210'; g.fillRect(x0 + 8, top + 12, 9, 9); g.fillRect(x0 + bw - 17, top + 12, 9, 9);   // ventanucos
+    g.fillStyle = '#3a2a1e'; g.fillRect(x0 + 9, top + 13, 3, 7); g.fillRect(x0 + bw - 16, top + 13, 3, 7);
+    for (const bx of [x0 - 4, x0 + bw + 4]) { barril(g, bx, y, 6.5, r); }   // barriles al lado
+  } else {
+    // pared: tablas oscuras abajo, revoque arriba, vigas
+    g.fillStyle = '#24160e'; g.fillRect(x0, top, bw, bh);
+    g.fillStyle = '#3e342e'; g.fillRect(x0 + 2, top + 2, bw - 4, bh * .38);
+    g.fillStyle = 'rgba(15,10,8,.4)'; g.fillRect(x0 + 2, top + 2, bw - 4, 6);   // hollín
+    for (let k = 0; k < bw; k += 5) { g.fillStyle = k % 10 ? 'rgba(0,0,0,.22)' : 'rgba(120,80,50,.1)'; g.fillRect(x0 + k, top + bh * .4, .7, bh * .6); }
+    g.fillStyle = '#120a06'; g.fillRect(x0, top + bh * .38, bw, 2.2); g.fillRect(x0, top, 2.4, bh); g.fillRect(x0 + bw - 2.4, top, 2.4, bh);
+    // ventana enrejada (koshi) con luz cálida
+    const vx = x0 + 6, vy = top + bh * .48, vw = 14, vh = 14;
+    softGlow(g, vx + vw / 2, vy + vh / 2, 16, '255,170,90', .22);
+    g.fillStyle = '#c87a3a'; g.fillRect(vx, vy, vw, vh); g.fillStyle = '#e8a860'; g.fillRect(vx + 2, vy + 2, vw - 4, vh - 4);
+    g.fillStyle = '#1a0e08'; for (let k = 0; k <= 6; k++) g.fillRect(vx + k * vw / 6 - .4, vy, .9, vh);
+    if (est === 'tienda') {
+      // mercancía a la derecha de la puerta: canastos, vasijas y un atado de rollos
+      const mx = x + 14;
+      g.fillStyle = '#2a1a10'; g.fillRect(mx, y - 7, 16, 1.5);
+      g.fillStyle = '#7a5a30'; ellipse(g, mx + 4, y - 3, 3.6, 3); g.fillStyle = '#4a2e1e'; ellipse(g, mx + 11, y - 10, 2.8, 3.2);
+      g.fillStyle = '#d8ccb0'; g.fillRect(mx + 6, y - 5.6, 7, 2.2); g.fillStyle = C.shu; g.fillRect(mx + 9, y - 5.6, .8, 2.2);
+      // kanban vertical colgado
+      g.fillStyle = '#1c120a'; g.fillRect(x - 28, top + 4, 8, 26); g.fillStyle = '#c8a050'; g.font = `700 5.6px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('萬', x - 24, top + 11); g.fillText('屋', x - 24, top + 19); g.fillText('商', x - 24, top + 26.5);
+    }
+  }
+  // techo de tejas (kawara) con alero
+  const rw = 78, rx = x - rw / 2, ry = top - 2;
+  g.fillStyle = '#100c12'; g.beginPath(); g.moveTo(rx, ry + 2); g.quadraticCurveTo(x - rw * .3, ry - 2, x - rw * .2, ry - 12); g.lineTo(x + rw * .2, ry - 12); g.quadraticCurveTo(x + rw * .3, ry - 2, rx + rw, ry + 2); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(120,110,130,.25)'; g.lineWidth = .5;
+  for (let k = 1; k < 4; k++) { const yy = ry - k * 3; g.beginPath(); g.moveTo(rx + k * 4, yy + 1.5); g.lineTo(rx + rw - k * 4, yy + 1.5); g.stroke(); }
+  g.fillStyle = '#08060a'; g.fillRect(x - rw * .2 - 2, ry - 14, rw * .4 + 4, 3);   // cumbrera
+  g.fillStyle = '#1a141c'; g.fillRect(x - rw * .2 - 4, ry - 16, 4, 5); g.fillRect(x + rw * .2, ry - 16, 4, 5);   // onigawara
+  if (est === 'farol' || est === 'tienda') {   // faroles colgando del alero
+    for (const fx of est === 'farol' ? [x - 24, x + 24] : [x + 24]) {
+      g.strokeStyle = '#120a06'; g.lineWidth = .4; g.beginPath(); g.moveTo(fx, ry + 1); g.lineTo(fx, ry + 4); g.stroke();
+      farolPapel(g, fx, ry + 8 + Math.sin(t * 1.4 + fx) * .4, 3.2, true, est === 'farol' ? '燈' : '商');
+    }
+  }
+  g.restore();
 }
 function drawPuertas(g, t) {
   for (const d of puertas) {
@@ -129,6 +185,7 @@ function drawPuertas(g, t) {
       g.fillStyle = 'rgba(190,200,230,.45)'; g.fillRect(x - 7, y - 24, 6.5, 23); g.fillRect(x + .5, y - 24, 6.5, 23);
       g.fillStyle = '#1a120c'; for (let k = 1; k < 5; k++) { g.fillRect(x - 7, y - 24 + k * 4.6, 14, .5); } g.fillRect(x - .5, y - 25, 1, 25);
     } else {
+      drawFachada(g, d, t);
       softGlow(g, x, y - 10, 30, '255,170,90', .3 + Math.sin(t * 2.3 + x) * .03);
       g.fillStyle = '#0e0806'; g.fillRect(x - 11, y - 28, 22, 28);                 // marco
       g.fillStyle = '#e8a050'; g.fillRect(x - 8, y - 24, 16, 24);                   // luz de adentro

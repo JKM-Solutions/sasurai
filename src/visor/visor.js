@@ -332,6 +332,7 @@ function armar() {
   redimensionar();
   const ini = rooms[decodeURIComponent(location.hash.slice(1))];
   if (ini) { sl.value = ini.key; selSala = ini; verSala(ini); } else verTodo();
+  addEventListener('hashchange', () => { const r = rooms[decodeURIComponent(location.hash.slice(1))]; if (r) { sl.value = r.key; selSala = r; verSala(r); } });   // enlaces visor.html#sala con la pestaña abierta
   cargarNotas();
   renderTodo();
 }

@@ -72,15 +72,7 @@ s.obj("lectura", "lapida-exilio", 6, 14)
 s.rect(14, 15, 16, 15, "^")                   # primeras estacas: aprender a saltar
 s.pon(33, 14, "e")                            # primer lancero
 s.rect(38, 15, 40, 15, "^")
-# escalera de salientes hacia el secreto de arriba a la derecha
-s.rect(43, 12, 46, 12)                        # sube 3 desde el piso
-s.rect(48, 9, 58, 9)                          # sube 3; sigue como piso del recoveco
-s.rect(53, 1, 58, 4)                          # techo del recoveco (macizo: arriba no hay nada que pisar)
-s.rect(53, 5, 53, 8, "X")                     # pared agrietada → recoveco
-s.pon(57, 8, "M")
-s.obj("lectura", "ofrenda-camino", 55, 8)
-s.obj("vasija", "20", 54, 8)                   # premio del recoveco
-s.obj("omamori", "arroz", 56, 8)               # el arroz de la ofrenda
+# sin secretos: es la primera sala (nota del visor: «muy obvio y muy pronto»). La ofrenda pasó al Molino.
 s.pon(30, 4, "f")
 SALAS_DEF["camino-del-exilio"] = s
 
@@ -161,6 +153,13 @@ s.pon(14, 1, "L")                             # palanca: abre el piso del Puente
 s.rect(6, 23, 10, 23)                         # repisa frente al nicho
 s.rect(1, 23, 5, 23); s.rect(1, 1, 5, 19); s.rect(5, 20, 5, 22, "B")  # nicho tras barricada (iai); pared maciza arriba
 s.obj("lectura", "molinero", 2, 22)
+# la ofrenda escondida: hueco en la pared maciza de la izquierda, a media subida. Ninguna repisa apunta
+# hacia ahí: se descubre pegándole a la pared desde la repisa de la fila 11 (la campanita la hace brillar).
+s.abrir(1, 8, 4, 10); s.rect(5, 8, 5, 10, "X")
+s.pon(1, 10, "M")
+s.obj("lectura", "ofrenda-camino", 2, 10)
+s.obj("vasija", "20", 3, 10)
+s.obj("omamori", "arroz", 4, 10)
 s.obj("vasija", "30", 4, 22)
 s.obj("omamori", "filo", 3, 22)                # detrás de la barricada: premio del iai
 s.pon(20, 31, "e"); s.pon(22, 9, "f")

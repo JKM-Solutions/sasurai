@@ -51,7 +51,7 @@ NPCS.kosuke = {
 };
 
 const RUMORES_KOSUKE = [
-  'En el Camino del exilio, arriba a la derecha, hay una pared que suena hueca. Con un par de tajos se abre.',
+  'En el Molino, a media subida, la pared de la izquierda suena hueca. El molinero no era el único que escondía cosas.',
   'Si te tirás al pozo de la Plaza, mirá a la izquierda mientras caés: hay un nicho tras una pared rajada.',
   'El molinero escondía algo detrás de una barricada de bambú. Con tajos no alcanza: hay que desenvainar de golpe.',
   'En el Campanario, arriba a la izquierda, una pared no es pared. Del otro lado guardaban cosas que nadie debía leer.',
