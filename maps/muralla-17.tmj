@@ -1106,9 +1106,9 @@
     },
     {
      "id": 2,
-     "name": "samurai",
-     "type": "enemigo",
-     "x": 424,
+     "name": "120",
+     "type": "vasija",
+     "x": 376,
      "y": 240,
      "width": 0,
      "height": 0,

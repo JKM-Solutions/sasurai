@@ -105,6 +105,11 @@ const RECUERDOS = [
   ['Tetsu y vos entrenaban en el puente del río.', 'Él siempre ganaba. Vos siempre te levantabas.', 'El maestro miraba desde la montaña y no decía nada.'],
   ['Había una puerta debajo del santuario.', 'El maestro te prohibió abrirla y nunca dijo por qué.', 'Una noche, la curiosidad pesó más que el voto.'],
   ['Del otro lado de la puerta no había nada.', 'Y la nada te miró.', 'Cuando despertaste, el maestro ya había decidido tu exilio.'],
+  // 5 a 8: las máscaras de las zonas nuevas (BORRADOR)
+  ['O-Tsuya te curaba las rodillas cuando volvías del entrenamiento.', '«El maestro te quiere», decía. «Por eso es así de duro.»', 'Nunca dijo por qué ella sabía lo que el maestro pensaba.'],
+  ['El maestro te hizo forjar tu primera hoja con Kanemori.', 'Se partió al primer golpe. Kanemori se rió hasta llorar.', '«Una espada se hace dos veces: una en la fragua, otra en quien la usa.»'],
+  ['La noche del exilio, Tetsu te esperó en el puente.', 'No dijo nada. Te dio su bufanda roja y se volvió.', 'Es la que tenés puesta.'],
+  ['Antes de echarte, el maestro te tomó la cara con las dos manos.', '«No vuelvas. Si volvés, voy a tener que pedirte algo que no quiero pedirte.»', 'Volviste.'],
 ];
 function* escenaRecuerdo(E, i) {
   const r = RECUERDOS[i]; if (!r) return;

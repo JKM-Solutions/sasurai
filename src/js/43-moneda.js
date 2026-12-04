@@ -107,6 +107,7 @@ function moneda(g, x, y, r, giro, grande) {   // mon: disco con agujero cuadrado
   g.restore();
 }
 function drawVasija(g, v, t) {
+  if (vasijaPorBioma(g, v, t)) return;   // 50-objetos.js: cesto, tinaja, arcón, cofre…
   const cx = v.x + v.w / 2, base = v.y + v.h, tb = v.temb > 0 ? Math.sin(t * 90) * v.temb * 4 : 0;
   g.save(); g.translate(cx + tb, base);
   g.fillStyle = 'rgba(0,0,0,.35)'; ellipse(g, 0, 0, 7, 1.3);

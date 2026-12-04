@@ -176,6 +176,22 @@ DICC.push({
 });
 
 // --- Omamori (45-omamori.js) ---
+DICC.push({
+  sec: 'obj', id: 'vasijas-bioma', nombre: 'Vasijas de cada bioma (y el cofre)', jp: '壺', fuente: 'src/js/50-objetos.js · DIBUJO_VASIJA · por el tema de la sala; 60 mon o más = cofre',
+  desc: 'La misma vasija sellada, vestida según la zona: cesto de bambú, olla de barro, tinaja de arroz, caja de laca, arcón, crisol, hielo, caja de ofrendas, coral, tintero, ofrenda del torii. Los premios grandes son cofres.',
+  w: 26, h: 24, z: 5,
+  estados: Object.keys(DIBUJO_VASIJA).map(est => ({ nombre: est, draw(g, t) { g.save(); g.translate(13, 21); DIBUJO_VASIJA[est](g, { golpes: 0 }, t); g.restore(); } })),
+});
+DICC.push({
+  sec: 'obj', id: 'hierro', nombre: 'Hierro de estrella', jp: '鉄', fuente: 'src/js/50-objetos.js · drawHierro · objeto «hierro» en Tiled (nombre = id)',
+  desc: 'Cuatro vetas en la Forja. Tres tajos y es tuyo. Kanemori mejora la espada con ellas.', w: 26, h: 22, z: 5, dark: true,
+  estados: [0, 1, 2].map(n => ({ nombre: n ? `${n} golpe${n > 1 ? 's' : ''}` : 'entera', draw(g, t) { const h = hierros; hierros = [{ x: 6, y: 7, w: 14, h: 12, golpes: n, temb: 0 }]; drawHierro(g, t); hierros = h; } })),
+});
+DICC.push({
+  sec: 'obj', id: 'lecturas-formas', nombre: 'Lecturas: formas', jp: '札', fuente: 'src/js/41-personajes.js · drawLectura · DIBUJO_LECTURA (50-objetos.js) · objeto «lectura»',
+  desc: 'Cartel de madera y lápida (Aldea), jizō con babero, ema (tablillas votivas), pergamino en atril y piedra-mirador (眺).', w: 26, h: 28, z: 5,
+  estados: ['cartel', 'lapida', 'jizo', 'ema', 'pergamino', 'mirador'].map(f => ({ nombre: f, draw(g, t) { drawLectura(g, { x: 13, y: 26, id: 'dicc-' + f, lectura: { forma: f } }, t); } })),
+});
 for (const [id, d] of Object.entries(OMAMORI)) DICC.push({
   sec: 'obj', id: 'om-' + id, nombre: 'Omamori: ' + d.nombre, jp: d.kanji, fuente: `OMAMORI.${id} · src/js/45-omamori.js · objeto «omamori» en Tiled (nombre «${id}»)`,
   desc: `${d.desc} Ocupa ${d.ranuras} ranura${d.ranuras > 1 ? 's' : ''}.`, w: 24, h: 24, z: 5, dark: true,

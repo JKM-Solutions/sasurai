@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 2,
+ "nextobjectid": 3,
  "properties": [
   {
    "name": "nombre",
@@ -1094,10 +1094,22 @@
    "objects": [
     {
      "id": 1,
-     "name": "anguila",
+     "name": "50",
+     "type": "vasija",
+     "x": 136,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 2,
+     "name": "pez",
      "type": "enemigo",
-     "x": 440,
-     "y": 144,
+     "x": 360,
+     "y": 176,
      "width": 0,
      "height": 0,
      "rotation": 0,

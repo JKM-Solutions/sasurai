@@ -1089,10 +1089,10 @@
    "objects": [
     {
      "id": 1,
-     "name": "sierra",
-     "type": "enemigo",
-     "x": 120,
-     "y": 240,
+     "name": "40",
+     "type": "vasija",
+     "x": 168,
+     "y": 224,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -1103,7 +1103,7 @@
      "id": 2,
      "name": "sierra",
      "type": "enemigo",
-     "x": 328,
+     "x": 296,
      "y": 240,
      "width": 0,
      "height": 0,

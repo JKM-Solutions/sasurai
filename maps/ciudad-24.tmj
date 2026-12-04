@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 3,
+ "nextobjectid": 4,
  "properties": [
   {
    "name": "nombre",
@@ -1106,6 +1106,18 @@
     },
     {
      "id": 2,
+     "name": "60",
+     "type": "vasija",
+     "x": 440,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 3,
      "name": "arcabucero",
      "type": "enemigo",
      "x": 312,

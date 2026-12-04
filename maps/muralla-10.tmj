@@ -3129,10 +3129,10 @@
    "objects": [
     {
      "id": 1,
-     "name": "tronera",
-     "type": "enemigo",
-     "x": 120,
-     "y": 784,
+     "name": "35",
+     "type": "vasija",
+     "x": 328,
+     "y": 736,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -3141,10 +3141,10 @@
     },
     {
      "id": 2,
-     "name": "ninja",
+     "name": "tronera",
      "type": "enemigo",
-     "x": 296,
-     "y": 736,
+     "x": 120,
+     "y": 784,
      "width": 0,
      "height": 0,
      "rotation": 0,

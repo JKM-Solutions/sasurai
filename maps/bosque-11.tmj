@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 3,
+ "nextobjectid": 8,
  "properties": [
   {
    "name": "nombre",
@@ -2912,7 +2912,6 @@
     0,
     0,
     0,
-    9,
     0,
     0,
     0,
@@ -2934,7 +2933,8 @@
     0,
     0,
     0,
-    9,
+    0,
+    0,
     0,
     0,
     0,
@@ -3129,7 +3129,19 @@
    "objects": [
     {
      "id": 1,
-     "name": "shinobi",
+     "name": "20",
+     "type": "vasija",
+     "x": 872,
+     "y": 208,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 2,
+     "name": "kodama",
      "type": "enemigo",
      "x": 728,
      "y": 224,
@@ -3140,10 +3152,58 @@
      "point": true
     },
     {
-     "id": 2,
+     "id": 3,
+     "name": "kodama",
+     "type": "enemigo",
+     "x": 1288,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 4,
+     "name": "avispa",
+     "type": "enemigo",
+     "x": 72,
+     "y": 160,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 5,
+     "name": "avispa",
+     "type": "enemigo",
+     "x": 72,
+     "y": 160,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 6,
+     "name": "avispa",
+     "type": "enemigo",
+     "x": 104,
+     "y": 160,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 7,
      "name": "tanuki",
      "type": "enemigo",
-     "x": 424,
+     "x": 1112,
      "y": 240,
      "width": 0,
      "height": 0,

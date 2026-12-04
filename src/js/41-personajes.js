@@ -23,6 +23,7 @@ function prepararObjetos(room) {
   prepararMoneda(room);   // vasijas y bolsa perdida (43-moneda.js)
   prepararOmamori(room);   // amuletos tirados en la sala (45-omamori.js)
   prepararBestias(room);   // enemigos comunes (46-bestiario.js)
+  prepararHierro(room);   // hierro de estrella (50-objetos.js)
   for (const o of room.objs || []) {
     if (o.t === 'npc') {
       const def = NPCS[o.id];
@@ -101,7 +102,8 @@ function* leer(E, d) {
 }
 function drawLectura(g, d, t) {
   const x = d.x, y = d.y, L = d.lectura;
-  if (L.forma === 'lapida') {   // lápida de piedra con kanji tallado
+  if (DIBUJO_LECTURA[L.forma]) DIBUJO_LECTURA[L.forma](g, x, y, L, t);   // 50-objetos.js
+  else if (L.forma === 'lapida') {   // lápida de piedra con kanji tallado
     g.fillStyle = '#2a2838'; g.beginPath(); g.moveTo(x - 6, y); g.lineTo(x - 6, y - 14); g.quadraticCurveTo(x, y - 19, x + 6, y - 14); g.lineTo(x + 6, y); g.fill();
     g.fillStyle = '#3e3b52'; g.fillRect(x - 4.5, y - 13, 2, 13);
     g.fillStyle = 'rgba(200,190,220,.55)'; g.font = `700 6px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(L.kanji || '碑', x, y - 8);

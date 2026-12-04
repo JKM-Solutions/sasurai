@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 2,
+ "nextobjectid": 3,
  "properties": [
   {
    "name": "nombre",
@@ -1089,7 +1089,19 @@
    "objects": [
     {
      "id": 1,
-     "name": "sombra",
+     "name": "santuario-1",
+     "type": "lectura",
+     "x": 168,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 2,
+     "name": "komainu",
      "type": "enemigo",
      "x": 248,
      "y": 192,

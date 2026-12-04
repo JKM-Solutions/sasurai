@@ -12,6 +12,7 @@
        *vacia(E) },                          // opcional: qué dice cuando no le queda nada
    Desde una charla: yield* abrirTienda(E, 'kosuke'). ↑/↓ elige, saltar compra, tajo o impulso cierra. */
 const TIENDAS = {};
+const precioDe = a => om('kitsune') ? Math.ceil(a.precio * .75) : a.precio;   // cola de zorro (50-objetos.js)
 
 function* abrirTienda(E, id) {
   const def = TIENDAS[id];
@@ -37,8 +38,8 @@ E.tienda = function (id) {
     if (pressed.attack || pressed.dash) { ESC.tienda = null; w.valor = null; sfx('ui'); return true; }
     if (!pressed.jump) return false;
     const a = lista[T.sel];
-    if ((save.mon || 0) < a.precio) { T.msg = 'No te alcanza.'; T.msgT = 1.4; T.ok = false; sfx('nop'); return false; }
-    save.mon -= a.precio; a.dar(); writeSave(); sfx('bolsa');
+    if ((save.mon || 0) < precioDe(a)) { T.msg = 'No te alcanza.'; T.msgT = 1.4; T.ok = false; sfx('nop'); return false; }
+    save.mon -= precioDe(a); a.dar(); writeSave(); sfx('bolsa');
     T.msg = `Compraste: ${a.nombre}.`; T.msgT = 1.6; T.ok = true;
     if (a.despues) { ESC.tienda = null; w.valor = a; return true; }
     return false;
@@ -70,11 +71,11 @@ function drawTienda(g, sw, sh, t) {
   g.fillStyle = 'rgba(28,20,14,.35)'; g.fillRect(x0 + 14, y0 + 54, bw - 28, 1);
   // artículos
   lista.forEach((art, i) => {
-    const y = y0 + 64 + i * 24, on = i === T.sel, alcanza = (save.mon || 0) >= art.precio;
+    const y = y0 + 64 + i * 24, on = i === T.sel, alcanza = (save.mon || 0) >= precioDe(art);
     if (on) { g.fillStyle = 'rgba(200,56,42,.13)'; g.fillRect(x0 + 10, y - 2, bw - 20, 22); g.fillStyle = C.shu; g.fillRect(x0 + 10, y - 2, 3, 22); }
     g.fillStyle = on ? '#8a1e14' : '#3a2a1e'; g.font = `700 14px ${SERIF}`; g.textAlign = 'center'; g.fillText(art.kanji, x0 + 30, y + 14);
     g.textAlign = 'left'; g.fillStyle = '#1c140e'; g.font = `${on ? 700 : 500} 13px ${SANS}`; g.fillText(art.nombre, x0 + 46, y + 13);
-    g.textAlign = 'right'; g.fillStyle = alcanza ? '#1c140e' : 'rgba(140,40,30,.8)'; g.font = `700 13px ${SERIF}`; g.fillText(String(art.precio), x0 + bw - 28, y + 13);
+    g.textAlign = 'right'; g.fillStyle = alcanza ? '#1c140e' : 'rgba(140,40,30,.8)'; g.font = `700 13px ${SERIF}`; g.fillText(String(precioDe(art)), x0 + bw - 28, y + 13);
     moneda(g, x0 + bw - 20, y + 9, 3.4, .3, false);
   });
   // descripción y ayuda

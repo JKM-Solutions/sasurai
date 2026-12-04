@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 2,
+ "nextobjectid": 4,
  "properties": [
   {
    "name": "nombre",
@@ -1950,7 +1950,7 @@
     0,
     0,
     0,
-    9,
+    0,
     0,
     0,
     0,
@@ -2109,9 +2109,33 @@
    "objects": [
     {
      "id": 1,
+     "name": "20",
+     "type": "vasija",
+     "x": 792,
+     "y": 96,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 2,
      "name": "shinobi",
      "type": "enemigo",
-     "x": 888,
+     "x": 456,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 3,
+     "name": "saru",
+     "type": "enemigo",
+     "x": 904,
      "y": 144,
      "width": 0,
      "height": 0,

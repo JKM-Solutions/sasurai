@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 3,
+ "nextobjectid": 5,
  "properties": [
   {
    "name": "nombre",
@@ -2109,10 +2109,10 @@
    "objects": [
     {
      "id": 1,
-     "name": "arana",
-     "type": "enemigo",
-     "x": 728,
-     "y": 128,
+     "name": "20",
+     "type": "vasija",
+     "x": 760,
+     "y": 96,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -2121,10 +2121,34 @@
     },
     {
      "id": 2,
-     "name": "minero",
+     "name": "gusano",
      "type": "enemigo",
-     "x": 328,
+     "x": 408,
+     "y": 208,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 3,
+     "name": "colmena",
+     "type": "enemigo",
+     "x": 40,
      "y": 144,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 4,
+     "name": "arana",
+     "type": "enemigo",
+     "x": 376,
+     "y": 48,
      "width": 0,
      "height": 0,
      "rotation": 0,

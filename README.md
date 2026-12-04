@@ -153,6 +153,16 @@ El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, je
   lanceros sigue en `61-jefe-capitan.js`. `mundo.py` pone el disparador según `JEFE_IDS`.
 - Nada de `ctx.filter` en dibujos que se repiten: es carísimo (el destello de golpe es un brillo sumado).
 
+## Objetos de las zonas
+
+- `src/js/50-objetos.js`: omamori nuevos (grulla de papel, espejo de luna, ranita de la vuelta, tortuga, erizo
+  de castaño y cola de zorro, que da la kitsune), uno por zona en sus vueltas y secretos; hierro de estrella
+  (objeto `hierro`: cuatro vetas en la Forja, tres tajos cada una); vasijas vestidas según el bioma y cofres
+  desde 60 mon; formas nuevas de lectura (jizō, ema, pergamino, mirador 眺) y los textos de cada zona
+  (borrador). Los recuerdos 5 a 8 de las máscaras están en `60-historia-aldea.js`.
+- `mundo.py` (`asignar_objetos`) reparte: la lectura de la entrada, otra a mitad de zona, el mirador en la sala
+  más alta, el omamori en la primera vuelta o secreto, ~1 vasija cada 3 salas y los grandes tesoros.
+
 ## Moneda y tiendas
 
 - **Mon (文)** (`src/js/43-moneda.js`): los enemigos lo sueltan al morir (`MON_POR`) y se junta pasando

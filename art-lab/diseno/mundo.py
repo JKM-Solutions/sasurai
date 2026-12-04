@@ -555,6 +555,49 @@ def especiales(zona, rng):
             s.premio = True
 
 
+OMAMORI_ZONA = {"bosque": "orizuru", "cuevas": "tsuki", "arrozales": "kaeru", "ciudad": "kame", "forja": "toge"}
+LECTURAS_ZONA = {"bosque": 2, "cuevas": 2, "arrozales": 2, "ciudad": 2, "arena": 1, "muralla": 2, "forja": 2, "paso": 2, "santuario": 2,
+                 "sumergida": 2, "abismo": 1, "torii": 1}   # «<zona>-1», «-2» y «-mirador» (textos en src/js/50-objetos.js)
+SIN_MIRADOR = {"arena"}
+VASIJA_ZONA = {"bosque": 15, "cuevas": 20, "arrozales": 20, "ciudad": 25, "arena": 25, "muralla": 30, "forja": 30, "paso": 35, "santuario": 35,
+               "sumergida": 40, "abismo": 45, "torii": 40}
+TESOROS = {"Tesoro del daimyō": 120, "La aldea de antes del fuego": 100, "Granero de la colina": 60, "Casa de té escondida": 60}
+
+
+def asignar_objetos(rng):
+    """Qué objeto va en qué sala (la ubicación exacta se decide al armar la geometría)."""
+    for zona in ZONA:
+        if zona in ("aldea", "camino"):
+            continue
+        rs = [s for s in SALAS if s.zona == zona]
+        normales = [s for s in rs if s.tipo in ("", "entrada") and not s.props.get("linterna")]
+        hojas = [s for s in rs if s.tipo == "vuelta"] + [s for s in rs if s.tipo == "secreto"]
+        if zona in OMAMORI_ZONA and hojas:
+            hojas[0].omamori = OMAMORI_ZONA[zona]
+        n = LECTURAS_ZONA.get(zona, 0)
+        entrada = next((s for s in rs if s.tipo == "entrada"), None)
+        usados = set()
+        if n >= 1 and entrada:
+            entrada.lectura = f"{zona}-1"; usados.add(entrada)
+        if n >= 2:
+            medio = sorted([s for s in normales if s not in usados], key=lambda s: abs(s.prof - max(q.prof for q in rs) / 2) + rng.random())
+            if medio:
+                medio[0].lectura = f"{zona}-2"; usados.add(medio[0])
+        if zona not in SIN_MIRADOR:
+            alta = min([s for s in rs if s.tipo not in ("jefe", "minijefe") and s not in usados] or rs, key=lambda s: (s.cy, rng.random()))
+            alta.mirador = f"{zona}-mirador"
+        for s in rs:
+            if s.tipo == "secreto" and s.nombre in TESOROS:
+                s.tesoro = TESOROS[s.nombre]
+            elif s in normales and rng.random() < .35:
+                s.vasija = VASIJA_ZONA.get(zona, 20) + rng.choice([0, 5, 10])
+        if zona == "forja":   # cuatro vetas de hierro de estrella: la del secreto y las tres salas más hondas
+            vetas = [s for s in rs if s.tipo == "secreto"][:1]
+            vetas += sorted([s for s in rs if s.tipo in ("", "vuelta") and s not in vetas], key=lambda s: -s.prof - rng.random())[:4 - len(vetas)]
+            for i, s in enumerate(vetas, 1):
+                s.hierro = f"hierro-{i}"
+
+
 def armar_mundo():
     rng = random.Random(SEMILLA)
     armar_aldea()
@@ -575,6 +618,7 @@ def armar_mundo():
     for zona in ZONA:
         if zona not in ("aldea", "camino"):
             especiales(zona, rng)
+    asignar_objetos(rng)
     # oscuras: toda la Forja y la Aldea sumergida (farol); el pasaje de la galería honda también
     for s in SALAS:
         if s.zona in ("forja", "sumergida") or s.nombre.startswith("Pasaje hacia Forja"):
@@ -952,6 +996,42 @@ class Construccion:
         for (x0, x1, y) in tramos:
             self.probar(lambda: G.abrir(x0, y, x1, y))
 
+    def lugar(self, modo="alto"):
+        """Un piso alcanzable, lejos de bocas y de otros objetos. modo: «alto» (lo más alto) o «suelo»."""
+        G, W, H = self.g, self.s.W, self.s.H
+        if getattr(self, "_v0", None) is None:
+            self.valida()
+        v0 = getattr(self, "_v0", None) or set()
+        ocup = [(int(o["x"] // 16), int(o["y"] // 16) - 1) for o in self.s.objs] + [(x, y) for y in range(H) for x in range(W) if G.g[y][x] in "SMDHRpL"]
+        lejos = lambda x, y: all(abs(x - a) + abs(y - b2) > 4 for (a, b2) in ocup)
+        cands = [(x, y) for (x, y) in v0 if 2 <= x <= W - 3 and G.g[y][x] == "." and (x, y) not in self.reservado and lejos(x, y)
+                 and all(abs(x - a) > 3 or abs(y - b2) > 2 for (a, b2) in self.anclas)]
+        if not cands:
+            return None
+        if modo == "alto":
+            cands.sort(key=lambda c: (c[1], self.rng.random()))
+            return self.rng.choice(cands[:6])
+        piso = max(c[1] for c in cands)
+        cerca = [c for c in cands if c[1] >= piso - 1]
+        return self.rng.choice(cerca)
+
+    def objetos_zona(self):
+        s = self.s
+        for (attr, t, modo) in (("omamori", "omamori", "alto"), ("hierro", "hierro", "alto"), ("mirador", "lectura", "alto"), ("lectura", "lectura", "suelo")):
+            v = getattr(s, attr, None)
+            if v:
+                c = self.lugar(modo)
+                if c:
+                    obj(s, t, v, c[0], c[1])
+        if getattr(s, "tesoro", None):
+            c = self.lugar("suelo")
+            if c:
+                obj(s, "vasija", str(s.tesoro), c[0], c[1])
+        if getattr(s, "vasija", None):
+            c = self.lugar("alto")
+            if c:
+                obj(s, "vasija", str(s.vasija), c[0], c[1])
+
     def poblar(self, lista, n):
         """Pone n enemigos de la lista [(id, peso, lugar)] en pisos/aires alcanzables, lejos de las bocas y entre sí."""
         s, G, rng = self.s, self.g, self.rng
@@ -1290,6 +1370,7 @@ def jefe_de(s: Sala):
 
 
 def poblar_sala(s: Sala, b: Construccion):
+    b.objetos_zona()
     j = jefe_de(s)
     if j:   # disparador de la pelea: una franja en el medio de la sala
         obj(s, "escena", "jefe-" + j, s.W // 2 - 2, 1, 4, s.H - 2)

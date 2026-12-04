@@ -1089,9 +1089,9 @@
    "objects": [
     {
      "id": 1,
-     "name": "arcabucero",
-     "type": "enemigo",
-     "x": 72,
+     "name": "35",
+     "type": "vasija",
+     "x": 56,
      "y": 240,
      "width": 0,
      "height": 0,

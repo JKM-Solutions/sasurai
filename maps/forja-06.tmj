@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 3,
+ "nextobjectid": 4,
  "properties": [
   {
    "name": "nombre",
@@ -1106,10 +1106,22 @@
     },
     {
      "id": 2,
-     "name": "chispa",
+     "name": "hierro-2",
+     "type": "hierro",
+     "x": 56,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 3,
+     "name": "golem",
      "type": "enemigo",
-     "x": 328,
-     "y": 144,
+     "x": 408,
+     "y": 240,
      "width": 0,
      "height": 0,
      "rotation": 0,

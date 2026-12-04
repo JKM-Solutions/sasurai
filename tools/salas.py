@@ -306,7 +306,7 @@ def analizar(salas: list[str]) -> None:
     todas = [Path(m["fileName"]).stem for m in mundo["maps"]]
     for sala in salas or todas:
         m = cargar(sala)
-        objs = [o for L in m["layers"] if L["type"] == "objectgroup" for o in L["objects"] if (o.get("type") or o.get("class")) in ("npc", "puerta", "lectura", "vasija", "omamori")]
+        objs = [o for L in m["layers"] if L["type"] == "objectgroup" for o in L["objects"] if (o.get("type") or o.get("class")) in ("npc", "puerta", "lectura", "vasija", "omamori", "hierro")]
         prop = {q['name']: q['value'] for q in m.get('properties', [])}
         sin = set(filter(None, str(prop.get('analisis_sin_entrada', '')).split(',')))
         avisos = analizar_sala(sala, grilla(m), objs, sin)

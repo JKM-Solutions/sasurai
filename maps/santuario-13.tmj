@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 2,
+ "nextobjectid": 3,
  "properties": [
   {
    "name": "nombre",
@@ -2109,10 +2109,22 @@
    "objects": [
     {
      "id": 1,
-     "name": "ofuda",
+     "name": "santuario-mirador",
+     "type": "lectura",
+     "x": 184,
+     "y": 208,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 2,
+     "name": "sellador",
      "type": "enemigo",
-     "x": 792,
-     "y": 144,
+     "x": 888,
+     "y": 240,
      "width": 0,
      "height": 0,
      "rotation": 0,

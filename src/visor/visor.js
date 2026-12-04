@@ -144,9 +144,9 @@ function pintar() {
       g.fillStyle = '#e8b04a'; g.fillText('▶ ' + o.id, q.x + 3, q.y + 9);
     } else {
       const def = o.t === 'npc' ? NPCS[o.id] : o.t === 'lectura' ? LECTURAS[o.id] : o.t === 'enemigo' ? BESTIAS[o.id] : null;
-      const ok = o.t === 'puerta' ? !!buscarPuertaVisor(o.id, r.key) : o.t === 'vasija' ? +o.id > 0 : o.t === 'omamori' ? !!OMAMORI[o.id] : !!def;
-      const col = !ok ? '#ff5050' : o.t === 'npc' ? def.color : o.t === 'puerta' ? '#f0a050' : o.t === 'vasija' ? '#e0b04c' : o.t === 'omamori' ? '#f0d890' : o.t === 'enemigo' ? '#ff6a5a' : '#d8cfe0';
-      const tx = (o.t === 'puerta' ? '門 ' : o.t === 'lectura' ? '札 ' : o.t === 'vasija' ? '文 ' : o.t === 'omamori' ? '守 ' : o.t === 'enemigo' ? '敵 ' : '') + ((o.t === 'npc' || o.t === 'enemigo') && def ? def.nombre : o.t === 'omamori' && OMAMORI[o.id] ? OMAMORI[o.id].nombre : o.id) + (ok ? '' : ' (?)');
+      const ok = o.t === 'puerta' ? !!buscarPuertaVisor(o.id, r.key) : o.t === 'vasija' ? +o.id > 0 : o.t === 'hierro' ? true : o.t === 'omamori' ? !!OMAMORI[o.id] : !!def;
+      const col = !ok ? '#ff5050' : o.t === 'npc' ? def.color : o.t === 'puerta' ? '#f0a050' : o.t === 'vasija' ? '#e0b04c' : o.t === 'omamori' ? '#f0d890' : o.t === 'enemigo' ? '#ff6a5a' : o.t === 'hierro' ? '#a8c0ff' : '#d8cfe0';
+      const tx = (o.t === 'puerta' ? '門 ' : o.t === 'lectura' ? '札 ' : o.t === 'vasija' ? '文 ' : o.t === 'omamori' ? '守 ' : o.t === 'enemigo' ? '敵 ' : o.t === 'hierro' ? '鉄 ' : '') + ((o.t === 'npc' || o.t === 'enemigo') && def ? def.nombre : o.t === 'omamori' && OMAMORI[o.id] ? OMAMORI[o.id].nombre : o.id) + (ok ? '' : ' (?)');
       g.fillStyle = col; g.beginPath(); g.arc(q.x, q.y - 4, 4, 0, TAU); g.fill();
       if (vista.z > .9) {
         const w = g.measureText(tx).width + 8;

@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 2,
+ "nextobjectid": 4,
  "properties": [
   {
    "name": "nombre",
@@ -1089,10 +1089,34 @@
    "objects": [
     {
      "id": 1,
+     "name": "cuevas-1",
+     "type": "lectura",
+     "x": 56,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 2,
+     "name": "25",
+     "type": "vasija",
+     "x": 344,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 3,
      "name": "murcielago",
      "type": "enemigo",
-     "x": 248,
-     "y": 32,
+     "x": 72,
+     "y": 80,
      "width": 0,
      "height": 0,
      "rotation": 0,

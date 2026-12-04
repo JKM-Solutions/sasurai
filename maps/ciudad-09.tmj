@@ -1089,9 +1089,9 @@
    "objects": [
     {
      "id": 1,
-     "name": "arcabucero",
-     "type": "enemigo",
-     "x": 152,
+     "name": "ciudad-mirador",
+     "type": "lectura",
+     "x": 344,
      "y": 240,
      "width": 0,
      "height": 0,
@@ -1103,7 +1103,7 @@
      "id": 2,
      "name": "perro-guardia",
      "type": "enemigo",
-     "x": 312,
+     "x": 152,
      "y": 240,
      "width": 0,
      "height": 0,

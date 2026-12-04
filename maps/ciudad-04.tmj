@@ -1840,7 +1840,7 @@
     0,
     0,
     0,
-    0,
+    9,
     0,
     0,
     0,
@@ -2109,21 +2109,9 @@
    "objects": [
     {
      "id": 1,
-     "name": "samurai",
-     "type": "enemigo",
-     "x": 792,
-     "y": 240,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true
-    },
-    {
-     "id": 2,
-     "name": "ninja",
-     "type": "enemigo",
-     "x": 488,
+     "name": "25",
+     "type": "vasija",
+     "x": 440,
      "y": 192,
      "width": 0,
      "height": 0,
@@ -2132,10 +2120,22 @@
      "point": true
     },
     {
-     "id": 3,
+     "id": 2,
      "name": "samurai",
      "type": "enemigo",
-     "x": 568,
+     "x": 152,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 3,
+     "name": "perro-guardia",
+     "type": "enemigo",
+     "x": 792,
      "y": 240,
      "width": 0,
      "height": 0,

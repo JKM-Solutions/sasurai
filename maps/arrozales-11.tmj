@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 6,
+ "nextobjectid": 4,
  "properties": [
   {
    "name": "nombre",
@@ -2109,10 +2109,10 @@
    "objects": [
     {
      "id": 1,
-     "name": "garza",
-     "type": "enemigo",
-     "x": 664,
-     "y": 192,
+     "name": "30",
+     "type": "vasija",
+     "x": 136,
+     "y": 96,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -2121,9 +2121,9 @@
     },
     {
      "id": 2,
-     "name": "kakashi",
+     "name": "rana",
      "type": "enemigo",
-     "x": 72,
+     "x": 584,
      "y": 240,
      "width": 0,
      "height": 0,
@@ -2133,34 +2133,10 @@
     },
     {
      "id": 3,
-     "name": "langosta",
+     "name": "kappa",
      "type": "enemigo",
-     "x": 440,
-     "y": 128,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true
-    },
-    {
-     "id": 4,
-     "name": "langosta",
-     "type": "enemigo",
-     "x": 440,
-     "y": 128,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true
-    },
-    {
-     "id": 5,
-     "name": "langosta",
-     "type": "enemigo",
-     "x": 472,
-     "y": 128,
+     "x": 104,
+     "y": 240,
      "width": 0,
      "height": 0,
      "rotation": 0,

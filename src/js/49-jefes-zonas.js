@@ -535,6 +535,7 @@ jefeG('sellado', { nombre: 'Lo que sellaba el maestro', kanji: '無', sub: 'Sin 
 // ================= Mil torii =================
 jefeG('kitsune', { nombre: 'Kitsune de nueve colas', kanji: '九尾', sub: 'La que cuenta los torii', hp: 40, w: 26, h: 18, vel: 90, dist: 70, saltoV: 520, luz: 90, luzRgb: '255,190,110', f2: 1.45,
   frase: ['Mil torii, y llegaste hasta el último. Qué paciencia.', 'Juguemos. Si me alcanzás, te digo un secreto.'], adios: '«Ji. Me alcanzaste.» La zorra se sienta. «El secreto: tu maestro me debía una cola.»',
+  *alGanar(E) { darOmamori('kitsune', true); yield E.aviso(OMAMORI.kitsune.kanji, OMAMORI.kitsune.nombre, 'Omamori: todo un cuarto más barato en las tiendas.', 3.6); },
   golpes: [M.embestida({ vel: 330, prep: .45 }), M.disparo({ tipo: 'fuego', n: 3, abanico: .3, vel: 120, guiada: 1.2 }), M.salto({ velOnda: 180 }), M.teleporte({ w: 34, h: 16 })],
   golpes2: [M.circulo({ n: 9, tipo: 'fuego', vel: 130, anillos: 3 }), M.disparo({ tipo: 'fuego', n: 9, abanico: .2, vel: 140, guiada: .8 })],
   dibujar(g, e, t, pose) {
