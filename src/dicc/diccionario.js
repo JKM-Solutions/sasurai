@@ -20,7 +20,7 @@ const SEC = {
 // --- Protagonista: cada animación del títere (src/sprites/player/<anim>/frame_N.png) ---
 const ANIM_INFO = {
   idle: ['Quieto', '静', 'Respira y mece la bufanda; la mano descansa cerca de la empuñadura.', 'en el piso sin moverse', PLAYER_ANIM_FPS.idle],
-  run: ['Corrida', '走', 'Ciclo de 8 dibujos: contacto, carga, paso y vuelo, y lo mismo con la otra pierna.', 'en el piso con velocidad', PLAYER_ANIM_FPS.run],
+  run: ['Corrida', '走', 'Ciclo de 8 dibujos: contacto, carga, paso y vuelo, y lo mismo con la otra pierna.', 'en el piso con velocidad (avanza 1 frame cada ' + RUN_PX_POR_FRAME + ' px recorridos)', Math.round(RUN / RUN_PX_POR_FRAME)],
   jump_up: ['Salto (subida)', '跳', 'Impulso con rodilla alta; la bufanda cuelga.', 'en el aire subiendo', PLAYER_ANIM_FPS.air],
   fall: ['Caída', '落', 'Piernas abiertas buscando el piso; bufanda y faldón suben.', 'en el aire cayendo rápido', PLAYER_ANIM_FPS.air],
   slash_side: ['Tajo lateral', '斬', 'Guardia, corte y seguimiento: avanza según el progreso del ataque.', 'atacar hacia adelante', 0],

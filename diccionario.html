@@ -1259,7 +1259,10 @@ const PLAYER_SPRITE_DRAW = { w: 18, h: 24 };
 const PLAYER_SPRITE_FOOT_Y = 2;
 
 // FPS por ciclo (frames por segundo del ciclo de animación)
-const PLAYER_ANIM_FPS = { idle: 5, run: 12, air: 6, dash: 14, hurt: 10 };
+const PLAYER_ANIM_FPS = { idle: 3, air: 6, dash: 14, hurt: 10 };
+// La corrida avanza por distancia recorrida, no por tiempo: un frame cada RUN_PX_POR_FRAME px
+// (a velocidad máxima, RUN=118 px/s, da ~12 fps). Si corre más lento, la animación también.
+const RUN_PX_POR_FRAME = 10;
 
 (function loadPlayerSprites() {
   const src = (SPRITES && SPRITES.player) || {};
@@ -1296,7 +1299,7 @@ function playerSpriteFor(o) {
     return pickByProgress(set, o.k);
   }
   if (o.air) return o.fall ? pickFrame(S.fall, F.air, o.t) : pickFrame(S.jump_up, F.air, o.t);
-  if (o.run) return pickFrame(S.run, F.run, o.phase);
+  if (o.run) return pickFrame(S.run, 1, o.phase / 0.24 / RUN_PX_POR_FRAME);   // o.phase = p.anim * 0.24 (px recorridos)
   return pickFrame(S.idle, F.idle, o.t);
 }
 
@@ -2396,7 +2399,7 @@ const SEC = {
 // --- Protagonista: cada animación del títere (src/sprites/player/<anim>/frame_N.png) ---
 const ANIM_INFO = {
   idle: ['Quieto', '静', 'Respira y mece la bufanda; la mano descansa cerca de la empuñadura.', 'en el piso sin moverse', PLAYER_ANIM_FPS.idle],
-  run: ['Corrida', '走', 'Ciclo de 8 dibujos: contacto, carga, paso y vuelo, y lo mismo con la otra pierna.', 'en el piso con velocidad', PLAYER_ANIM_FPS.run],
+  run: ['Corrida', '走', 'Ciclo de 8 dibujos: contacto, carga, paso y vuelo, y lo mismo con la otra pierna.', 'en el piso con velocidad (avanza 1 frame cada ' + RUN_PX_POR_FRAME + ' px recorridos)', Math.round(RUN / RUN_PX_POR_FRAME)],
   jump_up: ['Salto (subida)', '跳', 'Impulso con rodilla alta; la bufanda cuelga.', 'en el aire subiendo', PLAYER_ANIM_FPS.air],
   fall: ['Caída', '落', 'Piernas abiertas buscando el piso; bufanda y faldón suben.', 'en el aire cayendo rápido', PLAYER_ANIM_FPS.air],
   slash_side: ['Tajo lateral', '斬', 'Guardia, corte y seguimiento: avanza según el progreso del ataque.', 'atacar hacia adelante', 0],

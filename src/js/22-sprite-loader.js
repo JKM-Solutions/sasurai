@@ -10,7 +10,10 @@ const PLAYER_SPRITE_DRAW = { w: 18, h: 24 };
 const PLAYER_SPRITE_FOOT_Y = 2;
 
 // FPS por ciclo (frames por segundo del ciclo de animación)
-const PLAYER_ANIM_FPS = { idle: 5, run: 12, air: 6, dash: 14, hurt: 10 };
+const PLAYER_ANIM_FPS = { idle: 3, air: 6, dash: 14, hurt: 10 };
+// La corrida avanza por distancia recorrida, no por tiempo: un frame cada RUN_PX_POR_FRAME px
+// (a velocidad máxima, RUN=118 px/s, da ~12 fps). Si corre más lento, la animación también.
+const RUN_PX_POR_FRAME = 10;
 
 (function loadPlayerSprites() {
   const src = (SPRITES && SPRITES.player) || {};
@@ -47,6 +50,6 @@ function playerSpriteFor(o) {
     return pickByProgress(set, o.k);
   }
   if (o.air) return o.fall ? pickFrame(S.fall, F.air, o.t) : pickFrame(S.jump_up, F.air, o.t);
-  if (o.run) return pickFrame(S.run, F.run, o.phase);
+  if (o.run) return pickFrame(S.run, 1, o.phase / 0.24 / RUN_PX_POR_FRAME);   // o.phase = p.anim * 0.24 (px recorridos)
   return pickFrame(S.idle, F.idle, o.t);
 }
