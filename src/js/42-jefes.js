@@ -18,7 +18,7 @@ let jefe = null;   // { id, def, e, activo, celdas, fin, ganado }
 function empezarJefe(id, x, y) {
   const def = JEFES[id], e = def.crear(x, y);
   enemies.push(e);
-  jefe = { id, def, e, activo: false, celdas: [], fin: false, ganado: false, rastro: e.hp };
+  jefe = { id, def, e, activo: false, celdas: [], fin: false, ganado: false, rastro: e.hp, sala: cur.key };
   for (const [cx, y0, y1] of def.arena || []) for (let ty = y0; ty <= y1; ty++) {
     if (cur.grid[ty] && cur.grid[ty][cx] === '.') { cur.grid[ty][cx] = 'G'; jefe.celdas.push([cx, ty]); }
   }
@@ -36,7 +36,7 @@ function abrirArena() {
 function jefeReset() {
   if (!jefe) return;
   const j = jefe;
-  for (const [x, y] of j.celdas) { const r = rooms[cur.key]; if (r && r.grid[y][x] === 'G') r.grid[y][x] = '.'; }
+  for (const [x, y] of j.celdas) { const r = rooms[j.sala || cur.key]; if (r && r.grid[y] && r.grid[y][x] === 'G') r.grid[y][x] = '.'; }   // la sala del jefe, no a la que entrás
   if (!j.ganado && j.def.disparador) delete save.flags['vista:' + j.def.disparador];
   jefe = null;
 }

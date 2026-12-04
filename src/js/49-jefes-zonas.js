@@ -278,6 +278,7 @@ function spriteJefe(e, pose, t) {
   const S = ENT_SPRITES['j-' + e.id]; if (!S || !S.base) return null;
   if (pose === 'grito' && S.grito) return pickFrame(S.grito, 14, t);
   if (pose.startsWith('prep') && S.prepara) return pickFrame(S.prepara, 10, t);
+  if (e.mov && pose === e.mov.n && S[pose]) return pickFrame(S[pose], 10, t);   // golpe firma (49b-jefes-firmas.js)
   if (e.mov && pose === e.mov.n) { const set = MAGIA.has(pose) ? S.magia : S.golpe; if (set) return pickByProgress(set, 1 - Math.max(0, e.stT) / Math.max(.2, e.mov.dur || .3)); }
   return pickFrame(S.base, 7, e.anim);
 }

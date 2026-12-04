@@ -682,7 +682,7 @@ const MOVS = {
       andar(e, dt, 0, false); e.stT -= dt;
       if (e.stT <= 0) {
         if (e.cerca) { e.st = 'ataque'; e.stT = .35; sfx('hit'); shake = Math.max(shake, .15); }
-        else { e.st = 'tira'; e.stT = .35; balas.push({ x: e.x + e.w / 2 + e.dir * 12, y: e.y + e.h - 5, vx: e.dir * 120, vy: 0, g: 0, r: 4.5, vida: 3.5, tipo: 'nieve', guiada: 0, rueda: true }); sfx('tiro'); }
+        else { e.st = 'tira'; e.stT = .35; balas.push({ x: e.x + e.w / 2 + e.dir * 12, y: e.y + e.h - 5, vx: e.dir * 120, vy: 0, g: 0, r: 4.5, vida: 3.5, tipo: 'nieve', guiada: 0, rueda: true, crece: true }); sfx('tiro'); }
       }
     } else if (e.st === 'ataque') {
       andar(e, dt, 0, false); e.golpe = golpeDe(e, { golpe: [24, 16] }); e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = 1.8; }
@@ -1051,6 +1051,10 @@ function actualizarBestia(e, dt) {
   MOVS[d.tipo](e, d, dt, v);
 }
 
+function dividirBala(b) {
+  for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; balas.push({ x: b.x, y: b.y, vx: Math.cos(a) * 130, vy: Math.sin(a) * 130, g: 0, r: 2.4, vida: 2, tipo: 'fuego', guiada: 0 }); }
+  sfx('tiro');
+}
 function actualizarBalas(dt) {
   for (const b of balas) {
     if (b.guiada) {
@@ -1059,19 +1063,20 @@ function actualizarBalas(dt) {
     }
     if (b.espera > 0) { b.espera -= dt; if (Math.random() < dt * 20) particles.push({ x: b.x + (Math.random() - .5) * 8, y: b.y + 2, vx: 0, vy: -30, life: .3, max: .3, c: '#8a7a6a', s: .7, g: 0, a: 1 }); continue; }   // pilar: aviso en el piso
     if (b.ax) b.vx += b.ax * dt;   // bumerán
+    if (b.divide && (b.divide -= dt) <= 0) { b.vida = 0; dividirBala(b); continue; }   // se parte en cuatro
     if (b.para !== undefined && (b.para -= dt) <= 0 && b.vx) { b.vx = 0; b.vy = 0; }   // ofuda que se clava en el aire
     if (b.luego && b.para <= 0 && (b.luego.t -= dt) <= 0) { const dx = p.x + p.w / 2 - b.x, dy = p.y + p.h / 2 - b.y, n = Math.hypot(dx, dy) || 1; b.vx = dx / n * b.luego.vel; b.vy = dy / n * b.luego.vel; b.luego = null; b.para = undefined; }
     if (b.rueda) b.g = isSolid(Math.floor(b.x / TILE), Math.floor((b.y + b.r + 1) / TILE)) ? 0 : 500, b.vy = b.g ? b.vy : 0;
     b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vida -= dt;
     if (b.x < -10 || b.x > W + 10 || b.y < -40 || b.y > H + 10) b.vida = 0;
-    else if (b.rueda && isSolid(Math.floor(b.x / TILE), Math.floor((b.y + b.r + 1) / TILE)) && !isSolid(Math.floor((b.x + Math.sign(b.vx) * b.r) / TILE), Math.floor(b.y / TILE))) { b.r = Math.min(7, b.r + dt * 1.2); }   // la bola de nieve rueda y crece
+    else if (b.rueda && isSolid(Math.floor(b.x / TILE), Math.floor((b.y + b.r + 1) / TILE)) && !isSolid(Math.floor((b.x + Math.sign(b.vx) * b.r) / TILE), Math.floor(b.y / TILE))) { if (b.crece) b.r = Math.min(7, b.r + dt * 1.2); }   // la bola de nieve rueda y crece
     else if (isSolid(Math.floor(b.x / TILE), Math.floor(b.y / TILE))) {
-      b.vida = 0; for (let i = 0; i < 4; i++) particles.push({ x: b.x, y: b.y, vx: (Math.random() - .5) * 80, vy: -30 - Math.random() * 40, life: .25, max: .25, c: '#d8c8a0', s: .7, g: 300, a: 1 });
+      b.vida = 0; if (b.divide) { b.x -= b.vx * dt * 2; b.y -= b.vy * dt * 2; dividirBala(b); } for (let i = 0; i < 4; i++) particles.push({ x: b.x, y: b.y, vx: (Math.random() - .5) * 80, vy: -30 - Math.random() * 40, life: .25, max: .25, c: '#d8c8a0', s: .7, g: 300, a: 1 });
     }
     if (b.vida <= 0) continue;
     const caja = { x: b.x - b.r, y: b.y - b.r, w: b.r * 2, h: b.r * 2 };
     if (p.atkT > 0 && overlap(attackBox(), caja)) {   // un tajo corta la flecha en el aire
-      b.vida = 0; sfx('bloqueo'); hitstop = Math.max(hitstop, .03);
+      b.vida = 0; if (b.divide) dividirBala(b); sfx('bloqueo'); hitstop = Math.max(hitstop, .03);
       for (let i = 0; i < 6; i++) particles.push({ x: b.x, y: b.y, vx: (Math.random() - .5) * 140, vy: (Math.random() - .5) * 140, life: .2, max: .2, c: '#fff4d0', s: .7, g: 0, a: 1 });
       continue;
     }
@@ -1154,6 +1159,10 @@ function drawBalas(g, t) {
     else if (b.tipo === 'rayo') { g.globalCompositeOperation = 'lighter'; softGlow(g, 0, 0, 6, '150,230,255', .7); g.strokeStyle = '#e8fbff'; g.lineWidth = .9; g.beginPath(); g.moveTo(-3, 0); g.lineTo(-1, -1.5); g.lineTo(1, 1.2); g.lineTo(3, -.4); g.stroke(); }
     else if (b.tipo === 'pilar') { g.rotate(-a); if (b.espera > 0) { g.fillStyle = 'rgba(40,30,25,.8)'; g.fillRect(-5, 1, 10, 1.4); } else { g.fillStyle = '#4a423c'; g.beginPath(); g.moveTo(-3.4, 8); g.lineTo(-2, -3.5); g.lineTo(0, -5); g.lineTo(2.2, -3); g.lineTo(3.4, 8); g.fill(); g.fillStyle = '#ff8a40'; g.fillRect(-.4, -1, .8, 6); } }
     else if (b.tipo === 'sombrero') { g.rotate(-a + t * 14); g.fillStyle = '#c8a860'; g.beginPath(); g.ellipse(0, 0, 5, 2.2, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#8a6a3a'; g.beginPath(); g.ellipse(0, 0, 2, 1, 0, 0, Math.PI * 2); g.fill(); }
+    else if (b.tipo === 'tinta') { g.rotate(-a); if (b.espera > 0) { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(-5, 1, 10, 1.6); } else { g.fillStyle = '#000'; g.beginPath(); g.moveTo(-3.2, 9); g.quadraticCurveTo(-2.5, -2, 0, -7 + Math.sin(t * 20)); g.quadraticCurveTo(2.5, -2, 3.2, 9); g.fill(); g.fillStyle = '#c8283a'; circle(g, 0, -2, .7); } }
+    else if (b.tipo === 'halcon') { g.rotate(-a); g.scale(Math.sign(b.vx) || 1, 1); const ab = Math.sin(t * 30) * 3; g.fillStyle = '#6a4a2e'; ellipse(g, 0, 0, 3.4, 1.8); g.fillStyle = '#4a3424'; g.beginPath(); g.moveTo(-1, -1); g.lineTo(-4, -4 - ab); g.lineTo(2, -1); g.fill(); g.fillStyle = '#e8b830'; g.fillRect(3, -.6, 1.4, .8); }
+    else if (b.tipo === 'zorro') { g.rotate(-a); g.scale(Math.sign(b.vx) || 1, 1); g.globalCompositeOperation = 'lighter'; softGlow(g, 0, -2, 9, '255,170,80', .6); g.fillStyle = '#ffb060'; g.beginPath(); g.moveTo(-6, 0); g.quadraticCurveTo(-3, -5, 2, -3); g.lineTo(4, -6); g.lineTo(4.5, -2); g.lineTo(6, -1); g.lineTo(2, 1); g.fill(); g.fillStyle = '#fff0c0'; circle(g, 1, -1.5, 1.2); }
+    else if (b.tipo === 'grande') { g.rotate(-a); g.globalCompositeOperation = 'lighter'; softGlow(g, 0, 0, 14, '110,230,200', .7); g.fillStyle = '#6adcc0'; circle(g, 0, 0, b.r); g.fillStyle = '#e8fff8'; circle(g, 0, 0, b.r * .5); }
     else if (b.tipo === 'nieve') { g.fillStyle = '#f4f8ff'; circle(g, 0, 0, b.r); g.fillStyle = 'rgba(180,200,230,.6)'; circle(g, .8, .8, b.r * .5); }
     else { g.fillStyle = '#6a4a2a'; circle(g, 0, 0, b.r); g.fillStyle = '#9a7a4a'; circle(g, -.5, -.5, b.r * .45); }   // semilla
     g.restore();
