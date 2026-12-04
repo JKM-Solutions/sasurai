@@ -85,3 +85,13 @@ Genera `index.html` y avisa si alguna salida de una sala no lleva a ningún lado
 ## Roadmap
 
 El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, jefes, omamori, historia, audio y lanzamiento) está en el documento de roadmap del proyecto. Fase actual: **1 · Cimientos** (hito cumplido: la Aldea quemada tiene 10 salas).
+
+## Diccionario visual
+
+`diccionario.html` (lo genera `node tools/build.mjs`) es el mapa de todos los diseños del juego:
+animaciones del PJ, enemigos con sus estados, objetos, tiles especiales, interfaz, una captura por
+bioma y la paleta. Dibuja con las mismas funciones del juego, así que nunca queda desactualizado.
+Para sumar una entidad nueva, agregar una entrada a `DICC` en `src/dicc/diccionario.js`.
+
+Los sprites del PJ salen del títere `art-lab/pixelforge/scripts/ronin_puppet.py`
+(`python3 ronin_puppet.py art-lab/outputs/puppet` y copiar a `src/sprites/player/`).

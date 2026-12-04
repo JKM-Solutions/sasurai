@@ -40,6 +40,8 @@ P = {
     "saya": hx("#16182b"),      # vaina
     "kin": hx("#d8a445"),       # tsuba / remate
     "skin": hx("#9c8268"),      # mano
+    "steel": hx("#e8eef5"),     # hoja desenvainada
+    "steel_lo": hx("#9aa6b8"),  # filo en sombra
 }
 
 
@@ -140,7 +142,7 @@ def draw_ronin(pose):
     cv = Canvas()
     bob = pose["bob"]
     lean = pose["lean"]
-    hip = (23.0, GROUND - 19.0 + bob)
+    hip = (pose.get("hip_x", 23.0), GROUND - 19.0 + bob)
     neck = add(hip, rot((0, -14.0), lean))
     near_sh = add(neck, rot((0.8, 1.5), lean))
     far_sh = add(neck, rot((-0.8, 1.2), lean))
@@ -153,7 +155,9 @@ def draw_ronin(pose):
     for i in range(6):
         u = i / 5
         x = sc0[0] - 3 - u * 12
-        y = sc0[1] + u * 3.5 + math.sin(t * 2 * math.pi - u * 3.2) * (0.6 + u * 2.2)
+        y = (sc0[1] + u * (3.5 + pose.get("scarf_dy", 0)) +
+             math.sin(t * 2 * math.pi - u * 3.2) * (0.6 + u * 2.2) * pose.get("scarf_amp", 1))
+        x += u * pose.get("scarf_dx", 0)
         w = 2.6 - u * 1.2
         pts_top.append((x, y - w / 2))
         pts_bot.append((x, y + w / 2))
@@ -190,13 +194,25 @@ def draw_ronin(pose):
     kdir = rot((-1, 0.0), -18 + pose["saya_swing"])
     kend = add(k0, (kdir[0] * 17, kdir[1] * 17 + 3.0))
     cv.line(k0, kend, 1.5, "saya")
-    hilt = add(k0, (-kdir[0] * 4.5, -kdir[1] * 4.5 - 1.2))
-    cv.line(k0, hilt, 1.5, "obi")
+    if pose.get("blade") is None:
+        hilt = add(k0, (-kdir[0] * 4.5, -kdir[1] * 4.5 - 1.2))
+        cv.line(k0, hilt, 1.5, "obi")
     cv.circle(k0, 1.2, "kin")
 
     # --- pierna y brazo cercanos
     leg(cv, add(hip, (0.8, 0.3)), pose["near_thigh"], pose["near_knee"], True, pose["flare"])
-    arm(cv, near_sh, pose["near_arm"], pose["near_elbow"], True, 1.2 - wave)
+    hand = arm(cv, near_sh, pose["near_arm"], pose["near_elbow"], True, 1.2 - wave)
+    if pose.get("blade") is not None:
+        bd = rot((1, 0), pose["blade"])
+        grip0 = add(hand, (-bd[0] * 3.2, -bd[1] * 3.2))
+        tsuba = add(hand, (bd[0] * 1.6, bd[1] * 1.6))
+        bl = pose.get("blade_len", 13)
+        tip = add(hand, (bd[0] * bl, bd[1] * bl))
+        cv.line(grip0, tsuba, 1.7, "obi")
+        cv.poly(limb_quad(tsuba, tip, 2.8, 1.2), "steel_lo")
+        cv.poly(limb_quad(add(tsuba, (bd[1] * 0.5, -bd[0] * 0.5)), add(tip, (bd[1] * 0.3, -bd[0] * 0.3)), 1.6, 0.8), "steel")
+        cv.circle(tsuba, 1.3, "kin")
+        cv.circle(hand, 1.6, "skin")
 
     # --- cabeza: cara en sombra bajo el kasa
     head = add(neck, rot((0.6, -3.0), lean))
@@ -252,23 +268,154 @@ def run_cycle():
     return frames
 
 
+def base_pose(**kw):
+    p = dict(t=0, bob=0, lean=4, flare=0, near_thigh=4, near_knee=4, far_thigh=-4, far_knee=4,
+             near_arm=-6, near_elbow=20, far_arm=8, far_elbow=20, tail=0.5, saya_swing=0,
+             hat_tilt=0, scarf_dy=6, scarf_amp=0.5, scarf_dx=4)
+    p.update(kw)
+    return p
+
+
+def idle_cycle():
+    """Quieto: respira (sube y baja el pecho), la bufanda se mece. Mano cerca de la empuñadura."""
+    out = []
+    for i in range(6):
+        t = i / 6
+        br = math.sin(t * 2 * math.pi)
+        out.append(draw_ronin(base_pose(
+            t=t, bob=0.5 + br * 0.5, lean=3 + br * 0.8, near_thigh=6, near_knee=8, far_thigh=-5, far_knee=6,
+            near_arm=14 + br * 2, near_elbow=42, far_arm=-10 - br * 2, far_elbow=25,
+            tail=0.6 + br * 0.4, hat_tilt=-br * 1.2, scarf_amp=0.6, scarf_dy=5.5 + br)))
+    return out
+
+
+def jump_frames():
+    """Subida: impulso con rodilla delantera alta, brazos arriba; la bufanda cuelga abajo."""
+    out = []
+    for i, k in enumerate([0.0, 1.0]):
+        out.append(draw_ronin(base_pose(
+            t=0.15 + i * 0.25, bob=-1.5 - k, lean=6 - k * 3,
+            near_thigh=60 + k * 15, near_knee=95 + k * 15, far_thigh=-15 + k * 25, far_knee=55 + k * 35,
+            near_arm=45 + k * 25, near_elbow=60, far_arm=-50 - k * 15, far_elbow=40,
+            flare=2.5, tail=2 + k, hat_tilt=-6, scarf_dy=9, scarf_dx=4, scarf_amp=0.7)))
+    return out
+
+
+def fall_frames():
+    """Caída: piernas abiertas buscando el piso, brazos abiertos; la bufanda y el faldón suben."""
+    out = []
+    for i in range(2):
+        w = i * 1.0
+        out.append(draw_ronin(base_pose(
+            t=0.5 + i * 0.25, bob=-1.0, lean=-4,
+            near_thigh=25 + w * 5, near_knee=30 + w * 10, far_thigh=-20 - w * 5, far_knee=45,
+            near_arm=-80 - w * 10, near_elbow=-20, far_arm=70 + w * 10, far_elbow=30,
+            flare=3.5, tail=3.5 + w, hat_tilt=5, scarf_dy=-11 - w * 2, scarf_dx=6, scarf_amp=1.0)))
+    return out
+
+
+def slash_frames():
+    """Tajo lateral en 3 tiempos: guardia alta, corte, seguimiento. Estocada con el cuerpo."""
+    keys = [
+        # guardia: katana arriba y atrás, cuerpo cargado atrás
+        dict(lean=-6, bob=1.0, near_thigh=22, near_knee=25, far_thigh=-22, far_knee=30,
+             near_arm=-150, near_elbow=-10, far_arm=-130, far_elbow=-20, blade=-125, blade_len=10, tail=1),
+        # corte: brazo extendido al frente, hoja horizontal, zancada larga
+        dict(lean=20, bob=2.2, near_thigh=45, near_knee=40, far_thigh=-35, far_knee=20,
+             near_arm=95, near_elbow=-5, far_arm=70, far_elbow=10, blade=-5, tail=4, flare=2.5),
+        # seguimiento: la hoja termina abajo adelante
+        dict(lean=14, bob=2.0, near_thigh=40, near_knee=45, far_thigh=-32, far_knee=25,
+             near_arm=55, near_elbow=10, far_arm=40, far_elbow=20, blade=40, tail=3, flare=2),
+    ]
+    return [draw_ronin(base_pose(t=0.2 + i * 0.3, scarf_dy=1, scarf_dx=-2, scarf_amp=1.2, hip_x=18, **k))
+            for i, k in enumerate(keys)]
+
+
+def slash_up_frames():
+    """Tajo hacia arriba: agacha y carga abajo, corta vertical, termina arriba."""
+    keys = [
+        dict(lean=8, bob=2.5, near_thigh=25, near_knee=55, far_thigh=-20, far_knee=50,
+             near_arm=30, near_elbow=20, far_arm=10, far_elbow=20, blade=150, blade_len=11),
+        dict(lean=-4, bob=-0.5, near_thigh=10, near_knee=10, far_thigh=-12, far_knee=15,
+             near_arm=165, near_elbow=5, far_arm=150, far_elbow=10, blade=-85),
+        dict(lean=-8, bob=0, near_thigh=8, near_knee=12, far_thigh=-10, far_knee=15,
+             near_arm=175, near_elbow=-20, far_arm=160, far_elbow=-10, blade=-115),
+    ]
+    return [draw_ronin(base_pose(t=0.3 + i * 0.25, scarf_dy=7, scarf_amp=1.0, hip_x=22, tail=2, flare=1.5, **k))
+            for i, k in enumerate(keys)]
+
+
+def slash_down_frames():
+    """Tajo hacia abajo en el aire (el del rebote): piernas recogidas, hoja apuntando al piso."""
+    keys = [
+        dict(lean=-6, near_arm=165, near_elbow=10, far_arm=150, far_elbow=10, blade=-100),
+        dict(lean=12, near_arm=25, near_elbow=-5, far_arm=15, far_elbow=0, blade=88),
+        dict(lean=15, near_arm=10, near_elbow=-10, far_arm=5, far_elbow=0, blade=100),
+    ]
+    return [draw_ronin(base_pose(t=0.2 + i * 0.25, bob=-6, near_thigh=55, near_knee=110, far_thigh=35, far_knee=120,
+                                 flare=2.5, tail=3, scarf_dy=-8, scarf_dx=4, scarf_amp=1.0, hip_x=22,
+                                 hat_tilt=6, blade_len=12, **k))
+            for i, k in enumerate(keys)]
+
+
+def dash_frames():
+    """Impulso: el cuerpo se tira adelante, piernas estiradas atrás, todo flamea."""
+    out = []
+    for i in range(2):
+        w = math.sin(i * math.pi)
+        out.append(draw_ronin(base_pose(
+            t=i * 0.5, bob=-1.0, lean=38, hip_x=25,
+            near_thigh=-40 - i * 8, near_knee=25, far_thigh=-15 + i * 6, far_knee=70,
+            near_arm=-110, near_elbow=-10, far_arm=-95, far_elbow=-5,
+            flare=3.0, tail=7 + i, hat_tilt=-10, scarf_dy=-2 + w, scarf_dx=-6, scarf_amp=0.5)))
+    return out
+
+
+def hurt_frames():
+    """Golpe recibido: retrocede doblado, brazos sueltos, el sombrero se ladea."""
+    keys = [
+        dict(lean=-18, bob=1.0, near_arm=-60, near_elbow=-40, far_arm=60, far_elbow=40, hat_tilt=12,
+             near_thigh=20, near_knee=30, far_thigh=-5, far_knee=40),
+        dict(lean=-10, bob=2.0, near_arm=-35, near_elbow=-20, far_arm=40, far_elbow=30, hat_tilt=8,
+             near_thigh=25, near_knee=45, far_thigh=-10, far_knee=50),
+    ]
+    return [draw_ronin(base_pose(t=0.6 + i * 0.2, scarf_dy=3, scarf_dx=3, scarf_amp=1.3, tail=3, flare=2, **k))
+            for i, k in enumerate(keys)]
+
+
+SETS = {"run": run_cycle, "idle": idle_cycle, "jump_up": jump_frames, "fall": fall_frames,
+        "slash_side": slash_frames, "slash_up": slash_up_frames, "slash_down": slash_down_frames,
+        "dash": dash_frames, "hurt": hurt_frames}
+
+
+def save_sheet(path, sets):
+    k = 3
+    bgs = [(239, 230, 210, 255), (255, 255, 255, 255), (46, 50, 62, 255), (10, 10, 14, 255)]
+    rows = [(n, f, bg) for n, fr in sets.items() for bg in bgs[:2] for f in [fr]]
+    cols = max(len(fr) for fr in sets.values())
+    sheet = Image.new("RGBA", (cols * (W * k + 6), len(rows) * (H * k + 6)), (120, 120, 120, 255))
+    for r, (n, fr, bg) in enumerate(rows):
+        for c, f in enumerate(fr):
+            tile = Image.new("RGBA", (W, H), bg)
+            tile.alpha_composite(f)
+            sheet.paste(tile.resize((W * k, H * k), Image.NEAREST), (c * (W * k + 6), r * (H * k + 6)))
+    sheet.save(path)
+
+
 def main():
     out = Path(sys.argv[1])
-    out.mkdir(parents=True, exist_ok=True)
-    frames = run_cycle()
-    for i, f in enumerate(frames):
-        f.save(out / f"frame_{i}.png")
+    names = [a for a in sys.argv[2:] if a in SETS] or list(SETS)
+    sets = {n: SETS[n]() for n in names}
+    for n, frames in sets.items():
+        d = out / n
+        d.mkdir(parents=True, exist_ok=True)
+        for old in d.glob("frame_*.png"):
+            old.unlink()
+        for i, f in enumerate(frames):
+            f.save(d / f"frame_{i}.png")
+        print(f"{n}: {len(frames)} frames -> {d}")
     if "--sheet" in sys.argv:
-        k = 3
-        bgs = [(239, 230, 210, 255), (255, 255, 255, 255), (46, 50, 62, 255), (10, 10, 14, 255)]
-        sheet = Image.new("RGBA", (len(frames) * (W * k + 6), len(bgs) * (H * k + 6)), (120, 120, 120, 255))
-        for r, bg in enumerate(bgs):
-            for c, f in enumerate(frames):
-                tile = Image.new("RGBA", (W, H), bg)
-                tile.alpha_composite(f)
-                sheet.paste(tile.resize((W * k, H * k), Image.NEAREST), (c * (W * k + 6), r * (H * k + 6)))
-        sheet.save(sys.argv[sys.argv.index("--sheet") + 1])
-    print(f"{len(frames)} frames -> {out}")
+        save_sheet(sys.argv[sys.argv.index("--sheet") + 1], sets)
 
 
 if __name__ == "__main__":

@@ -1,29 +1,52 @@
 /* ---------- Carga de sprites del jugador ----------
-   Los PNG viven en src/sprites/player/ y los inlinea build.mjs como data URIs en SPRITES.
-   Este módulo crea los Image() y expone PLAYER_SPRITES[state] cuando la imagen está cargada.
-   Mientras no esté lista, drawPlayerSprite devuelve false y el llamador cae al procedural. */
+   SPRITES.player[name] puede ser:
+     - string (data URI): un solo sprite estático
+     - array de strings: ciclo de animación (frame_0.png, frame_1.png, ...)
+   Para cada entrada se crean Image() y se exponen en PLAYER_SPRITES[name] (array siempre).
+   Mientras una imagen no esté cargada, se devuelve null y el llamador cae al procedural. */
 const PLAYER_SPRITES = {};
-const PLAYER_SPRITE_SIZE = { w: 48, h: 64 };    // tamaño de la imagen fuente
-// Cuánto ocupa el sprite en coords del mundo (altura ≈ 24 px de mundo → ~17% VIEW_H a VIEW_H=140)
+const PLAYER_SPRITE_SIZE = { w: 48, h: 64 };
 const PLAYER_SPRITE_DRAW = { w: 18, h: 24 };
-// La imagen incluye espacio bajo los pies: offset vertical para plantar los pies en p.y+p.h
 const PLAYER_SPRITE_FOOT_Y = 2;
+
+// FPS por ciclo (frames por segundo del ciclo de animación)
+const PLAYER_ANIM_FPS = { idle: 5, run: 12, air: 6, dash: 14, hurt: 10 };
 
 (function loadPlayerSprites() {
   const src = (SPRITES && SPRITES.player) || {};
   for (const name of Object.keys(src)) {
-    const img = new Image();
-    img.src = src[name];
-    PLAYER_SPRITES[name] = img;
+    const val = src[name];
+    const uris = Array.isArray(val) ? val : [val];
+    PLAYER_SPRITES[name] = uris.map(u => { const i = new Image(); i.src = u; return i; });
   }
 })();
 
-function playerSpriteFor(o) {
-  if (o.dash) return PLAYER_SPRITES.slash_side || PLAYER_SPRITES.run_mid;
-  if (o.drawn && o.aim === 'side') return PLAYER_SPRITES.slash_side;
-  if (o.air) return PLAYER_SPRITES.jump_up || PLAYER_SPRITES.idle;
-  if (o.run) return PLAYER_SPRITES.run_mid || PLAYER_SPRITES.idle;
-  return PLAYER_SPRITES.idle;
+function spriteReady(img) { return img && img.complete && img.naturalWidth > 0; }
+
+function pickFrame(frames, fps, clock) {
+  if (!frames || !frames.length) return null;
+  const idx = Math.floor(clock * fps) % frames.length;
+  const img = frames[idx];
+  return spriteReady(img) ? img : (spriteReady(frames[0]) ? frames[0] : null);
 }
 
-function spriteReady(img) { return img && img.complete && img.naturalWidth > 0; }
+// Frame según progreso 0..1 (para ataques: el tajo dura lo que dura atkT)
+function pickByProgress(frames, k) {
+  if (!frames || !frames.length) return null;
+  const img = frames[Math.min(frames.length - 1, Math.max(0, Math.floor(k * frames.length)))];
+  return spriteReady(img) ? img : null;
+}
+
+function playerSpriteFor(o) {
+  // Elige el conjunto de frames según estado (títere: art-lab/pixelforge/scripts/ronin_puppet.py).
+  const S = PLAYER_SPRITES, F = PLAYER_ANIM_FPS;
+  if (o.hurt) return pickFrame(S.hurt, F.hurt, o.t);
+  if (o.dash) return pickFrame(S.dash, F.dash, o.t);
+  if (o.drawn) {
+    const set = o.aim === 'up' ? S.slash_up : o.aim === 'down' ? S.slash_down : S.slash_side;
+    return pickByProgress(set, o.k);
+  }
+  if (o.air) return o.fall ? pickFrame(S.fall, F.air, o.t) : pickFrame(S.jump_up, F.air, o.t);
+  if (o.run) return pickFrame(S.run, F.run, o.phase);
+  return pickFrame(S.idle, F.idle, o.t);
+}

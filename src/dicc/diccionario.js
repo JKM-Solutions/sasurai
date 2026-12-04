@@ -1,0 +1,255 @@
+/* ---------- Diccionario visual de Sasurai ----------
+   Se compila en diccionario.html (tools/build.mjs) con TODO el código del juego, menos 99-init.
+   Cada entrada dibuja con las mismas funciones que usa el juego: si cambia el arte del juego,
+   cambia el diccionario. Para sumar una entidad nueva: agregar un objeto a DICC.
+
+   Entrada: { sec, id, nombre, jp, desc, fuente, w, h, z, estados: [{ nombre, draw(g, t) }] }
+     w,h = tamaño del lienzo en unidades del mundo; z = zoom (px de pantalla por unidad). */
+const DICC = [];
+const SEC = {
+  pj: 'Protagonista — sprites',
+  pjp: 'Protagonista — dibujado por código',
+  enem: 'Enemigos',
+  obj: 'Objetos',
+  terr: 'Terreno',
+  hud: 'Interfaz',
+  esc: 'Escenarios',
+  pal: 'Paleta',
+};
+
+// --- Protagonista: cada animación del títere (src/sprites/player/<anim>/frame_N.png) ---
+const ANIM_INFO = {
+  idle: ['Quieto', '静', 'Respira y mece la bufanda; la mano descansa cerca de la empuñadura.', 'en el piso sin moverse', PLAYER_ANIM_FPS.idle],
+  run: ['Corrida', '走', 'Ciclo de 8 dibujos: contacto, carga, paso y vuelo, y lo mismo con la otra pierna.', 'en el piso con velocidad', PLAYER_ANIM_FPS.run],
+  jump_up: ['Salto (subida)', '跳', 'Impulso con rodilla alta; la bufanda cuelga.', 'en el aire subiendo', PLAYER_ANIM_FPS.air],
+  fall: ['Caída', '落', 'Piernas abiertas buscando el piso; bufanda y faldón suben.', 'en el aire cayendo rápido', PLAYER_ANIM_FPS.air],
+  slash_side: ['Tajo lateral', '斬', 'Guardia, corte y seguimiento: avanza según el progreso del ataque.', 'atacar hacia adelante', 0],
+  slash_up: ['Tajo arriba', '昇', 'Agacha, corta vertical y termina arriba.', 'atacar mirando arriba', 0],
+  slash_down: ['Tajo abajo', '墜', 'En el aire, piernas recogidas y hoja al piso: es el del rebote.', 'atacar hacia abajo en el aire', 0],
+  dash: ['Impulso', '迅', 'El cuerpo se tira adelante y todo flamea atrás.', 'impulso (dash)', PLAYER_ANIM_FPS.dash],
+  hurt: ['Golpe recibido', '傷', 'Retrocede doblado con el sombrero ladeado.', 'mientras dura el empujón del golpe', PLAYER_ANIM_FPS.hurt],
+};
+const ORDEN = Object.keys(ANIM_INFO);
+const animNames = Object.keys(PLAYER_SPRITES).sort((a, b) => (ORDEN.indexOf(a) + 1 || 99) - (ORDEN.indexOf(b) + 1 || 99));
+for (const name of animNames) {
+  const frames = PLAYER_SPRITES[name];
+  const [nombre, jp, desc, cuando, fps] = ANIM_INFO[name] || [name, '', '', '', 6];
+  const f = fps || 6;
+  DICC.push({
+    sec: 'pj', id: 'pj-' + name, nombre, jp, desc: `${desc} Se usa: ${cuando}.`,
+    fuente: `src/sprites/player/${name}/ · ${frames.length} frames · ${fps ? fps + ' fps' : 'por progreso del ataque'}`,
+    w: 48, h: 64, z: 3, sprite: true, frames,
+    estados: [{ nombre: 'animado', draw(g, t) { const im = frames[Math.floor(t * f) % frames.length]; if (spriteReady(im)) g.drawImage(im, 0, 0); } }],
+  });
+}
+
+// --- Protagonista procedural (el que se ve con G) ---
+const roninPose = (k) => Object.assign({ phase: 0, run: false, air: false, fall: false, t: 0, k: 0, drawn: false, dash: false,
+  aim: 'side', blink: false, hatTilt: 0, sx: 1, sy: 1, lean: 0, bob: 0, swing: 0 }, k);
+DICC.push({
+  sec: 'pjp', id: 'pj-procedural', nombre: 'Ronin (código)', jp: '浪人', fuente: 'src/js/23-entities-art.js · drawRonin',
+  desc: 'La versión dibujada por código. En el juego se alterna con la tecla G.',
+  w: 40, h: 34, z: 5,
+  estados: [
+    { nombre: 'quieto', draw(g, t) { g.translate(20, 31); drawRonin(g, roninPose({ t })); } },
+    { nombre: 'corriendo', draw(g, t) { g.translate(20, 31); drawRonin(g, roninPose({ t, run: true, phase: t * 5, lean: .16, bob: -Math.abs(Math.sin(t * 5)) * .8 })); } },
+    { nombre: 'aire', draw(g, t) { g.translate(20, 31); drawRonin(g, roninPose({ t, air: true })); } },
+    { nombre: 'tajo', draw(g, t) { g.translate(20, 31); drawRonin(g, roninPose({ t, drawn: true, k: (t * 2) % 1 })); } },
+  ],
+});
+
+// --- Enemigos ---
+const ashi = (st, extra) => (g, t) => {
+  drawAshigaru(g, Object.assign({ x: 14, y: 10, w: 12, h: 14, dir: 1, st, anim: t * 6, hurt: 0, kbT: 0 }, extra && extra(t)), t);
+};
+DICC.push({
+  sec: 'enem', id: 'ashigaru', nombre: 'Ashigaru', jp: '足軽', fuente: 'src/js/23-entities-art.js · drawAshigaru · tile «ashigaru» (e)',
+  desc: 'Lancero de a pie. Patrulla, carga la lanza (brilla en rojo) y embiste. 2 golpes.',
+  w: 40, h: 28, z: 5,
+  estados: [
+    { nombre: 'patrulla', draw: ashi('walk') },
+    { nombre: 'carga', draw: ashi('wind') },
+    { nombre: 'embestida', draw: ashi('lunge') },
+    { nombre: 'golpeado', draw: ashi('walk', () => ({ hurt: 1 })) },
+  ],
+});
+const oni = (extra) => (g, t) => drawOnibi(g, Object.assign({ x: 10, y: 10 + Math.sin(t * 2) * 2, w: 10, h: 10, anim: 0, hurt: 0 }, extra), t);
+DICC.push({
+  sec: 'enem', id: 'onibi', nombre: 'Onibi', jp: '鬼火', fuente: 'src/js/23-entities-art.js · drawOnibi · tile «onibi» (f)',
+  desc: 'Fuego fatuo que flota y persigue. 1 golpe.', w: 30, h: 30, z: 5, dark: true,
+  estados: [{ nombre: 'flotando', draw: oni() }, { nombre: 'golpeado', draw: oni({ hurt: 1 }) }],
+});
+
+// --- Objetos ---
+DICC.push({
+  sec: 'obj', id: 'toro', nombre: 'Tōrō (linterna de piedra)', jp: '灯籠', fuente: 'src/js/23-entities-art.js · drawToro · tile «linterna» (S)',
+  desc: 'Punto de guardado. Al encenderla se vuelve el lugar de reaparición y cura.', w: 24, h: 28, z: 5,
+  estados: [
+    { nombre: 'apagada', draw(g, t) { drawToro(g, 12, 26, false, t); } },
+    { nombre: 'encendida', draw(g, t) { drawToro(g, 12, 26, true, t); } },
+  ],
+});
+for (const [k, nombre, desc, tile] of [
+  ['D', 'Pergamino de la grulla', 'Da el doble salto.', 'grulla (D)'],
+  ['H', 'Pergamino del iai', 'Da el impulso (dash).', 'iai (H)'],
+  ['R', 'La espada del maestro', 'Al tomarla se termina el juego (pantalla de victoria).', 'espada (R)'],
+  ['M', 'Fragmento de máscara', 'Cada 4 fragmentos suman una máscara de vida.', 'fragmento (M)'],
+]) {
+  DICC.push({
+    sec: 'obj', id: 'pickup-' + k, nombre, jp: PK[k].k, desc, fuente: `src/js/23-entities-art.js · drawPickup · tile «${tile}»`,
+    w: 30, h: 40, z: 4, dark: true,
+    estados: [{ nombre: 'flotando', draw(g, t) { drawPickup(g, { t: k, x: 9, y: 22, bob: 0 }, t); } }],
+  });
+}
+DICC.push({
+  sec: 'obj', id: 'palanca', nombre: 'Palanca', jp: '槓桿', fuente: 'src/js/23-entities-art.js · drawLever · tile «palanca» (L)',
+  desc: 'Se golpea con la espada para abrir un portón.', w: 24, h: 28, z: 5,
+  estados: [
+    { nombre: 'sin activar', draw(g, t) { drawLever(g, { x: 7, y: 10, on: false, swing: 0 }, t); } },
+    { nombre: 'activada', draw(g, t) { drawLever(g, { x: 7, y: 10, on: true, swing: 0 }, t); } },
+  ],
+});
+
+// --- Terreno (tiles especiales) ---
+const tileCard = (id, nombre, jp, desc, fuente, fn) => DICC.push({
+  sec: 'terr', id, nombre, jp, desc, fuente, w: 48, h: 32, z: 4, static: true,
+  estados: [{ nombre: '3 tiles', draw(g) { for (let i = 0; i < 3; i++) fn(g, i * TILE, TILE, seeded(7 + i), i); } }],
+});
+tileCard('estacas', 'Estacas', '竹槍', 'Pinchos de bambú: dañan al tocarlas.', 'src/js/22-terrain.js · stakes · tile «estacas» (^)', (g, x, y, r) => stakes(g, x, y, r));
+tileCard('barricada', 'Barricada', '柵', 'Se rompe con el impulso.', 'src/js/22-terrain.js · barricade · tile «barricada» (B)', (g, x, y, r) => { barricade(g, x, y - TILE, true, false, r); barricade(g, x, y, false, true, r); });
+tileCard('agrietada', 'Pared agrietada', '罅', 'Casi igual a la roca: esconde un recoveco. Se rompe a espadazos.', 'src/js/22-terrain.js · cracks · tile «agrietada» (X)', (g, x, y, r) => { g.fillStyle = '#2a2836'; g.fillRect(x, y - TILE, TILE, TILE * 2); cracks(g, x, y, r); });
+tileCard('porton', 'Portón', '門', 'Cierra el paso hasta que se activa su palanca.', 'src/js/22-terrain.js · gate · tile «porton» (G)', (g, x, y) => { gate(g, x, y - TILE, false); gate(g, x, y, false); });
+
+// --- Interfaz ---
+DICC.push({
+  sec: 'hud', id: 'mascara', nombre: 'Máscara de vida', jp: '面', fuente: 'src/js/26-hud.js · drawMask',
+  desc: 'Cada máscara es un punto de vida.', w: 30, h: 30, z: 3, dark: true,
+  estados: [
+    { nombre: 'llena', draw(g, t) { drawMask(g, 15, 15, true, t, 0); } },
+    { nombre: 'vacía', draw(g, t) { drawMask(g, 15, 15, false, t, 0); } },
+  ],
+});
+
+// --- Escenarios: una captura real de una sala por bioma, con el render del juego ---
+const ESC_INFO = { aldea: 'Aldea quemada', bambu: 'Bambusal', castillo: 'Castillo', cueva: 'Cueva', templo: 'Templo' };
+for (const theme of Object.keys(TH)) {
+  DICC.push({
+    sec: 'esc', id: 'esc-' + theme, nombre: ESC_INFO[theme] || theme, jp: '', fuente: `TH.${theme} · src/js/21-backgrounds.js`,
+    desc: 'Captura de una sala del bioma con el render del juego (fondo, parallax, terreno, entidades).',
+    w: 0, h: 0, z: 1, escena: theme, estados: [],
+  });
+}
+
+// --- Paleta ---
+DICC.push({ sec: 'pal', id: 'paleta', nombre: 'Paleta del juego', jp: '色', fuente: 'src/js/00-config.js · C', desc: 'Colores con nombre que usa el arte.', w: 0, h: 0, z: 1, paleta: true, estados: [] });
+
+/* ---------- Página ---------- */
+const FONDOS = [['washi', '#efe6d2'], ['blanco', '#ffffff'], ['cielo aldea', TH.aldea?.sky?.[1]], ['bambú', TH.bambu?.sky?.[1]],
+  ['castillo', TH.castillo?.sky?.[1]], ['templo', TH.templo?.sky?.[1]], ['cueva', TH.cueva?.sky?.[1]], ['negro', '#050507']].filter(f => f[1]);
+const $ = (s, el = document) => el.querySelector(s);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const vivos = [];
+let fondo = FONDOS[0][1];
+
+function capturaEscena(theme) {
+  const room = Object.values(rooms).find(r => r.theme === theme);
+  if (!room) return null;
+  enterRoom(room.key);
+  const sp = room.ents.find(e => e.t === 'p' || e.t === 'S') || room.ents[0];
+  p.x = sp ? sp.x * TILE + 3 : room.w / 2; p.y = sp ? (sp.y + 1) * TILE - p.h : room.h / 2; p.face = 1;
+  p.vx = p.vy = 0; p.onGround = true; snapScarf(); snapCam(); fade = 0; roomLabel = null;
+  render(1.5);
+  const c = mk(cv.width, cv.height); c.getContext('2d').drawImage(cv, 0, 0);
+  return { c, sala: room.name || room.key };
+}
+
+function armar() {
+  const root = $('#dicc'), nav = $('#dicc-nav'), main = $('#dicc-main');
+  const barra = $('#dicc-fondos');
+  for (const [n, c] of FONDOS) {
+    const b = el('button', 'fondo', n); b.style.setProperty('--c', c);
+    b.onclick = () => { fondo = c; document.querySelectorAll('.fondo').forEach(x => x.classList.toggle('on', x === b)); };
+    if (c === fondo) b.classList.add('on');
+    barra.appendChild(b);
+  }
+  for (const [sk, titulo] of Object.entries(SEC)) {
+    const items = DICC.filter(d => d.sec === sk);
+    if (!items.length) continue;
+    const sec = el('section'); sec.id = 'sec-' + sk;
+    sec.appendChild(el('h2', null, titulo));
+    const lista = el('div', 'grid');
+    const navSec = el('div', 'nav-sec'); navSec.appendChild(el('a', 'nav-h', titulo)).href = '#sec-' + sk;
+    for (const d of items) {
+      const card = el('article', 'card'); card.id = d.id; card.dataset.q = (d.nombre + ' ' + d.jp + ' ' + d.desc + ' ' + d.fuente).toLowerCase();
+      const head = el('header');
+      head.appendChild(el('h3', null, d.nombre));
+      if (d.jp) head.appendChild(el('span', 'jp', d.jp));
+      card.appendChild(head);
+      card.appendChild(el('p', 'desc', d.desc));
+      const est = el('div', 'estados');
+      if (d.escena) {
+        const cap = capturaEscena(d.escena);
+        if (cap) { cap.c.className = 'escena'; est.appendChild(cap.c); card.querySelector('.desc').textContent += ` Sala: ${cap.sala}.`; }
+      } else if (d.paleta) {
+        for (const [n, c] of Object.entries(C)) {
+          if (typeof c !== 'string') continue;
+          const s = el('div', 'sw'); s.style.background = c; s.title = n + ' ' + c;
+          s.appendChild(el('span', null, n)); est.appendChild(s);
+        }
+      } else {
+        for (const s of d.estados) {
+          const fig = el('figure');
+          const c = el('canvas'); c.width = d.w * d.z; c.height = d.h * d.z; c.style.width = c.width + 'px'; c.style.height = c.height + 'px';
+          fig.appendChild(c); fig.appendChild(el('figcaption', null, s.nombre));
+          est.appendChild(fig);
+          vivos.push({ c, g: c.getContext('2d'), d, s, card });
+        }
+        if (d.sprite) {   // tira de frames sueltos debajo
+          const tira = el('div', 'tira');
+          d.frames.forEach((im, i) => {
+            const c = el('canvas'); c.width = 48 * 2; c.height = 64 * 2; c.title = 'frame ' + i; c.style.width = '96px'; c.style.height = '128px';
+            const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+            const pinta = () => g.drawImage(im, 0, 0, 96, 128);
+            if (spriteReady(im)) pinta(); else im.addEventListener('load', pinta);
+            tira.appendChild(c);
+          });
+          est.appendChild(tira);
+        }
+      }
+      card.appendChild(est);
+      card.appendChild(el('code', 'fuente', d.fuente));
+      lista.appendChild(card);
+      const a = el('a', 'nav-i', d.nombre); a.href = '#' + d.id; navSec.appendChild(a);
+    }
+    sec.appendChild(lista); main.appendChild(sec); nav.appendChild(navSec);
+  }
+  $('#dicc-q').addEventListener('input', e => {
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('.card').forEach(c => { c.hidden = q && !c.dataset.q.includes(q); });
+  });
+  $('#dicc-n').textContent = DICC.length + ' entradas';
+  root.hidden = false;
+  requestAnimationFrame(animar);
+}
+
+function animar(now) {
+  const t = now / 1000;
+  for (const v of vivos) {
+    if (v.card.hidden) continue;
+    const { g, c, d, s } = v;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    g.fillStyle = d.dark && (fondo === '#ffffff' || fondo === '#efe6d2') ? '#1a1a24' : fondo;
+    g.fillRect(0, 0, c.width, c.height);
+    g.imageSmoothingEnabled = !d.sprite;
+    g.scale(d.z, d.z);
+    try { s.draw(g, d.static ? 0 : t); } catch (e) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#c8382a'; g.font = '11px sans-serif'; g.fillText('error: ' + e.message, 4, 14); }
+  }
+  requestAnimationFrame(animar);
+}
+
+/* arranque: igual que el juego pero sin título ni bucle */
+fit();
+setupWorld(false);
+state = 'play';
+const esperar = Object.values(PLAYER_SPRITES).flat().filter(i => !spriteReady(i)).map(i => new Promise(r => { i.onload = i.onerror = r; }));
+Promise.all(esperar).then(armar);

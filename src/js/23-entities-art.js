@@ -188,7 +188,7 @@ function playerPose(t) {
   const run = p.onGround && Math.abs(p.vx) > 15, idle = p.onGround && !run && p.atkT <= 0;
   const sq = p.squash, k = p.atkT > 0 ? 1 - p.atkT / 0.16 : 0, br = idle ? Math.sin(t * 2.4) * .02 : 0;
   return { phase: p.anim * 0.24, run, air: !p.onGround, fall: !p.onGround && p.vy > 150, t, k,
-    drawn: p.atkT > 0 || p.dashT > 0, dash: p.dashT > 0, aim: p.atkT > 0 ? p.atkDir : 'side', blink: idle && (t % 3.7) < .12,
+    drawn: p.atkT > 0 || p.dashT > 0, dash: p.dashT > 0, hurt: p.knockT > 0, aim: p.atkT > 0 ? p.atkDir : 'side', blink: idle && (t % 3.7) < .12,
     hatTilt: run ? Math.sin(p.anim * .24 * 2) * .08 : (p.vy < -50 ? -.14 : p.vy > 80 ? .12 : 0),
     sx: (1 + .22 * sq) * (1 - (p.turnT / 0.1) * .85) * (1 - br * .5), sy: (1 - .22 * sq) * (1 + br),
     lean: p.dashT > 0 ? .38 : run ? .16 * Math.abs(p.vx) / RUN : (p.vy > 150 ? -.06 : 0), bob: run ? -Math.abs(Math.sin(p.anim * .24)) * .8 : 0 };

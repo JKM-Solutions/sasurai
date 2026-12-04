@@ -85,24 +85,31 @@ if (warnings.length) console.warn('Avisos:\n  ' + warnings.join('\n  '));
 if (errors.length) { console.error('Errores:\n  ' + errors.join('\n  ')); process.exit(1); }
 
 // ---- Sprites inlineados como data URIs ----
-// Recorre src/sprites/<categoria>/*.png y los inlinea en SPRITES[categoria][nombre].
-// Se mantiene chico porque los PNG son pixel art de 48x64 (~3KB cada uno).
+// src/sprites/<categoria>/<nombre>.png            -> SPRITES[categoria][nombre] = dataURI (string)
+// src/sprites/<categoria>/<nombre>/frame_N.png    -> SPRITES[categoria][nombre] = [dataURI, ...]  (animación)
 const spritesDir = path.join(root, 'src/sprites');
 const sprites = {};
+const toDataURI = p => `data:image/png;base64,${fs.readFileSync(p).toString('base64')}`;
 if (fs.existsSync(spritesDir)) {
   for (const cat of fs.readdirSync(spritesDir)) {
     const catDir = path.join(spritesDir, cat);
     if (!fs.statSync(catDir).isDirectory()) continue;
     sprites[cat] = {};
-    for (const f of fs.readdirSync(catDir)) {
-      if (!f.endsWith('.png')) continue;
-      const name = f.replace(/\.png$/, '');
-      const data = fs.readFileSync(path.join(catDir, f)).toString('base64');
-      sprites[cat][name] = `data:image/png;base64,${data}`;
+    for (const entry of fs.readdirSync(catDir)) {
+      const entryPath = path.join(catDir, entry);
+      const st = fs.statSync(entryPath);
+      if (st.isDirectory()) {
+        const frames = fs.readdirSync(entryPath).filter(f => f.endsWith('.png')).sort();
+        sprites[cat][entry] = frames.map(f => toDataURI(path.join(entryPath, f)));
+      } else if (entry.endsWith('.png')) {
+        sprites[cat][entry.replace(/\.png$/, '')] = toDataURI(entryPath);
+      }
     }
   }
 }
-const spritesBytes = Object.values(sprites).reduce((n, c) => n + Object.values(c).reduce((m, v) => m + v.length, 0), 0);
+const spritesBytes = Object.values(sprites).reduce(
+  (n, c) => n + Object.values(c).reduce(
+    (m, v) => m + (Array.isArray(v) ? v.reduce((s, u) => s + u.length, 0) : v.length), 0), 0);
 
 // ---- Código ----
 const jsDir = path.join(root, 'src/js');
@@ -115,3 +122,19 @@ const out = tpl.replace('/*@@GAME@@*/', () => game);
 fs.writeFileSync(path.join(root, 'index.html'), out);
 const spriteSummary = Object.entries(sprites).map(([c, m]) => `${c}:${Object.keys(m).length}`).join(', ') || 'ninguno';
 console.log(`index.html listo: ${rooms.length} salas, ${files.length} archivos de código, ${(out.length / 1024).toFixed(0)} KB (sprites: ${spriteSummary}, ${(spritesBytes / 1024).toFixed(1)} KB)`);
+
+// ---- Diccionario visual (diccionario.html) ----
+// Mismo código del juego, pero en lugar de 99-init corre src/dicc/diccionario.js, que dibuja cada
+// entidad, objeto, tile, animación y escenario con las funciones del juego.
+{
+  const diccJs = rd('src/dicc/diccionario.js');
+  const diccHtml = rd('src/dicc/diccionario.html');
+  const codeDicc = files.filter(f => f !== '99-init.js')
+    .map(f => `// ===== ${f} =====\n` + fs.readFileSync(path.join(jsDir, f), 'utf8')).join('\n');
+  const gameDicc = `(() => {\n'use strict';\nconst WORLD_DATA = ${JSON.stringify(rooms)};\nconst SPRITES = ${JSON.stringify(sprites)};\n${codeDicc}\n// ===== diccionario.js =====\n${diccJs}\n})();`;
+  const outDicc = tpl.replace('/*@@GAME@@*/', () => gameDicc)
+    .replace(/<title>[^<]*<\/title>/, '<title>Sasurai — diccionario</title>')
+    .replace(/<body([^>]*)>/, (m) => m + '\n' + diccHtml);
+  fs.writeFileSync(path.join(root, 'diccionario.html'), outDicc);
+  console.log(`diccionario.html listo (${(outDicc.length / 1024).toFixed(0)} KB)`);
+}

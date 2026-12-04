@@ -1,0 +1,55 @@
+<!-- Fragmento que tools/build.mjs inserta al principio del <body> de diccionario.html.
+     El resto del body del juego queda oculto: sólo está para que el código encuentre sus elementos. -->
+<style>
+  body > *:not(#dicc):not(script) { position: fixed !important; left: -99999px !important; top: 0 !important; visibility: hidden !important; }
+  html, body { overflow: auto !important; height: auto !important; }
+  #dicc { --bg: #0e0f16; --panel: #171824; --line: #2a2c3d; --tx: #e9e3d4; --mut: #9a96a8; --acc: #c8382a;
+    position: static; display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; background: var(--bg); color: var(--tx);
+    font: 14px/1.45 system-ui, sans-serif; }
+  #dicc[hidden] { display: none; }
+  #dicc-nav { position: sticky; top: 0; height: 100vh; overflow: auto; padding: 16px 12px; border-right: 1px solid var(--line); background: var(--panel); }
+  #dicc-nav h1 { font: 700 20px/1.1 Georgia, serif; margin: 0 0 4px; }
+  #dicc-nav h1 b { color: var(--acc); font-weight: 700; }
+  #dicc-n { color: var(--mut); font-size: 12px; }
+  #dicc-q { width: 100%; box-sizing: border-box; margin: 12px 0; padding: 7px 9px; background: var(--bg); color: var(--tx); border: 1px solid var(--line); border-radius: 6px; }
+  .nav-sec { margin: 10px 0 4px; display: flex; flex-direction: column; }
+  .nav-h { color: var(--tx); font-weight: 600; text-decoration: none; margin-bottom: 2px; }
+  .nav-i { color: var(--mut); text-decoration: none; padding: 1px 0 1px 10px; font-size: 13px; }
+  .nav-i:hover, .nav-h:hover { color: var(--acc); }
+  #dicc-main { padding: 14px 22px 60px; min-width: 0; }
+  .barra { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 0 10px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .barra > span { color: var(--mut); font-size: 12px; margin-right: 4px; }
+  .fondo { border: 1px solid var(--line); background: var(--panel); color: var(--tx); border-radius: 999px; padding: 3px 10px 3px 6px; cursor: pointer; font-size: 12px; }
+  .fondo::before { content: ''; display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--c); margin-right: 6px; vertical-align: -1px; border: 1px solid #0006; }
+  .fondo.on { border-color: var(--acc); }
+  section h2 { font: 700 18px Georgia, serif; margin: 26px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; scroll-margin-top: 60px; }
+  .card:target { border-color: var(--acc); }
+  .card header { display: flex; align-items: baseline; gap: 8px; }
+  .card h3 { margin: 0; font-size: 15px; }
+  .jp { font: 18px Georgia, serif; color: var(--acc); }
+  .desc { color: var(--mut); margin: 4px 0 10px; font-size: 13px; }
+  .estados { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+  figure { margin: 0; text-align: center; }
+  figure canvas, .tira canvas { display: block; border-radius: 6px; image-rendering: pixelated; border: 1px solid var(--line); }
+  figcaption { font-size: 11px; color: var(--mut); margin-top: 3px; }
+  .tira { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
+  .tira canvas { background: repeating-conic-gradient(#d8d2c4 0 25%, #efe9dc 0 50%) 0 0 / 12px 12px; }
+  .escena { width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); }
+  #sec-esc .grid { grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); }
+  .sw { width: 96px; height: 54px; border-radius: 6px; display: flex; align-items: flex-end; border: 1px solid var(--line); }
+  .sw span { font-size: 10px; background: #000a; color: #fff; padding: 1px 4px; border-radius: 0 4px 0 6px; }
+  .fuente { display: block; margin-top: 10px; font-size: 11px; color: var(--mut); word-break: break-word; }
+  @media (max-width: 720px) { #dicc { grid-template-columns: 1fr; } #dicc-nav { position: static; height: auto; } }
+</style>
+<div id="dicc" hidden>
+  <nav id="dicc-nav">
+    <h1>Sasurai <b>辞書</b></h1>
+    <div id="dicc-n"></div>
+    <input id="dicc-q" type="search" placeholder="Buscar entidad, objeto, tile…" aria-label="Buscar">
+  </nav>
+  <main id="dicc-main">
+    <div class="barra" id="dicc-fondos"><span>Fondo:</span></div>
+  </main>
+</div>
