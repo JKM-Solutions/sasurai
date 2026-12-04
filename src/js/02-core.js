@@ -53,7 +53,7 @@ function buildRooms() {
       const ch = grid[y][x];
       if ('pSDHRefLM'.includes(ch)) { ents.push({ t: ch, x, y }); grid[y][x] = '.'; }
     }
-    rooms[d.key] = { key: d.key, name: d.name, zone: d.zone || d.name, theme: d.theme, x: d.x, y: d.y, nc, nr, w: nc * TILE, h: nr * TILE, grid, ents, objs: d.objs || [], art: null,
+    rooms[d.key] = { key: d.key, name: d.name, zone: d.zone || d.name, theme: d.theme, x: d.x, y: d.y, nc, nr, w: nc * TILE, h: nr * TILE, grid, ents, objs: d.objs || [], interior: !!d.interior, estilo: d.estilo || '', art: null,
       seed: Math.round(d.x / 480 * 7919 + d.y / 272 * 104729) + 13 };
   }
   for (const b of save.broken) {

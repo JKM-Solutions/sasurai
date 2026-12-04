@@ -52,7 +52,7 @@ function drawHUD(t) {
     g.save(); g.fillStyle = 'rgba(6,6,14,.5)'; g.fillRect(mx, my, bw, bh); g.beginPath(); g.rect(mx, my, bw, bh); g.clip();
     const ox = mx + bw / 2 - (cur.x + p.x) * k, oy = my + bh / 2 - (cur.y + p.y) * k;
     for (const key of save.visited) {
-      const r = rooms[key]; if (!r) continue;
+      const r = rooms[key]; if (!r || r.interior) continue;
       g.fillStyle = key === cur.key ? 'rgba(239,230,210,.85)' : 'rgba(239,230,210,.28)';
       g.fillRect(ox + r.x * k + .6, oy + r.y * k + .6, r.w * k - 1.2, r.h * k - 1.2);
       if (save.shrine && save.shrine.room === key) { g.fillStyle = C.kin; circle(g, ox + (r.x + save.shrine.tx * TILE) * k, oy + (r.y + save.shrine.ty * TILE) * k, 1.6); }

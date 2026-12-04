@@ -25,6 +25,7 @@ function step(dt) {
   updateScarf();
   updateCam(dt);
   updateEnemies(dt);
+  updateJefe(dt);   // 42-jefes.js
   combat();
   if (respawnT <= 0) hazards();
   if (respawnT <= 0 && state === 'play') interactions();

@@ -13,17 +13,24 @@
    Las escenas por zona se registran en ESCENAS[id] = function* (E, zona) { ... }. */
 const NPCS = {};
 const ESCENAS = {};
-let npcs = [], disparadores = [], npcCerca = null;
+const LECTURAS = {};   // id -> { kanji, titulo, lineas: [...], forma: 'cartel'|'lapida' } (objeto «lectura» en Tiled)
+let npcs = [], disparadores = [], puertas = [], npcCerca = null, puertaCerca = null;
 
 function npcPorId(id) { return npcs.find(n => n.id === id && !n.oculto) || null; }
 function prepararObjetos(room) {
-  npcs = []; disparadores = []; npcCerca = null;
+  jefeReset();   // una pelea sin terminar se deshace (42-jefes.js)
+  npcs = []; disparadores = []; puertas = []; npcCerca = null; puertaCerca = null;
   for (const o of room.objs || []) {
     if (o.t === 'npc') {
       const def = NPCS[o.id];
       if (!def) { console.warn(`NPC desconocido «${o.id}» en ${room.key}`); continue; }
       if (def.esta && !def.esta()) continue;
       npcs.push({ id: o.id, def, x: o.x, y: o.y, face: -1, fase: hash(o.x, o.y) * 6, oculto: false });
+    } else if (o.t === 'puerta') {
+      puertas.push(o);
+    } else if (o.t === 'lectura') {
+      if (!LECTURAS[o.id]) { console.warn(`Lectura desconocida «${o.id}» en ${room.key}`); continue; }
+      puertas.push(Object.assign({ lectura: LECTURAS[o.id] }, o));
     } else if (o.t === 'escena') {
       if (!ESCENAS[o.id]) { console.warn(`Escena desconocida «${o.id}» en ${room.key}`); continue; }
       if (save.flags['vista:' + o.id]) continue;
@@ -44,6 +51,9 @@ function interaccionesNPC() {
   const px = p.x + p.w / 2;
   npcCerca = null;
   if (p.onGround) for (const n of npcs) if (!n.oculto && Math.abs(px - n.x) < 22 && Math.abs(p.y + p.h - n.y) < 6) { npcCerca = n; break; }
+  puertaCerca = null;
+  if (p.onGround && !npcCerca) for (const d of puertas) if (Math.abs(px - d.x) < 12 && Math.abs(p.y + p.h - d.y) < 6) { puertaCerca = d; break; }
+  if (puertaCerca && pressed.up && !escena) { correrEscena(puertaCerca.lectura ? leer : atravesarPuerta, puertaCerca); return; }
   if (npcCerca && pressed.up && !escena) {
     const n = npcCerca;
     p.vx = 0; p.face = n.x < px ? -1 : 1;
@@ -62,6 +72,66 @@ function* charla(E, n) {
   save.charlas[n.id] = vez + 1;
   yield* n.def.hablar(E, n, vez);
   writeSave();
+}
+
+/* --- puertas: dos objetos «puerta» con el mismo nombre se conectan (una afuera, otra en el interior) --- */
+function buscarPuerta(id, desde) {
+  for (const k in rooms) { if (k === desde) continue; const o = rooms[k].objs.find(q => q.t === 'puerta' && q.id === id); if (o) return { room: rooms[k], o }; }
+  return null;
+}
+function* atravesarPuerta(E, d) {
+  const dest = buscarPuerta(d.id, cur.key);
+  if (!dest) return;
+  sfx('tinta');
+  yield E.velo(1, .22);
+  enterRoom(dest.room.key);
+  p.x = dest.o.x - p.w / 2; p.y = dest.o.y - p.h; p.vx = p.vy = 0; p.dashT = 0;
+  p.face = dest.o.x < W / 2 ? 1 : -1;
+  p.lastSafe = { x: p.x, y: p.y }; snapScarf(); snapCam();
+  yield E.esperar(.12);
+  yield E.velo(0, .35);
+}
+function* leer(E, d) {
+  const L = d.lectura;
+  save.flags['leido:' + d.id] = true;
+  yield E.decir(null, L.lineas);
+}
+function drawLectura(g, d, t) {
+  const x = d.x, y = d.y, L = d.lectura;
+  if (L.forma === 'lapida') {   // lápida de piedra con kanji tallado
+    g.fillStyle = '#2a2838'; g.beginPath(); g.moveTo(x - 6, y); g.lineTo(x - 6, y - 14); g.quadraticCurveTo(x, y - 19, x + 6, y - 14); g.lineTo(x + 6, y); g.fill();
+    g.fillStyle = '#3e3b52'; g.fillRect(x - 4.5, y - 13, 2, 13);
+    g.fillStyle = 'rgba(200,190,220,.55)'; g.font = `700 6px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(L.kanji || '碑', x, y - 8);
+  } else {   // cartel de madera (kōsatsu) con techito
+    g.fillStyle = '#1a0f0a'; g.fillRect(x - .8, y - 16, 1.6, 16);
+    g.fillStyle = '#5a3e26'; g.fillRect(x - 7, y - 17, 14, 9);
+    g.fillStyle = '#e4d6b8'; g.fillRect(x - 6, y - 16, 12, 7);
+    g.fillStyle = '#1a0f0a'; g.beginPath(); g.moveTo(x - 9, y - 17); g.lineTo(x, y - 20.5); g.lineTo(x + 9, y - 17); g.fill();
+    g.fillStyle = 'rgba(30,18,12,.85)'; g.font = `700 5px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(L.kanji || '札', x, y - 12.4);
+  }
+  if (!save.flags['leido:' + d.id]) { g.fillStyle = `rgba(255,220,150,${.5 + Math.sin(t * 3 + x) * .3})`; circle(g, x, y - 23, .9); }   // sin leer: chispa
+}
+// Afuera: entrada iluminada con alero y noren. Adentro: shōji corredizo con la noche detrás.
+function drawPuertas(g, t) {
+  for (const d of puertas) {
+    if (d.lectura) { drawLectura(g, d, t); continue; }
+    const x = d.x, y = d.y;
+    if (cur.interior) {
+      g.fillStyle = '#0c0a14'; g.fillRect(x - 9, y - 26, 18, 26);
+      g.fillStyle = '#3c4866'; g.fillRect(x - 8, y - 25, 16, 25);
+      g.fillStyle = 'rgba(190,200,230,.45)'; g.fillRect(x - 7, y - 24, 6.5, 23); g.fillRect(x + .5, y - 24, 6.5, 23);
+      g.fillStyle = '#1a120c'; for (let k = 1; k < 5; k++) { g.fillRect(x - 7, y - 24 + k * 4.6, 14, .5); } g.fillRect(x - .5, y - 25, 1, 25);
+    } else {
+      softGlow(g, x, y - 10, 30, '255,170,90', .3 + Math.sin(t * 2.3 + x) * .03);
+      g.fillStyle = '#0e0806'; g.fillRect(x - 11, y - 28, 22, 28);                 // marco
+      g.fillStyle = '#e8a050'; g.fillRect(x - 8, y - 24, 16, 24);                   // luz de adentro
+      g.fillStyle = '#ffd9a0'; g.fillRect(x - 5, y - 22, 10, 22);
+      g.fillStyle = '#1a0f0a'; g.beginPath(); g.moveTo(x - 17, y - 27); g.lineTo(x + 17, y - 27); g.lineTo(x + 13, y - 32); g.lineTo(x - 13, y - 32); g.fill();   // alero
+      const ond = Math.sin(t * 1.7 + x) * .6;
+      for (let k = 0; k < 3; k++) { g.fillStyle = k === 1 ? '#7a1c14' : '#5e1610'; g.fillRect(x - 8 + k * 5.4, y - 24, 5, 9 + (k === 1 ? ond : -ond * .5)); }   // noren
+      g.fillStyle = 'rgba(239,230,210,.8)'; g.font = `700 3.6px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('宿', x, y - 19);
+    }
+  }
 }
 
 /* --- figura por código: placeholder legible hasta que cada uno tenga su títere --- */

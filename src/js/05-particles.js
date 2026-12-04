@@ -68,7 +68,7 @@ function buildDeco(room) {
       if (r() < .08 && (room.theme === 'castillo' || room.theme === 'aldea') && !d.banners.some(b => Math.abs(b.x - x * 16) < 64))
         d.banners.push({ x: x * 16 + 3 + r() * 10, y: y * 16, h: 22 + r() * 6, torn: room.theme === 'aldea' });
       else if (r() < .1 && !d.statics.some(q => Math.abs(q.x - x * 16) < 40)) {
-        const kinds = { aldea: ['spears', 'armor', 'barrel'], bambu: ['jizo', 'stump', 'jizo'], castillo: ['sign', 'spears', 'barrel'], cueva: ['crystal', 'mush', 'crystal'], templo: ['candles', 'offering', 'candles'] }[room.theme];
+        const kinds = { aldea: ['spears', 'armor', 'barrel'], bambu: ['jizo', 'stump', 'jizo'], castillo: ['sign', 'spears', 'barrel'], cueva: ['crystal', 'mush', 'crystal'], casa: ['barrel', 'candles', 'barrel'], templo: ['candles', 'offering', 'candles'] }[room.theme];
         const kind = kinds[Math.floor(r() * kinds.length)], sx = x * 16 + 3 + r() * 10, sy = y * 16;
         d.statics.push({ kind, x: sx, y: sy, seed: Math.floor(r() * 1000) });
         if (kind === 'crystal') d.lights.push({ x: sx, y: sy - 4, r: 42, rgb: '110,220,190' });

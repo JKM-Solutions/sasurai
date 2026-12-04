@@ -97,7 +97,20 @@ El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, je
 - **Contenido** por zona en `src/js/6x-historia-*.js` (personajes, escenas `ESCENAS[id]`, recuerdos).
 - **En Tiled**: capa de objetos `objetos`; un punto de clase `npc` (nombre = id del personaje) o un
   rectángulo de clase `escena` (nombre = id de la escena, corre una vez al entrar el PJ).
-- **Probar**: `index.html?sala=<id>&tx=N&ty=N` arranca una partida nueva en esa sala.
+- **Probar**: `index.html?sala=<id>&tx=N&ty=N` arranca una partida nueva en esa sala; con `&dev`
+  expone `window.dev` (jefe, enemigos, save, sala, PJ, puertas) para pruebas automáticas.
+- **Puertas e interiores**: un punto de clase `puerta` en Tiled; dos puertas con el mismo nombre quedan
+  unidas (con ↑ se entra y se sale). Las salas con la propiedad `interior` (casas, tiendas, escondites)
+  no salen en el mapa ni en el visor del mundo; `tema=casa` y `estilo` (`farol`, `bodega`) les dan el
+  fondo. Ahí viven los personajes, como en Hollow Knight.
+- **Lecturas**: punto de clase `lectura` (nombre = id en `LECTURAS`): lápidas y carteles que se leen
+  con ↑ y cuentan la historia de a pedacitos.
+- **Jefes** (`src/js/42-jefes.js`): registro `JEFES` con arena (columnas que se cierran), `update`,
+  `draw` y escena de victoria. Si el PJ muere, la arena se abre y la presentación vuelve a correr.
+  El primero es el Capitán de lanceros (`src/js/61-jefe-capitan.js`), en el Puente del río.
+- **Diseño de salas**: `tools/salas.py analizar [salas]` calcula a dónde se llega desde cada entrada
+  (a pie, con grulla, con grulla+iai) y avisa coleccionables inalcanzables y plataformas que no
+  llevan a nada. Las salas de la Aldea salen de `art-lab/diseno/aldea.py`.
 
 ## Visor del mapa y notas
 

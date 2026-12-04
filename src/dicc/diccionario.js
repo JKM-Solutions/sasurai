@@ -134,6 +134,7 @@ DICC.push({
 
 // --- Personajes (NPCS, 41-personajes.js y 6x-historia-*.js): figura por código hasta tener títere ---
 for (const [id, def] of Object.entries(NPCS)) {
+  if (def.soloDialogo) continue;
   DICC.push({
     sec: 'npc', id: 'npc-' + id, nombre: def.nombre, jp: def.kanji, fuente: `NPCS.${id} · src/js/6x-historia-*.js · capa «objetos» de Tiled (clase npc, nombre «${id}»)`,
     desc: 'Personaje. Se habla con ↑ al lado. Figura provisoria dibujada por código (falta su títere).',

@@ -111,3 +111,44 @@ function* escenaRecuerdo(E, i) {
   yield E.esperar(1.6);
   yield E.recuerdo(r);
 }
+
+/* Lecturas de la Aldea (objetos «lectura» en Tiled): dan propósito a los rincones y cuentan la historia
+   de a pedacitos. forma: 'cartel' (madera) o 'lapida' (piedra). */
+Object.assign(LECTURAS, {
+  'lapida-exilio': { forma: 'lapida', kanji: '碑', lineas: [
+    'Una piedra marca el comienzo del camino. Las letras están gastadas por la lluvia:',
+    '«El que baja por este camino deja su nombre en la aldea. No vuelve a llevarlo.»'] },
+  'ofrenda-camino': { forma: 'lapida', kanji: '供', lineas: [
+    'Una ofrenda escondida detrás de la grieta: un cuenco de arroz y el pedazo de una máscara.',
+    'El arroz está fresco. Alguien sigue viniendo hasta acá.'] },
+  bando: { forma: 'cartel', kanji: '令', lineas: [
+    'Bando del señor Kuroda, clavado en el techo del puesto:',
+    '«Nadie sube a la montaña. Nadie baja de ella. La guardia del puente detendrá a quien lo intente.»',
+    'Abajo, con otra letra, alguien escribió: «¿Y quién nos protege a nosotros?»'] },
+  herreria: { forma: 'cartel', kanji: '鍛', lineas: [
+    'Herrería de Kanemori. El fuego de la fragua está apagado: es lo único frío en toda la aldea.',
+    'Dicen que acá se forjó la espada del maestro, en una sola noche y sin martillo.'] },
+  'mirador-calle': { forma: 'cartel', kanji: '望', lineas: [
+    'Desde acá se ve toda la aldea.',
+    'El fuego no avanza ni se apaga. Arde igual que la primera noche, como si alguien lo cuidara.'] },
+  'pozo-nombres': { forma: 'lapida', kanji: '名', lineas: [
+    'Nombres tallados en la piedra del pozo, uno debajo del otro. Son los de la aldea.',
+    'El último está a medio tallar. Las dos primeras líneas son las del tuyo.'] },
+  'libro-bodega': { forma: 'cartel', kanji: '帳', lineas: [
+    'El libro de la bodega. Cada luna, la misma anotación: «Tres barriles para la montaña».',
+    'La última dice: «Esta luna el maestro no vino a buscarlos».'] },
+  molinero: { forma: 'lapida', kanji: '水', lineas: [
+    'Una tablilla del molinero:',
+    '«La rueda sigue girando aunque el río esté seco. No sé qué agua la mueve, y no quiero saberlo.»'] },
+  campana: { forma: 'lapida', kanji: '鐘', lineas: [
+    'La campana tiene una grieta de arriba abajo. La inscripción dice:',
+    '«Suena una vez por cada alma que se lleva el fuego.»',
+    'La cuerda está cortada. Pero el bronce todavía está tibio.'] },
+  'carta-maestro': { forma: 'cartel', kanji: '書', lineas: [
+    'Una carta sin terminar, con la letra apretada del maestro:',
+    '«Si volvés, no busques la espada. Buscá a Tsuya. Ella sabe lo que hay que…»',
+    'El resto está quemado.'] },
+  'vista-montana': { forma: 'lapida', kanji: '山', lineas: [
+    'Desde el techo más alto se ve la Montaña del maestro.',
+    'En la cima brilla una luz. No es fuego: no tiembla.'] },
+});

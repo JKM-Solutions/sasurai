@@ -57,7 +57,7 @@ function pasoEnEscena(dt) {
   keys.left = escKeys.left; keys.right = escKeys.right;
   clearPressed();
   try { updatePlayer(dt); } finally { Object.assign(keys, real); }
-  updateScarf(); updateCam(dt); updateNPCs(dt);
+  updateScarf(); updateCam(dt); updateNPCs(dt); updateJefe(dt);
 }
 
 /* --- pasos --- */
@@ -167,11 +167,20 @@ function drawEscenaUI(t) {
     g.globalAlpha = a; g.fillStyle = 'rgba(6,6,14,.75)'; g.fillRect(sx - w / 2, sy - 9, w, 18);
     g.fillStyle = '#efe6d2'; g.fillText(tx, sx, sy + .5); g.globalAlpha = 1;
   }
+  if (puertaCerca && !escena && state === 'play') {
+    const sx = (puertaCerca.x - cam.x) * S / ui, sy = (puertaCerca.y - 36 - cam.y) * S / ui;
+    const tx = (document.documentElement.classList.contains('touch') ? '▲ ' : '↑ ') + (puertaCerca.lectura ? 'leer' : cur.interior ? 'salir' : 'entrar');
+    g.font = `600 11px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const w = g.measureText(tx).width + 12;
+    g.globalAlpha = .75 + Math.sin(t * 4) * .2; g.fillStyle = 'rgba(6,6,14,.75)'; g.fillRect(sx - w / 2, sy - 9, w, 18);
+    g.fillStyle = '#efe6d2'; g.fillText(tx, sx, sy + .5); g.globalAlpha = 1;
+  }
   // franjas
   if (ESC.franjas > 0) {
     const e = ESC.franjas * ESC.franjas * (3 - 2 * ESC.franjas), bh = sh * .11 * e;
     g.fillStyle = '#030306'; g.fillRect(0, 0, sw, bh); g.fillRect(0, sh - bh, sw, bh);
   }
+  drawBarraJefe(g, sw, sh);
   if (ESC.caja) drawCaja(g, sw, sh, t);
   if (ESC.cartel) drawCartel(g, sw, sh);
   if (ESC.velo > 0) { g.fillStyle = `rgba(2,2,6,${ESC.velo})`; g.fillRect(0, 0, sw, sh); }

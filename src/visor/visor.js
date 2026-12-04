@@ -51,7 +51,7 @@ const vista = { x: 0, y: 0, z: 1 };
 let dpr = 1;
 function limites() {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  for (const r of SALAS()) { x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); }
+  for (const r of SALAS()) { if (r.interior) continue; x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); }
   return { x0, y0, x1, y1 };
 }
 function encuadrar(x0, y0, x1, y1, margen = 30) {
@@ -120,15 +120,21 @@ function pintar() {
       g.setLineDash([5, 4]); g.strokeStyle = '#e8b04a'; g.lineWidth = 1.5; g.strokeRect(q.x, q.y, o.w * vista.z, o.h * vista.z); g.setLineDash([]);
       g.fillStyle = '#e8b04a'; g.fillText('▶ ' + o.id, q.x + 3, q.y + 9);
     } else {
-      const def = NPCS[o.id];
-      g.fillStyle = def ? def.color : '#ff5050'; g.beginPath(); g.arc(q.x, q.y - 4, 4, 0, TAU); g.fill();
-      const tx = def ? def.nombre : o.id + ' (?)', w = g.measureText(tx).width + 8;
-      g.fillStyle = 'rgba(8,8,12,.75)'; g.fillRect(q.x + 7, q.y - 12, w, 16); g.fillStyle = def ? def.color : '#ff5050'; g.fillText(tx, q.x + 11, q.y - 4);
+      const def = o.t === 'npc' ? NPCS[o.id] : o.t === 'lectura' ? LECTURAS[o.id] : null;
+      const ok = o.t === 'puerta' ? !!buscarPuertaVisor(o.id, r.key) : !!def;
+      const col = !ok ? '#ff5050' : o.t === 'npc' ? def.color : o.t === 'puerta' ? '#f0a050' : '#d8cfe0';
+      const tx = (o.t === 'puerta' ? '門 ' : o.t === 'lectura' ? '札 ' : '') + (o.t === 'npc' && def ? def.nombre : o.id) + (ok ? '' : ' (?)');
+      g.fillStyle = col; g.beginPath(); g.arc(q.x, q.y - 4, 4, 0, TAU); g.fill();
+      if (vista.z > .9) {
+        const w = g.measureText(tx).width + 8;
+        g.fillStyle = 'rgba(8,8,12,.75)'; g.fillRect(q.x + 7, q.y - 12, w, 16); g.fillStyle = col; g.fillText(tx, q.x + 11, q.y - 4);
+      }
     }
   }
   if (VIS.notas) notasVisibles().forEach((n, i) => pin(g, n));
   if (borrador) pin(g, borrador, true);
 }
+function buscarPuertaVisor(id, desde) { return SALAS().find(r => r.key !== desde && (r.objs || []).some(o => o.t === 'puerta' && o.id === id)); }
 function posNota(n) { const r = rooms[n.sala]; return r ? { x: r.x + n.x, y: r.y + n.y } : { x: n.x, y: n.y }; }
 function pin(g, n, nuevo) {
   const w = posNota(n), s = aPantalla(w.x, w.y), col = (TIPOS[n.tipo] || TIPOS.otro)[1];

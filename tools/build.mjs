@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = p => fs.readFileSync(path.join(root, p), 'utf8');
 const TILE = 16;
-const THEMES = ['aldea', 'bambu', 'castillo', 'cueva', 'templo'];
+const THEMES = ['aldea', 'bambu', 'castillo', 'cueva', 'templo', 'casa'];   // casa: interiores (21c-casa.js)
 const CHAR = { terreno: '#', estacas: '^', barricada: 'B', inicio: 'p', linterna: 'S', grulla: 'D', iai: 'H', espada: 'R', ashigaru: 'e', onibi: 'f', agrietada: 'X', porton: 'G', palanca: 'L', fragmento: 'M' };
 const errors = [], warnings = [];
 
@@ -39,6 +39,7 @@ for (const m of world.maps) {
   if (m.x % TILE || m.y % TILE) errors.push(`${where}: su posición en el mundo debe ser múltiplo de ${TILE} px`);
   const prop = n => (map.properties || []).find(q => q.name === n)?.value;
   const name = prop('nombre') || key, theme = prop('tema') || 'aldea', zone = prop('zona') || name;
+  const interior = !!prop('interior'), estilo = prop('estilo') || '';   // interiores: se entra por puertas, no por los bordes
   if (!THEMES.includes(theme)) errors.push(`${where}: tema "${theme}" desconocido (usá ${THEMES.join(', ')})`);
   const ts = map.tilesets[0], tmap = loadTileset(ts.source);
   const w = map.width, h = map.height;
@@ -58,15 +59,15 @@ for (const m of world.maps) {
     if (layer.type !== 'objectgroup') continue;
     for (const o of layer.objects) {
       const cls = o.type || o.class, id = (o.name || '').trim();
-      if (!['npc', 'escena'].includes(cls)) { warnings.push(`${where}: objeto «${id}» con clase desconocida «${cls}» (usá npc o escena)`); continue; }
+      if (!['npc', 'escena', 'puerta', 'lectura'].includes(cls)) { warnings.push(`${where}: objeto «${id}» con clase desconocida «${cls}» (usá npc, escena, puerta o lectura)`); continue; }
       if (!id) { errors.push(`${where}: un objeto «${cls}» no tiene nombre (el nombre es el id)`); continue; }
-      if (cls === 'npc') objs.push({ t: 'npc', id, x: Math.round(o.x), y: Math.round(o.y) });
+      if (cls !== 'escena') objs.push({ t: cls, id, x: Math.round(o.x), y: Math.round(o.y) });
       else objs.push({ t: 'escena', id, x: Math.round(o.x), y: Math.round(o.y), w: Math.round(o.width), h: Math.round(o.height) });
     }
   }
   const rows = grid.map(r => r.join(''));
   if (!rows.some(r => /[pSDHRefLM]/.test(r)) && !rows.some(r => r.includes('.'))) warnings.push(`${where}: está vacía`);
-  rooms.push({ key, name, zone, theme, x: m.x, y: m.y, rows, objs });
+  rooms.push({ key, name, zone, theme, x: m.x, y: m.y, rows, objs, interior, estilo });
 }
 if (rooms.filter(r => r.rows.some(row => row.includes('p'))).length !== 1) errors.push('Tiene que haber exactamente un tile de "inicio" en todo el mundo');
 
@@ -75,6 +76,11 @@ for (let i = 0; i < rooms.length; i++) for (let j = i + 1; j < rooms.length; j++
   const a = rooms[i], b = rooms[j], aw = a.rows[0].length * TILE, ah = a.rows.length * TILE, bw = b.rows[0].length * TILE, bh = b.rows.length * TILE;
   if (a.x < b.x + bw && a.x + aw > b.x && a.y < b.y + bh && a.y + ah > b.y) errors.push(`Las salas "${a.key}" y "${b.key}" se superponen en el mundo`);
 }
+
+// ---- Puertas: cada nombre tiene que aparecer exactamente dos veces (las dos puntas) ----
+{ const cuenta = {};
+  for (const r of rooms) for (const o of r.objs) if (o.t === 'puerta') (cuenta[o.id] ||= []).push(r.key);
+  for (const [id, rs] of Object.entries(cuenta)) if (rs.length !== 2) errors.push(`La puerta «${id}» aparece ${rs.length} vez/veces (${rs.join(', ')}): tiene que haber dos con el mismo nombre`); }
 
 // ---- Salidas sin destino: celdas abiertas en el borde que no dan a otra sala ----
 // las barricadas (B) cuentan como paso: se rompen con el impulso

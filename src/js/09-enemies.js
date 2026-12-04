@@ -75,7 +75,7 @@ const spearBox = e => ({ x: e.dir > 0 ? e.x + e.w : e.x - 9, y: e.y + 6, w: 9, h
 
 function updateEnemies(dt) {
   for (const e of enemies) {
-    if (!e.alive) continue;
+    if (!e.alive || e.kind === 'jefe') continue;   // los jefes se mueven en 42-jefes.js
     e.hurt -= dt; e.anim += dt;
     if (e.kind === 'oni') {
       const nx = e.x + e.dir * e.speed * dt;
@@ -144,7 +144,7 @@ function combat() {
   if (p.inv <= 0 && p.dashT <= 0) {
     for (const e of enemies) {
       if (!e.alive) continue;
-      if (overlap(p, e) || (e.kind === 'ashi' && e.kbT <= 0 && overlap(p, spearBox(e)))) { hurtPlayer(e.x + e.w / 2); break; }
+      if (overlap(p, e) || (e.kind === 'ashi' && e.kbT <= 0 && overlap(p, spearBox(e))) || (e.golpe && overlap(p, e.golpe)) || (e.ondas && e.ondas.some(o => overlap(p, o)))) { hurtPlayer(e.x + e.w / 2); break; }
     }
   }
 }

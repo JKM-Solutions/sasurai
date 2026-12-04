@@ -1,5 +1,5 @@
 /* ---------- Composición ---------- */
-const GRADE = { aldea: ['#3a4a8c', '#ff7a3c'], bambu: ['#245c70', '#d8e490'], castillo: ['#3a4aa0', '#e8b4d4'], cueva: ['#1c4c60', '#5ee0c0'], templo: ['#5a1820', '#ffb060'] };
+const GRADE = { aldea: ['#3a4a8c', '#ff7a3c'], bambu: ['#245c70', '#d8e490'], castillo: ['#3a4aa0', '#e8b4d4'], cueva: ['#1c4c60', '#5ee0c0'], templo: ['#5a1820', '#ffb060'], casa: ['#4a2a18', '#ffc070'] };
 let quality = 1, perfAvg = 1 / 60, perfT = 0, bl1 = null, bl2 = null, washiPat = null;
 function buildWashi() {
   const c = mk(320, 320), g = c.getContext('2d'), r = seeded(42);
@@ -68,8 +68,9 @@ function render(t) {
   for (const s of shrines) drawToro(ctx, s.tx * TILE + 8, (s.ty + 1) * TILE, isLit(s), t);
   for (const k of pickups) if (!inPocket(cur, k.x + 6, k.y + 6)) drawPickup(ctx, k, t);
   for (const lv of levers) drawLever(ctx, lv, t);
+  drawPuertas(ctx, t);
   drawNPCs(ctx, t);
-  for (const e of enemies) if (e.alive) { if (e.kind === 'ashi') drawAshigaru(ctx, e, t); else drawOnibi(ctx, e, t); }
+  for (const e of enemies) if (e.alive) { if (e.kind === 'ashi') drawAshigaru(ctx, e, t); else if (e.kind === 'jefe') JEFES[e.id].draw(ctx, e, t); else drawOnibi(ctx, e, t); }
   drawCorpses(ctx, t);
   drawGhosts(ctx);
   drawScarf(ctx);

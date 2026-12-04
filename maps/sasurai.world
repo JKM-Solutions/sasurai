@@ -1,111 +1,125 @@
 {
- "maps": [
-  {
-   "fileName": "desvan-oculto.tmj",
-   "x": -864,
-   "y": -544,
-   "width": 384,
-   "height": 208
-  },
-  {
-   "fileName": "campanario.tmj",
-   "x": -480,
-   "y": -544,
-   "width": 480,
-   "height": 544
-  },
-  {
-   "fileName": "tejados.tmj",
-   "x": 0,
-   "y": -544,
-   "width": 960,
-   "height": 272
-  },
-  {
-   "fileName": "camino-del-exilio.tmj",
-   "x": -1920,
-   "y": 0,
-   "width": 960,
-   "height": 272
-  },
-  {
-   "fileName": "plaza-del-mercado.tmj",
-   "x": -960,
-   "y": 0,
-   "width": 480,
-   "height": 272
-  },
-  {
-   "fileName": "calle-de-los-artesanos.tmj",
-   "x": -480,
-   "y": 0,
-   "width": 480,
-   "height": 272
-  },
-  {
-   "fileName": "aldea-quemada.tmj",
-   "x": 0,
-   "y": 0,
-   "width": 480,
-   "height": 272
-  },
-  {
-   "fileName": "bosque-de-bambu.tmj",
-   "x": 480,
-   "y": 0,
-   "width": 480,
-   "height": 272
-  },
-  {
-   "fileName": "muralla-del-castillo.tmj",
-   "x": 960,
-   "y": 0,
-   "width": 480,
-   "height": 272
-  },
-  {
-   "fileName": "torre-del-vigia.tmj",
-   "x": 1440,
-   "y": 0,
-   "width": 480,
-   "height": 272
-  },
-  {
-   "fileName": "pozo-seco.tmj",
-   "x": -960,
-   "y": 272,
-   "width": 480,
-   "height": 544
-  },
-  {
-   "fileName": "molino-de-agua.tmj",
-   "x": 0,
-   "y": 272,
-   "width": 480,
-   "height": 544
-  },
-  {
-   "fileName": "cueva-del-pozo.tmj",
-   "x": 480,
-   "y": 272,
-   "width": 480,
-   "height": 272
-  },
-  {
-   "fileName": "santuario-del-maestro.tmj",
-   "x": 960,
-   "y": 272,
-   "width": 480,
-   "height": 272
-  },
-  {
-   "fileName": "bodegas-de-sake.tmj",
-   "x": -480,
-   "y": 544,
-   "width": 480,
-   "height": 272
-  }
- ],
- "onlyShowAdjacentMaps": false,
- "type": "world"
+  "maps": [
+    {
+      "fileName": "desvan-oculto.tmj",
+      "x": -864,
+      "y": -544,
+      "width": 384,
+      "height": 208
+    },
+    {
+      "fileName": "campanario.tmj",
+      "x": -480,
+      "y": -544,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "tejados.tmj",
+      "x": 0,
+      "y": -544,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "camino-del-exilio.tmj",
+      "x": -1920,
+      "y": 0,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "plaza-del-mercado.tmj",
+      "x": -960,
+      "y": 0,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "calle-de-los-artesanos.tmj",
+      "x": -480,
+      "y": 0,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "aldea-quemada.tmj",
+      "x": 0,
+      "y": 0,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-de-bambu.tmj",
+      "x": 480,
+      "y": 0,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "muralla-del-castillo.tmj",
+      "x": 960,
+      "y": 0,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "torre-del-vigia.tmj",
+      "x": 1440,
+      "y": 0,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "pozo-seco.tmj",
+      "x": -960,
+      "y": 272,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "molino-de-agua.tmj",
+      "x": 0,
+      "y": 272,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "cueva-del-pozo.tmj",
+      "x": 480,
+      "y": 272,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "santuario-del-maestro.tmj",
+      "x": 960,
+      "y": 272,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "bodegas-de-sake.tmj",
+      "x": -480,
+      "y": 544,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "casa-del-farol.tmj",
+      "x": -3200,
+      "y": -1600,
+      "width": 320,
+      "height": 160
+    },
+    {
+      "fileName": "escondite-gonbei.tmj",
+      "x": -3200,
+      "y": -1280,
+      "width": 288,
+      "height": 144
+    }
+  ],
+  "onlyShowAdjacentMaps": false,
+  "type": "world"
 }
