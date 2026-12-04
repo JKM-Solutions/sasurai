@@ -205,10 +205,22 @@ function drawPuertas(g, t) {
 function drawNPCs(g, t) {
   for (const n of npcs) {
     if (n.oculto) continue;
-    if (n.def.dibujar) n.def.dibujar(g, n, t); else figura(g, n.x, n.y, n.face, t + n.fase, n.def.aspecto || {});
+    const spr = prefs.sprite !== false ? spriteNPC(n, t) : null;   // títere (art-lab/pixelforge/scripts/npcs_puppet.py)
+    if (spr) {
+      g.save(); g.translate(n.x, n.y); g.scale(n.face || 1, 1); g.imageSmoothingEnabled = false;
+      if (n.id === 'kanemori') g.globalAlpha = .62 + Math.sin(t * 2) * .08;   // fantasma
+      g.drawImage(spr, -spr.naturalWidth / 2 * .375, -(spr.naturalHeight - 1.5) * .375, spr.naturalWidth * .375, spr.naturalHeight * .375);
+      g.restore();
+    } else if (n.def.dibujar) n.def.dibujar(g, n, t); else figura(g, n.x, n.y, n.face, t + n.fase, n.def.aspecto || {});
   }
 }
 // x = centro, y = pies, face = ±1. o: { alto, ancho, ropa, hakama, faja, piel, pelo, sombrero: 'kasa'|'jingasa'|'moño'|'vincha', encorvada, extra(g, h, t) }
+// los personajes que aparecen en otras zonas usan el mismo títere
+const NPC_ALIAS = { 'gonbei-cuevas': 'gonbei', 'gonbei-ciudad': 'gonbei', 'otsuya-santuario': 'otsuya', 'tetsu-santuario': 'tetsu' };
+function spriteNPC(n, t) {
+  const S = ENT_SPRITES['n-' + (NPC_ALIAS[n.id] || n.id)];
+  return S && S.base ? pickFrame(S.base, 2.5, t + (n.fase || 0)) : null;
+}
 function figura(g, x, y, face, t, o) {
   const h = o.alto || 16, an = o.ancho || 1, br = Math.sin(t * 1.8) * .25, inc = o.encorvada ? 1.6 : 0;
   g.save(); g.translate(x, y); g.scale(face, 1);

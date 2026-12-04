@@ -176,6 +176,9 @@ El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, je
 - Títeres de jefes: `art-lab/pixelforge/scripts/jefes_puppet.py [ids…] [--sheet hoja.png]` (arquetipos de
   bestias_puppet.py a escala, con detalles propios) → `src/sprites/j-<id>/{base,prepara,golpe,magia,grito}/`;
   `spriteJefe()` elige el grupo según el golpe en curso (magia = disparo, lluvia, círculo, invocar).
+- Títeres de personajes: `art-lab/pixelforge/scripts/npcs_puppet.py [ids…]` → `src/sprites/n-<id>/base/`
+  (quietos, respirando); `spriteNPC()` y `NPC_ALIAS` (41-personajes.js) para las apariciones en otras zonas;
+  Kanemori se dibuja translúcido.
 - Nada de `ctx.filter` en dibujos que se repiten: es carísimo (el destello de golpe es un brillo sumado).
 
 ## Objetos de las zonas

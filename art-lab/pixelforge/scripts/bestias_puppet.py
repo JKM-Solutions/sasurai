@@ -114,7 +114,7 @@ def humanoide(L, s, est, f):
     ph = f * TAU
     agacha = 1.2 if est == "prepara" else 0
     lean = 8 if est == "ataque" else (-4 if est == "prepara" else 0)
-    cad = (0, -5.6 * alto + agacha)
+    cad = (0, -5.6 * alto + agacha + (0 if camina or est != "base" else math.sin(ph) * .3))   # quieto: respira
     piel, ropa, ropa_lo = s.get("piel", "#120a08"), s["ropa"], s.get("ropa_lo", mezcla(s["ropa"], -.4))
     pier, pier_lo = s.get("piernas", mezcla(ropa, -.45)), s.get("piernas_lo", mezcla(ropa, -.65))
     # piernas (lejana primero)
@@ -141,8 +141,13 @@ def humanoide(L, s, est, f):
         L.rect(cad[0] - tw * .55, cad[1] - 1.6, tw * 1.1, .9, s["faja"])
     if s.get("hombreras"):
         L.elip(mas(hombro, (-tw * .45, .9)), 1.6, 1.3, s["hombreras"]); L.elip(mas(hombro, (tw * .45, .9)), 1.6, 1.3, s["hombreras"])
-    # cabeza
+    # cabeza (el leñador no tiene)
     cab = mas(hombro, rot((0.6, -2.0 * alto), lean))
+    if s.get("sin_cabeza"):
+        L.elip(mas(hombro, (0, -.2)), 1.6 * alto, .7, mezcla(ropa, -.5))
+        if s.get("arma"):
+            s["arma"](L, mas(hombro, rot((2.6 * alto, 2.4 * alto), -10)), -35, est, f)
+        return
     L.circ(cab, 2.1 * alto, piel)
     if s.get("cara"):
         L.elip(mas(cab, (1.0, .2)), 1.2, .8, s["cara"])
