@@ -34,7 +34,7 @@ function crearBestia(id, fx, fy, invocado) {   // fx, fy: donde pisa
   const d = BESTIAS[id];
   const e = { kind: 'bestia', id, def: d, x: fx - d.w / 2, y: fy - d.h, w: d.w, h: d.h, vx: 0, vy: 0,
     dir: Math.random() < .5 ? -1 : 1, hp: d.hp, max: d.hp, hurt: 0, kbT: 0, kb: 0, alive: true, onGround: false,
-    anim: Math.random() * 6, st: d.oculto && !invocado ? 'oculto' : d.tipo === 'techo' && !invocado ? 'colgado' : 'base', stT: 0, cd: .6 + Math.random() * 1.2,
+    anim: Math.random() * 6, st: d.oculto && !invocado ? 'oculto' : (d.tipo === 'techo' || d.tipo === 'murcielago') && !invocado ? 'colgado' : 'base', stT: 0, cd: .6 + Math.random() * 1.2,
     x0: fx - d.w / 2, y0: fy - d.h, oculto: !!d.oculto && !invocado, golpe: null, aire: false, invocado: !!invocado };
   if (d.tipo === 'techo' && !invocado) {   // subir hasta tocar el techo
     while (e.y > 2 && !isSolid(Math.floor((e.x + e.w / 2) / TILE), Math.floor((e.y - 1) / TILE))) e.y -= 1;
@@ -609,6 +609,77 @@ const MOVS = {
     if (espejo) { e.dir = Math.sign(v.dx) || e.dir; if (p.vy < -300 && e.onGround) { e.vy = -JUMP_V * .95; } }
     if (e.st === 'base' && e.cd <= 0 && Math.abs(v.dx) < 30 && Math.abs(v.dy) < 20) { e.st = 'ataque'; e.stT = .2; sfx('slash'); }
     if (e.st === 'ataque') { e.golpe = golpeDe(e, d); e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = d.cdAtq || 1.3; } }
+  },
+  // cuervo de ceniza: planea y se tira en una U que pasa por donde estás y lo deja del otro lado
+  cuervo(e, d, dt, v) {
+    if (e.st === 'base') {
+      e.vx += (e.dir * d.vel - e.vx) * Math.min(1, dt * 3); e.vy = (e.y0 + Math.sin(e.anim * 1.8) * 6 - e.y) * 3;
+      if (e.x < e.x0 - 60 && e.dir < 0 || e.x > e.x0 + 60 && e.dir > 0) e.dir *= -1;
+      volar(e, dt);
+      if (e.cd <= 0 && v.d < d.vista && v.dy > 8 && respawnT <= 0) { e.st = 'prepara'; e.stT = .4; e.dir = Math.sign(v.dx) || e.dir; }
+    } else if (e.st === 'prepara') {
+      e.stT -= dt; e.vx *= .9; e.vy = -20; volar(e, dt);
+      if (e.stT <= 0) { e.st = 'picada'; e.stT = 0; e.u = { x: e.x, y: e.y, tx: p.x + p.w / 2 - e.w / 2, ty: p.y + p.h / 2 - e.h / 2 }; sfx('lunge'); }
+    } else if (e.st === 'picada') {   // U: baja hasta vos y sube del otro lado a la misma altura
+      e.stT += dt / .9; const k = Math.min(1, e.stT), U = e.u;
+      const nx = U.x + (U.tx - U.x) * 2 * k, ny = U.y + (U.ty - U.y) * Math.sin(Math.PI * k);
+      if (!isSolid(Math.floor((nx + e.w / 2) / TILE), Math.floor((ny + e.h / 2) / TILE))) { e.x = Math.max(0, Math.min(W - e.w, nx)); e.y = ny; } else e.stT = 1;
+      e.golpe = { x: e.x, y: e.y, w: e.w, h: e.h };
+      if (e.stT >= 1) { e.st = 'base'; e.x0 = e.x; e.y0 = e.y; e.cd = d.cdAtq || 1.8; e.dir = -e.dir; }
+    }
+  },
+  // halcón de cetrería: sobrevuela alto siguiéndote; cuando estás debajo pliega las alas y cae en vertical; queda clavado
+  halcon(e, d, dt, v) {
+    if (e.st === 'base') {
+      const alto = e.y0 - 10;
+      e.vx += ((Math.abs(v.dx) > 6 && v.d < d.vista ? Math.sign(v.dx) * d.vel * 1.4 : e.dir * d.vel) - e.vx) * Math.min(1, dt * 2);
+      e.vy = (alto + Math.sin(e.anim * 1.4) * 5 - e.y) * 2; if (Math.abs(e.vx) > 4) e.dir = Math.sign(e.vx);
+      volar(e, dt);
+      if (e.cd <= 0 && v.d < d.vista && Math.abs(v.dx) < 16 && v.dy > 20 && respawnT <= 0) { e.st = 'prepara'; e.stT = .35; }
+    } else if (e.st === 'prepara') {
+      e.stT -= dt; e.vx *= .8; e.vy = -30; volar(e, dt); if (e.stT <= 0) { e.st = 'ataque'; e.vy = 60; e.vx = 0; sfx('lunge'); }
+    } else if (e.st === 'ataque') {   // en picada vertical, acelera hasta tocar algo
+      e.vy = Math.min(e.vy + 900 * dt, 420); const y0 = e.y; moveY(e, e.vy * dt);
+      e.golpe = { x: e.x - 2, y: e.y, w: e.w + 4, h: e.h + 2 };
+      if (e.y === y0 || e.onGround || e.y > H - e.h - 2) { e.st = 'clavado'; e.stT = 1.0; shake = Math.max(shake, .15); sfx('hit'); }
+    } else if (e.st === 'clavado') {   // aturdido en el piso: la ventana
+      e.stT -= dt; if (e.stT <= 0) { e.st = 'sube'; e.stT = 1.4; }
+    } else if (e.st === 'sube') {
+      e.vx *= .9; e.vy = (e.y0 - 10 - e.y) * 2.2; volar(e, dt); e.stT -= dt;
+      if (e.stT <= 0 || Math.abs(e.y - e.y0 + 10) < 4) { e.st = 'base'; e.cd = d.cdAtq || 1.5; }
+    }
+  },
+  // garza: camina por el agua levantando las patas; recoge el cuello en S y lo dispara: picotazo largo y finito
+  garza(e, d, dt, v) {
+    if (e.st === 'base') {
+      if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, Math.abs(v.dx) > 50 || v.d > d.vista ? e.dir * d.vel : 0);
+      if (e.cd <= 0 && Math.abs(v.dx) < 62 && v.dy > -30 && v.dy < 16 && respawnT <= 0) { e.st = 'prepara'; e.stT = .5; }
+    } else if (e.st === 'prepara') {
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .22; sfx('slash'); }
+    } else if (e.st === 'ataque') {
+      andar(e, dt, 0, false);
+      e.golpe = { x: e.dir > 0 ? e.x + e.w - 2 : e.x - 44 + 2, y: e.y - 2, w: 44, h: 5 };
+      e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = d.cdAtq || 1.2; }
+    }
+  },
+  // murciélago: cuelga; cuando pasás se suelta y te persigue en zigzag; después vuelve a su techo
+  murcielago(e, d, dt, v) {
+    if (e.st === 'colgado') {
+      e.vx = 0; e.vy = 0; e.y = e.y0 + Math.sin(e.anim * 1.5) * 1.2;
+      if (Math.abs(v.dx) < (d.suelta || 40) && v.dy > 0 && v.dy < 140 && respawnT <= 0) { e.st = 'ataque'; e.stT = 2.4; sfx('dash'); }
+      return;
+    }
+    if (e.st === 'ataque') {   // zigzag: avanza hacia vos con un vaivén perpendicular
+      const dx = p.x + p.w / 2 - (e.x + e.w / 2), dy = p.y + p.h / 2 - (e.y + e.h / 2), n = Math.hypot(dx, dy) || 1;
+      const zz = Math.sin(e.anim * 9) * 110;
+      e.vx = dx / n * 80 - dy / n * zz; e.vy = dy / n * 80 + dx / n * zz; e.dir = Math.sign(dx) || e.dir;
+      volar(e, dt); e.golpe = { x: e.x, y: e.y, w: e.w, h: e.h };
+      e.stT -= dt; if (e.stT <= 0) e.st = 'vuelve';
+    } else {   // vuelve al techo
+      e.vx = (e.x0 - e.x) * 2.4; e.vy = (e.y0 - e.y) * 2.4; volar(e, dt);
+      if (Math.abs(e.x - e.x0) < 3 && Math.abs(e.y - e.y0) < 3) { e.x = e.x0; e.y = e.y0; e.st = 'colgado'; }
+    }
   },
   // eco de tu pasado: repite tu recorrido con un segundo de atraso, atravesando todo; donde tiraste un tajo, él tira el suyo
   eco(e, d, dt, v) {

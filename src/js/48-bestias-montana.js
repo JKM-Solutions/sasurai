@@ -87,7 +87,7 @@ B('tronera', { nombre: 'Arquero de tronera', kanji: '狭間', zona: 'muralla', w
 B('acorazado', { nombre: 'Samurái acorazado', kanji: '鎧武者', zona: 'muralla', w: 14, h: 16, hp: 6, tipo: 'acorazado', vel: 14, vista: 160, guardia: true, firme: true, cdAtq: 1.6,
   dibujar: dibujarSamurai('#1e2236', '#c8382a', true) });
 
-B('halcon', { nombre: 'Halcón de cetrería', kanji: '鷹', zona: 'muralla', w: 12, h: 8, hp: 2, tipo: 'vuela', picada: true, vel: 36, vista: 160, velAtq: 280, cdAtq: 1.5, vuelaDibujo: true,
+B('halcon', { nombre: 'Halcón de cetrería', kanji: '鷹', zona: 'muralla', w: 12, h: 8, hp: 2, tipo: 'halcon', picada: true, vel: 36, vista: 160, velAtq: 280, cdAtq: 1.5, vuelaDibujo: true,
   dibujar: dibujarCuervo('#5a4030', '#7a5a40', '255,220,80') });
 
 // ================= Forja de Kanemori =================

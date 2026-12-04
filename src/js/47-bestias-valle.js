@@ -47,7 +47,7 @@ function dibujarCuervo(cuerpo, ala, ojo) {
     ojos(g, 4.6, -.8, ojo, .45, 0);
   };
 }
-B('cuervo', { nombre: 'Cuervo de ceniza', kanji: '灰烏', zona: 'aldea', w: 10, h: 8, hp: 1, tipo: 'vuela', picada: true, vel: 30, vista: 120, velAtq: 210, cdAtq: 1.8, vuelaDibujo: true,
+B('cuervo', { nombre: 'Cuervo de ceniza', kanji: '灰烏', zona: 'aldea', w: 10, h: 8, hp: 1, tipo: 'cuervo', picada: true, vel: 30, vista: 120, velAtq: 210, cdAtq: 1.8, vuelaDibujo: true,
   dibujar: dibujarCuervo('#1a1820', '#2c2a36', '255,120,60') });
 
 B('aldeano', { nombre: 'Aldeano de ceniza', kanji: '灰人', zona: 'aldea', w: 10, h: 14, hp: 2, tipo: 'ceniza', vista: 140, vel: 16, persigue: true, oculto: true, despierta: 46, surge: .8, golpe: [10, 8], alcance: 22, prep: .5, atq: .25,
@@ -156,7 +156,7 @@ B('avispa', { nombre: 'Avispa', kanji: '蜂', zona: 'bosque', w: 6, h: 6, hp: 1,
   } });
 
 // ================= Cuevas del pozo =================
-B('murcielago', { nombre: 'Murciélago', kanji: '蝙蝠', zona: 'cuevas', w: 10, h: 7, hp: 1, tipo: 'techo', luego: 'vuela', persigue: true, vel: 20, velP: 75, vista: 140, erratico: true, giro: 2.5, suelta: 40,
+B('murcielago', { nombre: 'Murciélago', kanji: '蝙蝠', zona: 'cuevas', w: 10, h: 7, hp: 1, tipo: 'murcielago', vuelaDibujo: true, luego: 'vuela', persigue: true, vel: 20, velP: 75, vista: 140, erratico: true, giro: 2.5, suelta: 40,
   dibujar(g, e, t) {
     if (e.st === 'colgado') {
       g.translate(0, -e.h); g.fillStyle = '#1e1824'; ellipse(g, 0, 3.5, 2.4, 3.4);
@@ -249,7 +249,7 @@ B('langosta', { nombre: 'Langosta', kanji: '蝗', zona: 'arrozales', w: 6, h: 5,
     ojos(g, 3.3, -.6, '30,30,20', .3, 0);
   } });
 
-B('garza', { nombre: 'Garza', kanji: '鷺', zona: 'arrozales', w: 14, h: 12, hp: 2, tipo: 'vuela', picada: true, vel: 24, vista: 130, velAtq: 240, cdAtq: 2, vuelaDibujo: true,
+B('garza', { nombre: 'Garza', kanji: '鷺', zona: 'arrozales', w: 14, h: 12, hp: 2, tipo: 'garza', vel: 24, vista: 130, velAtq: 240, cdAtq: 2,
   dibujar(g, e, t) {
     const at = e.st === 'ataque' || e.st === 'prepara', a = at ? .3 : Math.sin(e.anim * 6) * .9;
     g.translate(0, -6); if (at) g.rotate(.5);

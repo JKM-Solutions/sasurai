@@ -218,7 +218,7 @@ const M = {
       for (let k = 0; k < (o.n || 2); k++) {
         const id = o.ids[Math.floor(Math.random() * o.ids.length)], bd = BESTIAS[id];
         const x = clampJ(e.x + e.w / 2 + (k % 2 ? 1 : -1) * (34 + k * 14), TILE * 2, W - TILE * 2);
-        const vuela = bd.tipo === 'vuela' || bd.vuela || bd.tipo === 'techo';
+        const vuela = bd.tipo === 'vuela' || bd.vuela || bd.tipo === 'techo' || bd.vuelaDibujo;
         const b = crearBestia(id, x, vuela ? e.y + e.h * .3 : e.y + e.h, true);
         b.cd = .8; humoNinja(x, b.y + b.h / 2);
       }
