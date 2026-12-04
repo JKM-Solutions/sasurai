@@ -37,7 +37,7 @@ function avanzarEscena(valor) {
 }
 function terminarEscena() {
   escena = null; camGuion = null; escKeys.left = escKeys.right = false;
-  ESC.franjasObj = 0; ESC.caja = null; ESC.veloObj = 0;
+  ESC.franjasObj = 0; ESC.caja = null; ESC.veloObj = 0; ESC.tienda = null;
 }
 // Se llama en cada paso fijo (10-loop.js). Lee pressed para avanzar textos y elegir.
 function updateEscena(dt) {
@@ -181,6 +181,7 @@ function drawEscenaUI(t) {
     g.fillStyle = '#030306'; g.fillRect(0, 0, sw, bh); g.fillRect(0, sh - bh, sw, bh);
   }
   drawBarraJefe(g, sw, sh);
+  if (ESC.tienda) drawTienda(g, sw, sh, t);
   if (ESC.caja) drawCaja(g, sw, sh, t);
   if (ESC.cartel) drawCartel(g, sw, sh);
   if (ESC.velo > 0) { g.fillStyle = `rgba(2,2,6,${ESC.velo})`; g.fillRect(0, 0, sw, sh); }

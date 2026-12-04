@@ -121,9 +121,9 @@ function pintar() {
       g.fillStyle = '#e8b04a'; g.fillText('▶ ' + o.id, q.x + 3, q.y + 9);
     } else {
       const def = o.t === 'npc' ? NPCS[o.id] : o.t === 'lectura' ? LECTURAS[o.id] : null;
-      const ok = o.t === 'puerta' ? !!buscarPuertaVisor(o.id, r.key) : !!def;
-      const col = !ok ? '#ff5050' : o.t === 'npc' ? def.color : o.t === 'puerta' ? '#f0a050' : '#d8cfe0';
-      const tx = (o.t === 'puerta' ? '門 ' : o.t === 'lectura' ? '札 ' : '') + (o.t === 'npc' && def ? def.nombre : o.id) + (ok ? '' : ' (?)');
+      const ok = o.t === 'puerta' ? !!buscarPuertaVisor(o.id, r.key) : o.t === 'vasija' ? +o.id > 0 : !!def;
+      const col = !ok ? '#ff5050' : o.t === 'npc' ? def.color : o.t === 'puerta' ? '#f0a050' : o.t === 'vasija' ? '#e0b04c' : '#d8cfe0';
+      const tx = (o.t === 'puerta' ? '門 ' : o.t === 'lectura' ? '札 ' : o.t === 'vasija' ? '文 ' : '') + (o.t === 'npc' && def ? def.nombre : o.id) + (ok ? '' : ' (?)');
       g.fillStyle = col; g.beginPath(); g.arc(q.x, q.y - 4, 4, 0, TAU); g.fill();
       if (vista.z > .9) {
         const w = g.measureText(tx).width + 8;

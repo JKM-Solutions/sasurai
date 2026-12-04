@@ -112,6 +112,31 @@ DICC.push({
   ],
 });
 
+// --- Moneda (43-moneda.js) ---
+DICC.push({
+  sec: 'obj', id: 'mon', nombre: 'Mon (moneda)', jp: '文', fuente: 'src/js/43-moneda.js · moneda · la sueltan los enemigos',
+  desc: 'La moneda del juego. Los enemigos la sueltan al morir; se junta pasando cerca. Las de 5 son doradas y más grandes.', w: 30, h: 16, z: 6,
+  estados: [
+    { nombre: '1 mon', draw(g, t) { moneda(g, 15, 8, 2, Math.sin(t * 1.5) * .7, false); } },
+    { nombre: '5 mon', draw(g, t) { moneda(g, 15, 8, 2.6, Math.sin(t * 1.5) * .7, true); } },
+  ],
+});
+DICC.push({
+  sec: 'obj', id: 'vasija', nombre: 'Vasija sellada', jp: '壺', fuente: 'src/js/43-moneda.js · drawVasija · objeto «vasija» en Tiled (nombre = mon)',
+  desc: 'Ahorros escondidos: se rompe en tres tajos y larga su mon de a tercios. Premio de los rincones ocultos.', w: 24, h: 22, z: 5,
+  estados: [0, 1, 2].map(n => ({ nombre: n ? `${n} golpe${n > 1 ? 's' : ''}` : 'entera', draw(g, t) { drawVasija(g, { x: 6, y: 5, w: 12, h: 14, golpes: n, temb: 0 }, t); } })),
+});
+DICC.push({
+  sec: 'obj', id: 'bolsa', nombre: 'Bolsa perdida', jp: '袋', fuente: 'src/js/43-moneda.js · drawBolsa · save.bolsa',
+  desc: 'Al morir, tu mon queda acá, donde pisaste firme por última vez. Tocala para recuperarlo; si volvés a morir antes, se pierde.', w: 30, h: 24, z: 5, dark: true,
+  estados: [{ nombre: 'flotando', draw(g, t) { drawBolsa(g, { x: 10, y: 6, w: 10, h: 12 }, t); } }],
+});
+DICC.push({
+  sec: 'hud', id: 'contador-mon', nombre: 'Contador de mon', jp: '文', fuente: 'src/js/43-moneda.js · drawMonHUD',
+  desc: 'Debajo del emblema: el mon que llevás. Sube de a poco y muestra «+n» al juntar.', w: 80, h: 24, z: 2.5, dark: true,
+  estados: [{ nombre: 'normal', draw(g, t) { HUDMON.ver = 128; HUDMON.masT = 1; HUDMON.mas = 5; g.save(); g.translate(-8, -64); drawMonHUD(g, t); g.restore(); } }],
+});
+
 // --- Terreno (tiles especiales) ---
 const tileCard = (id, nombre, jp, desc, fuente, fn) => DICC.push({
   sec: 'terr', id, nombre, jp, desc, fuente, w: 48, h: 32, z: 4, static: true,

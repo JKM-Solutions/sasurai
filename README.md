@@ -98,7 +98,7 @@ El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, je
 - **En Tiled**: capa de objetos `objetos`; un punto de clase `npc` (nombre = id del personaje) o un
   rectángulo de clase `escena` (nombre = id de la escena, corre una vez al entrar el PJ).
 - **Probar**: `index.html?sala=<id>&tx=N&ty=N` arranca una partida nueva en esa sala; con `&dev`
-  expone `window.dev` (jefe, enemigos, save, sala, PJ, puertas) para pruebas automáticas.
+  expone `window.dev` (jefe, enemigos, save, sala, PJ, puertas, monedas, `ir(sala, x, y)`…) para pruebas automáticas.
 - **Puertas e interiores**: un punto de clase `puerta` en Tiled; dos puertas con el mismo nombre quedan
   unidas (con ↑ se entra y se sale). Las salas con la propiedad `interior` (casas, tiendas, escondites)
   no salen en el mapa ni en el visor del mundo; `tema=casa` y `estilo` (`farol`, `bodega`) les dan el
@@ -111,6 +111,20 @@ El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, je
 - **Diseño de salas**: `tools/salas.py analizar [salas]` calcula a dónde se llega desde cada entrada
   (a pie, con grulla, con grulla+iai) y avisa coleccionables inalcanzables y plataformas que no
   llevan a nada. Las salas de la Aldea salen de `art-lab/diseno/aldea.py`.
+
+## Moneda y tiendas
+
+- **Mon (文)** (`src/js/43-moneda.js`): los enemigos lo sueltan al morir (`MON_POR`) y se junta pasando
+  cerca. Las **vasijas** son objetos de clase `vasija` en Tiled (nombre = cantidad de mon): se rompen en
+  tres tajos y quedan rotas para siempre. Van en los rincones ocultos, como premio.
+- **Bolsa**: al morir, todo el mon queda donde pisaste firme por última vez (sale en el mapa). Si la
+  tocás lo recuperás; si morís antes, se pierde (`PERDER_BOLSA` lo apaga).
+- **Tiendas** (`src/js/44-tienda.js`): registro `TIENDAS[id]` con artículos por datos (precio, `hay()`,
+  `dar()`, escena `despues` opcional). Desde una charla: `yield* abrirTienda(E, id)`. Una sala con
+  `estilo=tienda` lleva decorado de tienda y su puerta, el cartel 商.
+- **Kōsuke** (`src/js/62-kosuke.js`) atiende en la Calle de los artesanos: vende el mapa de la zona
+  (revela las salas sin pisar salvo las de propiedad `secreta`), rumores con pistas de secretos y un
+  fragmento de máscara.
 
 ## Visor del mapa y notas
 

@@ -13,7 +13,8 @@ function drawMapScreen(t) {
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillStyle = '#efe6d2'; g.font = `700 22px ${SERIF}`; g.fillText('Mapa', sw / 2, 30);
   g.strokeStyle = 'rgba(239,230,210,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(sw / 2 - 70, 48); g.lineTo(sw / 2 + 70, 48); g.stroke();
-  const vis = save.visited.map(k => rooms[k]).filter(r => r && !r.interior);   // los interiores no van al mapa
+  // los interiores no van al mapa; con el mapa de una zona (tienda) también salen sus salas sin pisar
+  const vis = Object.values(rooms).filter(r => !r.interior && (save.visited.includes(r.key) || (save.mapas[r.zone] && !r.secreta)));
   if (!vis.length) return;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const r of vis) { x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); }
@@ -21,7 +22,8 @@ function drawMapScreen(t) {
   const ox = sw / 2 - (x0 + x1) / 2 * k, oy = 62 + areaH / 2 - (y0 + y1) / 2 * k;
   const c = k * TILE;
   for (const r of vis) {
-    const rx = ox + r.x * k, ry = oy + r.y * k, here = r === cur;
+    const rx = ox + r.x * k, ry = oy + r.y * k, here = r === cur, pisada = save.visited.includes(r.key);
+    g.globalAlpha = pisada ? 1 : .45;
     // interior: celdas libres en papel, terreno en tinta
     g.fillStyle = 'rgba(239,230,210,.05)'; g.fillRect(rx, ry, r.w * k, r.h * k);
     g.fillStyle = here ? 'rgba(239,230,210,.42)' : 'rgba(239,230,210,.24)';
@@ -34,6 +36,12 @@ function drawMapScreen(t) {
     g.strokeStyle = here ? C.shu : 'rgba(239,230,210,.45)'; g.lineWidth = here ? 1.6 : 1;
     g.strokeRect(rx, ry, r.w * k, r.h * k);
     if (r.w * k > 60) { g.fillStyle = here ? '#efe6d2' : 'rgba(239,230,210,.6)'; g.font = `500 ${Math.min(11, r.w * k / 9)}px ${SANS}`; g.fillText(r.name, rx + r.w * k / 2, ry + r.h * k + 8); }
+    g.globalAlpha = 1;
+    if (save.bolsa && save.bolsa.room === r.key) {   // la bolsa perdida
+      const bx = rx + save.bolsa.x * k, by = ry + save.bolsa.y * k - 3;
+      g.fillStyle = `rgba(110,150,255,${.3 + Math.sin(t * 4) * .15})`; circle(g, bx, by, 5);
+      g.fillStyle = '#8fb4ff'; circle(g, bx, by, 2.4);
+    }
     if (save.shrine && save.shrine.room === r.key) {
       const sx = rx + (save.shrine.tx + .5) * c, sy = ry + (save.shrine.ty + .5) * c;
       g.fillStyle = C.kin; g.save(); g.translate(sx, sy); g.rotate(Math.PI / 4); g.fillRect(-2.6, -2.6, 5.2, 5.2); g.restore();
@@ -46,7 +54,8 @@ function drawMapScreen(t) {
   // leyenda
   g.font = `400 11px ${SANS}`; g.fillStyle = 'rgba(239,230,210,.7)';
   const touch = document.documentElement.classList.contains('touch');
-  const l1 = `${vis.length} de ${Object.keys(rooms).length} salas visitadas`, l2 = `◆ linterna  ·  ● vos  ·  ${touch ? 'tocá Mapa para cerrar' : 'M o Tab para cerrar'}`;
+  const total = Object.values(rooms).filter(r => !r.interior).length, pis = vis.filter(r => save.visited.includes(r.key)).length;
+  const l1 = `${pis} de ${total} salas visitadas`, l2 = `◆ linterna  ·  ● vos${save.bolsa ? '  ·  ● bolsa' : ''}  ·  ${touch ? 'tocá Mapa para cerrar' : 'M o Tab para cerrar'}`;
   if (g.measureText(l1 + '  ·  ' + l2).width < sw - 24) g.fillText(l1 + '  ·  ' + l2, sw / 2, sh - 18);
   else { g.fillText(l1, sw / 2, sh - 32); g.fillText(l2, sw / 2, sh - 16); }
 }

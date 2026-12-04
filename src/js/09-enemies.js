@@ -13,6 +13,7 @@ function addSplat(x, y, c, r) {
 }
 // Paredes agrietadas: dos tajos rompen todo el bloque conectado
 function hitWalls(hb) {
+  golpearVasijas(hb);   // 43-moneda.js
   if (p.hitSet.has('wall')) return;
   for (let ty = Math.floor(hb.y / TILE); ty <= Math.floor((hb.y + hb.h) / TILE); ty++)
     for (let tx = Math.floor(hb.x / TILE); tx <= Math.floor((hb.x + hb.w) / TILE); tx++) {
@@ -69,6 +70,7 @@ function damageEnemy(e, dir, aim) {
     inkSpray(cx, cy, 26, 0, 230, e.kind === 'ashi');
     strokes.push({ x: cx, y: cy, ang: (dir > 0 ? -.55 : Math.PI + .55), len: 48, t: .5, max: .5, w: 3.2, kill: 1 });
     burst(cx, cy, 10, e.kind === 'oni' ? [C.oni, C.oniHi, C.washi] : [C.shu, C.washi], 170);
+    if (MON_POR[e.kind]) soltarMon(cx, cy, MON_POR[e.kind]);   // 43-moneda.js
   }
 }
 const spearBox = e => ({ x: e.dir > 0 ? e.x + e.w : e.x - 9, y: e.y + 6, w: 9, h: 3 });
@@ -190,10 +192,7 @@ function interactions() {
       save.abilities.dash = true; sfx('pick'); updatePadLocks();
       showBanner('居', 'Impulso iai', (touch ? 'Tocá Impulso para desenvainar y lanzarte.' : 'Pulsá C o Shift para desenvainar y lanzarte.') + ' Corta enemigos y barricadas de bambú.', 4.8);
     } else if (k.t === 'M') {
-      save.frags = (save.frags || 0) + 1; sfx('pick');
-      const n = save.frags % 4;
-      if (n === 0) { p.maxHp = maxHpFor(save); p.hp = p.maxHp; showBanner('面', 'Máscara completa', 'Tu vida máxima aumentó en una máscara.', 3.6); correrEscena(escenaRecuerdo, save.frags / 4 - 1); }
-      else showBanner('面', 'Fragmento de máscara', `${n} de 4. Juntá cuatro para tener una máscara más.`, 3.2);
+      if (darFragmento()) correrEscena(escenaRecuerdo, save.frags / 4 - 1);
     } else if (k.t === 'R') { sfx('pick'); win(); }
     writeSave();
   }
@@ -201,4 +200,12 @@ function interactions() {
   interaccionesNPC();   // hablar con NPCs y disparadores de escena (41-personajes.js)
 }
 
+// un fragmento de máscara (del mundo o comprado). Devuelve true si completó una máscara (toca recuerdo).
+function darFragmento() {
+  save.frags = (save.frags || 0) + 1; sfx('pick');
+  const n = save.frags % 4;
+  if (n === 0) { p.maxHp = maxHpFor(save); p.hp = p.maxHp; showBanner('面', 'Máscara completa', 'Tu vida máxima aumentó en una máscara.', 3.6); return true; }
+  showBanner('面', 'Fragmento de máscara', `${n} de 4. Juntá cuatro para tener una máscara más.`, 3.2);
+  return false;
+}
 function showBanner(kanji, title, sub, t) { banner = { kanji, title, sub, t, max: t }; }

@@ -70,6 +70,7 @@ function render(t) {
   for (const lv of levers) drawLever(ctx, lv, t);
   drawPuertas(ctx, t);
   drawNPCs(ctx, t);
+  drawMoneda(ctx, t);   // vasijas, bolsa y monedas sueltas (43-moneda.js)
   for (const e of enemies) if (e.alive) { if (e.kind === 'ashi') drawAshigaru(ctx, e, t); else if (e.kind === 'jefe') JEFES[e.id].draw(ctx, e, t); else drawOnibi(ctx, e, t); }
   drawCorpses(ctx, t);
   drawGhosts(ctx);

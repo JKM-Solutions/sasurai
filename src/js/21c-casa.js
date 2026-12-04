@@ -3,6 +3,7 @@
    y no tienen enemigos. Propiedad de sala «estilo» para variar el decorado:
      farol  — taller de faroles de papel (O-Tsuya)
      bodega — barriles de sake y estantes (Gonbei)
+     tienda — estantes de mercancía, rollos y amuletos colgados (Kōsuke)
      (otro) — habitación con tokonoma y pergamino colgado
    Planos: far = pared del fondo (madera, vigas, shōji con luna) · back = lo del estilo ·
            mid = columnas · fg = viga y noren en primer plano. */
@@ -70,6 +71,29 @@ BIOMA.casa = {
       }
       g.fillStyle = '#2a1a10'; g.fillRect(-5, h * .3, w + 10, 1.6);
       for (let x = 6; x < w; x += 5 + r() * 6) { g.fillStyle = r() < .5 ? '#2c4a3a' : '#5a3a20'; g.fillRect(x, h * .3 - 7, 2.4, 7); g.fillRect(x + .6, h * .3 - 9, 1.2, 2); }   // botellas
+    } else if (est === 'tienda') {
+      // estantes con mercancía: vasijas, rollos de mapa, cajas; cordel con amuletos; cartel 萬屋
+      for (let x = 14; x < w - 30; x += 58 + r() * 16) {
+        g.fillStyle = '#2a1a10'; for (const yy of [piso - 44, piso - 26]) g.fillRect(x, yy, 40, 2);
+        g.fillRect(x, piso - 46, 1.5, 46); g.fillRect(x + 38.5, piso - 46, 1.5, 46);
+        for (let k = 0; k < 4; k++) {
+          const ix = x + 5 + k * 9.5, tipo = Math.floor(r() * 3);
+          for (const yy of [piso - 44, piso - 26]) {
+            if (tipo === 0) { g.fillStyle = r() < .5 ? '#4a2e1e' : '#3a4a5a'; ellipse(g, ix, yy - 3.4, 3, 3.4); }
+            else if (tipo === 1) { g.fillStyle = '#d8ccb0'; g.fillRect(ix - 3.5, yy - 3, 7, 3); g.fillStyle = C.shu; g.fillRect(ix - .4, yy - 3, .8, 3); }
+            else { g.fillStyle = '#5a3a20'; g.fillRect(ix - 3, yy - 5, 6, 5); g.fillStyle = '#2a180c'; g.fillRect(ix - 3, yy - 3, 6, .4); }
+          }
+        }
+      }
+      g.strokeStyle = '#3a2616'; g.lineWidth = .4; g.beginPath(); g.moveTo(0, h * .2 + 6);
+      for (let x = 0; x <= w; x += 20) g.quadraticCurveTo(x + 10, h * .2 + 10, x + 20, h * .2 + 6);
+      g.stroke();
+      for (let x = 8; x < w; x += 13 + r() * 6) {   // omamori colgados
+        const yy = h * .2 + 8; g.fillStyle = [C.shu, '#2c5a5a', '#c8a050', '#5a3a6a'][Math.floor(r() * 4)];
+        g.fillRect(x - 1.6, yy, 3.2, 4.6); g.fillStyle = 'rgba(239,230,210,.6)'; g.fillRect(x - .9, yy + 1, 1.8, .4);
+      }
+      const cx = w * .72;   // cartel de la tienda
+      g.fillStyle = '#1c120a'; g.fillRect(cx - 15, h * .24, 30, 13); g.fillStyle = '#c8a050'; g.font = `700 8px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('萬屋', cx, h * .24 + 7);
     } else {
       const tx = w * .5 - 30;   // tokonoma con pergamino y florero
       g.fillStyle = '#160d08'; g.fillRect(tx, h * .2, 60, piso - h * .2);

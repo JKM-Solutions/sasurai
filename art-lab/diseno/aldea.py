@@ -79,6 +79,7 @@ s.rect(53, 1, 58, 4)                          # techo del recoveco (macizo: arri
 s.rect(53, 5, 53, 8, "X")                     # pared agrietada → recoveco
 s.pon(57, 8, "M")
 s.obj("lectura", "ofrenda-camino", 55, 8)
+s.obj("vasija", "20", 54, 8)                   # premio del recoveco
 s.pon(30, 4, "f")
 SALAS_DEF["camino-del-exilio"] = s
 
@@ -102,6 +103,7 @@ s.abrir(0, 12, 0, 14); s.abrir(29, 12, 29, 14)
 s.rect(28, 12, 28, 14, "G"); s.rect(28, 1, 28, 11)   # portón al puente (lo abre la palanca del Puente); muro arriba: no se salta
 s.abrir(4, 0, 6, 0)                           # → Campanario (arriba)
 s.obj("lectura", "herreria", 12, 14)
+s.obj("puerta", "tienda-kosuke", 19, 14)       # la tienda vacía donde se metió Kōsuke
 s.pon(9, 14, "e"); s.pon(21, 14, "e")
 # escalera al campanario: los tres primeros escalones a pie, el último pide grulla
 for (x0, x1, y) in [(13, 16, 12), (9, 12, 9), (14, 17, 6), (9, 12, 3)]:   # cada uno sube 3 y se corre ≤2
@@ -130,6 +132,7 @@ s.rect(14, 8, 18, 8)                          # primera repisa bajo la boca del 
 s.rect(1, 14, 12, 14)                         # repisa larga: piso del nicho
 s.rect(1, 1, 6, 10); s.rect(6, 11, 6, 13, "X")   # pared maciza arriba del nicho y pared agrietada
 s.obj("lectura", "pozo-nombres", 3, 13)
+s.obj("vasija", "20", 5, 13)
 s.pon(22, 18, "f")
 SALAS_DEF["pozo-seco"] = s
 
@@ -140,6 +143,7 @@ s.obj("puerta", "escondite-gonbei", 4, 14)
 s.rect(10, 12, 13, 12); s.rect(16, 9, 19, 9); s.rect(22, 6, 26, 6)   # estantes hacia arriba
 s.pon(25, 5, "M")
 s.obj("lectura", "libro-bodega", 23, 5)
+s.obj("vasija", "15", 22, 5)
 s.pon(12, 14, "e"); s.pon(20, 14, "e")
 SALAS_DEF["bodegas-de-sake"] = s
 
@@ -156,6 +160,7 @@ s.pon(14, 1, "L")                             # palanca: abre el piso del Puente
 s.rect(6, 23, 10, 23)                         # repisa frente al nicho
 s.rect(1, 23, 5, 23); s.rect(1, 1, 5, 19); s.rect(5, 20, 5, 22, "B")  # nicho tras barricada (iai); pared maciza arriba
 s.obj("lectura", "molinero", 2, 22)
+s.obj("vasija", "30", 4, 22)
 s.pon(20, 31, "e"); s.pon(22, 9, "f")
 SALAS_DEF["molino-de-agua"] = s
 
@@ -169,6 +174,7 @@ s.rect(1, 7, 6, 7)                            # repisa del desván
 s.rect(1, 4, 1, 6, "X"); s.abrir(0, 4, 0, 6); s.rect(1, 1, 1, 3)  # pared agrietada → Desván oculto
 s.rect(13, 4, 18, 4)                          # la campana (se llega desde la repisa de la derecha)
 s.obj("lectura", "campana", 15, 3)
+s.obj("vasija", "25", 17, 3)
 s.pon(18, 22, "f"); s.pon(8, 10, "f")
 SALAS_DEF["campanario"] = s
 
@@ -177,6 +183,7 @@ s = piso(Sala(24, 13), 11)
 s.abrir(23, 4, 23, 6); s.rect(19, 7, 22, 7)
 s.pon(5, 10, "M")
 s.obj("lectura", "carta-maestro", 9, 10)
+s.obj("vasija", "40", 15, 10)                  # el secreto más escondido paga más
 SALAS_DEF["desvan-oculto"] = s
 
 # ---------- Tejados (60×17): carrera por los techos (rama sin salida, con premio) ----------
@@ -188,6 +195,7 @@ for (x0, x1, y) in [(5, 9, 12), (12, 17, 10), (20, 24, 12), (27, 33, 9), (36, 40
 s.rect(55, 4, 58, 4)
 s.pon(57, 3, "M")
 s.obj("lectura", "vista-montana", 55, 3)
+s.obj("vasija", "30", 58, 3)
 s.pon(15, 9, "e"); s.pon(30, 8, "e"); s.pon(40, 4, "f")
 s.rect(1, 14, 58, 14, "^")                    # caer entre techos: estacas (brasas)
 s.rect(1, 14, 4, 14)
@@ -202,10 +210,15 @@ s = piso(Sala(18, 9), 7)
 s.obj("puerta", "escondite-gonbei", 3, 6)
 s.obj("npc", "gonbei", 11, 6)
 SALAS_DEF["escondite-gonbei"] = s
+s = piso(Sala(22, 10), 8)
+s.obj("puerta", "tienda-kosuke", 3, 7)
+s.obj("npc", "kosuke", 14, 7)
+SALAS_DEF["tienda-kosuke"] = s
 
 NUEVAS = {
     "casa-del-farol": (-3200, -1600, ["nombre=Casa del farol", "tema=casa", "zona=Aldea quemada", "interior=1", "estilo=farol"]),
     "escondite-gonbei": (-3200, -1280, ["nombre=Escondite de Gonbei", "tema=casa", "zona=Aldea quemada", "interior=1", "estilo=bodega"]),
+    "tienda-kosuke": (-3200, -960, ["nombre=Tienda de Kōsuke", "tema=casa", "zona=Aldea quemada", "interior=1", "estilo=tienda"]),
 }
 
 
@@ -224,6 +237,11 @@ def main():
     for key, bordes in {"calle-de-los-artesanos": "arriba", "molino-de-agua": "arriba,derecha", "campanario": "izquierda,derecha"}.items():
         t = json.loads((RAIZ / "maps" / f"{key}.tmj").read_text())
         t["properties"] = [q for q in t.get("properties", []) if q["name"] != "analisis_sin_entrada"] + [{"name": "analisis_sin_entrada", "type": "string", "value": bordes}]
+        (RAIZ / "maps" / f"{key}.tmj").write_text(json.dumps(t, ensure_ascii=False, indent=1))
+    # salas secretas: el mapa que vende Kōsuke no las revela
+    for key in ["desvan-oculto"]:
+        t = json.loads((RAIZ / "maps" / f"{key}.tmj").read_text())
+        t["properties"] = [q for q in t.get("properties", []) if q["name"] != "secreta"] + [{"name": "secreta", "type": "bool", "value": True}]
         (RAIZ / "maps" / f"{key}.tmj").write_text(json.dumps(t, ensure_ascii=False, indent=1))
     # tejados: el tema era castillo; son los techos de la aldea
     t = json.loads((RAIZ / "maps" / "tejados.tmj").read_text())

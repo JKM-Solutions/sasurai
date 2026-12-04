@@ -118,6 +118,13 @@
       "y": -1280,
       "width": 288,
       "height": 144
+    },
+    {
+      "fileName": "tienda-kosuke.tmj",
+      "x": -3200,
+      "y": -960,
+      "width": 352,
+      "height": 160
     }
   ],
   "onlyShowAdjacentMaps": false,

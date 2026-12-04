@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 2,
+ "nextobjectid": 3,
  "properties": [
   {
    "name": "nombre",
@@ -2117,6 +2117,18 @@
      "name": "molinero",
      "type": "lectura",
      "x": 40,
+     "y": 368,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 2,
+     "name": "30",
+     "type": "vasija",
+     "x": 72,
      "y": 368,
      "width": 0,
      "height": 0,

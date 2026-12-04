@@ -10,7 +10,7 @@ function step(dt) {
   if (respawnT > 0) {
     respawnT -= dt;
     if (respawnT <= 0) {
-      if (respawnKind === 'shrine') spawnAtShrine();
+      if (respawnKind === 'shrine') { perderBolsa(); spawnAtShrine(); }   // 43-moneda.js
       else { p.x = p.lastSafe.x; p.y = p.lastSafe.y; p.vx = p.vy = 0; p.inv = 0.8; p.dashT = 0; p.knockT = 0; snapScarf(); snapCam(); }
       fade = 1;
     }
@@ -26,6 +26,7 @@ function step(dt) {
   updateCam(dt);
   updateEnemies(dt);
   updateJefe(dt);   // 42-jefes.js
+  updateMoneda(dt);   // 43-moneda.js
   combat();
   if (respawnT <= 0) hazards();
   if (respawnT <= 0 && state === 'play') interactions();

@@ -47,6 +47,7 @@ function drawHUD(t) {
     g.strokeStyle = 'rgba(216,164,69,.8)'; g.lineWidth = 1; g.beginPath(); g.arc(ax, 52, 9, 0, TAU); g.stroke();
     g.fillStyle = k === '居' ? '#ff8a6a' : '#efe6d2'; g.font = `700 11px ${SERIF}`; g.fillText(k, ax, 52.5); ax += 22;
   }
+  drawMonHUD(g, t);   // 43-moneda.js
   // minimapa: salas visitadas alrededor de la actual
   { const bw = 78, bh = 44, mx = sw - 14 - bw, my = 12, k = 1 / 26;
     g.save(); g.fillStyle = 'rgba(6,6,14,.5)'; g.fillRect(mx, my, bw, bh); g.beginPath(); g.rect(mx, my, bw, bh); g.clip();

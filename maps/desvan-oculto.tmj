@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 2,
+ "nextobjectid": 3,
  "properties": [
   {
    "name": "nombre",
@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Aldea quemada"
+  },
+  {
+   "name": "secreta",
+   "type": "bool",
+   "value": true
   }
  ],
  "tilesets": [
@@ -696,6 +701,18 @@
      "name": "carta-maestro",
      "type": "lectura",
      "x": 152,
+     "y": 176,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 2,
+     "name": "40",
+     "type": "vasija",
+     "x": 248,
      "y": 176,
      "width": 0,
      "height": 0,

@@ -39,7 +39,7 @@ for (const m of world.maps) {
   if (m.x % TILE || m.y % TILE) errors.push(`${where}: su posición en el mundo debe ser múltiplo de ${TILE} px`);
   const prop = n => (map.properties || []).find(q => q.name === n)?.value;
   const name = prop('nombre') || key, theme = prop('tema') || 'aldea', zone = prop('zona') || name;
-  const interior = !!prop('interior'), estilo = prop('estilo') || '';   // interiores: se entra por puertas, no por los bordes
+  const interior = !!prop('interior'), estilo = prop('estilo') || '', secreta = !!prop('secreta');   // secreta: el mapa comprado no la revela   // interiores: se entra por puertas, no por los bordes
   if (!THEMES.includes(theme)) errors.push(`${where}: tema "${theme}" desconocido (usá ${THEMES.join(', ')})`);
   const ts = map.tilesets[0], tmap = loadTileset(ts.source);
   const w = map.width, h = map.height;
@@ -53,13 +53,15 @@ for (const m of world.maps) {
       if (ch) grid[Math.floor(i / w)][i % w] = ch;
     });
   }
-  // capas de objetos: NPCs (punto, clase «npc») y disparadores de escena (rectángulo, clase «escena»)
+  // capas de objetos: NPCs (punto, clase «npc»), disparadores de escena (rectángulo, clase «escena»),
+  // puertas, lecturas y vasijas con mon (punto, clase «vasija», nombre = cantidad)
   const objs = [];
   for (const layer of map.layers) {
     if (layer.type !== 'objectgroup') continue;
     for (const o of layer.objects) {
       const cls = o.type || o.class, id = (o.name || '').trim();
-      if (!['npc', 'escena', 'puerta', 'lectura'].includes(cls)) { warnings.push(`${where}: objeto «${id}» con clase desconocida «${cls}» (usá npc, escena, puerta o lectura)`); continue; }
+      if (!['npc', 'escena', 'puerta', 'lectura', 'vasija'].includes(cls)) { warnings.push(`${where}: objeto «${id}» con clase desconocida «${cls}» (usá npc, escena, puerta, lectura o vasija)`); continue; }
+      if (cls === 'vasija' && !(+id > 0)) { errors.push(`${where}: la vasija «${id}» tiene que llamarse con la cantidad de mon (p. ej. «25»)`); continue; }
       if (!id) { errors.push(`${where}: un objeto «${cls}» no tiene nombre (el nombre es el id)`); continue; }
       if (cls !== 'escena') objs.push({ t: cls, id, x: Math.round(o.x), y: Math.round(o.y) });
       else objs.push({ t: 'escena', id, x: Math.round(o.x), y: Math.round(o.y), w: Math.round(o.width), h: Math.round(o.height) });
@@ -67,7 +69,7 @@ for (const m of world.maps) {
   }
   const rows = grid.map(r => r.join(''));
   if (!rows.some(r => /[pSDHRefLM]/.test(r)) && !rows.some(r => r.includes('.'))) warnings.push(`${where}: está vacía`);
-  rooms.push({ key, name, zone, theme, x: m.x, y: m.y, rows, objs, interior, estilo });
+  rooms.push({ key, name, zone, theme, x: m.x, y: m.y, rows, objs, interior, estilo, secreta });
 }
 if (rooms.filter(r => r.rows.some(row => row.includes('p'))).length !== 1) errors.push('Tiene que haber exactamente un tile de "inicio" en todo el mundo');
 

@@ -20,6 +20,7 @@ function npcPorId(id) { return npcs.find(n => n.id === id && !n.oculto) || null;
 function prepararObjetos(room) {
   jefeReset();   // una pelea sin terminar se deshace (42-jefes.js)
   npcs = []; disparadores = []; puertas = []; npcCerca = null; puertaCerca = null;
+  prepararMoneda(room);   // vasijas y bolsa perdida (43-moneda.js)
   for (const o of room.objs || []) {
     if (o.t === 'npc') {
       const def = NPCS[o.id];
@@ -112,6 +113,11 @@ function drawLectura(g, d, t) {
   if (!save.flags['leido:' + d.id]) { g.fillStyle = `rgba(255,220,150,${.5 + Math.sin(t * 3 + x) * .3})`; circle(g, x, y - 23, .9); }   // sin leer: chispa
 }
 // Afuera: entrada iluminada con alero y noren. Adentro: shōji corredizo con la noche detrás.
+// cartel del noren según adónde lleva la puerta: tienda 商, si no casa 宿
+function cartelPuerta(d) {
+  if (d._k === undefined) { const o = buscarPuerta(d.id, cur.key); d._k = o && o.room.estilo === 'tienda' ? '商' : '宿'; }
+  return d._k;
+}
 function drawPuertas(g, t) {
   for (const d of puertas) {
     if (d.lectura) { drawLectura(g, d, t); continue; }
@@ -129,7 +135,7 @@ function drawPuertas(g, t) {
       g.fillStyle = '#1a0f0a'; g.beginPath(); g.moveTo(x - 17, y - 27); g.lineTo(x + 17, y - 27); g.lineTo(x + 13, y - 32); g.lineTo(x - 13, y - 32); g.fill();   // alero
       const ond = Math.sin(t * 1.7 + x) * .6;
       for (let k = 0; k < 3; k++) { g.fillStyle = k === 1 ? '#7a1c14' : '#5e1610'; g.fillRect(x - 8 + k * 5.4, y - 24, 5, 9 + (k === 1 ? ond : -ond * .5)); }   // noren
-      g.fillStyle = 'rgba(239,230,210,.8)'; g.font = `700 3.6px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('宿', x, y - 19);
+      g.fillStyle = 'rgba(239,230,210,.8)'; g.font = `700 3.6px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(cartelPuerta(d), x, y - 19);
     }
   }
 }
