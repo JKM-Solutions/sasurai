@@ -82,6 +82,29 @@ DICC.push({
   estados: [{ nombre: 'flotando', draw: oni() }, { nombre: 'golpeado', draw: oni({ hurt: 1 }) }],
 });
 
+// los enemigos comunes de cada zona (46-bestiario.js, 47-48): una tarjeta por bestia, con sus estados
+const TIPO_TXT = { patrulla: 'patrulla', salta: 'salta hacia vos', vuela: 'vuela', tirador: 'dispara', techo: 'colgado del techo', ninja: 'humo y tajo',
+  gira: 'gira al acercarte', alarma: 'da la alarma', rueda: 'rueda', trampa: 'trampa (no se rompe)', copia: 'te imita', nada: 'atraviesa paredes' };
+for (const d of Object.values(BESTIAS)) {
+  const W = Math.max(30, d.w + 26 + (d.golpe ? d.golpe[0] : 0)), Hh = d.h + 14;
+  const caja = (st, extra) => (g, t) => drawBestia(g, Object.assign({ def: d, x: (W - d.w) / 2, y: Hh - d.h - 2, w: d.w, h: d.h, dir: 1, st, stT: .3, anim: t,
+    hurt: 0, aire: false, vx: 20, vy: 0, oculto: st === 'oculto', alerta: false }, extra), t, extra && extra.mono);
+  const estados = [];
+  if (d.oculto) estados.push({ nombre: 'escondido', draw: caja('oculto') });
+  if (d.tipo === 'techo') estados.push({ nombre: 'colgado', draw: caja('colgado') });
+  estados.push({ nombre: d.tipo === 'vuela' || d.vuela ? 'volando' : 'quieto/patrulla', draw: caja('base') });
+  if (d.tipo === 'salta') estados.push({ nombre: 'en el aire', draw: caja('base', { aire: true }) });
+  if (d.tipo !== 'trampa' && d.tipo !== 'nada') estados.push({ nombre: 'prepara', draw: caja('prepara') });
+  if (d.golpe || d.embiste || d.picada || d.tipo === 'ninja' || d.tipo === 'gira') estados.push({ nombre: 'ataca', draw: caja('ataque') });
+  if (d.guardia) estados.push({ nombre: 'abierto', draw: caja('abierto') });
+  estados.push({ nombre: 'golpeado', draw: caja('base', { hurt: 1 }) });
+  if (!d.invulnerable) estados.push({ nombre: 'cadáver', draw: caja('base', { mono: '#07060c' }) });
+  const rasgos = [TIPO_TXT[d.tipo] || d.tipo, d.guardia ? 'guardia de frente' : '', d.firme ? 'firme' : '', d.oculto ? 'se esconde' : ''].filter(Boolean).join(', ');
+  DICC.push({ sec: 'enem', id: 'bestia-' + d.id, nombre: d.nombre, jp: d.kanji || '', fuente: `src/js/47/48-bestias · BESTIAS['${d.id}'] · objeto «enemigo» ${d.id}`,
+    desc: `${d.zona}: ${rasgos}. ${d.invulnerable ? 'No se le puede pegar.' : d.hp + ' golpe' + (d.hp > 1 ? 's' : '') + '.'} Dibujo provisorio (procedural).`,
+    w: W, h: Hh, z: d.w > 15 ? 4 : 5, dark: !!d.luz, estados });
+}
+
 // --- Objetos ---
 DICC.push({
   sec: 'obj', id: 'toro', nombre: 'Tōrō (linterna de piedra)', jp: '灯籠', fuente: 'src/js/23-entities-art.js · drawToro · tile «linterna» (S)',
@@ -176,7 +199,7 @@ for (const [id, def] of Object.entries(NPCS)) {
 }
 
 // --- Escenarios: una captura real de una sala por bioma, con el render del juego ---
-const ESC_INFO = { aldea: 'Aldea quemada', bambu: 'Bambusal', castillo: 'Castillo', cueva: 'Cueva', templo: 'Templo' };
+const ESC_INFO = { aldea: 'Aldea quemada', bambu: 'Bambusal', castillo: 'Castillo', cueva: 'Cueva', templo: 'Templo', arrozal: 'Arrozales', ciudad: 'Ciudad del castillo', dojo: 'Dōjō', minas: 'Forja (minas)', nieve: 'Paso nevado', sumergida: 'Aldea sumergida', tinta: 'Del otro lado', torii: 'Mil torii' };
 for (const theme of Object.keys(TH)) {
   DICC.push({
     sec: 'esc', id: 'esc-' + theme, nombre: ESC_INFO[theme] || theme, jp: '', fuente: `TH.${theme} · src/js/21-backgrounds.js`,

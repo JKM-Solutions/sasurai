@@ -83,6 +83,7 @@ function drawCorpses(g, t) {
     g.save(); g.globalAlpha = k;
     if (e.kind === 'ashi') { g.translate(e.x + e.w / 2, e.y + e.h); g.scale(1 + (1 - k) * .25, 1 - (1 - k) * .45); g.translate(-(e.x + e.w / 2), -(e.y + e.h)); drawAshigaru(g, e, t, '#07060c'); }
     else if (e.kind === 'jefe') { g.translate(e.x + e.w / 2, e.y + e.h); g.scale(1 + (1 - k) * .15, 1 - (1 - k) * .3); g.translate(-(e.x + e.w / 2), -(e.y + e.h)); JEFES[e.id].draw(g, e, t, '#07060c'); }
+    else if (e.kind === 'bestia') { g.translate(e.x + e.w / 2, e.y + e.h); g.scale(1 + (1 - k) * .2, 1 - (1 - k) * .4); g.translate(-(e.x + e.w / 2), -(e.y + e.h)); drawBestia(g, e, t, '#07060c'); }
     else { g.translate(e.x + 5, e.y + 5); g.scale(k, k); g.translate(-(e.x + 5), -(e.y + 5)); drawOnibi(g, e, t); }
     g.restore();
   }

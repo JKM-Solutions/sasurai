@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 1,
+ "nextobjectid": 4,
  "properties": [
   {
    "name": "nombre",
@@ -2106,7 +2106,44 @@
    "name": "objetos",
    "type": "objectgroup",
    "draworder": "topdown",
-   "objects": [],
+   "objects": [
+    {
+     "id": 1,
+     "name": "eco",
+     "type": "enemigo",
+     "x": 248,
+     "y": 336,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 2,
+     "name": "eco",
+     "type": "enemigo",
+     "x": 280,
+     "y": 512,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 3,
+     "name": "nada",
+     "type": "enemigo",
+     "x": 296,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    }
+   ],
    "opacity": 1,
    "visible": true,
    "x": 0,

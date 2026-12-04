@@ -1,0 +1,359 @@
+/* ---------- Bestiario: los enemigos comunes de cada zona ----------
+   Datos: BESTIAS[id] = { nombre, kanji, zona, w, h, hp, mon, tipo, ...parámetros, dibujar(g, e, t) }.
+   En Tiled van como objetos de clase «enemigo» (nombre = id; el punto es donde pisa). El ashigaru lancero
+   y el onibi siguen siendo los tiles «e» y «f» (09-enemies.js).
+   Tipos de movimiento (MOVS), combinables con parámetros:
+     patrulla  camina y da vuelta en bordes/paredes; embiste (corrida) o golpe (caja delante); persigue
+     salta     brinca hacia el jugador cada tanto
+     vuela     flota en onda; persigue o «picada» (se tira en diagonal y vuelve)
+     tirador   apunta y dispara (de pie, caminando o volando)
+     techo     colgado del techo: se suelta cuando pasás abajo y sigue con «luego»
+     oculto    (cualquiera) disfrazado o enterrado hasta que te acercás; no lastima mientras tanto
+     ninja     humo: aparece detrás tuyo y tajea; puede tirar kunai
+     gira      quieto; si te acercás gira y pega a los dos lados (espantapájaros)
+     alarma    al verte toca la campana: los demás de la sala se apuran; después huye
+     rueda     rueda rápido y rebota en las paredes
+     trampa    va y viene; no se le puede pegar
+     copia     te imita en espejo (discípulo sombra, ecos)
+     nada      te sigue despacio atravesando paredes
+   guardia: con la guardia arriba, los tajos de frente rebotan; se le pega por la espalda, desde arriba
+   (pogo) o justo después de que ataca. firme: no retrocede al pegarle.
+   El dibujo es PROVISORIO (procedural, origen en los pies, mirando a la derecha) hasta que cada uno
+   tenga su títere como el ashigaru y el onibi. */
+const BESTIAS = {};
+let balas = [];
+Object.assign(SFX, { tiro: [700, 200, .12, 'sawtooth'], bloqueo: [1500, 1100, .07, 'square'], alarma: [880, 660, .5, 'square'], brinco: [300, 520, .08, 'triangle'], humo: [200, 900, .18, 'triangle'] });
+const ZMON = { aldea: [3, 5], bosque: [4, 7], cuevas: [5, 8], arrozales: [5, 9], ciudad: [6, 10], muralla: [7, 11], forja: [8, 12], paso: [8, 13], santuario: [9, 14], sumergida: [9, 14], abismo: [10, 16], torii: [0, 0] };
+function B(id, d) {
+  BESTIAS[id] = Object.assign({ id, w: 12, h: 12, hp: 2, tipo: 'patrulla', vel: 28, vista: 150, color: '#c8c0b0' }, d);
+  if (!BESTIAS[id].mon) BESTIAS[id].mon = ZMON[BESTIAS[id].zona] || [2, 4];
+  return BESTIAS[id];
+}
+
+function prepararBestias(room) {
+  balas = [];
+  for (const o of room.objs || []) {
+    if (o.t !== 'enemigo' || !BESTIAS[o.id]) continue;
+    const d = BESTIAS[o.id];
+    const e = { kind: 'bestia', id: o.id, def: d, x: o.x - d.w / 2, y: o.y - d.h, w: d.w, h: d.h, vx: 0, vy: 0,
+      dir: Math.random() < .5 ? -1 : 1, hp: d.hp, max: d.hp, hurt: 0, kbT: 0, kb: 0, alive: true, onGround: false,
+      anim: Math.random() * 6, st: d.oculto ? 'oculto' : d.tipo === 'techo' ? 'colgado' : 'base', stT: 0, cd: .6 + Math.random() * 1.2,
+      x0: o.x - d.w / 2, y0: o.y - d.h, oculto: !!d.oculto, golpe: null, aire: false };
+    if (d.tipo === 'techo') {   // subir hasta tocar el techo
+      while (e.y > 2 && !isSolid(Math.floor((e.x + e.w / 2) / TILE), Math.floor((e.y - 1) / TILE))) e.y -= 1;
+      e.y0 = e.y;
+    }
+    enemies.push(e);
+  }
+}
+
+// ---------------- movimiento ----------------
+function verJugador(e) {
+  const dx = p.x + p.w / 2 - (e.x + e.w / 2), dy = p.y + p.h / 2 - (e.y + e.h / 2);
+  return { dx, dy, d: Math.hypot(dx, dy) };
+}
+function andar(e, dt, vel, girar = true) {
+  if (e.kbT > 0) { e.kbT -= dt; e.vx = e.kb; } else if (vel !== undefined) e.vx = vel;
+  e.vy = Math.min(e.vy + GRAV * dt, MAX_FALL);
+  const pared = moveX(e, e.vx * dt, false);
+  moveY(e, e.vy * dt);
+  e.x = Math.max(0, Math.min(W - e.w, e.x));
+  let borde = false;
+  if (e.onGround && e.kbT <= 0 && Math.abs(e.vx) > 1) {
+    const fx = e.vx > 0 ? e.x + e.w + 1 : e.x - 1;
+    borde = fx < 0 || fx > W || !isSolid(Math.floor(fx / TILE), Math.floor((e.y + e.h + 2) / TILE));
+  }
+  if (girar && e.kbT <= 0 && (pared || borde)) e.dir *= -1;
+  return pared || borde;
+}
+function volar(e, dt) {
+  if (e.kbT > 0) e.kbT -= dt;
+  const choca = (x, y) => isSolid(Math.floor(x / TILE), Math.floor(y / TILE));
+  const nx = e.x + e.vx * dt, hx = e.vx > 0 ? nx + e.w : nx;
+  if (nx < 0 || nx + e.w > W || choca(hx, e.y + 2) || choca(hx, e.y + e.h - 2)) { e.vx = -e.vx * .5; e.dir = -e.dir; } else e.x = nx;
+  const ny = e.y + e.vy * dt, hy = e.vy > 0 ? ny + e.h : ny;
+  if (ny < 0 || ny + e.h > H || choca(e.x + 2, hy) || choca(e.x + e.w - 2, hy)) e.vy = -e.vy * .5; else e.y = ny;
+}
+function golpeDe(e, d) {
+  const [w, h] = d.golpe || [16, 8];
+  return { x: e.dir > 0 ? e.x + e.w - 2 : e.x - w + 2, y: e.y + e.h - h - (d.golpeY || 2), w, h };
+}
+function disparar(e, vx, vy, b) {
+  const d = e.def;
+  balas.push(Object.assign({ x: e.x + e.w / 2 + e.dir * e.w * .45, y: e.y + e.h * (d.tiroY || .4), vx, vy, g: 0, r: 2.2, vida: 3.5, tipo: 'flecha', guiada: 0 }, b || {}));
+  sfx('tiro');
+}
+function apuntar(e, vel) {
+  const x = e.x + e.w / 2, y = e.y + e.h * (e.def.tiroY || .4);
+  const dx = p.x + p.w / 2 - x, dy = p.y + p.h / 2 - y, n = Math.hypot(dx, dy) || 1;
+  return [dx / n * vel, dy / n * vel];
+}
+function humo(x, y) {
+  sfx('humo');
+  for (let i = 0; i < 14; i++) particles.push({ x: x + (Math.random() - .5) * 12, y: y + (Math.random() - .5) * 12, vx: (Math.random() - .5) * 60, vy: -10 - Math.random() * 30, life: .7, max: .7, c: i % 2 ? '#8a8898' : '#c8c4d0', s: 1.6, g: -10, a: .8 });
+}
+
+const MOVS = {
+  patrulla(e, d, dt, v) {
+    const k = e.alerta ? 1.5 : 1;
+    if (e.st === 'base') {
+      if (d.persigue && Math.abs(v.dx) < d.vista && Math.abs(v.dy) < 34 && e.kbT <= 0 && respawnT <= 0) e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, e.dir * d.vel * k);
+      if ((d.embiste || d.golpe) && e.cd <= 0 && respawnT <= 0 && Math.sign(v.dx) === e.dir && Math.abs(v.dx) < (d.alcance || 64) && Math.abs(v.dy) < 22) { e.st = 'prepara'; e.stT = d.prep || .42; }
+    } else if (e.st === 'prepara') {
+      andar(e, dt, 0, false); e.stT -= dt;
+      if (e.stT <= 0) { e.st = 'ataque'; e.stT = d.atq || .3; sfx('lunge'); }
+    } else if (e.st === 'ataque') {
+      const corre = d.embiste ? e.dir * (d.velAtq || 150) : 0;
+      if (andar(e, dt, corre, false) && d.embiste) e.stT = 0;
+      if (d.golpe) e.golpe = golpeDe(e, d);
+      e.stT -= dt;
+      if (e.stT <= 0) { e.st = d.guardia ? 'abierto' : 'base'; e.stT = .75; e.cd = (d.cdAtq || 1.2) / k; }
+    } else if (e.st === 'abierto') {
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) e.st = 'base';
+    }
+  },
+  salta(e, d, dt, v) {
+    andar(e, dt, undefined, false);
+    if (e.onGround && e.vy >= 0) {
+      if (e.aire) { e.aire = false; e.vx = 0; e.cd = d.cdSalto || 1.1; }
+      if (e.kbT <= 0) e.vx = 0;
+      if (e.cd <= 0 && respawnT <= 0) {
+        const cerca = v.d < d.vista;
+        e.dir = cerca ? (Math.sign(v.dx) || e.dir) : (Math.random() < .5 ? -1 : 1);
+        const fx = e.x + e.w / 2 + e.dir * 28;
+        if (!cerca && !isSolid(Math.floor(fx / TILE), Math.floor((e.y + e.h + 4) / TILE))) e.dir *= -1;
+        e.vy = -(cerca ? d.salto || 340 : (d.salto || 340) * .6); e.vx = e.dir * (cerca ? d.vel : d.vel * .5); e.aire = true; sfx('brinco');
+      }
+    }
+    if (d.golpe && e.aire) e.golpe = golpeDe(e, d);
+  },
+  vuela(e, d, dt, v) {
+    const k = e.alerta ? 1.4 : 1;
+    if (d.picada) {
+      if (e.st === 'base') {
+        e.vx += (e.dir * d.vel - e.vx) * Math.min(1, dt * 3);
+        e.vy = (e.y0 + Math.sin(e.anim * 1.8) * 6 - e.y) * 3;
+        if (e.x < e.x0 - 70 && e.dir < 0 || e.x > e.x0 + 70 && e.dir > 0) e.dir *= -1;
+        if (e.cd <= 0 && v.d < d.vista && v.dy > -10 && respawnT <= 0) { e.st = 'prepara'; e.stT = .45; e.vx = 0; e.vy = -40; e.dir = Math.sign(v.dx) || e.dir; }
+      } else if (e.st === 'prepara') {
+        e.stT -= dt; e.vy *= .9;
+        if (e.stT <= 0) { const [vx, vy] = apuntar(e, d.velAtq || 230); e.vx = vx; e.vy = vy; e.st = 'ataque'; e.stT = .7; sfx('lunge'); }
+      } else if (e.st === 'ataque') {
+        e.stT -= dt; if (e.stT <= 0) e.st = 'vuelve';
+      } else {   // vuelve a su altura
+        e.vx += ((e.x0 - e.x) * .8 - e.vx) * Math.min(1, dt * 2); e.vy += ((e.y0 - e.y) * 1.5 - e.vy) * Math.min(1, dt * 3);
+        if (Math.abs(e.y - e.y0) < 6) { e.st = 'base'; e.cd = d.cdAtq || 1.6; }
+      }
+      volar(e, dt); return;
+    }
+    if (d.persigue && v.d < d.vista && respawnT <= 0) {
+      const vel = (d.velP || 55) * k, tx = v.dx / (v.d || 1) * vel, ty = v.dy / (v.d || 1) * vel;
+      const err = d.erratico ? Math.sin(e.anim * 9) * 60 : 0;
+      e.vx += (tx - e.vx) * Math.min(1, dt * (d.giro || 2)); e.vy += (ty + err - e.vy) * Math.min(1, dt * (d.giro || 2));
+      e.dir = Math.sign(e.vx) || e.dir;
+    } else {
+      e.vx += (e.dir * d.vel - e.vx) * Math.min(1, dt * 2);
+      e.vy = (e.y0 + Math.sin(e.anim * (d.ondas || 2.2)) * (d.amp || 10) - e.y) * 2.5;
+      if (e.x < e.x0 - (d.rango || 60) && e.dir < 0 || e.x > e.x0 + (d.rango || 60) && e.dir > 0) e.dir *= -1;
+    }
+    volar(e, dt);
+  },
+  tirador(e, d, dt, v) {
+    if (d.vuela) {
+      e.vx += ((d.vel ? e.dir * d.vel : 0) - e.vx) * Math.min(1, dt * 2);
+      e.vy = (e.y0 + Math.sin(e.anim * 1.6) * 8 - e.y) * 2.5;
+      if (e.x < e.x0 - 50 && e.dir < 0 || e.x > e.x0 + 50 && e.dir > 0) e.dir *= -1;
+      volar(e, dt);
+    } else andar(e, dt, e.st === 'base' && d.vel ? e.dir * d.vel : 0, true);
+    const ve = v.d < d.vista && respawnT <= 0 && (!d.recto || Math.abs(v.dy) < 26);
+    if (e.st === 'base') {
+      if (ve) e.dir = Math.sign(v.dx) || e.dir;
+      if (ve && e.cd <= 0) { e.st = 'prepara'; e.stT = d.prep || .6; e.dir = Math.sign(v.dx) || e.dir; }
+    } else if (e.st === 'prepara') {
+      e.stT -= dt;
+      if (e.stT <= 0) {
+        const T = d.tiro || {}, n = T.n || 1;
+        for (let i = 0; i < n; i++) {
+          let [vx, vy] = d.recto ? [e.dir * (T.vel || 220), 0] : apuntar(e, T.vel || 160);
+          if (T.arco) vy -= T.arco;
+          if (n > 1) { const a = (i - (n - 1) / 2) * .22, c = Math.cos(a), s = Math.sin(a); [vx, vy] = [vx * c - vy * s, vx * s + vy * c]; }
+          disparar(e, vx, vy, { g: T.g || 0, tipo: T.tipo || 'flecha', r: T.r || 2.2, guiada: T.guiada || 0, vida: T.vida || 3.5 });
+        }
+        e.st = 'base'; e.cd = d.cdAtq || 2;
+      }
+    }
+  },
+  techo(e, d, dt, v) {
+    if (e.st === 'colgado') {
+      e.vx = 0; e.vy = 0; e.y = e.y0 + Math.sin(e.anim * 1.5) * 1.2;
+      if (Math.abs(v.dx) < (d.suelta || 22) && v.dy > 0 && v.dy < 140 && respawnT <= 0) { e.st = 'cae'; e.vy = 20; }
+      return;
+    }
+    const luego = d.luego || 'patrulla';
+    if (e.st === 'cae') {
+      if (luego === 'vuela') { e.st = 'base'; e.y0 = e.y + 30; return; }
+      andar(e, dt, 0, false); if (e.onGround) { e.st = 'base'; e.cd = .5; }
+      return;
+    }
+    MOVS[luego](e, d, dt, v);
+  },
+  ninja(e, d, dt, v) {
+    if (e.st === 'base') {
+      if (d.persigue && v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, e.dir * d.vel);
+      if (e.cd <= 0 && v.d < d.vista && respawnT <= 0) {
+        if (d.kunai && Math.random() < .5 && Math.abs(v.dy) < 40) { e.st = 'lanza'; e.stT = .35; e.dir = Math.sign(v.dx) || e.dir; }
+        else {
+          // humo: aparece detrás del jugador si ahí hay piso
+          const bx = p.x + p.w / 2 - p.face * 22, by = p.y + p.h;
+          const tx = Math.floor(bx / TILE), ty = Math.floor((by + 2) / TILE);
+          if (bx > 8 && bx < W - 8 && isSolid(tx, ty) && !isSolid(tx, Math.floor((by - 8) / TILE))) {
+            humo(e.x + e.w / 2, e.y + e.h / 2); e.x = bx - e.w / 2; e.y = by - e.h; e.vy = 0; humo(e.x + e.w / 2, e.y + e.h / 2);
+            e.dir = p.face; e.st = 'prepara'; e.stT = .32;
+          } else e.cd = .8;
+        }
+      }
+    } else if (e.st === 'lanza') {
+      andar(e, dt, 0, false); e.stT -= dt;
+      if (e.stT <= 0) { const [vx, vy] = apuntar(e, 230); disparar(e, vx, vy, { tipo: 'kunai', r: 2 }); e.st = 'base'; e.cd = d.cdAtq || 1.8; }
+    } else if (e.st === 'prepara') {
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .22; sfx('slash'); }
+    } else if (e.st === 'ataque') {
+      andar(e, dt, e.dir * 90, false); e.golpe = golpeDe(e, d); e.stT -= dt;
+      if (e.stT <= 0) { e.st = 'base'; e.cd = d.cdAtq || 1.8; }
+    }
+  },
+  gira(e, d, dt, v) {
+    andar(e, dt, 0, false);
+    if (e.st === 'base') { if (e.cd <= 0 && Math.abs(v.dx) < (d.alcance || 40) && Math.abs(v.dy) < 26 && respawnT <= 0) { e.st = 'prepara'; e.stT = .35; } }
+    else if (e.st === 'prepara') { e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .55; sfx('lunge'); } }
+    else if (e.st === 'ataque') {
+      const [w, h] = d.golpe || [18, 8];
+      e.golpe = { x: e.x + e.w / 2 - w - 4, y: e.y + e.h * .3, w: w * 2 + 8, h };
+      e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = d.cdAtq || 1.4; }
+    }
+  },
+  alarma(e, d, dt, v) {
+    if (e.st === 'base') {
+      andar(e, dt, e.dir * d.vel);
+      if (v.d < d.vista && Math.abs(v.dy) < 40 && respawnT <= 0) { e.st = 'toca'; e.stT = 1.1; e.dir = Math.sign(v.dx) || e.dir; sfx('alarma'); }
+    } else if (e.st === 'toca') {
+      andar(e, dt, 0, false); e.stT -= dt;
+      if (e.stT <= 0) { for (const o of enemies) if (o.alive && o !== e) o.alerta = true; e.st = 'huye'; }
+    } else { andar(e, dt, -(Math.sign(v.dx) || 1) * d.vel * 2.4); e.dir = -(Math.sign(v.dx) || 1); }
+  },
+  rueda(e, d, dt, v) {
+    if (e.vx === 0 && e.onGround) e.vx = e.dir * d.vel;
+    const pared = andar(e, dt, e.dir * d.vel, false);
+    if (pared && e.onGround && e.kbT <= 0 && isSolid(Math.floor((e.dir > 0 ? e.x + e.w + 1 : e.x - 1) / TILE), Math.floor((e.y + e.h / 2) / TILE))) { e.dir *= -1; shake = Math.max(shake, .08); }
+  },
+  trampa(e, d, dt) {
+    e.x = e.x0 + Math.sin(e.anim * (d.vel / 40)) * (d.rango || 4) * TILE;
+  },
+  copia(e, d, dt, v) {
+    if (e.kbT > 0) { andar(e, dt, undefined, false); return; }
+    const espejo = v.d < d.vista;
+    andar(e, dt, espejo ? -p.vx * (d.espejo || .9) : e.dir * d.vel, !espejo);
+    if (espejo) { e.dir = Math.sign(v.dx) || e.dir; if (p.vy < -300 && e.onGround) { e.vy = -JUMP_V * .95; } }
+    if (e.st === 'base' && e.cd <= 0 && Math.abs(v.dx) < 30 && Math.abs(v.dy) < 20) { e.st = 'ataque'; e.stT = .2; sfx('slash'); }
+    if (e.st === 'ataque') { e.golpe = golpeDe(e, d); e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = d.cdAtq || 1.3; } }
+  },
+  nada(e, d, dt, v) {
+    if (e.kbT > 0) { e.kbT -= dt; e.x += e.kb * dt * .5; return; }
+    if (v.d < d.vista) { e.x += v.dx / (v.d || 1) * d.vel * dt; e.y += v.dy / (v.d || 1) * d.vel * dt; e.dir = Math.sign(v.dx) || e.dir; }
+    else e.y = e.y0 + Math.sin(e.anim) * 6;
+  },
+};
+
+function actualizarBestia(e, dt) {
+  const d = e.def, v = verJugador(e);
+  e.golpe = null; e.cd -= dt * (e.alerta ? 1.5 : 1);
+  if (e.st === 'oculto') {
+    e.vy = Math.min(e.vy + GRAV * dt, MAX_FALL); moveY(e, e.vy * dt);
+    if (Math.abs(v.dx) < (d.despierta || 48) && Math.abs(v.dy) < 36 && respawnT <= 0) { e.st = 'surge'; e.stT = d.surge || .6; e.dir = Math.sign(v.dx) || 1; }
+    return;
+  }
+  if (e.st === 'surge') { e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.oculto = false; e.cd = .4; } return; }
+  MOVS[d.tipo](e, d, dt, v);
+}
+
+function actualizarBalas(dt) {
+  for (const b of balas) {
+    if (b.guiada) {
+      const dx = p.x + p.w / 2 - b.x, dy = p.y + p.h / 2 - b.y, n = Math.hypot(dx, dy) || 1, vel = Math.hypot(b.vx, b.vy);
+      b.vx += (dx / n * vel - b.vx) * Math.min(1, dt * b.guiada); b.vy += (dy / n * vel - b.vy) * Math.min(1, dt * b.guiada);
+    }
+    b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vida -= dt;
+    if (b.x < -10 || b.x > W + 10 || b.y < -40 || b.y > H + 10) b.vida = 0;
+    else if (isSolid(Math.floor(b.x / TILE), Math.floor(b.y / TILE))) {
+      b.vida = 0; for (let i = 0; i < 4; i++) particles.push({ x: b.x, y: b.y, vx: (Math.random() - .5) * 80, vy: -30 - Math.random() * 40, life: .25, max: .25, c: '#d8c8a0', s: .7, g: 300, a: 1 });
+    }
+    if (b.vida <= 0) continue;
+    const caja = { x: b.x - b.r, y: b.y - b.r, w: b.r * 2, h: b.r * 2 };
+    if (p.atkT > 0 && overlap(attackBox(), caja)) {   // un tajo corta la flecha en el aire
+      b.vida = 0; sfx('bloqueo'); hitstop = Math.max(hitstop, .03);
+      for (let i = 0; i < 6; i++) particles.push({ x: b.x, y: b.y, vx: (Math.random() - .5) * 140, vy: (Math.random() - .5) * 140, life: .2, max: .2, c: '#fff4d0', s: .7, g: 0, a: 1 });
+      continue;
+    }
+    if (p.inv <= 0 && p.dashT <= 0 && respawnT <= 0 && overlap(p, caja)) { b.vida = 0; hurtPlayer(b.x - b.vx * .01); }
+  }
+  balas = balas.filter(b => b.vida > 0);
+}
+
+/* Al recibir un tajo: devuelve false si lo bloqueó (guardia) o no le hace nada (trampa) */
+function bestiaRecibe(e, dir, aim) {
+  const d = e.def;
+  const chispa = () => { sfx('bloqueo'); hitstop = .05; for (let i = 0; i < 7; i++) particles.push({ x: e.x + e.w / 2 - dir * e.w * .4, y: e.y + e.h * .45, vx: -dir * (40 + Math.random() * 120), vy: (Math.random() - .5) * 140, life: .22, max: .22, c: i % 2 ? '#fff4d0' : C.kin, s: .7, g: 200, a: 1 }); };
+  if (d.invulnerable) { chispa(); return false; }
+  if (e.oculto || e.st === 'oculto') { e.st = 'base'; e.oculto = false; }
+  if (d.guardia && e.st !== 'abierto' && e.st !== 'ataque' && aim !== 'down' && aim !== 'up' && dir === -e.dir) {
+    chispa(); p.vx = -dir * 150; e.dir = -dir; return false;
+  }
+  if (!d.firme) {
+    e.kbT = .14; e.kb = dir * 130;
+    if (d.tipo === 'vuela' || d.vuela || d.tipo === 'nada' || (d.tipo === 'techo' && d.luego === 'vuela')) { e.vx = dir * 140; e.vy = aim === 'up' ? -120 : aim === 'down' ? 120 : e.vy; }
+    else e.vy = aim === 'up' ? -200 : aim === 'down' ? 40 : (e.onGround ? -90 : e.vy);
+  }
+  if (e.st === 'colgado') e.st = 'cae';
+  return true;
+}
+
+// ---------------- dibujo ----------------
+function drawBestia(g, e, t, mono) {
+  const d = e.def, flash = !mono && e.hurt > 0 && Math.floor(t * 30) % 2 === 0;
+  if (d.luz && !mono && e.st !== 'oculto') { g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, e.x + e.w / 2, e.y + e.h / 2, d.luz * .45, d.luzRgb || '255,170,90', .35); g.restore(); }
+  g.save();
+  if (mono) g.filter = 'brightness(0)'; else if (flash) g.filter = 'brightness(0) invert(1)';
+  g.translate(e.x + e.w / 2, e.y + e.h);
+  if (!d.vuelaDibujo && d.tipo !== 'vuela' && !d.vuela && d.tipo !== 'nada' && e.st !== 'colgado') { g.fillStyle = 'rgba(0,0,0,.32)'; ellipse(g, 0, 0, e.w * .55, 1.2); }
+  if (e.st === 'prepara' && !mono) g.translate(Math.sin(t * 60) * .5, 0);   // tiembla antes de atacar
+  g.scale(e.dir || 1, 1);
+  d.dibujar(g, e, t);
+  g.restore();
+  if (e.alerta && !mono && e.def.tipo !== 'alarma') { g.fillStyle = C.shu; g.font = `700 7px ${SERIF}`; g.textAlign = 'center'; g.fillText('!', e.x + e.w / 2, e.y - 3 + Math.sin(t * 8)); }
+}
+function drawBalas(g, t) {
+  for (const b of balas) {
+    const a = Math.atan2(b.vy, b.vx);
+    g.save(); g.translate(b.x, b.y); g.rotate(a);
+    if (b.tipo === 'flecha') { g.strokeStyle = '#c8b088'; g.lineWidth = .9; g.beginPath(); g.moveTo(-9, 0); g.lineTo(3, 0); g.stroke(); g.fillStyle = '#d8d8e8'; g.beginPath(); g.moveTo(5, 0); g.lineTo(2, -1.6); g.lineTo(2, 1.6); g.fill(); g.fillStyle = '#e8e0d0'; g.fillRect(-9, -1.4, 2.5, 1); g.fillRect(-9, .4, 2.5, 1); }
+    else if (b.tipo === 'kunai') { g.fillStyle = '#2a2a38'; g.beginPath(); g.moveTo(5, 0); g.lineTo(-1, -1.8); g.lineTo(-1, 1.8); g.fill(); g.fillStyle = '#8a8aa0'; g.fillRect(-5, -.6, 4, 1.2); g.strokeStyle = '#c8303a'; g.lineWidth = .5; g.beginPath(); g.arc(-6, 0, 1.2, 0, TAU); g.stroke(); }
+    else if (b.tipo === 'bala') { g.globalCompositeOperation = 'lighter'; softGlow(g, 0, 0, 7, '255,220,140', .7); g.fillStyle = '#fff0c0'; ellipse(g, 0, 0, 3, 1.2); g.fillStyle = 'rgba(255,200,120,.4)'; g.fillRect(-12, -.6, 10, 1.2); }
+    else if (b.tipo === 'ofuda') { g.rotate(t * 3); g.fillStyle = '#efe4c8'; g.fillRect(-2.5, -4, 5, 8); g.fillStyle = C.shu; g.fillRect(-.5, -3, 1, 6); }
+    else if (b.tipo === 'fuego') { g.globalCompositeOperation = 'lighter'; softGlow(g, 0, 0, 9, '255,140,60', .8); g.fillStyle = '#ffd080'; circle(g, 0, 0, 2); }
+    else if (b.tipo === 'viento') { g.strokeStyle = 'rgba(220,240,255,.75)'; g.lineWidth = 1.2; g.beginPath(); g.arc(-3, 0, 5, -1.1, 1.1); g.stroke(); g.beginPath(); g.arc(-7, 0, 4, -1, 1); g.stroke(); }
+    else if (b.tipo === 'nieve') { g.fillStyle = '#f4f8ff'; circle(g, 0, 0, b.r); g.fillStyle = 'rgba(180,200,230,.6)'; circle(g, .8, .8, b.r * .5); }
+    else { g.fillStyle = '#6a4a2a'; circle(g, 0, 0, b.r); g.fillStyle = '#9a7a4a'; circle(g, -.5, -.5, b.r * .45); }   // semilla
+    g.restore();
+  }
+}
+// ayudas de dibujo
+function ojos(g, x, y, rgb = '255,90,60', r = .5, sep = 1.8) {
+  g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgb(${rgb})`;
+  circle(g, x, y, r); circle(g, x - sep, y, r * .85); softGlow(g, x - sep / 2, y, 3.5, rgb, .45); g.restore();
+}
+function patas(g, xs, y, largo, ph, color, ancho = 1.4) {
+  g.fillStyle = color;
+  xs.forEach((x, i) => { g.save(); g.translate(x, y); g.rotate(Math.sin(ph + i * 1.7) * .45); g.fillRect(-ancho / 2, 0, ancho, largo); g.restore(); });
+}

@@ -72,7 +72,8 @@ function render(t) {
   drawNPCs(ctx, t);
   drawMoneda(ctx, t);   // vasijas, bolsa y monedas sueltas (43-moneda.js)
   drawOmamoriSala(ctx, t);   // amuletos tirados y brillo de la campanita (45-omamori.js)
-  for (const e of enemies) if (e.alive) { if (e.kind === 'ashi') drawAshigaru(ctx, e, t); else if (e.kind === 'jefe') JEFES[e.id].draw(ctx, e, t); else drawOnibi(ctx, e, t); }
+  for (const e of enemies) if (e.alive) { if (e.kind === 'ashi') drawAshigaru(ctx, e, t); else if (e.kind === 'jefe') JEFES[e.id].draw(ctx, e, t); else if (e.kind === 'bestia') drawBestia(ctx, e, t); else drawOnibi(ctx, e, t); }
+  drawBalas(ctx, t);
   drawCorpses(ctx, t);
   drawGhosts(ctx);
   drawScarf(ctx);

@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 1,
+ "nextobjectid": 3,
  "properties": [
   {
    "name": "nombre",
@@ -3126,7 +3126,32 @@
    "name": "objetos",
    "type": "objectgroup",
    "draworder": "topdown",
-   "objects": [],
+   "objects": [
+    {
+     "id": 1,
+     "name": "tronera",
+     "type": "enemigo",
+     "x": 120,
+     "y": 784,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 2,
+     "name": "ninja",
+     "type": "enemigo",
+     "x": 296,
+     "y": 736,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    }
+   ],
    "opacity": 1,
    "visible": true,
    "x": 0,

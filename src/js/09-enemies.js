@@ -58,6 +58,7 @@ function pullLever(lv) {
   writeSave();
 }
 function damageEnemy(e, dir, aim) {
+  if (e.kind === 'bestia' && !bestiaRecibe(e, dir, aim)) return;   // guardia o trampa (46-bestiario.js)
   e.hp -= om('hoja') ? 2 : 1; e.hurt = 0.2;   // hoja pesada: doble (45-omamori.js)
   hitstop = 0.06; sfx('hit');
   if (e.kind === 'ashi') { e.kbT = 0.15; e.kb = dir * 150; e.vy = aim === 'up' ? -230 : aim === 'down' ? 60 : -140; e.dir = -dir; e.st = 'walk'; e.cd = 0.8; }
@@ -71,7 +72,8 @@ function damageEnemy(e, dir, aim) {
     inkSpray(cx, cy, 26, 0, 230, e.kind === 'ashi');
     strokes.push({ x: cx, y: cy, ang: (dir > 0 ? -.55 : Math.PI + .55), len: 48, t: .5, max: .5, w: 3.2, kill: 1 });
     burst(cx, cy, 10, e.kind === 'oni' ? [C.oni, C.oniHi, C.washi] : [C.shu, C.washi], 170);
-    if (MON_POR[e.kind]) soltarMon(cx, cy, MON_POR[e.kind], om('gato') ? 1.5 : 1);   // 43-moneda.js
+    const mon = e.def ? e.def.mon : MON_POR[e.kind];
+    if (mon && mon[1] > 0) soltarMon(cx, cy, mon, om('gato') ? 1.5 : 1);   // 43-moneda.js
     bajaParaArroz();   // 45-omamori.js
   }
 }
@@ -81,6 +83,7 @@ function updateEnemies(dt) {
   for (const e of enemies) {
     if (!e.alive || e.kind === 'jefe') continue;   // los jefes se mueven en 42-jefes.js
     e.hurt -= dt; e.anim += dt;
+    if (e.kind === 'bestia') { actualizarBestia(e, dt); continue; }   // 46-bestiario.js
     if (e.kind === 'oni') {
       const nx = e.x + e.dir * e.speed * dt;
       const fx = e.dir > 0 ? nx + e.w : nx;
@@ -113,6 +116,7 @@ function updateEnemies(dt) {
       }
     }
   }
+  actualizarBalas(dt);
 }
 
 function combat() {
@@ -150,7 +154,7 @@ function combat() {
   }
   if (p.inv <= 0 && p.dashT <= 0) {
     for (const e of enemies) {
-      if (!e.alive) continue;
+      if (!e.alive || e.oculto) continue;
       if (overlap(p, e) || (e.kind === 'ashi' && e.kbT <= 0 && overlap(p, spearBox(e))) || (e.golpe && overlap(p, e.golpe)) || (e.ondas && e.ondas.some(o => overlap(p, o)))) { hurtPlayer(e.x + e.w / 2); break; }
     }
   }

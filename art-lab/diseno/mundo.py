@@ -253,6 +253,30 @@ ENGANCHES = [
 ]
 EXTRAS = [("bosque", "arrozales", None), ("aldea", "forja", "farol"), ("bosque", "paso", "grulla")]
 COMPACTO = {"ciudad": 1.1, "arrozales": .7, "bosque": .7, "santuario": .8, "cuevas": .6, "torii": .2, "muralla": .5}
+# enemigos comunes por zona: (id, peso, lugar). «e» y «f» son los tiles del ashigaru lancero y el onibi.
+# Los de enjambre (langosta, avispa) salen de a tres. Los dibujos y comportamientos: src/js/46..48.
+ENEMIGOS = {
+    "aldea": [("arquero", 2, "suelo"), ("perro", 2, "suelo"), ("cuervo", 2, "aire"), ("aldeano", 2, "suelo"), ("e", 3, "suelo"), ("f", 2, "aire")],
+    "bosque": [("kodama", 2, "suelo"), ("saru", 2, "suelo"), ("serpiente", 2, "suelo"), ("shinobi", 1, "suelo"), ("tanuki", 1, "suelo"), ("avispa", 2, "aire"), ("e", 1, "suelo")],
+    "cuevas": [("murcielago", 3, "techo"), ("arana", 2, "techo"), ("colmena", 1, "aire"), ("gusano", 2, "suelo"), ("minero", 2, "suelo"), ("f", 1, "aire")],
+    "arrozales": [("kakashi", 2, "suelo"), ("langosta", 2, "aire"), ("garza", 2, "aire"), ("rana", 2, "suelo"), ("kappa", 2, "suelo")],
+    "ciudad": [("samurai", 2, "suelo"), ("arcabucero", 2, "suelo"), ("ninja", 2, "suelo"), ("sohei", 1, "suelo"), ("farolero", 1, "suelo"), ("perro-guardia", 1, "suelo"), ("e", 1, "suelo")],
+    "muralla": [("tronera", 2, "suelo"), ("acorazado", 1, "suelo"), ("halcon", 2, "aire"), ("ninja", 1, "suelo"), ("arcabucero", 1, "suelo"), ("samurai", 1, "suelo")],
+    "forja": [("salamandra", 2, "suelo"), ("golem", 1, "suelo"), ("oni-herrero", 2, "suelo"), ("chispa", 2, "aire")],
+    "paso": [("lobo", 2, "suelo"), ("karasu", 2, "aire"), ("monje-helado", 1, "suelo"), ("bola", 1, "suelo"), ("yeti", 1, "suelo")],
+    "santuario": [("komainu", 2, "suelo"), ("ofuda", 2, "aire"), ("sombra", 1, "suelo"), ("sellador", 2, "suelo")],
+    "sumergida": [("kappa-viejo", 2, "suelo"), ("anguila", 2, "aire"), ("ahogado", 2, "suelo"), ("pez", 2, "aire")],
+    "abismo": [("eco", 2, "suelo"), ("nada", 1, "aire")],
+    "torii": [("sierra", 1, "suelo")],
+}
+ENEMIGOS["arena"] = [q for z in ("aldea", "bosque", "cuevas", "arrozales", "ciudad") for q in ENEMIGOS[z] if q[0] not in ("e", "f")]
+ENJAMBRE = {"langosta": 3, "avispa": 3}
+# la Aldea: a mano, sala por sala (el Camino y la Entrada quedan como tutorial; la Orilla es la antesala del jefe)
+ENEMIGOS_ALDEA = {"aldea-templo": [("cuervo", "aire")], "aldea-mercado": [("arquero", "suelo"), ("arquero", "suelo")],
+                  "calle-de-los-artesanos": [("arquero", "suelo")], "aldea-guardia": [("arquero", "suelo")],
+                  "aldea-barracas": [("perro", "suelo")], "aldea-huerto": [("aldeano", "suelo"), ("aldeano", "suelo")],
+                  "aldea-arrozal": [("aldeano", "suelo"), ("cuervo", "aire"), ("perro", "suelo")], "aldea-mirador": [("cuervo", "aire"), ("cuervo", "aire")],
+                  "aldea-cementerio": [("aldeano", "suelo")]}
 PERMITE_VERTICAL = {None}   # los portones van siempre de costado: nada de caerse sin querer a una zona cerrada
 
 
@@ -931,6 +955,53 @@ class Construccion:
         for (x0, x1, y) in tramos:
             self.probar(lambda: G.abrir(x0, y, x1, y))
 
+    def poblar(self, lista, n):
+        """Pone n enemigos de la lista [(id, peso, lugar)] en pisos/aires alcanzables, lejos de las bocas y entre sí."""
+        s, G, rng = self.s, self.g, self.rng
+        W, H = s.W, s.H
+        if n <= 0 or not lista:
+            return
+        if getattr(self, "_v0", None) is None:
+            self.valida()
+        v0 = getattr(self, "_v0", None) or set()
+        ocupado = [(int(o["x"] // 16), int(o["y"] // 16) - 1) for o in s.objs]
+        ocupado += [(x, y) for y in range(H) for x in range(W) if G.g[y][x] in "SefDHRMpL"]
+        lejos = lambda x, y, d: all(abs(x - a) + abs(y - b2) > d for (a, b2) in ocupado)
+        seguro = lambda x, y: all(abs(x - a) > 6 or abs(y - b2) > 4 for (a, b2) in self.anclas)
+        libre = lambda x, y: 0 < x < W - 1 and 0 < y < H - 1 and G.g[y][x] == "."
+        suelo = [(x, y) for (x, y) in v0 if G.g[y][x] == "." and (x, y) not in self.reservado and seguro(x, y)
+                 and all((xx, y) in v0 for xx in (x - 2, x - 1, x + 1, x + 2))]
+        aire = []
+        for (x, y) in v0:
+            for k in (3, 4, 5, 6):
+                yy = y - k
+                if yy > 1 and all(libre(x + dx, yy + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)) and (x, yy) not in self.reservado and seguro(x, yy):
+                    aire.append((x, yy))
+        techo = []
+        for (x, y) in v0:
+            yy = y
+            while yy > 1 and libre(x, yy - 1):
+                yy -= 1
+            if y - yy >= 5 and G.g[yy - 1][x] in SOLIDO and seguro(x, yy) and (x, yy) not in self.reservado:
+                techo.append((x, yy))
+        lugares = {"suelo": suelo, "aire": list(set(aire)), "techo": list(set(techo))}
+        for _ in range(n):
+            id_, _, lugar = rng.choices(lista, [q[1] for q in lista])[0]
+            cands = [c for c in lugares[lugar] if lejos(c[0], c[1], 7)]
+            if not cands and lugar != "suelo":
+                cands = [c for c in suelo if lejos(c[0], c[1], 7)]
+            if not cands:
+                break
+            x, y = rng.choice(cands)
+            for k in range(ENJAMBRE.get(id_, 1)):
+                xx = x + (k - 1) * 2 if k else x
+                if id_ in ("e", "f"):
+                    if G.g[y][xx] == ".":
+                        G.g[y][xx] = id_
+                else:
+                    obj(s, "enemigo", id_, xx, y)
+            ocupado.append((x, y))
+
     def armar(self):
         for intento in range(40):
             self.g = Grid(self.s.W, self.s.H)
@@ -1211,6 +1282,24 @@ def escribir(plantilla, s: Sala, g: Grid, props):
     (MAPS / f"{s.key}.tmj").write_text(json.dumps(m, ensure_ascii=False, indent=1))
 
 
+def poblar_sala(s: Sala, b: Construccion):
+    if s.zona in ("aldea", "camino"):
+        lst = ENEMIGOS_ALDEA.get(s.key, [])
+        for (id_, lugar) in lst:
+            b.poblar([(id_, 1, lugar)], 1)
+        return
+    if s.tipo in ("jefe", "minijefe") or "minijefe" in s.props:
+        return
+    celdas = s.cw * s.ch
+    dens = 1.5 if s.zona == "torii" else 1.25
+    n = round(celdas * dens + b.rng.uniform(-.6, .7))
+    if s.props.get("linterna") or s.tipo == "entrada":
+        n = min(n, 1)
+    if s.tipo in ("secreto", "vuelta"):
+        n = b.rng.choice([0, 1])
+    b.poblar(ENEMIGOS[s.zona], max(0, n))
+
+
 def main():
     armar_mundo()
     mano_aldea()
@@ -1232,6 +1321,7 @@ def main():
             g = b.armar()
             if s.extra:
                 s.extra(b)
+            poblar_sala(s, b)
         if s.zona in ("aldea", "camino"):
             zona_n = "Camino del exilio" if s.zona == "camino" else "Aldea quemada"
         else:

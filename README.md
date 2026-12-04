@@ -123,6 +123,22 @@ El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, je
   argolla `A`/abanico con corriente `V`) y salas `oscuro` (farol). Las propiedades `jefe`, `minijefe` y
   `habilidad` de cada sala las muestra el visor.
 
+## Enemigos (bestiario)
+
+- `src/js/46-bestiario.js`: el motor. `BESTIAS[id]` son datos (zona, tamaño, vida, mon, tipo y parámetros) más un
+  `dibujar(g, e, t)` propio. Tipos de movimiento combinables: patrulla (embiste o golpe, persigue), salta, vuela
+  (persigue o picada), tirador (de pie, caminando o volando; flechas, semillas, balas, kunai, ofuda que te
+  sigue, viento), techo (se suelta al pasar), oculto (disfrazado o enterrado), ninja (humo detrás tuyo),
+  gira, alarma (apura a los demás), rueda, trampa, copia y nada. `guardia`: los tajos de frente rebotan
+  (por la espalda, con pogo o cuando queda abierto sí). `firme`: no retrocede. Los proyectiles se cortan
+  con un tajo.
+- `src/js/47-bestias-valle.js` (Aldea, Bosque, Cuevas, Arrozales) y `48-bestias-montana.js` (Ciudad,
+  Muralla, Forja, Paso, Santuario, Sumergida, Del otro lado, Mil torii): 49 bestias con dibujo PROVISORIO
+  procedural, hasta que cada una tenga su títere como el ashigaru y el onibi.
+- En Tiled van como objetos de clase `enemigo` (nombre = id; el punto es donde pisa). `mundo.py` los
+  reparte con la tabla `ENEMIGOS` por zona (peso y lugar: suelo, aire o techo), lejos de las bocas de
+  entrada; en la Aldea, sala por sala (`ENEMIGOS_ALDEA`). Minijefes y jefes van aparte (`42-jefes.js`).
+
 ## Moneda y tiendas
 
 - **Mon (文)** (`src/js/43-moneda.js`): los enemigos lo sueltan al morir (`MON_POR`) y se junta pasando
