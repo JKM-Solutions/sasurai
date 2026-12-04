@@ -86,6 +86,10 @@ function buildTerrain(room) {
     else if (ch === 'X') cracks(g, x * TILE, y * TILE, rnd);
     else if (ch === 'G') gate(g, x * TILE, y * TILE, at(x - 1, y) === 'G' || at(x + 1, y) === 'G');
     else if (ch === '^') stakes(g, x * TILE, y * TILE, rnd);
+    else if (ch === 'W') agua(g, x * TILE, y * TILE, at(x, y - 1) !== 'W');
+    else if (ch === 'K') tinta(g, x * TILE, y * TILE, rnd, at(x, y - 1) !== 'K', at(x, y + 1) !== 'K');
+    else if (ch === 'A') argolla(g, x * TILE, y * TILE);
+    else if (ch === 'V') corriente(g, x * TILE, y * TILE, rnd);
   }
   // 7. decorados fijos de cada zona
   if (!room.deco) room.deco = buildDeco(room);
@@ -252,6 +256,32 @@ function barricade(g, X, Y, isTop, isBottom, rnd) {
   }
   g.fillStyle = '#b89a62';
   for (const ry of [Y + 4, Y + 12]) { g.fillRect(X + .6, ry, 14.8, 1.3); g.fillStyle = 'rgba(80,60,30,.8)'; for (let k = 0; k < 6; k++) g.fillRect(X + 1 + k * 2.5, ry, .4, 1.3); g.fillStyle = '#b89a62'; }
+}
+/* Agua honda (W): se ve el fondo verdoso; la superficie con un brillo. Sin kappa te arrastra (09-enemies). */
+function agua(g, X, Y, sup) {
+  const gr = g.createLinearGradient(0, Y, 0, Y + TILE);
+  gr.addColorStop(0, sup ? 'rgba(70,150,170,.62)' : 'rgba(30,90,120,.7)'); gr.addColorStop(1, 'rgba(14,50,80,.78)');
+  g.fillStyle = gr; g.fillRect(X, Y, TILE, TILE);
+  if (sup) { g.fillStyle = 'rgba(200,240,235,.55)'; g.fillRect(X, Y + 1, TILE, 1); g.fillStyle = 'rgba(200,240,235,.25)'; g.fillRect(X + 3, Y + 4, 6, 1); }
+}
+/* Barrera de tinta (K): tinta negra espesa con vetas; el Paso de sombra la atraviesa. */
+function tinta(g, X, Y, rnd, arriba, abajo) {
+  g.fillStyle = '#07060b'; g.fillRect(X, Y, TILE, TILE);
+  g.fillStyle = 'rgba(80,60,120,.35)';
+  for (let i = 0; i < 3; i++) g.fillRect(X + 2 + rnd() * 12, Y + rnd() * 12, 1, 3 + rnd() * 5);
+  if (arriba) { g.fillStyle = '#07060b'; for (let i = 0; i < 4; i++) circle(g, X + 2 + i * 4, Y + (rnd() * 2), 2 + rnd() * 1.5); }
+  if (abajo) { g.fillStyle = '#07060b'; g.fillRect(X + 4 + rnd() * 6, Y + TILE, 1.5, 2 + rnd() * 4); }
+}
+/* Argolla (A): anilla de hierro clavada, para el kaginawa. */
+function argolla(g, X, Y) {
+  g.strokeStyle = '#1a140e'; g.lineWidth = 3; g.beginPath(); g.arc(X + 8, Y + 9, 4.5, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = '#b89a5a'; g.lineWidth = 1.4; g.beginPath(); g.arc(X + 8, Y + 9, 4.5, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = '#3a2e22'; g.fillRect(X + 6, Y, 4, 4);
+}
+/* Corriente de aire (V): trazos claros hacia arriba (con el abanico del tengu se sube). */
+function corriente(g, X, Y, rnd) {
+  g.strokeStyle = 'rgba(210,235,245,.22)'; g.lineWidth = 1;
+  for (let i = 0; i < 2; i++) { const x = X + 3 + rnd() * 10; g.beginPath(); g.moveTo(x, Y + TILE); g.quadraticCurveTo(x + (rnd() - .5) * 6, Y + 8, x, Y); g.stroke(); }
 }
 function stakes(g, X, Y, rnd) {
   if (drawTileSpr(g, 'estacas', X, Y)) return;

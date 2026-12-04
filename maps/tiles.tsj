@@ -5,10 +5,10 @@
  "name": "sasurai",
  "tilewidth": 16,
  "tileheight": 16,
- "tilecount": 14,
- "columns": 14,
+ "tilecount": 18,
+ "columns": 18,
  "image": "tiles.png",
- "imagewidth": 224,
+ "imagewidth": 288,
  "imageheight": 16,
  "margin": 0,
  "spacing": 0,
@@ -68,6 +68,22 @@
   {
    "id": 13,
    "type": "fragmento"
+  },
+  {
+   "id": 14,
+   "type": "agua"
+  },
+  {
+   "id": 15,
+   "type": "tinta"
+  },
+  {
+   "id": 16,
+   "type": "argolla"
+  },
+  {
+   "id": 17,
+   "type": "corriente"
   }
  ]
 }

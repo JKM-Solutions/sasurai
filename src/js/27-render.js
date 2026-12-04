@@ -1,5 +1,5 @@
 /* ---------- Composición ---------- */
-const GRADE = { aldea: ['#3a4a8c', '#ff7a3c'], bambu: ['#245c70', '#d8e490'], castillo: ['#3a4aa0', '#e8b4d4'], cueva: ['#1c4c60', '#5ee0c0'], templo: ['#5a1820', '#ffb060'], casa: ['#4a2a18', '#ffc070'] };
+const GRADE = { aldea: ['#3a4a8c', '#ff7a3c'], bambu: ['#245c70', '#d8e490'], castillo: ['#3a4aa0', '#e8b4d4'], cueva: ['#1c4c60', '#5ee0c0'], templo: ['#5a1820', '#ffb060'], casa: ['#4a2a18', '#ffc070'], arrozal: ['#24503c', '#e8e080'], ciudad: ['#3a2450', '#ff9a5c'], dojo: ['#4a2a18', '#ffcf8a'], minas: ['#3a0c08', '#ff8a3a'], nieve: ['#3a5a90', '#e8f0ff'], sumergida: ['#0c3a50', '#70e0e0'], tinta: ['#101018', '#d8d0c0'], torii: ['#5a1018', '#ffb070'] };
 let quality = 1, perfAvg = 1 / 60, perfT = 0, bl1 = null, bl2 = null, washiPat = null;
 function buildWashi() {
   const c = mk(320, 320), g = c.getContext('2d'), r = seeded(42);

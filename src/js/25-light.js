@@ -14,12 +14,13 @@ function lightHole(x, y, r, a = 1) {
   lg.fillStyle = gr; lg.fillRect(x - r, y - r, r * 2, r * 2);
 }
 function drawLighting(t, sx, sy) {
-  const T = TH[cur.theme]; if (T.dark <= 0) return;
+  const T = TH[cur.theme], ciego = cur.oscuro && !save.abilities.farol;   // salas oscuras: sin el Farol de alma casi no se ve
+  const dark = cur.oscuro ? (ciego ? .94 : .62) : T.dark; if (dark <= 0) return;
   const ox = cam.x - 2, oy = cam.y - 2;
   lg.globalCompositeOperation = 'source-over'; lg.clearRect(0, 0, light.width, light.height);
-  lg.fillStyle = `rgba(4,4,14,${T.dark})`; lg.fillRect(0, 0, light.width, light.height);
+  lg.fillStyle = `rgba(4,4,14,${dark})`; lg.fillRect(0, 0, light.width, light.height);
   lg.globalCompositeOperation = 'destination-out';
-  lightHole(p.x + 5 - ox, p.y + 7 - oy, 78);
+  lightHole(p.x + 5 - ox, p.y + 7 - oy, ciego ? 30 : cur.oscuro ? 96 : 78);
   for (const s of shrines) lightHole(s.tx * TILE + 8 - ox, (s.ty + 1) * TILE - 14 - oy, isLit(s) ? 85 : 30, isLit(s) ? 1 : .5);
   for (const k of pickups) if (!inPocket(cur, k.x + 6, k.y + 6)) lightHole(k.x + 6 - ox, k.y + 6 - oy, 55);
   for (const e of enemies) if (e.alive && e.kind === 'oni') lightHole(e.x + 5 - ox, e.y + 5 - oy, 48);

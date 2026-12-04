@@ -58,9 +58,9 @@ function buildDeco(room) {
       for (let k = 0; k < n; k++) if (r() < .85) d.tufts.push({ x: x * 16 + 2 + r() * 12, y: y * 16, h: (T.style === 'cave' ? 4 : 6) + r() * 5, n: 3 + Math.floor(r() * 3), seed: r() * 100, cut: false, b: 0, glow: T.style === 'cave' && r() < .5 });
     }
     if (isOpen(x, y + 1) && isOpen(x, y + 2) && y < ROWS - 3) {
-      if (['castillo', 'templo', 'aldea'].includes(room.theme) && r() < .12 && !d.hangs.some(h => Math.abs(h.x - (x * 16 + 8)) < 44))
+      if (['castillo', 'templo', 'aldea', 'ciudad', 'torii', 'dojo'].includes(room.theme) && r() < .12 && !d.hangs.some(h => Math.abs(h.x - (x * 16 + 8)) < 44))
         d.hangs.push({ x: x * 16 + 8, y: (y + 1) * 16, len: 8 + r() * 9, ang: 0, angV: 0, lit: room.theme !== 'aldea' || r() < .5 });
-      if (room.theme === 'cueva' && r() < .2) d.drips.push({ x: x * 16 + 3 + r() * 10, y: (y + 1) * 16, t: r() * 3 });
+      if ((room.theme === 'cueva' || room.theme === 'sumergida') && r() < .2) d.drips.push({ x: x * 16 + 3 + r() * 10, y: (y + 1) * 16, t: r() * 3 });
     }
     if (topOpen && isOpen(x, y - 2) && isOpen(x, y - 3)) {
       let near = false; for (const e of room.ents) if (Math.abs(e.x - x) <= 1 && Math.abs(e.y - (y - 1)) <= 1) near = true;
@@ -68,7 +68,9 @@ function buildDeco(room) {
       if (r() < .08 && (room.theme === 'castillo' || room.theme === 'aldea') && !d.banners.some(b => Math.abs(b.x - x * 16) < 64))
         d.banners.push({ x: x * 16 + 3 + r() * 10, y: y * 16, h: 22 + r() * 6, torn: room.theme === 'aldea' });
       else if (r() < .1 && !d.statics.some(q => Math.abs(q.x - x * 16) < 40)) {
-        const kinds = { aldea: ['spears', 'armor', 'barrel'], bambu: ['jizo', 'stump', 'jizo'], castillo: ['sign', 'spears', 'barrel'], cueva: ['crystal', 'mush', 'crystal'], casa: ['barrel', 'candles', 'barrel'], templo: ['candles', 'offering', 'candles'] }[room.theme];
+        const kinds = { aldea: ['spears', 'armor', 'barrel'], bambu: ['jizo', 'stump', 'jizo'], castillo: ['sign', 'spears', 'barrel'], cueva: ['crystal', 'mush', 'crystal'], casa: ['barrel', 'candles', 'barrel'], templo: ['candles', 'offering', 'candles'],
+          arrozal: ['jizo', 'stump', 'barrel'], ciudad: ['sign', 'barrel', 'candles'], dojo: ['armor', 'spears', 'candles'], minas: ['barrel', 'crystal', 'spears'],
+          nieve: ['jizo', 'stump', 'offering'], sumergida: ['crystal', 'mush', 'jizo'], tinta: ['offering', 'jizo', 'candles'], torii: ['offering', 'candles', 'jizo'] }[room.theme] || ['barrel'];
         const kind = kinds[Math.floor(r() * kinds.length)], sx = x * 16 + 3 + r() * 10, sy = y * 16;
         d.statics.push({ kind, x: sx, y: sy, seed: Math.floor(r() * 1000) });
         if (kind === 'crystal') d.lights.push({ x: sx, y: sy - 4, r: 42, rgb: '110,220,190' });
@@ -96,7 +98,7 @@ function updateWorld(dt) {
     if (Math.abs(lx - (p.x + 5)) < 7 && Math.abs(ly - (p.y + 7)) < 11) hg.angV += p.vx * .012 * dt;
     hg.ang = Math.max(-1.2, Math.min(1.2, hg.ang + hg.angV * dt));
   }
-  if (cur.theme === 'cueva') for (const dr of d.drips) {
+  if (cur.theme === 'cueva' || cur.theme === 'sumergida') for (const dr of d.drips) {
     dr.t -= dt;
     if (dr.t <= 0) { dr.t = 1.5 + Math.random() * 3; particles.push({ x: dr.x, y: dr.y + 1, vx: 0, vy: 0, life: 3, max: 3, c: '#a8f0dc', s: .6, g: 520, drop: 1 }); }
   }

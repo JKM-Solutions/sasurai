@@ -53,7 +53,7 @@ function buildRooms() {
       const ch = grid[y][x];
       if ('pSDHRefLM'.includes(ch)) { ents.push({ t: ch, x, y }); grid[y][x] = '.'; }
     }
-    rooms[d.key] = { key: d.key, name: d.name, zone: d.zone || d.name, theme: d.theme, x: d.x, y: d.y, nc, nr, w: nc * TILE, h: nr * TILE, grid, ents, objs: d.objs || [], secreta: !!d.secreta, interior: !!d.interior, estilo: d.estilo || '', art: null,
+    rooms[d.key] = { key: d.key, name: d.name, zone: d.zone || d.name, theme: d.theme, x: d.x, y: d.y, nc, nr, w: nc * TILE, h: nr * TILE, grid, ents, objs: d.objs || [], secreta: !!d.secreta, oscuro: !!d.oscuro, ficha: { jefe: d.jefe, minijefe: d.minijefe, habilidad: d.habilidad }, interior: !!d.interior, estilo: d.estilo || '', art: null,
       seed: Math.round(d.x / 480 * 7919 + d.y / 272 * 104729) + 13 };
   }
   for (const b of save.broken) {
@@ -92,5 +92,5 @@ function tileAt(tx, ty) {
   const wx = cur.x + tx * TILE + 8, wy = cur.y + ty * TILE + 8, r = roomAt(wx, wy);
   return r ? r.grid[Math.floor((wy - r.y) / TILE)][Math.floor((wx - r.x) / TILE)] : '.';
 }
-const SOLID = '#BXG';
+const SOLID = '#BXGK';   // K: barrera de tinta (la atraviesa el Paso de sombra)
 const isSolid = (tx, ty) => SOLID.includes(tileAt(tx, ty));

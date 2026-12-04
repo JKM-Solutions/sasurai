@@ -162,6 +162,7 @@ function hazards() {
   let touching = false;
   for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
     if (tileAt(tx, ty) === '^' && overlap(p, { x: tx * TILE + 2, y: ty * TILE + 8, w: 12, h: 8 })) touching = true;
+    if (tileAt(tx, ty) === 'W' && !save.abilities.kappa && overlap(p, { x: tx * TILE + 3, y: ty * TILE + 5, w: 10, h: 11 })) touching = true;   // agua honda: sin el Aliento de kappa, te arrastra
   }
   if (touching && p.justPogo > 0) touching = false;   // rebote justo a tiempo: no lastima
   if (touching) {

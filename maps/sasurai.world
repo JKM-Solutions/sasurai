@@ -1,107 +1,1598 @@
 {
   "maps": [
     {
-      "fileName": "desvan-oculto.tmj",
-      "x": -864,
-      "y": -544,
-      "width": 384,
-      "height": 208
-    },
-    {
-      "fileName": "campanario.tmj",
-      "x": -480,
-      "y": -544,
-      "width": 480,
-      "height": 544
-    },
-    {
-      "fileName": "tejados.tmj",
+      "fileName": "camino-del-exilio.tmj",
       "x": 0,
-      "y": -544,
-      "width": 960,
+      "y": 4896,
+      "width": 480,
       "height": 272
     },
     {
-      "fileName": "camino-del-exilio.tmj",
-      "x": -1920,
-      "y": 0,
-      "width": 960,
+      "fileName": "aldea-torii-caido.tmj",
+      "x": 480,
+      "y": 4896,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "aldea-cementerio.tmj",
+      "x": 960,
+      "y": 4896,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "aldea-entrada.tmj",
+      "x": 1440,
+      "y": 4896,
+      "width": 480,
       "height": 272
     },
     {
       "fileName": "plaza-del-mercado.tmj",
-      "x": -960,
-      "y": 0,
+      "x": 1920,
+      "y": 4896,
       "width": 480,
       "height": 272
     },
     {
-      "fileName": "calle-de-los-artesanos.tmj",
-      "x": -480,
-      "y": 0,
+      "fileName": "aldea-templo.tmj",
+      "x": 1920,
+      "y": 4352,
       "width": 480,
-      "height": 272
+      "height": 544
     },
     {
-      "fileName": "aldea-quemada.tmj",
-      "x": 0,
-      "y": 0,
-      "width": 480,
-      "height": 272
-    },
-    {
-      "fileName": "bosque-de-bambu.tmj",
-      "x": 480,
-      "y": 0,
-      "width": 480,
-      "height": 272
-    },
-    {
-      "fileName": "muralla-del-castillo.tmj",
-      "x": 960,
-      "y": 0,
-      "width": 480,
-      "height": 272
-    },
-    {
-      "fileName": "torre-del-vigia.tmj",
+      "fileName": "aldea-cem-templo.tmj",
       "x": 1440,
-      "y": 0,
+      "y": 4352,
       "width": 480,
       "height": 272
     },
     {
       "fileName": "pozo-seco.tmj",
-      "x": -960,
-      "y": 272,
+      "x": 1920,
+      "y": 5168,
       "width": 480,
       "height": 544
     },
     {
-      "fileName": "molino-de-agua.tmj",
-      "x": 0,
-      "y": 272,
-      "width": 480,
-      "height": 544
-    },
-    {
-      "fileName": "cueva-del-pozo.tmj",
-      "x": 480,
-      "y": 272,
-      "width": 480,
-      "height": 272
-    },
-    {
-      "fileName": "santuario-del-maestro.tmj",
-      "x": 960,
-      "y": 272,
-      "width": 480,
+      "fileName": "aldea-mercado.tmj",
+      "x": 2400,
+      "y": 4896,
+      "width": 960,
       "height": 272
     },
     {
       "fileName": "bodegas-de-sake.tmj",
-      "x": -480,
+      "x": 2400,
+      "y": 5440,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "molino-de-agua.tmj",
+      "x": 2880,
+      "y": 5168,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "calle-de-los-artesanos.tmj",
+      "x": 2400,
+      "y": 4624,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "campanario.tmj",
+      "x": 3360,
+      "y": 4352,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "desvan-oculto.tmj",
+      "x": 2880,
+      "y": 4352,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "tejados.tmj",
+      "x": 3840,
+      "y": 4352,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "aldea-guardia.tmj",
+      "x": 3360,
+      "y": 4896,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "aldea-barracas.tmj",
+      "x": 3840,
+      "y": 4896,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "aldea-armeria.tmj",
+      "x": 3840,
+      "y": 5168,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "aldea-huerto.tmj",
+      "x": 4320,
+      "y": 4896,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "aldea-arrozal.tmj",
+      "x": 4320,
+      "y": 5168,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "aldea-mirador.tmj",
+      "x": 5280,
+      "y": 4896,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "aldea-antepuente.tmj",
+      "x": 5280,
+      "y": 5168,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "aldea-quemada.tmj",
+      "x": 5760,
+      "y": 5168,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "aldea-rueda.tmj",
+      "x": 3360,
+      "y": 5440,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-00.tmj",
+      "x": 6720,
+      "y": 5168,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-01.tmj",
+      "x": 7200,
+      "y": 5168,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-02.tmj",
+      "x": 8160,
+      "y": 5168,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-03.tmj",
+      "x": 9120,
+      "y": 5168,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-04.tmj",
+      "x": 9600,
+      "y": 5168,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-05.tmj",
+      "x": 10080,
+      "y": 5168,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-06.tmj",
+      "x": 10560,
+      "y": 4896,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "bosque-07.tmj",
+      "x": 11040,
+      "y": 4896,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "bosque-08.tmj",
+      "x": 11520,
+      "y": 4624,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "bosque-09.tmj",
+      "x": 12000,
+      "y": 4624,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-10.tmj",
+      "x": 12480,
+      "y": 4624,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-11.tmj",
+      "x": 12480,
+      "y": 4352,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-12.tmj",
+      "x": 11520,
+      "y": 4352,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-13.tmj",
+      "x": 11520,
+      "y": 4080,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-14.tmj",
+      "x": 12960,
+      "y": 4080,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-15.tmj",
+      "x": 12480,
+      "y": 3808,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-16.tmj",
+      "x": 11520,
+      "y": 3808,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-17.tmj",
+      "x": 13440,
+      "y": 3808,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-18.tmj",
+      "x": 12960,
+      "y": 3536,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-19.tmj",
+      "x": 11520,
+      "y": 3536,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-20.tmj",
+      "x": 13440,
+      "y": 3536,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-21.tmj",
+      "x": 13920,
+      "y": 3536,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-22.tmj",
+      "x": 13440,
+      "y": 3264,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-23.tmj",
+      "x": 14400,
+      "y": 3808,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-24.tmj",
+      "x": 12960,
+      "y": 3264,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "bosque-25.tmj",
+      "x": 11040,
+      "y": 3808,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "cuevas-00.tmj",
+      "x": 1440,
+      "y": 5440,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "cuevas-01.tmj",
+      "x": 1440,
+      "y": 5712,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "cuevas-02.tmj",
+      "x": 1920,
+      "y": 5984,
+      "width": 480,
+      "height": 816
+    },
+    {
+      "fileName": "cuevas-03.tmj",
+      "x": 2400,
+      "y": 6528,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "cuevas-04.tmj",
+      "x": 2880,
+      "y": 6800,
+      "width": 960,
+      "height": 544
+    },
+    {
+      "fileName": "cuevas-05.tmj",
+      "x": 3840,
+      "y": 6800,
+      "width": 960,
+      "height": 544
+    },
+    {
+      "fileName": "cuevas-06.tmj",
+      "x": 4800,
+      "y": 7072,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "cuevas-07.tmj",
+      "x": 5280,
+      "y": 7344,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "cuevas-08.tmj",
+      "x": 5280,
+      "y": 7616,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "cuevas-09.tmj",
+      "x": 5760,
+      "y": 7344,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "cuevas-10.tmj",
+      "x": 6240,
+      "y": 7616,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "cuevas-11.tmj",
+      "x": 5280,
+      "y": 7072,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "cuevas-12.tmj",
+      "x": 6240,
+      "y": 7888,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "cuevas-13.tmj",
+      "x": 5280,
+      "y": 7888,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "cuevas-14.tmj",
+      "x": 4800,
+      "y": 7616,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "cuevas-15.tmj",
+      "x": 6720,
+      "y": 7344,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "cuevas-16.tmj",
+      "x": 6240,
+      "y": 7072,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "cuevas-17.tmj",
+      "x": 7200,
+      "y": 7072,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "cuevas-18.tmj",
+      "x": 4320,
+      "y": 7344,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "cuevas-19.tmj",
+      "x": 7200,
+      "y": 7888,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "arrozales-00.tmj",
+      "x": 5760,
+      "y": 4896,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "arrozales-01.tmj",
+      "x": 6240,
+      "y": 4896,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "arrozales-02.tmj",
+      "x": 7200,
+      "y": 4896,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "arrozales-03.tmj",
+      "x": 8160,
+      "y": 4896,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "arrozales-04.tmj",
+      "x": 9120,
+      "y": 4896,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "arrozales-05.tmj",
+      "x": 9600,
+      "y": 4624,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "arrozales-06.tmj",
+      "x": 10560,
+      "y": 4624,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "arrozales-07.tmj",
+      "x": 11040,
+      "y": 4624,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "arrozales-08.tmj",
+      "x": 10080,
+      "y": 4352,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "arrozales-09.tmj",
+      "x": 8640,
+      "y": 4624,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "arrozales-10.tmj",
+      "x": 8640,
+      "y": 4352,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "arrozales-11.tmj",
+      "x": 7680,
+      "y": 4624,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "arrozales-12.tmj",
+      "x": 7680,
+      "y": 4352,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "arrozales-13.tmj",
+      "x": 9120,
+      "y": 4080,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "arrozales-14.tmj",
+      "x": 11040,
+      "y": 4080,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "arrozales-15.tmj",
+      "x": 8640,
+      "y": 4080,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "arrozales-16.tmj",
+      "x": 7200,
+      "y": 4352,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "arrozales-17.tmj",
+      "x": 10560,
+      "y": 4080,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-00.tmj",
+      "x": 10080,
+      "y": 3808,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-01.tmj",
+      "x": 10560,
+      "y": 3808,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-02.tmj",
+      "x": 10080,
+      "y": 3536,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-03.tmj",
+      "x": 10080,
+      "y": 3264,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-04.tmj",
+      "x": 11520,
+      "y": 3264,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-05.tmj",
+      "x": 12480,
+      "y": 3264,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-06.tmj",
+      "x": 12000,
+      "y": 2992,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-07.tmj",
+      "x": 13440,
+      "y": 2720,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "ciudad-08.tmj",
+      "x": 13920,
+      "y": 2720,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-09.tmj",
+      "x": 14400,
+      "y": 2720,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-10.tmj",
+      "x": 13920,
+      "y": 2992,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-11.tmj",
+      "x": 14400,
+      "y": 2992,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-12.tmj",
+      "x": 14880,
+      "y": 2720,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-13.tmj",
+      "x": 15360,
+      "y": 2720,
+      "width": 960,
+      "height": 544
+    },
+    {
+      "fileName": "ciudad-14.tmj",
+      "x": 16320,
+      "y": 2720,
+      "width": 960,
+      "height": 544
+    },
+    {
+      "fileName": "ciudad-15.tmj",
+      "x": 15840,
+      "y": 3264,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-16.tmj",
+      "x": 17280,
+      "y": 2992,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "ciudad-17.tmj",
+      "x": 17760,
+      "y": 2992,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "ciudad-18.tmj",
+      "x": 18240,
+      "y": 3264,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "ciudad-19.tmj",
+      "x": 17760,
+      "y": 3536,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "ciudad-20.tmj",
+      "x": 18240,
+      "y": 3808,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-21.tmj",
+      "x": 18720,
+      "y": 3264,
+      "width": 960,
+      "height": 544
+    },
+    {
+      "fileName": "ciudad-22.tmj",
+      "x": 18240,
+      "y": 4080,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-23.tmj",
+      "x": 19200,
+      "y": 4080,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-24.tmj",
+      "x": 19680,
+      "y": 4080,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-25.tmj",
+      "x": 19200,
+      "y": 4352,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-26.tmj",
+      "x": 19680,
+      "y": 3808,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "ciudad-27.tmj",
+      "x": 17760,
+      "y": 4080,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "arena-00.tmj",
+      "x": 18720,
+      "y": 4352,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "arena-01.tmj",
+      "x": 18240,
+      "y": 4352,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "arena-02.tmj",
+      "x": 18720,
+      "y": 4624,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "arena-03.tmj",
+      "x": 19680,
+      "y": 4624,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "muralla-00.tmj",
+      "x": 19680,
+      "y": 3264,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "muralla-01.tmj",
+      "x": 19680,
+      "y": 2992,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "muralla-02.tmj",
+      "x": 20160,
+      "y": 3264,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "muralla-03.tmj",
+      "x": 20640,
+      "y": 2720,
+      "width": 480,
+      "height": 816
+    },
+    {
+      "fileName": "muralla-04.tmj",
+      "x": 21120,
+      "y": 2720,
+      "width": 480,
+      "height": 816
+    },
+    {
+      "fileName": "muralla-05.tmj",
+      "x": 21600,
+      "y": 2720,
+      "width": 480,
+      "height": 816
+    },
+    {
+      "fileName": "muralla-06.tmj",
+      "x": 21600,
+      "y": 2448,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "muralla-07.tmj",
+      "x": 22080,
+      "y": 2720,
+      "width": 480,
+      "height": 816
+    },
+    {
+      "fileName": "muralla-08.tmj",
+      "x": 22560,
+      "y": 2448,
+      "width": 480,
+      "height": 816
+    },
+    {
+      "fileName": "muralla-09.tmj",
+      "x": 23040,
+      "y": 2176,
+      "width": 480,
+      "height": 816
+    },
+    {
+      "fileName": "muralla-10.tmj",
+      "x": 23520,
+      "y": 2176,
+      "width": 480,
+      "height": 816
+    },
+    {
+      "fileName": "muralla-11.tmj",
+      "x": 24000,
+      "y": 2176,
+      "width": 480,
+      "height": 816
+    },
+    {
+      "fileName": "muralla-12.tmj",
+      "x": 23040,
+      "y": 1904,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "muralla-13.tmj",
+      "x": 24000,
+      "y": 1904,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "muralla-14.tmj",
+      "x": 24480,
+      "y": 1904,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "muralla-15.tmj",
+      "x": 24480,
+      "y": 2448,
+      "width": 480,
+      "height": 816
+    },
+    {
+      "fileName": "muralla-16.tmj",
+      "x": 22560,
+      "y": 1904,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "muralla-17.tmj",
+      "x": 24960,
+      "y": 2992,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "muralla-18.tmj",
+      "x": 24960,
+      "y": 2176,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "muralla-19.tmj",
+      "x": 24960,
+      "y": 1904,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "paso-00.tmj",
+      "x": 22080,
+      "y": 1904,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "paso-01.tmj",
+      "x": 21120,
+      "y": 1904,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "paso-02.tmj",
+      "x": 20640,
+      "y": 1632,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "paso-03.tmj",
+      "x": 20160,
+      "y": 1360,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "paso-04.tmj",
+      "x": 18720,
+      "y": 1632,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "paso-05.tmj",
+      "x": 17760,
+      "y": 1632,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "paso-06.tmj",
+      "x": 16800,
+      "y": 1632,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "paso-07.tmj",
+      "x": 16320,
+      "y": 1632,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "paso-08.tmj",
+      "x": 14880,
+      "y": 1632,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "paso-09.tmj",
+      "x": 15840,
+      "y": 1360,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "paso-10.tmj",
+      "x": 14880,
+      "y": 1360,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "paso-11.tmj",
+      "x": 14880,
+      "y": 1088,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "paso-12.tmj",
+      "x": 16320,
+      "y": 816,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "paso-13.tmj",
+      "x": 14880,
+      "y": 816,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "paso-14.tmj",
+      "x": 14400,
+      "y": 816,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "paso-15.tmj",
+      "x": 14400,
+      "y": 1088,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "paso-16.tmj",
+      "x": 16800,
+      "y": 1088,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "paso-17.tmj",
+      "x": 16800,
       "y": 544,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "paso-18.tmj",
+      "x": 16320,
+      "y": 544,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "paso-19.tmj",
+      "x": 15840,
+      "y": 544,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "paso-20.tmj",
+      "x": 16320,
+      "y": 272,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "paso-21.tmj",
+      "x": 13920,
+      "y": 816,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "santuario-00.tmj",
+      "x": 13920,
+      "y": 1360,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "santuario-01.tmj",
+      "x": 12960,
+      "y": 1360,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "santuario-02.tmj",
+      "x": 12000,
+      "y": 1088,
+      "width": 960,
+      "height": 544
+    },
+    {
+      "fileName": "santuario-03.tmj",
+      "x": 11040,
+      "y": 1088,
+      "width": 960,
+      "height": 544
+    },
+    {
+      "fileName": "santuario-04.tmj",
+      "x": 10560,
+      "y": 816,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "santuario-05.tmj",
+      "x": 9600,
+      "y": 816,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "santuario-06.tmj",
+      "x": 9600,
+      "y": 1088,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "santuario-07.tmj",
+      "x": 8640,
+      "y": 1088,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "santuario-08.tmj",
+      "x": 8640,
+      "y": 816,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "santuario-09.tmj",
+      "x": 7680,
+      "y": 816,
+      "width": 960,
+      "height": 544
+    },
+    {
+      "fileName": "santuario-10.tmj",
+      "x": 7200,
+      "y": 816,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "santuario-11.tmj",
+      "x": 6720,
+      "y": 816,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "santuario-12.tmj",
+      "x": 5760,
+      "y": 816,
+      "width": 960,
+      "height": 544
+    },
+    {
+      "fileName": "santuario-13.tmj",
+      "x": 7200,
+      "y": 544,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "santuario-14.tmj",
+      "x": 6240,
+      "y": 544,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "santuario-15.tmj",
+      "x": 5280,
+      "y": 816,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "torii-00.tmj",
+      "x": 15360,
+      "y": 544,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "torii-01.tmj",
+      "x": 13920,
+      "y": 544,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "torii-02.tmj",
+      "x": 12480,
+      "y": 544,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "torii-03.tmj",
+      "x": 11520,
+      "y": 544,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "torii-04.tmj",
+      "x": 11040,
+      "y": 544,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "torii-05.tmj",
+      "x": 9600,
+      "y": 544,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "torii-06.tmj",
+      "x": 9120,
+      "y": 544,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "torii-07.tmj",
+      "x": 8160,
+      "y": 544,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "torii-08.tmj",
+      "x": 7680,
+      "y": 272,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "torii-09.tmj",
+      "x": 6240,
+      "y": 272,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "torii-10.tmj",
+      "x": 5760,
+      "y": 272,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "torii-11.tmj",
+      "x": 4320,
+      "y": 272,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "forja-00.tmj",
+      "x": 2400,
+      "y": 7072,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "forja-01.tmj",
+      "x": 2400,
+      "y": 7344,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "forja-02.tmj",
+      "x": 1920,
+      "y": 7888,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "forja-03.tmj",
+      "x": 1920,
+      "y": 7616,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "forja-04.tmj",
+      "x": 1440,
+      "y": 7616,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "forja-05.tmj",
+      "x": 960,
+      "y": 7888,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "forja-06.tmj",
+      "x": 960,
+      "y": 7616,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "forja-07.tmj",
+      "x": 480,
+      "y": 7616,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "forja-08.tmj",
+      "x": 1440,
+      "y": 8160,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "forja-09.tmj",
+      "x": 480,
+      "y": 8160,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "forja-10.tmj",
+      "x": 480,
+      "y": 7344,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "forja-11.tmj",
+      "x": 1440,
+      "y": 7344,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "forja-12.tmj",
+      "x": 0,
+      "y": 7888,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "forja-13.tmj",
+      "x": 1440,
+      "y": 7072,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "forja-14.tmj",
+      "x": 0,
+      "y": 7344,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "forja-15.tmj",
+      "x": -480,
+      "y": 7344,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "sumergida-00.tmj",
+      "x": 4320,
+      "y": 7888,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "sumergida-01.tmj",
+      "x": 3360,
+      "y": 7888,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "sumergida-02.tmj",
+      "x": 3840,
+      "y": 8160,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "sumergida-03.tmj",
+      "x": 2880,
+      "y": 8160,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "sumergida-04.tmj",
+      "x": 3360,
+      "y": 8432,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "sumergida-05.tmj",
+      "x": 3840,
+      "y": 8704,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "sumergida-06.tmj",
+      "x": 4800,
+      "y": 8704,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "sumergida-07.tmj",
+      "x": 5280,
+      "y": 8704,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "sumergida-08.tmj",
+      "x": 3840,
+      "y": 8976,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "sumergida-09.tmj",
+      "x": 5280,
+      "y": 8976,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "sumergida-10.tmj",
+      "x": 3360,
+      "y": 9248,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "sumergida-11.tmj",
+      "x": 4800,
+      "y": 9248,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "sumergida-12.tmj",
+      "x": 5280,
+      "y": 9248,
+      "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "sumergida-13.tmj",
+      "x": 4800,
+      "y": 9520,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "abismo-00.tmj",
+      "x": 10560,
+      "y": 1360,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "abismo-01.tmj",
+      "x": 10560,
+      "y": 1632,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "abismo-02.tmj",
+      "x": 10080,
+      "y": 2176,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "abismo-03.tmj",
+      "x": 10560,
+      "y": 2448,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "abismo-04.tmj",
+      "x": 10560,
+      "y": 2992,
+      "width": 960,
+      "height": 272
+    },
+    {
+      "fileName": "abismo-05.tmj",
+      "x": 10080,
+      "y": 2720,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "abismo-06.tmj",
+      "x": 9600,
+      "y": 2992,
+      "width": 480,
+      "height": 544
+    },
+    {
+      "fileName": "abismo-07.tmj",
+      "x": 9600,
+      "y": 3536,
       "width": 480,
       "height": 272
     },

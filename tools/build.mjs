@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = p => fs.readFileSync(path.join(root, p), 'utf8');
 const TILE = 16;
-const THEMES = ['aldea', 'bambu', 'castillo', 'cueva', 'templo', 'casa'];   // casa: interiores (21c-casa.js)
-const CHAR = { terreno: '#', estacas: '^', barricada: 'B', inicio: 'p', linterna: 'S', grulla: 'D', iai: 'H', espada: 'R', ashigaru: 'e', onibi: 'f', agrietada: 'X', porton: 'G', palanca: 'L', fragmento: 'M' };
+const THEMES = ['aldea', 'bambu', 'castillo', 'cueva', 'templo', 'casa', 'arrozal', 'ciudad', 'dojo', 'minas', 'nieve', 'sumergida', 'tinta', 'torii'];   // casa: interiores (21c-casa.js)
+const CHAR = { terreno: '#', estacas: '^', barricada: 'B', inicio: 'p', linterna: 'S', grulla: 'D', iai: 'H', espada: 'R', ashigaru: 'e', onibi: 'f', agrietada: 'X', porton: 'G', palanca: 'L', agua: 'W', tinta: 'K', argolla: 'A', corriente: 'V', fragmento: 'M' };
 const errors = [], warnings = [];
 
 // ---- Tileset: id de tile → carácter del juego ----
@@ -39,7 +39,8 @@ for (const m of world.maps) {
   if (m.x % TILE || m.y % TILE) errors.push(`${where}: su posición en el mundo debe ser múltiplo de ${TILE} px`);
   const prop = n => (map.properties || []).find(q => q.name === n)?.value;
   const name = prop('nombre') || key, theme = prop('tema') || 'aldea', zone = prop('zona') || name;
-  const interior = !!prop('interior'), estilo = prop('estilo') || '', secreta = !!prop('secreta');   // secreta: el mapa comprado no la revela   // interiores: se entra por puertas, no por los bordes
+  const interior = !!prop('interior'), estilo = prop('estilo') || '', secreta = !!prop('secreta'), oscuro = !!prop('oscuro');
+  const extra = { habilidad: prop('habilidad'), jefe: prop('jefe'), minijefe: prop('minijefe') };   // fichas del armado (las muestra el visor)   // secreta: el mapa comprado no la revela   // interiores: se entra por puertas, no por los bordes
   if (!THEMES.includes(theme)) errors.push(`${where}: tema "${theme}" desconocido (usá ${THEMES.join(', ')})`);
   const ts = map.tilesets[0], tmap = loadTileset(ts.source);
   const w = map.width, h = map.height;
@@ -69,7 +70,7 @@ for (const m of world.maps) {
   }
   const rows = grid.map(r => r.join(''));
   if (!rows.some(r => /[pSDHRefLM]/.test(r)) && !rows.some(r => r.includes('.'))) warnings.push(`${where}: está vacía`);
-  rooms.push({ key, name, zone, theme, x: m.x, y: m.y, rows, objs, interior, estilo, secreta });
+  rooms.push({ key, name, zone, theme, x: m.x, y: m.y, rows, objs, interior, estilo, secreta, oscuro, ...Object.fromEntries(Object.entries(extra).filter(([, v]) => v)) });
 }
 if (rooms.filter(r => r.rows.some(row => row.includes('p'))).length !== 1) errors.push('Tiene que haber exactamente un tile de "inicio" en todo el mundo');
 

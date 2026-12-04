@@ -104,14 +104,37 @@ function pintar() {
   // en pantalla (sin escala): nombres y notas
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.imageSmoothingEnabled = true;
-  if (VIS.nombres) {
+  if (VIS.nombres && vista.z >= .22) {
     g.font = '600 12px system-ui, sans-serif'; g.textBaseline = 'top';
     for (const r of SALAS()) {
       const s = aPantalla(r.x, r.y), txt = r.name;
       const w = g.measureText(txt).width + 10;
       g.fillStyle = 'rgba(8,8,12,.72)'; g.fillRect(s.x + 4, s.y + 4, w, 18);
       g.fillStyle = '#f0e6cf'; g.fillText(txt, s.x + 9, s.y + 7);
+      // fichas del armado: jefe, minijefe, habilidad que se gana, sala oscura o secreta
+      const f = r.ficha || {}, fichas = [];
+      if (f.jefe) fichas.push(['鬼 ' + f.jefe, '#ff7060']);
+      if (f.minijefe) fichas.push(['⚔ ' + f.minijefe, '#f0a050']);
+      if (f.habilidad) fichas.push(['★ ' + f.habilidad, '#90e0ff']);
+      if (r.oscuro) fichas.push(['● oscura (farol)', '#a0a0c0']);
+      if (r.secreta) fichas.push(['秘 secreta', '#d0a0ff']);
+      fichas.forEach(([tx, col], i) => {
+        const w2 = g.measureText(tx).width + 10;
+        g.fillStyle = 'rgba(8,8,12,.72)'; g.fillRect(s.x + 4, s.y + 24 + i * 19, w2, 18);
+        g.fillStyle = col; g.fillText(tx, s.x + 9, s.y + 27 + i * 19);
+      });
     }
+  }
+  if (VIS.nombres && vista.z < .4) {   // de lejos: el nombre de cada zona en el medio de sus salas
+    const zonas = {};
+    for (const r of SALAS()) if (!r.interior) { const z = (zonas[r.zone] ||= { x: 0, y: 0, n: 0 }); z.x += r.x + r.w / 2; z.y += r.y + r.h / 2; z.n++; }
+    g.font = '700 20px system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center';
+    for (const [nom, z] of Object.entries(zonas)) {
+      const s = aPantalla(z.x / z.n, z.y / z.n), w = g.measureText(nom).width + 16;
+      g.fillStyle = 'rgba(8,8,12,.8)'; g.fillRect(s.x - w / 2, s.y - 15, w, 30);
+      g.fillStyle = '#f0e6cf'; g.fillText(nom, s.x, s.y);
+    }
+    g.textAlign = 'left';
   }
   if (VIS.objetos) for (const r of SALAS()) for (const o of r.objs || []) {   // NPCs y disparadores de escena (capa «objetos» de Tiled)
     const q = aPantalla(r.x + o.x, r.y + o.y);

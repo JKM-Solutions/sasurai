@@ -27,9 +27,9 @@ RAIZ = Path(__file__).resolve().parent.parent
 MAPS = RAIZ / "maps"
 CLASE = {"#": "terreno", "^": "estacas", "B": "barricada", "p": "inicio", "S": "linterna", "D": "grulla",
          "H": "iai", "R": "espada", "e": "ashigaru", "f": "onibi", "X": "agrietada", "G": "porton",
-         "L": "palanca", "M": "fragmento"}
-TERRENO = set("#^BXG")
-SOLIDO = set("#BXG")          # se puede pisar (barricada, pared agrietada y portón cerrados)
+         "L": "palanca", "M": "fragmento", "W": "agua", "K": "tinta", "A": "argolla", "V": "corriente"}
+TERRENO = set("#^BXGWK")
+SOLIDO = set("#BXGK")         # se puede pisar (barricada, pared agrietada, portón cerrado y tinta)
 INTERES = set("pSDHRLM")      # cosas que justifican llegar a un lugar
 TILESET = json.loads((MAPS / "tiles.tsj").read_text())
 GID = {(t.get("type") or t.get("class")): t["id"] for t in TILESET["tiles"]}
@@ -128,13 +128,16 @@ HAB = {  # (alto de salto, hueco horizontal en el aire)
     "a pie": (3, 4),
     "grulla": (6, 6),
     "grulla+iai": (6, 10),
+    "todas": (14, 14),        # yamori, kaginawa y abanico: aproximado como un salto enorme
 }
 
 
-def analizar_sala(sala: str, g: list[list[str]], objs: list[dict], sin_entrada: set = frozenset()) -> list[str]:
-    """sin_entrada: bordes ('arriba', 'abajo', 'izquierda', 'derecha') que la PRIMERA vez sólo son salida."""
+def analizar_sala(sala: str, g: list[list[str]], objs: list[dict], sin_entrada: set = frozenset(), agua_libre: bool = False) -> list[str]:
+    """sin_entrada: bordes ('arriba', 'abajo', 'izquierda', 'derecha') que la PRIMERA vez sólo son salida.
+    agua_libre: con el Aliento de kappa el agua honda (W) se atraviesa (sólo para la pasada «todas»)."""
     h, w = len(g), len(g[0])
-    libre = lambda x, y: 0 <= x < w and 0 <= y < h and g[y][x] not in SOLIDO and g[y][x] != "^"
+    peligro = "^" if agua_libre else "^W"
+    libre = lambda x, y: 0 <= x < w and 0 <= y < h and g[y][x] not in SOLIDO and g[y][x] not in peligro
     piso = lambda x, y: libre(x, y) and (y + 1 >= h or g[y + 1][x] in SOLIDO)
     pies = [(x, y) for y in range(h) for x in range(w) if piso(x, y)]
     # segmentos: tramos horizontales continuos de piso
@@ -206,7 +209,14 @@ def analizar_sala(sala: str, g: list[list[str]], objs: list[dict], sin_entrada: 
                 for dy in (-1, 0):
                     if (x + dx, y + dy) in interes:
                         t.add((x + dx, y + dy))
+            if y <= 3:   # boca del techo: desde una repisa a ≤3 se sube (tapón o salto)
+                for dx in range(-3, 4):
+                    if interes.get((x + dx, 0)) == "salida":
+                        t.add((x + dx, 0))
         return t
+
+    def apoyado(s):   # bloque que sale del piso (montículo, escalón): no es una plataforma
+        return any(all(g[yy][x] in SOLIDO for yy in range(y + 1, h)) for (x, y) in s)
 
     avisos = []
     # entradas reales: pisos junto a una salida de la sala
@@ -232,19 +242,22 @@ def analizar_sala(sala: str, g: list[list[str]], objs: list[dict], sin_entrada: 
     entradas += [(int(o["x"] // 16), int((o["y"] - 1) // 16)) for o in objs if (o.get("type") or o.get("class")) == "puerta"]
     entradas = [e for e in entradas if e in seg]
     for nombre, (alto, hueco) in HAB.items():
+        if nombre == "todas" and not agua_libre and any("W" in f for f in g):
+            avisos += [a for a in analizar_sala(sala, g, objs, sin_entrada, agua_libre=True) if "✗" in a]
+            continue
         vis = alcance(alto, hueco, desde=entradas)
         faltan = [f"{v}({x},{y})" for (x, y), v in interes.items() if v not in ("salida", "grieta") and (x, y) not in tocados(vis)]
-        if faltan and nombre == "grulla+iai":
+        if faltan and nombre == "todas":
             avisos.append(f"  ✗ inalcanzable aun con todas las habilidades: {', '.join(faltan)}")
         elif faltan:
             avisos.append(f"  · {nombre}: no llega a {', '.join(faltan)}")
     # plataformas que no llevan a nada (con todas las habilidades): sacar el segmento no cambia lo alcanzable
-    alto, hueco = HAB["grulla+iai"]
+    alto, hueco = HAB["todas"]
     bases = {k: tocados(alcance(a, hh, desde=entradas)) for k, (a, hh) in HAB.items()}
     vacias = []
     for i, s in enumerate(segs):
-        if len(s) >= w - 2 or s[0][1] >= h - 3:
-            continue   # el piso principal (o tramos de él cortados por estacas o fosos)
+        if len(s) >= w - 2 or s[0][1] >= h - 3 or apoyado(s):
+            continue   # el piso principal (o tramos de él cortados por estacas o fosos) y lo que sale de él
         if any(p in interes or (p[0], p[1] - 1) in interes for p in s):
             continue
         if not any(p in alcance(alto, hueco, desde=entradas) for p in s[:1]):
@@ -257,7 +270,33 @@ def analizar_sala(sala: str, g: list[list[str]], objs: list[dict], sin_entrada: 
                 util = True; break
         if not util:
             vacias.append(f"({s[0][0]}-{s[-1][0]},{s[0][1]})")
-    if vacias:
+    if vacias and not agua_libre:
+        # una repisa que une una entrada con otra (p. ej. la escalera a una boca del techo) sí lleva a algo:
+        # se mide desde cada entrada por separado
+        grupos = {}
+        for e in entradas:
+            grupos.setdefault(seg[e], []).append(e)
+        por_entrada = {k: {gid: tocados(alcance(*HAB[k], desde=es)) for gid, es in grupos.items()} for k in ("a pie", "grulla")}
+        quedan = []
+        for txt in vacias:
+            if "inalcanzable" in txt:
+                quedan.append(txt); continue
+            x0, y0 = int(txt[1:].split("-")[0]), int(txt.split(",")[1].rstrip(")"))
+            i = seg[(x0, y0)]
+            util = any(not base_e <= tocados(alcance(*HAB[k], prohibido=frozenset({i}), desde=[e for e in grupos[gid]]))
+                       for k, bases_k in por_entrada.items() for gid, base_e in bases_k.items() if gid != i)
+            if not util:
+                # ¿hace falta para VOLVER? (salas en las que se entra cayendo: la escalera es la salida)
+                destinos = [p for p in pies if any((p[0] + dx, p[1] + dy) in interes and interes[(p[0] + dx, p[1] + dy)] != "salida"
+                                                   for dx in (-1, 0, 1) for dy in (-1, 0))]
+                ent_set = set(entradas)
+                def vuelven(prohibido):
+                    return all(not ent_set.isdisjoint(alcance(*HAB["a pie"], prohibido=prohibido, desde=[d])) for d in destinos if seg[d] not in prohibido)
+                util = bool(destinos) and vuelven(frozenset()) and not vuelven(frozenset({i}))
+            if not util:
+                quedan.append(txt)
+        vacias = quedan
+    if vacias and not agua_libre:
         avisos.append(f"  ⚠ plataformas que no llevan a nada: {' '.join(vacias)}")
     return avisos
 

@@ -109,8 +109,19 @@ El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, je
   `draw` y escena de victoria. Si el PJ muere, la arena se abre y la presentación vuelve a correr.
   El primero es el Capitán de lanceros (`src/js/61-jefe-capitan.js`), en el Puente del río.
 - **Diseño de salas**: `tools/salas.py analizar [salas]` calcula a dónde se llega desde cada entrada
-  (a pie, con grulla, con grulla+iai) y avisa coleccionables inalcanzables y plataformas que no
-  llevan a nada. Las salas de la Aldea salen de `art-lab/diseno/aldea.py`.
+  (a pie, con grulla, con grulla+iai y «todas», que aproxima yamori, kaginawa, abanico y kappa) y avisa
+  coleccionables inalcanzables y plataformas que no llevan a nada (medido entrada por entrada, y
+  también para VOLVER: una escalera que es la única salida de una sala sí lleva a algo).
+- **El mundo entero** sale de `art-lab/diseno/mundo.py` a partir de `docs/mundo-boceto.json`
+  (`boceto.html` lo muestra): 14 zonas y ~230 salas en una cuadrícula de celdas de 30×17 tiles. La
+  Aldea es la del boceto sala por sala, con su diseño a mano (Pozo, Bodegas, Molino, Tejados, Puente) y
+  sus objetos; las demás zonas crecen hacia su región del boceto con arquetipos (pasillos, pozos,
+  salones) y escaleras de repisas validadas con el modelo de salto (subir ≤3, hueco ≤4), y después se
+  podan las repisas que sobran. Correrlo REESCRIBE `maps/` (menos los interiores). Portones por
+  habilidad del lado conocido: barricada `B` (iai), portón `G` (jefe/minijefe), grieta `X` (secreto),
+  tinta `K` (sombra), agua honda `W` (kappa: sin él, te arrastra), boca alta (yamori/grulla/kaginawa con
+  argolla `A`/abanico con corriente `V`) y salas `oscuro` (farol). Las propiedades `jefe`, `minijefe` y
+  `habilidad` de cada sala las muestra el visor.
 
 ## Moneda y tiendas
 
