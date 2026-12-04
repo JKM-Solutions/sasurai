@@ -79,6 +79,7 @@ function render(t) {
   drawGhosts(ctx);
   drawScarf(ctx);
   drawPlayer(ctx, t);
+  drawHabilidades(ctx, t);   // garfio y abanico (64-habilidades.js)
   drawTufts(ctx, t);
   drawHangs(ctx, t);
   drawParticles(ctx);

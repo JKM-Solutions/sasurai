@@ -174,6 +174,17 @@ El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, je
 - `mundo.py` (`NPC_ZONA`) los ubica por tipo de sala (la de la linterna, una normal, un secreto, la antesala
   del jefe); las salas con personajes quedan sin enemigos. Textos en borrador.
 
+## Habilidades de la segunda mitad
+
+- `src/js/64-habilidades.js` envuelve `updatePlayer` (sin tocar `08-player.js`): yamori (contra una pared en el
+  aire, ↑ trepa y saltar se impulsa; arriba del todo se sube solo al borde), kaginawa (F o L cerca de una
+  argolla: el garfio tira y lanza), abanico (mantener saltar planea; las corrientes «V» suben), sombra (el
+  impulso atraviesa la tinta «K»: `isSolid` en `02-core.js`), kappa (nadar: saltar dentro del agua) y el farol,
+  que da O-Tsuya cuando volvés con el yamori. Íconos de todas en el HUD.
+- Los portones de `mundo.py` están medidos para eso: boca del yamori al ras de la pared lisa, argolla arriba
+  de la boca, corriente hasta la boca y la boca de la grulla a 5 de alto. Probado por CDP: cada tipo se pasa
+  con su habilidad y no sin ella.
+
 ## Moneda y tiendas
 
 - **Mon (文)** (`src/js/43-moneda.js`): los enemigos lo sueltan al morir (`MON_POR`) y se junta pasando

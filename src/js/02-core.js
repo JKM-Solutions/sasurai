@@ -93,4 +93,4 @@ function tileAt(tx, ty) {
   return r ? r.grid[Math.floor((wy - r.y) / TILE)][Math.floor((wx - r.x) / TILE)] : '.';
 }
 const SOLID = '#BXGK';   // K: barrera de tinta (la atraviesa el Paso de sombra)
-const isSolid = (tx, ty) => SOLID.includes(tileAt(tx, ty));
+const isSolid = (tx, ty) => { const c = tileAt(tx, ty); return c === 'K' ? !(save.abilities.sombra && p.dashT > 0) : SOLID.includes(c); };   // la tinta se atraviesa con el paso de sombra

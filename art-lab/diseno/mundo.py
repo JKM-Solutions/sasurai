@@ -40,7 +40,7 @@ CLASE = {"#": "terreno", "^": "estacas", "B": "barricada", "p": "inicio", "S": "
          "H": "iai", "R": "espada", "e": "ashigaru", "f": "onibi", "X": "agrietada", "G": "porton",
          "L": "palanca", "M": "fragmento", "W": "agua", "K": "tinta", "A": "argolla", "V": "corriente"}
 TERRENO = set("#^BXGWK")
-ALTURA_PORTON = {"yamori": 3, "grulla": 6, "kaginawa": 4, "tengu": 2}   # r0 relativo a la celda (umbral en r0+3)
+ALTURA_PORTON = {"yamori": 3, "grulla": 7, "kaginawa": 4, "tengu": 2}   # grulla: sube 5 (el doble salto da ~6)   # r0 relativo a la celda (umbral en r0+3)
 HAB_PIE = (3, 4)
 
 
@@ -795,16 +795,15 @@ class Construccion:
                 G.abrir(pared, r, pared, r + 2)
                 if pt in ALTURA_PORTON and madre:
                     # boca alta: sólo una repisita de llegada (el que baja desde la otra sala cae al piso)
-                    xs = sorted((pared, pared + hacia * 2))
+                    xs = sorted((pared, pared + hacia * (1 if pt == "yamori" else 2)))   # yamori: al ras de la pared lisa (si sobresale, no se pasa trepando)
                     G.rect(xs[0], r + 3, xs[1], r + 3)
                     self.vedadas.append((pared, r + 2))
                     self.reservar(min(pared, pared + hacia * 8), r - 2, max(pared, pared + hacia * 8), H - 3)
                     if pt == "kaginawa":
-                        ax = pared + hacia * 7
-                        G.g[r - 1][ax] = "A"
-                        G.g[max(1, r - 2)][pared + hacia * 12] = "A"
+                        G.g[r - 1][pared + hacia * 3] = "A"   # la argolla, arriba de la boca: el garfio te deja al lado
+                        G.g[max(1, r - 2)][pared + hacia * 10] = "A"
                     if pt == "tengu":
-                        for y in range(r + 4, H - 2):
+                        for y in range(r - 1, H - 2):   # la corriente sube hasta la boca
                             for dx in (4, 5, 6):
                                 G.g[y][pared + hacia * dx] = "V"
                     if pt == "yamori":

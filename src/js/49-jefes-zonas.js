@@ -10,11 +10,11 @@
    Al ganar: la habilidad de la sala (propiedad «habilidad», salvo iai/grulla que son pergaminos), se abren los
    portones del borde (p. ej. el de la Muralla) y mon. Dibujos PROVISORIOS (procedurales). */
 const HAB_INFO = {
-  yamori: ['壁', 'Paso de yamori', 'Te trepás por las paredes.'],
-  kappa: ['河', 'Aliento de kappa', 'El agua honda ya no te arrastra.'],
-  kaginawa: ['鉤', 'Kaginawa', 'Garfio con cuerda para las argollas.'],
-  tengu: ['扇', 'Abanico del tengu', 'Planeás y subís con las corrientes.'],
-  sombra: ['影', 'Paso de sombra', 'El impulso atraviesa la tinta.'],
+  yamori: ['壁', 'Paso de yamori', 'Contra una pared en el aire: ↑ trepa, saltar se impulsa al otro lado.'],
+  kappa: ['河', 'Aliento de kappa', 'El agua honda ya no te arrastra; adentro, saltar te hace nadar hacia arriba.'],
+  kaginawa: ['鉤', 'Kaginawa', 'F cerca de una argolla: el garfio te tira hacia ella y te lanza.'],
+  tengu: ['扇', 'Abanico del tengu', 'Mantené saltar en el aire para planear; en las corrientes, subís.'],
+  sombra: ['影', 'Paso de sombra', 'El impulso atraviesa la tinta negra.'],
 };
 
 function jefeG(id, d) {
@@ -78,7 +78,7 @@ function* victoriaJefeG(E, j, d) {
   const hab = cur.ficha && cur.ficha.habilidad;
   if (hab && HAB_INFO[hab] && !save.abilities[hab]) {
     save.abilities[hab] = true; const [k, n, txt] = HAB_INFO[hab];
-    yield E.aviso(k, n, txt + (hab === 'kappa' ? '' : ' (se usa desde la próxima fase del juego)'), 4);
+    yield E.aviso(k, n, txt, 4.4);
   }
   if (abrirBordeG(cur)) yield E.aviso('開', 'Se abrió el portón', 'El camino sigue.', 2.8);
   if (d.alGanar) yield* d.alGanar(E);

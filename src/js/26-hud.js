@@ -39,7 +39,7 @@ function drawHUD(t) {
     g.fillStyle = 'rgba(242,234,216,.9)'; g.beginPath(); g.moveTo(fx, fy); g.arc(fx, fy, 6, -Math.PI / 2, -Math.PI / 2 + TAU * fr / 4); g.closePath(); g.fill();
   }
   // habilidades
-  const ab = [[save.abilities.double, '鶴'], [save.abilities.dash, '居']];
+  const A = save.abilities, ab = [[A.double, '鶴'], [A.dash, '居'], [A.yamori, '壁'], [A.farol, '灯'], [A.kappa, '河'], [A.kaginawa, '鉤'], [A.tengu, '扇'], [A.sombra, '影']];
   let ax = 70;
   for (const [has, k] of ab) {
     if (!has) continue;
