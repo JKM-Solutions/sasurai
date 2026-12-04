@@ -1,0 +1,1028 @@
+{
+ "version": "boceto v0.1 — 2026-12-04 (BORRADOR para discutir)",
+ "habilidades": [
+  {
+   "id": "tajo",
+   "kanji": "刀",
+   "nombre": "Tajo",
+   "abre": "Pelear, romper paredes rajadas y palancas.",
+   "donde": "camino",
+   "orden": 0
+  },
+  {
+   "id": "iai",
+   "kanji": "居",
+   "nombre": "Impulso iai",
+   "abre": "Cruzar huecos largos y romper barricadas de bambú.",
+   "donde": "bosque",
+   "orden": 1
+  },
+  {
+   "id": "yamori",
+   "kanji": "壁",
+   "nombre": "Paso de yamori",
+   "abre": "Treparse por las paredes (salto de pared): diques, pozos y torres.",
+   "donde": "cuevas",
+   "orden": 2
+  },
+  {
+   "id": "farol",
+   "kanji": "灯",
+   "nombre": "Farol de alma",
+   "abre": "Ver en la oscuridad total (cuevas hondas, minas). Lo da O-Tsuya.",
+   "donde": "aldea",
+   "orden": 3
+  },
+  {
+   "id": "kappa",
+   "kanji": "河",
+   "nombre": "Aliento de kappa",
+   "abre": "Bucear en agua profunda.",
+   "donde": "arrozales",
+   "orden": 4
+  },
+  {
+   "id": "kaginawa",
+   "kanji": "鉤",
+   "nombre": "Kaginawa",
+   "abre": "Garfio con cuerda: engancharse a argollas y vigas.",
+   "donde": "muralla",
+   "orden": 5
+  },
+  {
+   "id": "grulla",
+   "kanji": "鶴",
+   "nombre": "Salto de grulla",
+   "abre": "Doble salto.",
+   "donde": "paso",
+   "orden": 6
+  },
+  {
+   "id": "tengu",
+   "kanji": "扇",
+   "nombre": "Abanico del tengu",
+   "abre": "Planear y subir con corrientes de aire.",
+   "donde": "paso",
+   "orden": 7
+  },
+  {
+   "id": "sombra",
+   "kanji": "影",
+   "nombre": "Paso de sombra",
+   "abre": "Atravesar las barreras de tinta negra (y ataques) con el impulso.",
+   "donde": "sumergida",
+   "orden": 8
+  }
+ ],
+ "zonas": [
+  {
+   "id": "camino",
+   "nombre": "Camino del exilio",
+   "kanji": "道",
+   "bioma": "aldea",
+   "color": "#8a6a4a",
+   "region": null,
+   "salas": 3,
+   "complicacion": "Prólogo: aprender a moverse y a pelear. Sin secretos (primera zona).",
+   "enemigos": [
+    "Ashigaru lancero 足軽",
+    "Onibi 鬼火"
+   ],
+   "minijefes": [],
+   "jefe": null,
+   "npcs": [],
+   "secretos": [],
+   "vuelta": [],
+   "notas": "3 salas: Acantilado del exilio · Torii caído · Cementerio de la entrada (primer onibi, lápida).",
+   "parteDe": "aldea"
+  },
+  {
+   "id": "aldea",
+   "nombre": "Aldea quemada",
+   "kanji": "村",
+   "bioma": "aldea",
+   "color": "#c8503a",
+   "region": [
+    0,
+    15,
+    14,
+    7
+   ],
+   "salas": 23,
+   "detalle": true,
+   "complicacion": "Hub del juego. Fuego que no se apaga: brasas en el piso y techos que se caen. Enemigos de a varios: lanceros con arqueros detrás.",
+   "enemigos": [
+    "Ashigaru lancero 足軽",
+    "Ashigaru arquero 弓足軽",
+    "Onibi 鬼火",
+    "Perro de guerra 戦犬",
+    "Cuervo de ceniza 灰烏",
+    "Aldeano de ceniza 灰人 (se levanta del suelo)"
+   ],
+   "minijefes": [
+    "Sargento del tambor 太鼓 (Puesto de guardia: llama refuerzos con el tambor)",
+    "Tetsu, duelo 1 鉄 (Plaza: no se le gana, se aguanta)"
+   ],
+   "jefe": "El Capitán de lanceros 槍 — al FINAL de la zona, en el Puente del río",
+   "npcs": [
+    "O-Tsuya (Casa del farol)",
+    "Gonbei (Escondite)",
+    "Kōsuke (Tienda)",
+    "Tetsu",
+    "Kanemori, fantasma (Herrería)"
+   ],
+   "secretos": [
+    "Desván oculto",
+    "Ofrenda del Molino",
+    "Cementerio del templo (Mame)",
+    "Sótano de la herrería"
+   ],
+   "vuelta": [
+    "Campana del campanario (grulla)",
+    "Sótano de la herrería → Forja (farol)",
+    "Fondo del Molino → Aldea sumergida (kappa)",
+    "Dique del arrozal (yamori)"
+   ],
+   "notas": "La primera parte se estira: el jefe queda a ~15 salas del inicio, con un minijefe a mitad de camino."
+  },
+  {
+   "id": "bosque",
+   "nombre": "Bosque de bambú",
+   "kanji": "竹",
+   "bioma": "bambu",
+   "color": "#4a8a4a",
+   "region": [
+    20,
+    8,
+    14,
+    12
+   ],
+   "salas": 26,
+   "complicacion": "Viento: ráfagas que empujan en los saltos. Bambú que crece y se corta (plataformas que duran poco). Niebla que esconde caminos.",
+   "enemigos": [
+    "Kodama 木霊 (tira semillas)",
+    "Mono saru 猿 (salta entre cañas)",
+    "Serpiente de bambú 竹蛇",
+    "Shinobi del humo 忍",
+    "Tanuki bromista 狸 (disfrazado de objeto)",
+    "Avispas 蜂 (nido)"
+   ],
+   "minijefes": [
+    "Gran tanuki 大狸 (guarda el Impulso iai)"
+   ],
+   "jefe": "Tetsu, duelo 2 鉄 (el de verdad)",
+   "npcs": [
+    "Mame (primera vez)",
+    "Kōsuke",
+    "Leñador sin cabeza (misión)"
+   ],
+   "secretos": [
+    "Claro de los kodama",
+    "Casa del ermitaño",
+    "Madriguera de Mame"
+   ],
+   "vuelta": [
+    "Copa de los bambúes (grulla)",
+    "Paso a la Forja por la niebla (farol)"
+   ],
+   "notas": "Acá se consigue el iai: rompe las barricadas de bambú de TODO el juego (la Aldea ya tiene varias esperando)."
+  },
+  {
+   "id": "cuevas",
+   "nombre": "Cuevas del pozo",
+   "kanji": "洞",
+   "bioma": "cueva",
+   "color": "#3a6a8a",
+   "region": [
+    6,
+    24,
+    13,
+    9
+   ],
+   "salas": 20,
+   "complicacion": "Pozos verticales (se sube saltando de pared en pared), derrumbes y oscuridad parcial: los onibi son la luz.",
+   "enemigos": [
+    "Murciélago 蝙蝠",
+    "Tsuchigumo chica 土蜘蛛",
+    "Onibi de colmena",
+    "Gusano de ceniza",
+    "Minero hueco 坑夫"
+   ],
+   "minijefes": [
+    "Tsuchigumo 土蜘蛛 (araña grande, techo y telas)"
+   ],
+   "jefe": "La Madre de los onibi 鬼火母 (fuego que se divide)",
+   "npcs": [
+    "Gonbei (de paso)",
+    "Mame"
+   ],
+   "secretos": [
+    "Nido de la araña",
+    "Lago subterráneo"
+   ],
+   "vuelta": [
+    "Galería honda (farol)",
+    "Sifón al lago (kappa)"
+   ],
+   "notas": "Se entra bajando por el Pozo seco (barricada: iai). Acá está el Paso de yamori. Al ganarle a la Madre, O-Tsuya da el Farol de alma."
+  },
+  {
+   "id": "arrozales",
+   "nombre": "Arrozales anegados",
+   "kanji": "田",
+   "bioma": "nuevo: arrozal",
+   "color": "#8aa04a",
+   "region": [
+    20,
+    21,
+    14,
+    9
+   ],
+   "salas": 18,
+   "complicacion": "El agua sube y baja con compuertas (palancas que inundan o secan salas). Barro que frena.",
+   "enemigos": [
+    "Espantapájaros kakashi 案山子",
+    "Enjambre de langostas 蝗",
+    "Garza 鷺 (pica desde arriba)",
+    "Rana gigante 蛙",
+    "Kappa 河童"
+   ],
+   "minijefes": [
+    "El Kappa del dique 河童 (da el Aliento de kappa)"
+   ],
+   "jefe": null,
+   "npcs": [
+    "Campesina que espera la lluvia (misión)",
+    "Kōsuke"
+   ],
+   "secretos": [
+    "Granero de la colina",
+    "Compuerta vieja"
+   ],
+   "vuelta": [
+    "Fondo del estanque (kappa)",
+    "Espantapájaros del cerro (kaginawa)"
+   ],
+   "notas": "Se entra por el dique del Arrozal quemado de la Aldea (yamori). Zona de transición hacia la ciudad del castillo."
+  },
+  {
+   "id": "ciudad",
+   "nombre": "Ciudad del castillo",
+   "kanji": "町",
+   "bioma": "nuevo: jōkamachi",
+   "color": "#a0708a",
+   "region": [
+    35,
+    17,
+    15,
+    12
+   ],
+   "salas": 28,
+   "complicacion": "Patrullas con faroles: si te ven, suena el gong y vienen refuerzos. Techos y callejones; segundo hub con banco de mon.",
+   "enemigos": [
+    "Samurái de guardia 侍 (bloquea, hay que romperle la guardia)",
+    "Arcabucero 鉄砲 (mecha lenta, mucho daño)",
+    "Ninja 忍者 (kunai y humo)",
+    "Monje guerrero 僧兵 (naginata)",
+    "Farolero 灯番 (da la alarma)",
+    "Perro guardián"
+   ],
+   "minijefes": [
+    "Hermanos ninja 兄弟 (dúo)",
+    "Capitán de los arcabuces 鉄砲頭 (abre el portón de la muralla)"
+   ],
+   "jefe": null,
+   "npcs": [
+    "Kōsuke (tienda grande)",
+    "Gonbei",
+    "Cartógrafo",
+    "Geisha que sabe del sello"
+   ],
+   "secretos": [
+    "Casa de té escondida",
+    "Alcantarillas"
+   ],
+   "vuelta": [
+    "Torre del gong (kaginawa)",
+    "Pozo del templo (kappa)"
+   ],
+   "notas": "La zona más grande y poblada: misiones, tienda grande y la Arena."
+  },
+  {
+   "id": "arena",
+   "nombre": "Arena de los kenshi",
+   "kanji": "闘",
+   "bioma": "nuevo: dōjō",
+   "color": "#b08040",
+   "region": [
+    51,
+    23,
+    5,
+    4
+   ],
+   "salas": 4,
+   "opcional": true,
+   "complicacion": "Tres pruebas de oleadas (como el Coliseo de HK).",
+   "enemigos": [
+    "Todos los de las zonas anteriores, mezclados"
+   ],
+   "minijefes": [
+    "Maestro de armas"
+   ],
+   "jefe": null,
+   "npcs": [
+    "Maestro del dōjō"
+   ],
+   "secretos": [],
+   "vuelta": [],
+   "notas": "Opcional. Premio: omamori, mon y una ranura."
+  },
+  {
+   "id": "muralla",
+   "nombre": "Muralla y torre del castillo",
+   "kanji": "城",
+   "bioma": "castillo",
+   "color": "#5a5a8a",
+   "region": [
+    45,
+    2,
+    10,
+    14
+   ],
+   "salas": 20,
+   "complicacion": "Subida vertical: flechas desde troneras, argollas para el kaginawa, portones con palancas dobles.",
+   "enemigos": [
+    "Arquero de tronera 狭間",
+    "Samurái acorazado 鎧武者",
+    "Halcón de cetrería 鷹",
+    "Ninja",
+    "Arcabucero"
+   ],
+   "minijefes": [
+    "El Halconero 鷹匠"
+   ],
+   "jefe": "El señor del castillo 殿 (daimyō)",
+   "npcs": [
+    "Heisuke, el hermano de Gonbei"
+   ],
+   "secretos": [
+    "Tesoro del daimyō",
+    "Celda olvidada"
+   ],
+   "vuelta": [
+    "Techo de la torre (tengu)"
+   ],
+   "notas": "Se consigue el kaginawa a mitad de subida. Ganarle al daimyō abre el camino a la montaña y cuenta la verdad de la guardia."
+  },
+  {
+   "id": "forja",
+   "nombre": "Forja de Kanemori",
+   "kanji": "鍛",
+   "bioma": "nuevo: minas",
+   "color": "#c87a3a",
+   "region": [
+    0,
+    25,
+    5,
+    9
+   ],
+   "salas": 16,
+   "opcional": true,
+   "complicacion": "Oscuridad total sin farol, calor (piso que quema), prensas y vagonetas.",
+   "enemigos": [
+    "Salamandra 火蜥蜴",
+    "Gólem de escoria 鉄塊",
+    "Oni herrero chico 鬼",
+    "Chispas vivas"
+   ],
+   "minijefes": [],
+   "jefe": "El Oni de la fragua 鍛冶鬼",
+   "npcs": [
+    "Kanemori (fantasma): mejora la espada con hierro de estrella"
+   ],
+   "secretos": [
+    "Veta de hierro de estrella ×4"
+   ],
+   "vuelta": [],
+   "notas": "Opcional pero muy recomendada: las mejoras de espada (como el herrero de HK)."
+  },
+  {
+   "id": "paso",
+   "nombre": "Paso nevado",
+   "kanji": "雪",
+   "bioma": "nuevo: nieve",
+   "color": "#9ab0c8",
+   "region": [
+    22,
+    0,
+    21,
+    7
+   ],
+   "salas": 22,
+   "complicacion": "Hielo que resbala, viento fuerte en las crestas y avalanchas que hay que adelantar.",
+   "enemigos": [
+    "Lobo de nieve 狼",
+    "Karasu-tengu 烏天狗 (vuela, abanico)",
+    "Monje congelado",
+    "Bola de nieve rodante",
+    "Yeti de los picos"
+   ],
+   "minijefes": [
+    "Yuki-onna 雪女"
+   ],
+   "jefe": "El Gran tengu del paso 大天狗 (da el Abanico)",
+   "npcs": [
+    "Kōsuke (último puesto)",
+    "Peregrino perdido"
+   ],
+   "secretos": [
+    "Nido de las grullas",
+    "Cueva del ermitaño helado"
+   ],
+   "vuelta": [],
+   "notas": "Se llega desde el techo de la muralla (kaginawa). El salto de grulla está en el nido, a mitad de zona."
+  },
+  {
+   "id": "santuario",
+   "nombre": "Santuario del maestro",
+   "kanji": "社",
+   "bioma": "templo",
+   "color": "#d0a040",
+   "region": [
+    10,
+    0,
+    11,
+    8
+   ],
+   "salas": 16,
+   "complicacion": "Sellos ofuda: paredes de papel que se abren en orden, campanas que cambian la sala.",
+   "enemigos": [
+    "Komainu de piedra 狛犬",
+    "Ofuda vivos 札 (se pegan y frenan)",
+    "Discípulo sombra 影 (copia tus movimientos)",
+    "Monje sellador"
+   ],
+   "minijefes": [
+    "Tetsu, duelo 3 鉄 (según tus decisiones, muere o te ayuda)"
+   ],
+   "jefe": "El maestro 師 (final)",
+   "npcs": [
+    "O-Tsuya (al final)",
+    "Tetsu"
+   ],
+   "secretos": [
+    "Biblioteca del maestro"
+   ],
+   "vuelta": [
+    "La puerta debajo del santuario (sombra) → Del otro lado"
+   ],
+   "notas": "Se entra cruzando el abismo de la montaña (abanico del tengu). Finales: Desenvainar / Dejarla."
+  },
+  {
+   "id": "sumergida",
+   "nombre": "Aldea sumergida",
+   "kanji": "沈",
+   "bioma": "cueva",
+   "color": "#3a8a8a",
+   "region": [
+    4,
+    35,
+    12,
+    6
+   ],
+   "salas": 14,
+   "opcional": true,
+   "complicacion": "Agua profunda (kappa) y oscuridad (farol). Corrientes que arrastran.",
+   "enemigos": [
+    "Kappa anciano",
+    "Anguila 鰻",
+    "Ahogado 溺 (aldeano)",
+    "Pez linterna"
+   ],
+   "minijefes": [],
+   "jefe": "Umibōzu 海坊主 (opcional; da el Paso de sombra)",
+   "npcs": [
+    "Mame (madriguera grande)"
+   ],
+   "secretos": [
+    "La aldea de antes del fuego"
+   ],
+   "vuelta": [],
+   "notas": "Debajo del Molino. Cuenta cómo era la aldea antes del sello."
+  },
+  {
+   "id": "abismo",
+   "nombre": "Del otro lado",
+   "kanji": "無",
+   "bioma": "nuevo: tinta",
+   "color": "#2a2a3a",
+   "region": [
+    20,
+    35,
+    11,
+    7
+   ],
+   "salas": 8,
+   "opcional": true,
+   "complicacion": "Sin piso firme: las plataformas aparecen con tus recuerdos. Barreras de tinta (sombra).",
+   "enemigos": [
+    "Ecos de tu pasado",
+    "La nada"
+   ],
+   "minijefes": [],
+   "jefe": "Lo que sellaba el maestro 無 (final oculto)",
+   "npcs": [],
+   "secretos": [],
+   "vuelta": [],
+   "notas": "Final oculto: todas las máscaras, misiones de los personajes y la prueba de los mil torii."
+  },
+  {
+   "id": "torii",
+   "nombre": "Mil torii",
+   "kanji": "鳥",
+   "bioma": "nuevo: torii",
+   "color": "#c83a3a",
+   "region": [
+    1,
+    0,
+    8,
+    6
+   ],
+   "salas": 12,
+   "opcional": true,
+   "complicacion": "Plataformas de precisión, sierras de bambú y ninguna linterna (como el Palacio Blanco de HK).",
+   "enemigos": [
+    "Trampas, casi sin enemigos"
+   ],
+   "minijefes": [],
+   "jefe": "Kitsune de nueve colas 九尾 (opcional)",
+   "npcs": [],
+   "secretos": [],
+   "vuelta": [],
+   "notas": "Pide TODAS las habilidades de movimiento. Da la última pieza del final oculto."
+  }
+ ],
+ "conexiones": [
+  [
+   "camino",
+   "aldea",
+   null,
+   "Entrada"
+  ],
+  [
+   "aldea",
+   "bosque",
+   "jefe",
+   "Puente del río: hay que ganarle al Capitán"
+  ],
+  [
+   "aldea",
+   "cuevas",
+   "iai",
+   "Pozo seco: barricada de bambú"
+  ],
+  [
+   "aldea",
+   "arrozales",
+   "yamori",
+   "Dique del arrozal quemado"
+  ],
+  [
+   "aldea",
+   "forja",
+   "farol",
+   "Sótano de la herrería"
+  ],
+  [
+   "aldea",
+   "sumergida",
+   "kappa",
+   "Fondo del Molino"
+  ],
+  [
+   "bosque",
+   "arrozales",
+   null,
+   "Ladera"
+  ],
+  [
+   "cuevas",
+   "forja",
+   "farol",
+   "Galería honda"
+  ],
+  [
+   "cuevas",
+   "sumergida",
+   "kappa",
+   "Sifón"
+  ],
+  [
+   "arrozales",
+   "ciudad",
+   null,
+   "Camino del castillo"
+  ],
+  [
+   "ciudad",
+   "arena",
+   null,
+   "Dōjō"
+  ],
+  [
+   "ciudad",
+   "muralla",
+   "minijefe",
+   "Portón: Capitán de los arcabuces"
+  ],
+  [
+   "muralla",
+   "paso",
+   "kaginawa",
+   "Techo de la torre"
+  ],
+  [
+   "bosque",
+   "paso",
+   "grulla",
+   "Copa de los bambúes (atajo de vuelta)"
+  ],
+  [
+   "paso",
+   "santuario",
+   "tengu",
+   "El abismo de la montaña"
+  ],
+  [
+   "paso",
+   "torii",
+   "tengu",
+   "Corrientes del pico"
+  ],
+  [
+   "santuario",
+   "abismo",
+   "sombra",
+   "La puerta debajo del santuario"
+  ]
+ ],
+ "aldea": {
+  "nota": "Detalle de la Aldea (1 celda = 1 pantalla de 30×17). Lo que hay hoy son 10 salas; acá son 23 + 4 interiores.",
+  "salas": [
+   [
+    "acantilado",
+    "Acantilado del exilio",
+    0,
+    3,
+    1,
+    1,
+    "camino",
+    "tutorial de salto"
+   ],
+   [
+    "torii-caido",
+    "Torii caído",
+    1,
+    3,
+    1,
+    1,
+    "camino",
+    "primer lancero"
+   ],
+   [
+    "cementerio",
+    "Cementerio de la entrada",
+    2,
+    3,
+    1,
+    1,
+    "camino",
+    "primer onibi · lápida"
+   ],
+   [
+    "entrada",
+    "Entrada de la aldea",
+    3,
+    3,
+    1,
+    1,
+    "",
+    "linterna 1 · O-Tsuya afuera"
+   ],
+   [
+    "plaza",
+    "Plaza del mercado",
+    4,
+    3,
+    1,
+    1,
+    "",
+    "Tetsu (duelo 1) · Casa del farol"
+   ],
+   [
+    "templo",
+    "Templo del pueblo",
+    4,
+    1,
+    1,
+    2,
+    "",
+    "nido de onibi · linterna 2"
+   ],
+   [
+    "cem-templo",
+    "Cementerio del templo",
+    3,
+    1,
+    1,
+    1,
+    "secreto",
+    "Mame · pared rajada"
+   ],
+   [
+    "pozo",
+    "Pozo seco",
+    4,
+    4,
+    1,
+    2,
+    "",
+    "barricada → Cuevas (iai)"
+   ],
+   [
+    "mercado",
+    "Mercado quemado",
+    5,
+    3,
+    2,
+    1,
+    "",
+    "arqueros en los techos"
+   ],
+   [
+    "bodegas",
+    "Bodegas de sake",
+    5,
+    5,
+    1,
+    1,
+    "",
+    "Escondite de Gonbei"
+   ],
+   [
+    "molino",
+    "Molino de agua",
+    6,
+    4,
+    1,
+    2,
+    "",
+    "ofrenda oculta · fondo → Aldea sumergida (kappa)"
+   ],
+   [
+    "calle",
+    "Calle de los artesanos",
+    5,
+    2,
+    2,
+    1,
+    "",
+    "Tienda de Kōsuke · Herrería"
+   ],
+   [
+    "campanario",
+    "Campanario",
+    7,
+    1,
+    1,
+    2,
+    "",
+    "campana (grulla)"
+   ],
+   [
+    "desvan",
+    "Desván oculto",
+    6,
+    1,
+    1,
+    1,
+    "secreto",
+    "carta del maestro"
+   ],
+   [
+    "tejados",
+    "Tejados",
+    8,
+    1,
+    2,
+    1,
+    "",
+    "carrera con premio"
+   ],
+   [
+    "guardia",
+    "Puesto de guardia",
+    7,
+    3,
+    1,
+    1,
+    "minijefe",
+    "Sargento del tambor · palanca: atajo a la Plaza"
+   ],
+   [
+    "barracas",
+    "Barracas",
+    8,
+    3,
+    1,
+    1,
+    "",
+    "perros de guerra"
+   ],
+   [
+    "armeria",
+    "Armería",
+    8,
+    4,
+    1,
+    1,
+    "secreto",
+    "fragmento de máscara"
+   ],
+   [
+    "huerto",
+    "Huerto de caquis",
+    9,
+    3,
+    1,
+    1,
+    "",
+    "linterna 3 · aldeanos de ceniza"
+   ],
+   [
+    "arrozal",
+    "Arrozal quemado",
+    9,
+    4,
+    2,
+    1,
+    "",
+    "dique → Arrozales (yamori)"
+   ],
+   [
+    "mirador",
+    "Mirador del río",
+    11,
+    3,
+    1,
+    1,
+    "",
+    "vista del castillo"
+   ],
+   [
+    "antepuente",
+    "Orilla del río",
+    11,
+    4,
+    1,
+    1,
+    "",
+    "linterna 4 antes del jefe"
+   ],
+   [
+    "puente",
+    "Puente del río",
+    12,
+    4,
+    2,
+    1,
+    "jefe",
+    "El Capitán de lanceros → Bosque"
+   ]
+  ],
+  "uniones": [
+   [
+    "acantilado",
+    "torii-caido"
+   ],
+   [
+    "torii-caido",
+    "cementerio"
+   ],
+   [
+    "cementerio",
+    "entrada"
+   ],
+   [
+    "entrada",
+    "plaza"
+   ],
+   [
+    "plaza",
+    "templo"
+   ],
+   [
+    "templo",
+    "cem-templo"
+   ],
+   [
+    "templo",
+    "calle"
+   ],
+   [
+    "plaza",
+    "pozo"
+   ],
+   [
+    "plaza",
+    "mercado"
+   ],
+   [
+    "mercado",
+    "calle"
+   ],
+   [
+    "pozo",
+    "bodegas"
+   ],
+   [
+    "bodegas",
+    "molino"
+   ],
+   [
+    "mercado",
+    "molino"
+   ],
+   [
+    "calle",
+    "campanario"
+   ],
+   [
+    "campanario",
+    "desvan"
+   ],
+   [
+    "campanario",
+    "tejados"
+   ],
+   [
+    "campanario",
+    "guardia"
+   ],
+   [
+    "mercado",
+    "guardia"
+   ],
+   [
+    "guardia",
+    "barracas"
+   ],
+   [
+    "barracas",
+    "armeria"
+   ],
+   [
+    "barracas",
+    "huerto"
+   ],
+   [
+    "huerto",
+    "arrozal"
+   ],
+   [
+    "huerto",
+    "mirador"
+   ],
+   [
+    "arrozal",
+    "antepuente"
+   ],
+   [
+    "mirador",
+    "antepuente"
+   ],
+   [
+    "antepuente",
+    "puente"
+   ]
+  ],
+  "interiores": [
+   [
+    "plaza",
+    "Casa del farol (O-Tsuya)"
+   ],
+   [
+    "bodegas",
+    "Escondite de Gonbei"
+   ],
+   [
+    "calle",
+    "Tienda de Kōsuke"
+   ],
+   [
+    "calle",
+    "Herrería de Kanemori"
+   ]
+  ]
+ }
+}

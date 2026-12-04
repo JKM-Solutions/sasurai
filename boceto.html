@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sasurai — boceto del mapa completo</title>
+<style>
+  :root { --papel: #e9dfc6; --tinta: #1c140e; --suave: rgba(28,20,14,.55); --shu: #c8382a; --kin: #b8892e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--papel); color: var(--tinta); font: 14px/1.45 system-ui, sans-serif; }
+  body { display: grid; grid-template-rows: auto 1fr; }
+  header { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 10px 16px; border-bottom: 1px solid rgba(28,20,14,.25); background: #e2d6b8; }
+  h1 { margin: 0; font: 700 20px Georgia, serif; } h1 span { color: var(--shu); }
+  .ver { color: var(--suave); font-size: 12px; }
+  nav button { font: 600 13px system-ui; border: 1px solid rgba(28,20,14,.35); background: transparent; border-radius: 99px; padding: 5px 12px; cursor: pointer; color: var(--tinta); }
+  nav button.on { background: var(--tinta); color: var(--papel); }
+  main { display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
+  #lienzo { position: relative; overflow: hidden; min-height: 0; cursor: grab; }
+  #lienzo:active { cursor: grabbing; }
+  svg { width: 100%; height: 100%; display: block; }
+  aside { border-left: 1px solid rgba(28,20,14,.25); overflow: auto; padding: 16px 18px; background: #efe6d0; }
+  aside h2 { font: 700 19px Georgia, serif; margin: 0 0 2px; } aside h2 b { color: var(--shu); margin-left: 6px; }
+  aside h3 { font: 700 12px system-ui; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); margin: 16px 0 4px; }
+  aside ul { margin: 0; padding-left: 18px; } aside li { margin: 2px 0; }
+  .chip { display: inline-block; font-size: 12px; border-radius: 99px; padding: 1px 9px; margin: 2px 4px 2px 0; border: 1px solid rgba(28,20,14,.3); }
+  .chip.jefe { background: var(--shu); color: #fff; border-color: var(--shu); }
+  .chip.op { border-style: dashed; }
+  .ley { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--suave); }
+  .ley i { font-style: normal; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: 11px; margin-right: 4px; vertical-align: -4px; }
+  .lista { padding: 18px 26px; overflow: auto; height: 100%; }
+  .lista h2 { font: 700 20px Georgia, serif; margin: 6px 0 10px; }
+  .paso { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px dashed rgba(28,20,14,.25); }
+  .paso .n { width: 30px; height: 30px; border-radius: 50%; background: var(--tinta); color: var(--papel); display: grid; place-items: center; font: 700 14px Georgia, serif; }
+  .paso.hab .n { background: var(--kin); }
+  .paso.op .n { background: transparent; color: var(--tinta); border: 1.5px dashed var(--tinta); }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td, th { text-align: left; padding: 5px 8px; border-bottom: 1px solid rgba(28,20,14,.15); vertical-align: top; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; grid-template-rows: 60vh auto; } aside { border-left: 0; border-top: 1px solid rgba(28,20,14,.25); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sasurai <span>地図</span> · boceto del mapa completo</h1>
+  <nav id="tabs"><button data-v="mundo" class="on">Mundo</button> <button data-v="aldea">Aldea (detalle)</button> <button data-v="ruta">Progresión</button> <button data-v="enemigos">Enemigos y jefes</button></nav>
+  <span class="ver" id="ver"></span>
+  <div class="ley">
+    <span><i style="background:#c8382a">鬼</i>jefe</span><span><i style="background:#d07a2a">小</i>minijefe</span><span><i style="background:#b8892e">技</i>habilidad</span>
+    <span><i style="background:#e0b040;color:#1c140e">灯</i>linterna</span><span><i style="background:#6a5a3a">商</i>Kōsuke</span><span><i style="background:#7a5a8a">狸</i>Mame</span><span>┅ sala secreta / zona opcional</span>
+  </div>
+</header>
+<main>
+  <div id="lienzo"></div>
+  <aside id="panel"></aside>
+</main>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+let D, vista = 'mundo', vb = null, arrastre = false;
+const lienzo = document.getElementById('lienzo'), panel = document.getElementById('panel');
+const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const H = (t, a = {}, txt) => { const e = document.createElement(t); Object.assign(e, a); if (txt != null) e.textContent = txt; return e; };
+const hab = id => D.habilidades.find(h => h.id === id);
+const zona = id => D.zonas.find(z => z.id === id);
+function rng(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
+
+/* salas generadas por zona: crecimiento por adyacencia dentro de la región (es un boceto: la forma es
+   indicativa; lo que vale son la cantidad, los marcadores y las puertas) */
+function generar(z) {
+  const [X, Y, w, h] = z.region, r = rng(z.id), ocu = new Set(), salas = [], unen = [];
+  const libre = (x, y, sw, sh) => { if (x < 0 || y < 0 || x + sw > w || y + sh > h) return false; for (let i = 0; i < sw; i++) for (let j = 0; j < sh; j++) if (ocu.has((x + i) + ',' + (y + j))) return false; return true; };
+  const poner = (x, y, sw, sh) => { for (let i = 0; i < sw; i++) for (let j = 0; j < sh; j++) ocu.add((x + i) + ',' + (y + j)); salas.push({ x, y, w: sw, h: sh }); return salas.length - 1; };
+  // la primera sala mira hacia la Aldea (por ahí se entra)
+  const al = zona('aldea').region, cx = al[0] + al[2] / 2 - (X + w / 2), cy = al[1] + al[3] / 2 - (Y + h / 2);
+  const ex = Math.abs(cx) > Math.abs(cy) ? (cx < 0 ? 0 : w - 1) : Math.floor(w / 2), ey = Math.abs(cx) > Math.abs(cy) ? Math.floor(h / 2) : (cy < 0 ? 0 : h - 1);
+  poner(ex, ey, 1, 1);
+  const TAM = [[1,1],[1,1],[1,1],[1,1],[2,1],[2,1],[2,1],[1,2],[1,2],[3,1],[1,3]];
+  for (let k = 0; k < 6000 && salas.length < z.salas; k++) {
+    const bi = Math.floor(r() * salas.length), b = salas[bi], [sw, sh] = TAM[Math.floor(r() * TAM.length)], lado = Math.floor(r() * 4);
+    let x, y;
+    if (lado === 0) { x = b.x + b.w; y = b.y + Math.floor(r() * b.h) - Math.floor(r() * sh); }
+    else if (lado === 1) { x = b.x - sw; y = b.y + Math.floor(r() * b.h) - Math.floor(r() * sh); }
+    else if (lado === 2) { y = b.y + b.h; x = b.x + Math.floor(r() * b.w) - Math.floor(r() * sw); }
+    else { y = b.y - sh; x = b.x + Math.floor(r() * b.w) - Math.floor(r() * sw); }
+    if (!libre(x, y, sw, sh)) continue;
+    unen.push([bi, poner(x, y, sw, sh)]);
+  }
+  // distancias desde la entrada → marcadores
+  const ady = salas.map(() => []); for (const [a, b] of unen) { ady[a].push(b); ady[b].push(a); }
+  const dist = salas.map(() => -1); dist[0] = 0; const q = [0];
+  while (q.length) { const a = q.shift(); for (const b of ady[a]) if (dist[b] < 0) { dist[b] = dist[a] + 1; q.push(b); } }
+  const max = Math.max(...dist), orden = salas.map((_, i) => i).sort((a, b) => dist[a] - dist[b]);
+  const usada = new Set([0]), cerca = f => { const obj = Math.round(max * f); let mejor = null; for (const i of orden) if (!usada.has(i) && (mejor === null || Math.abs(dist[i] - obj) < Math.abs(dist[mejor] - obj))) mejor = i; if (mejor !== null) usada.add(mejor); return mejor; };
+  const marcas = {};
+  const marca = (i, m) => { if (i !== null) (marcas[i] ||= []).push(m); };
+  if (z.jefe) marca(cerca(1), { t: 'jefe' });
+  (z.minijefes || []).forEach((_, k) => marca(cerca(.45 + k * .2), { t: 'mini' }));
+  D.habilidades.filter(hh => hh.donde === z.id && hh.id !== 'farol').forEach((hh, k) => marca(cerca(.55 + k * .15), { t: 'hab', k: hh.kanji }));
+  marca(0, { t: 'linterna' }); if (z.salas > 10) marca(cerca(.5), { t: 'linterna' }); if (z.salas > 20) marca(cerca(.85), { t: 'linterna' });
+  if ((z.npcs || []).some(n => /Kōsuke/.test(n))) marca(cerca(.15), { t: 'kosuke' });
+  const hojas = orden.filter(i => i && ady[i].length === 1 && !usada.has(i)).reverse();
+  const secretas = new Set(hojas.slice(0, (z.secretos || []).length));
+  if ((z.npcs || []).some(n => /Mame/.test(n))) { const i = hojas[(z.secretos || []).length]; if (i != null) marca(i, { t: 'mame' }); }
+  return { salas, unen, marcas, secretas };
+}
+
+const COLM = { jefe: ['#c8382a', '鬼'], mini: ['#d07a2a', '小'], hab: ['#b8892e', ''], linterna: ['#e0b040', '灯'], kosuke: ['#6a5a3a', '商'], mame: ['#7a5a8a', '狸'] };
+function icono(g, x, y, m, s) {
+  const [c, k] = COLM[m.t];
+  el('circle', { cx: x, cy: y, r: s, fill: c, stroke: '#1c140e', 'stroke-width': .06 }, g);
+  const t = el('text', { x, y: y + s * .36, 'text-anchor': 'middle', 'font-size': s * 1.05, 'font-family': 'serif', 'font-weight': 700, fill: m.t === 'linterna' ? '#1c140e' : '#fff' }, g); t.textContent = m.k || k;
+}
+function sala(g, x, y, w, h, color, secreta, op) {
+  el('rect', { x: x + .08, y: y + .08, width: w - .16, height: h - .16, rx: .08, fill: color, 'fill-opacity': secreta ? .12 : .28, stroke: '#1c140e', 'stroke-width': secreta ? .05 : .07, 'stroke-dasharray': secreta || op ? '.18 .12' : 'none' }, g);
+}
+function puertaEntre(g, a, b, X, Y) {   // trazo corto donde dos salas se tocan
+  const x0 = Math.max(a.x, b.x), x1 = Math.min(a.x + a.w, b.x + b.w), y0 = Math.max(a.y, b.y), y1 = Math.min(a.y + a.h, b.y + b.h);
+  if (x1 - x0 > 0 && (a.y + a.h === b.y || b.y + b.h === a.y)) { const xm = X + (x0 + x1) / 2, ym = Y + (a.y + a.h === b.y ? b.y : a.y); el('line', { x1: xm - .18, y1: ym, x2: xm + .18, y2: ym, stroke: '#e9dfc6', 'stroke-width': .14 }, g); }
+  else if (y1 - y0 > 0) { const ym = Y + (y0 + y1) / 2, xm = X + (a.x + a.w === b.x ? b.x : a.x); el('line', { x1: xm, y1: ym - .18, x2: xm, y2: ym + .18, stroke: '#e9dfc6', 'stroke-width': .14 }, g); }
+}
+
+// separación entre zonas: las regiones del JSON están pegadas; al dibujar se abren un poco
+const sep = z => [z.region[0] * 1.35, z.region[1] * 1.4];
+function dibujarMundo() {
+  const svg = el('svg', {}); lienzo.replaceChildren(svg);
+  vb = vb || [-3, -3, 84, 66]; svg.setAttribute('viewBox', vb.join(' '));
+  const capaZ = el('g', {}, svg), capaC = el('g', {}, svg), capaS = el('g', {}, svg);
+  const centro = z => { const [X, Y] = sep(z); return [X + z.region[2] / 2, Y + z.region[3] / 2]; };
+  // conexiones entre zonas
+  for (const [a, b, gate, nota] of D.conexiones) {
+    const A = zona(a), B = zona(b); if (!A.region || !B.region) continue;
+    const [x1, y1] = centro(A), [x2, y2] = centro(B);
+    el('line', { x1, y1, x2, y2, stroke: '#1c140e', 'stroke-width': .12, 'stroke-opacity': .5, 'stroke-dasharray': gate ? '.5 .25' : 'none' }, capaC);
+    if (gate) {
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, hh = hab(gate), g = el('g', { style: 'cursor:help' }, capaC);
+      el('title', {}, g).textContent = `${nota} — ${hh ? 'pide ' + hh.nombre : gate === 'jefe' ? 'ganarle al jefe' : 'ganarle al minijefe'}`;
+      el('rect', { x: mx - .75, y: my - .75, width: 1.5, height: 1.5, rx: .25, fill: hh ? '#b8892e' : '#c8382a', stroke: '#1c140e', 'stroke-width': .08 }, g);
+      const t = el('text', { x: mx, y: my + .42, 'text-anchor': 'middle', 'font-size': 1.15, 'font-family': 'serif', 'font-weight': 700, fill: '#fff' }, g); t.textContent = hh ? hh.kanji : '鬼';
+    }
+  }
+  for (const z of D.zonas) {
+    if (!z.region) continue;
+    const [X, Y] = sep(z), [, , w, h] = z.region, g = el('g', { style: 'cursor:pointer' }, capaZ);
+    g.onclick = e => { e.stopPropagation(); if (arrastre) { arrastre = false; return; } mostrarZona(z); };
+    el('rect', { x: X - .3, y: Y - .3, width: w + .6, height: h + .6, rx: .6, fill: z.color, 'fill-opacity': .07, stroke: z.color, 'stroke-width': .12, 'stroke-dasharray': z.opcional ? '.6 .35' : 'none' }, g);
+    let salas, unen, marcas = {}, secretas = new Set();
+    if (z.detalle) {   // la Aldea: la distribución pensada sala por sala
+      salas = D.aldea.salas.map(s => ({ x: s[2], y: s[3], w: s[4], h: s[5], tipo: s[6] }));
+      const idx = Object.fromEntries(D.aldea.salas.map((s, i) => [s[0], i]));
+      unen = D.aldea.uniones.map(([a, b]) => [idx[a], idx[b]]);
+      D.aldea.salas.forEach((s, i) => { if (s[6] === 'jefe') marcas[i] = [{ t: 'jefe' }]; if (s[6] === 'minijefe') marcas[i] = [{ t: 'mini' }]; if (/linterna/.test(s[7])) (marcas[i] ||= []).push({ t: 'linterna' }); if (s[6] === 'secreto') secretas.add(i); if (/Mame/.test(s[7])) (marcas[i] ||= []).push({ t: 'mame' }); if (/Kōsuke/.test(s[7])) (marcas[i] ||= []).push({ t: 'kosuke' }); });
+    } else ({ salas, unen, marcas, secretas } = generar(z));
+    salas.forEach((s, i) => sala(g, X + s.x, Y + s.y, s.w, s.h, s.tipo === 'camino' ? '#8a6a4a' : z.color, secretas.has(i), z.opcional));
+    for (const [a, b] of unen) puertaEntre(g, salas[a], salas[b], X, Y);
+    for (const i in marcas) { const s = salas[i]; marcas[i].forEach((m, k) => icono(capaS, X + s.x + .5 + k * .9, Y + s.y + .5, m, .38)); }
+    const t = el('text', { x: X + w / 2, y: Y - .7, 'text-anchor': 'middle', 'font-size': 1.05, 'font-family': 'Georgia, serif', 'font-weight': 700, fill: '#1c140e' }, capaS);
+    t.textContent = `${z.kanji} ${z.nombre}`;
+    const t2 = el('text', { x: X + w / 2, y: Y + h + 1.1, 'text-anchor': 'middle', 'font-size': .7, fill: 'rgba(28,20,14,.6)' }, capaS);
+    t2.textContent = `${z.salas + (z.id === 'aldea' ? 0 : 0)} salas${z.opcional ? ' · opcional' : ''}`;
+  }
+  manejarZoom(svg);
+}
+
+function dibujarAldea() {
+  // celda = una pantalla (30×17): más ancha que alta
+  const KX = 2, KY = 1.55, svg = el('svg', { viewBox: '-2.4 .9 33 10.6' }); lienzo.replaceChildren(svg);
+  const A = D.aldea, idx = Object.fromEntries(A.salas.map((s, i) => [s[0], s]));
+  for (const [a, b] of A.uniones) {
+    const s1 = idx[a], s2 = idx[b];
+    el('line', { x1: (s1[2] + s1[4] / 2) * KX, y1: (s1[3] + s1[5] / 2) * KY, x2: (s2[2] + s2[4] / 2) * KX, y2: (s2[3] + s2[5] / 2) * KY, stroke: '#1c140e', 'stroke-width': .05, 'stroke-opacity': .35 }, svg);
+  }
+  for (const s of A.salas) {
+    const [id, nombre, cx, cy, cw, ch, tipo, nota] = s, g = el('g', {}, svg), x = cx * KX, y = cy * KY, w = cw * KX, h = ch * KY;
+    const col = tipo === 'camino' ? '#8a6a4a' : tipo === 'jefe' ? '#c8382a' : tipo === 'minijefe' ? '#d07a2a' : '#c8503a';
+    el('rect', { x: x + .06, y: y + .06, width: w - .12, height: h - .12, rx: .08, fill: col, 'fill-opacity': tipo === 'secreto' ? .1 : .22, stroke: '#1c140e', 'stroke-width': .04, 'stroke-dasharray': tipo === 'secreto' ? '.14 .09' : 'none' }, g);
+    const lin = partir(nombre, cw * 13);
+    lin.forEach((l, k) => { const t = el('text', { x: x + .14, y: y + .36 + k * .26, 'font-size': .24, 'font-weight': 700, 'font-family': 'Georgia, serif', fill: '#1c140e' }, g); t.textContent = l; });
+    nota.split(' · ').flatMap(p => partir(p, cw * 17)).forEach((p, k) => { const tt = el('text', { x: x + .14, y: y + .42 + lin.length * .26 + k * .21, 'font-size': .17, fill: 'rgba(28,20,14,.8)' }, g); tt.textContent = p; });
+    A.interiores.filter(i => i[0] === id).forEach((it, k) => { const tt = el('text', { x: x + .15, y: y + h - .16 - k * .19, 'font-size': .17, fill: '#7a3a1a', 'font-style': 'italic' }, g); tt.textContent = '⌂ ' + it[1]; });
+  }
+  for (const [txt, x, y] of [['→ Bosque', 28.1, 4.55 * KY], ['↓ Cuevas del pozo (iai)', 8.1, 6.25 * KY], ['↓ Aldea sumergida (kappa)', 12.1, 6.55 * KY], ['↓ Arrozales (yamori)', 18.2, 5.3 * KY], ['entrada →', -2.3, 3.55 * KY]]) {
+    const t = el('text', { x, y, 'font-size': .24, 'font-weight': 700, fill: '#b8892e' }, svg); t.textContent = txt;
+  }
+  manejarZoom(svg);
+  panel.replaceChildren(H('h2', {}, 'Aldea quemada, sala por sala'), H('p', {}, D.aldea.nota),
+    H('h3', {}, 'Qué cambia respecto de hoy'),
+    lista(['El jefe queda al final (Puente del río), a ~15 salas del inicio, no a 2.', 'Minijefe a mitad de camino: el Sargento del tambor en el Puesto de guardia.', 'Seis enemigos distintos (hoy hay dos): suman arqueros, perros, cuervos y aldeanos de ceniza.', 'Cuatro linternas; la última justo antes del jefe.', 'El Camino del exilio pasa a ser un prólogo de 3 salas, sin secretos.', 'Cuatro salidas bloqueadas que se abren más adelante (iai, yamori, farol, kappa): la Aldea se vuelve a visitar.']),
+    H('h3', {}, 'Las 10 salas de hoy'), H('p', {}, 'Camino, Plaza, Calle, Puente, Pozo, Bodegas, Molino, Campanario, Desván y Tejados se reacomodan en este plano; se suman 13 salas nuevas.'));
+}
+// parte un texto en renglones de hasta n letras (por palabras)
+const partir = (txt, n) => { const out = []; let l = ''; for (const w of txt.split(' ')) { if (l && (l + ' ' + w).length > n) { out.push(l); l = w; } else l = l ? l + ' ' + w : w; } if (l) out.push(l); return out; };
+const lista = items => { const u = H('ul'); for (const i of items) u.appendChild(H('li', {}, i)); return u; };
+
+function mostrarZona(z) {
+  const hs = D.habilidades.filter(h => h.donde === z.id);
+  const entra = D.conexiones.filter(c => c[1] === z.id).map(c => `${zona(c[0]).nombre} → ${c[3]}${c[2] ? ` (${hab(c[2]) ? hab(c[2]).nombre : c[2] === 'jefe' ? 'jefe' : 'minijefe'})` : ''}`);
+  const sec = (t, arr) => arr && arr.length ? [H('h3', {}, t), lista(arr)] : [];
+  panel.replaceChildren(
+    H('h2', {}, z.nombre), ...(z.opcional ? [H('span', { className: 'chip op' }, 'opcional')] : []), H('span', { className: 'chip' }, `${z.salas} salas`), H('span', { className: 'chip' }, 'bioma: ' + z.bioma),
+    H('h3', {}, 'Su complicación'), H('p', {}, z.complicacion),
+    ...(z.jefe ? [H('h3', {}, 'Jefe'), H('p', {}, z.jefe)] : []),
+    ...sec('Minijefes', z.minijefes), ...sec('Enemigos', z.enemigos),
+    ...(hs.length ? [H('h3', {}, 'Habilidad que se consigue acá'), lista(hs.map(h => `${h.kanji} ${h.nombre}: ${h.abre}`))] : []),
+    ...sec('Cómo se entra', entra), ...sec('Personajes', z.npcs), ...sec('Secretos', z.secretos), ...sec('Para volver con otra habilidad', z.vuelta),
+    ...(z.notas ? [H('h3', {}, 'Notas'), H('p', {}, z.notas)] : []));
+}
+function panelMundo() {
+  const tot = D.zonas.reduce((s, z) => s + z.salas, 0), jefes = D.zonas.filter(z => z.jefe).length, minis = D.zonas.reduce((s, z) => s + (z.minijefes || []).length, 0);
+  const enem = new Set(D.zonas.flatMap(z => z.enemigos.filter(e => !/Todos|Trampas/.test(e)).map(e => e.split(' (')[0])));
+  panel.replaceChildren(H('h2', {}, 'El mundo de Sasurai'), H('p', {}, 'Boceto para discutir: tocá una zona para ver su detalle. Las líneas punteadas con un sello son pasos bloqueados (pasá el mouse para ver qué piden).'),
+    H('h3', {}, 'En números'), lista([`${D.zonas.length} zonas (${D.zonas.filter(z => z.opcional).length} opcionales)`, `${tot} salas (Hollow Knight tiene ~280)`, `${jefes} jefes y ${minis} minijefes`, `${enem.size} tipos de enemigo`, `${D.habilidades.length} habilidades de movimiento y combate`]),
+    H('h3', {}, 'Ideas que lo ordenan'), lista(['La Aldea es el centro: de ahí salen cinco caminos y cuatro están cerrados al principio.', 'Cada zona trae su complicación (viento, oscuridad, agua, patrullas, hielo, sellos) y sus enemigos propios.', 'Cada habilidad abre una zona nueva Y secretos en las zonas viejas: siempre hay motivo para volver.', 'Los jefes quedan al final de su zona; los minijefes, a mitad de camino.', 'Tres zonas opcionales llevan al final oculto.']));
+}
+function dibujarRuta() {
+  const pasos = [
+    ['Camino del exilio y Aldea quemada', 'Tajo. Tetsu (duelo 1), Sargento del tambor y el Capitán de lanceros al final.'],
+    ['Bosque de bambú', 'Gran tanuki → Impulso iai. Tetsu (duelo 2).', 'hab'],
+    ['Vuelta a la Aldea: el Pozo seco', 'La barricada se rompe con el iai.'],
+    ['Cuevas del pozo', 'Paso de yamori. Tsuchigumo y la Madre de los onibi.', 'hab'],
+    ['O-Tsuya da el Farol de alma', 'Por haber liberado las almas de los onibi.', 'hab'],
+    ['Arrozales anegados (por el dique, con yamori)', 'El Kappa del dique → Aliento de kappa.', 'hab'],
+    ['Ciudad del castillo', 'Hermanos ninja, Capitán de los arcabuces → se abre la muralla. (Arena opcional.)'],
+    ['Muralla y torre', 'Kaginawa a mitad de subida. El señor del castillo.', 'hab'],
+    ['Paso nevado', 'Salto de grulla en el nido. Yuki-onna. Gran tengu → Abanico.', 'hab'],
+    ['Santuario del maestro', 'Tetsu (duelo 3), el maestro. Finales Desenvainar / Dejarla.'],
+    ['Forja de Kanemori (opcional, con farol)', 'Mejoras de espada con hierro de estrella.', 'op'],
+    ['Aldea sumergida (opcional, kappa + farol)', 'Umibōzu → Paso de sombra.', 'op'],
+    ['Mil torii (opcional, todas las habilidades)', 'Última pieza del final oculto.', 'op'],
+    ['Del otro lado (sombra)', 'Lo que sellaba el maestro: final oculto.', 'op'],
+  ];
+  const caja = H('div', { className: 'lista' }); caja.appendChild(H('h2', {}, 'Progresión: el camino principal y los desvíos'));
+  pasos.forEach(([t, d, c], i) => { const p = H('div', { className: 'paso ' + (c || '') }); p.appendChild(H('div', { className: 'n' }, String(i + 1))); const b = H('div'); b.appendChild(H('b', {}, t)); b.appendChild(H('div', {}, d)); p.appendChild(b); caja.appendChild(p); });
+  lienzo.replaceChildren(caja);
+  const t = H('table'); t.innerHTML = '<tr><th></th><th>Habilidad</th><th>Abre</th></tr>';
+  D.habilidades.forEach(h => { const tr = H('tr'); tr.innerHTML = `<td style="font:700 18px serif;color:#b8892e">${h.kanji}</td><td><b>${h.nombre}</b><br><small>${zona(h.donde).nombre}</small></td><td>${h.abre}</td>`; t.appendChild(tr); });
+  panel.replaceChildren(H('h2', {}, 'Habilidades'), H('p', {}, 'En el orden en que se consiguen. Hoy en el juego ya existen el iai y la grulla (en otro orden).'), t);
+}
+function dibujarEnemigos() {
+  const caja = H('div', { className: 'lista' }); caja.appendChild(H('h2', {}, 'Enemigos, minijefes y jefes por zona'));
+  const t = H('table'); t.innerHTML = '<tr><th>Zona</th><th>Enemigos</th><th>Minijefes</th><th>Jefe</th></tr>';
+  for (const z of D.zonas) { const tr = H('tr'); tr.innerHTML = `<td><b>${z.kanji} ${z.nombre}</b>${z.opcional ? '<br><small>opcional</small>' : ''}</td><td>${z.enemigos.join('<br>')}</td><td>${(z.minijefes || []).join('<br>') || '—'}</td><td>${z.jefe || '—'}</td>`; t.appendChild(tr); }
+  caja.appendChild(t); lienzo.replaceChildren(caja);
+  panel.replaceChildren(H('h2', {}, 'Variedad'), H('p', {}, 'Cada zona tiene 4 a 6 enemigos propios con un comportamiento distinto (que salta, que vuela, que bloquea, que dispara, que se esconde, que llama refuerzos), más los que vienen de zonas vecinas.'), H('p', {}, 'Hoy hay 2 (lancero y onibi). Para la Aldea completa se suman 4.'));
+}
+
+function manejarZoom(svg) {
+  const v = svg.viewBox.baseVal; let arr = null;
+  svg.addEventListener('wheel', e => { e.preventDefault(); const k = e.deltaY > 0 ? 1.12 : 1 / 1.12, r = svg.getBoundingClientRect(), mx = v.x + (e.clientX - r.left) / r.width * v.width, my = v.y + (e.clientY - r.top) / r.height * v.height; v.x = mx - (mx - v.x) * k; v.y = my - (my - v.y) * k; v.width *= k; v.height *= k; if (vista === 'mundo') vb = [v.x, v.y, v.width, v.height]; }, { passive: false });
+  svg.addEventListener('pointerdown', e => { arr = [e.clientX, e.clientY, v.x, v.y, e.pointerId, false]; });
+  svg.addEventListener('pointermove', e => { if (!arr) return; if (!arr[5]) { if (Math.hypot(e.clientX - arr[0], e.clientY - arr[1]) < 4) return; arr[5] = true; svg.setPointerCapture(arr[4]); } const r = svg.getBoundingClientRect(), s = Math.max(v.width / r.width, v.height / r.height); v.x = arr[2] - (e.clientX - arr[0]) * s; v.y = arr[3] - (e.clientY - arr[1]) * s; if (vista === 'mundo') vb = [v.x, v.y, v.width, v.height]; });
+  svg.addEventListener('pointerup', () => { if (arr && arr[5]) arrastre = true; arr = null; });
+}
+function ir(v) {
+  vista = v; for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.v === v);
+  if (v === 'mundo') { dibujarMundo(); panelMundo(); } else if (v === 'aldea') dibujarAldea(); else if (v === 'ruta') dibujarRuta(); else dibujarEnemigos();
+  history.replaceState(null, '', '#' + v);
+}
+document.getElementById('tabs').onclick = e => { if (e.target.dataset.v) ir(e.target.dataset.v); };
+lienzo.addEventListener('click', () => { if (arrastre) { arrastre = false; return; } if (vista === 'mundo') panelMundo(); });
+fetch('docs/mundo-boceto.json', { cache: 'no-store' }).then(r => r.json()).then(d => { D = d; document.getElementById('ver').textContent = d.version; ir(location.hash.slice(1) || 'mundo'); });
+</script>
+</body>
+</html>

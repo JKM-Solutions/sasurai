@@ -135,6 +135,12 @@ una). El efecto vive donde actúa, preguntando `om(id)`. Se consiguen en Tiled (
 Los de la Aldea: gato, iman y nudo (Kōsuke), arroz (ofrenda escondida en el Molino), campana (Campanario),
 filo (nicho del Molino) y hoja (el Capitán).
 
+## Boceto del mapa completo
+
+`boceto.html` (sin compilar: lee `docs/mundo-boceto.json`) muestra el plan del mundo entero: zonas con su
+complicación, salas, jefes, habilidades que bloquean el paso, la Aldea sala por sala, la ruta de progresión
+y los enemigos de cada zona. Es un boceto para discutir; la forma de las salas fuera de la Aldea es indicativa.
+
 ## Visor del mapa y notas
 
 `visor.html` (también lo genera el build) muestra **todas las salas enteras**, renderizadas con el

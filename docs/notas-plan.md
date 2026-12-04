@@ -35,3 +35,10 @@ Ideas que el usuario va dejando mientras se trabaja. **No son para hacer ya**: v
 - **Tiendas**: HECHO (mon, vasijas, bolsa al morir, Kōsuke). Omamori HECHOS (7 en la Aldea). Falta: precios y efectos a balancear jugando.
 - **Títeres** para O-Tsuya, Tetsu, Gonbei, Kōsuke y el Capitán: hoy son figuras procedurales provisorias.
 - Biblia (`docs/biblia.md`) en borrador: falta la revisión del usuario.
+
+## Boceto del mapa completo (2026-12-04)
+El usuario pidió un boceto del mapa final porque la primera parte es muy corta: el jefe aparece a 2 pantallas y hay poca variedad de enemigos. Quiere escala HK: muchas salas por zona, varias zonas con su complicación y zonas bloqueadas por habilidad.
+- `boceto.html`: vistas Mundo, Aldea (detalle), Progresión y Enemigos.
+- Los datos están en `docs/mundo-boceto.json`; se edita ahí.
+- Tamaño: 14 zonas (5 opcionales), unas 230 salas, 10 jefes y 11 minijefes, 52 tipos de enemigo y 9 habilidades.
+- Está en BORRADOR: espera la revisión del usuario antes de construir.
