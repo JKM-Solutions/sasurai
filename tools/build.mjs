@@ -84,13 +84,34 @@ for (const r of rooms) {
 if (warnings.length) console.warn('Avisos:\n  ' + warnings.join('\n  '));
 if (errors.length) { console.error('Errores:\n  ' + errors.join('\n  ')); process.exit(1); }
 
+// ---- Sprites inlineados como data URIs ----
+// Recorre src/sprites/<categoria>/*.png y los inlinea en SPRITES[categoria][nombre].
+// Se mantiene chico porque los PNG son pixel art de 48x64 (~3KB cada uno).
+const spritesDir = path.join(root, 'src/sprites');
+const sprites = {};
+if (fs.existsSync(spritesDir)) {
+  for (const cat of fs.readdirSync(spritesDir)) {
+    const catDir = path.join(spritesDir, cat);
+    if (!fs.statSync(catDir).isDirectory()) continue;
+    sprites[cat] = {};
+    for (const f of fs.readdirSync(catDir)) {
+      if (!f.endsWith('.png')) continue;
+      const name = f.replace(/\.png$/, '');
+      const data = fs.readFileSync(path.join(catDir, f)).toString('base64');
+      sprites[cat][name] = `data:image/png;base64,${data}`;
+    }
+  }
+}
+const spritesBytes = Object.values(sprites).reduce((n, c) => n + Object.values(c).reduce((m, v) => m + v.length, 0), 0);
+
 // ---- Código ----
 const jsDir = path.join(root, 'src/js');
 const files = fs.readdirSync(jsDir).filter(f => f.endsWith('.js')).sort();
 const code = files.map(f => `// ===== ${f} =====\n` + fs.readFileSync(path.join(jsDir, f), 'utf8')).join('\n');
-const game = `(() => {\n'use strict';\nconst WORLD_DATA = ${JSON.stringify(rooms)};\n${code}\n})();`;
+const game = `(() => {\n'use strict';\nconst WORLD_DATA = ${JSON.stringify(rooms)};\nconst SPRITES = ${JSON.stringify(sprites)};\n${code}\n})();`;
 const tpl = rd('src/index.html');
 if (!tpl.includes('/*@@GAME@@*/')) { console.error('Falta /*@@GAME@@*/ en src/index.html'); process.exit(1); }
 const out = tpl.replace('/*@@GAME@@*/', () => game);
 fs.writeFileSync(path.join(root, 'index.html'), out);
-console.log(`index.html listo: ${rooms.length} salas, ${files.length} archivos de código, ${(out.length / 1024).toFixed(0)} KB`);
+const spriteSummary = Object.entries(sprites).map(([c, m]) => `${c}:${Object.keys(m).length}`).join(', ') || 'ninguno';
+console.log(`index.html listo: ${rooms.length} salas, ${files.length} archivos de código, ${(out.length / 1024).toFixed(0)} KB (sprites: ${spriteSummary}, ${(spritesBytes / 1024).toFixed(1)} KB)`);

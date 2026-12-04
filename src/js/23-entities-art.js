@@ -205,6 +205,12 @@ function drawCastShadows(g) {
     g.fillStyle = `rgba(0,0,0,${.4 * (1 - dist / 120)})`; ellipse(g, fx + d * len / 2, fy, len / 2 + 2.5, 1.2);
   }
 }
+function drawRoninSprite(g, img) {
+  const w = PLAYER_SPRITE_DRAW.w, h = PLAYER_SPRITE_DRAW.h, foot = PLAYER_SPRITE_FOOT_Y;
+  g.imageSmoothingEnabled = false;
+  g.drawImage(img, -w / 2, -h + foot, w, h);
+  g.imageSmoothingEnabled = true;
+}
 function drawPlayer(g, t) {
   if (respawnT > 0 && respawnKind === 'shrine') return;
   const o = playerPose(t);
@@ -213,7 +219,9 @@ function drawPlayer(g, t) {
   g.fillStyle = 'rgba(0,0,0,.35)'; if (p.onGround) ellipse(g, p.x + 5, p.y + p.h, 6, 1.1);
   g.save(); g.translate(p.x + p.w / 2, p.y + p.h); g.scale(p.face * o.sx, o.sy); g.rotate(o.lean); g.translate(0, o.bob);
   if (p.flip > 0) { g.translate(0, -7); g.rotate(Math.sin((1 - p.flip) * Math.PI) * .22); g.translate(0, 7); }
-  drawRonin(g, o);
+  const spr = prefs.sprite !== false ? playerSpriteFor(o) : null;
+  if (spr && spriteReady(spr)) drawRoninSprite(g, spr);
+  else drawRonin(g, o);
   g.restore(); g.globalAlpha = 1;
   if (p.atkT > 0) drawSlash(g, o.k);
 }

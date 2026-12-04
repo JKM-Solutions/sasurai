@@ -1,0 +1,17 @@
+# Node modules nunca
+node_modules/
+
+# Caches
+.cache/
+__pycache__/
+*.pyc
+
+# Videos y GIFs locales
+*.mp4
+*.webm
+*.gif
+art-lab/outputs/*/*-sheet-*.png
+
+# Tests exploratorios
+art-lab/video-test/
+art-lab/tmp/
