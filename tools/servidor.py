@@ -29,6 +29,9 @@ def leer_notas() -> list:
 
 
 class Manejador(SimpleHTTPRequestHandler):
+    # los .md (docs/biblia.md, notas) se leen en el navegador, también en el celu
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".md": "text/plain; charset=utf-8"}
+
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=str(RAIZ), **kw)
 
