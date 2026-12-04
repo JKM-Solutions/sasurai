@@ -190,8 +190,8 @@ const RUN = 118, GRAV = 1400, JUMP_V = 385, MAX_FALL = 390, DASH_V = 480, DASH_T
 const SAVE_KEY = 'sasurai-save-v2', OLD_SAVE_KEY = 'sasurai-save-v1', PREF_KEY = 'sasurai-prefs', SLOTS = 3;
 const SERIF = '"Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif';
 const SANS = '"Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", system-ui, sans-serif';
-const VIEW_H = 200;            // alto visible del mundo (≈ 12,5 tiles): encuadre amplio estilo Hollow Knight
-const MIN_VW = 210;            // ancho mínimo visible (pantallas verticales)
+const VIEW_H = 140;            // alto visible del mundo (≈ 8,75 tiles): zoom tipo Hollow Knight, PJ más grande
+const MIN_VW = 160;            // ancho mínimo visible (pantallas verticales)
 const C = {
   ink: '#16182b', washi: '#efe6d2', shu: '#c8382a', kin: '#d8a445', take: '#6f9a4c', takeHi: '#a9c27a',
   kasa: '#d6b47a', kasaLo: '#8a6a3c', kimono: '#3d4c86', kimonoHi: '#6878b4', hakama: '#232850', steel: '#e8eef5',
@@ -618,10 +618,10 @@ function updatePlayer(dt) {
 
     if (p.jumpBuf > 0) {
       if (p.onGround || p.coyote > 0) {
-        p.vy = -JUMP_V; p.jumpBuf = 0; p.coyote = 0; p.jumpHeld = true; sfx('jump'); p.squash = -0.9;
-        dust(p.x + 5, p.y + p.h, 5);
+        p.vy = -JUMP_V; p.jumpBuf = 0; p.coyote = 0; p.jumpHeld = true; sfx('jump'); p.squash = -1.2;
+        dust(p.x + 5, p.y + p.h, 7);
       } else if (ab.double && p.airJumps > 0) {
-        p.airJumps--; p.vy = -JUMP_V * 0.95; p.jumpBuf = 0; p.jumpHeld = true; sfx('dbl'); p.squash = -1; p.flip = 1;
+        p.airJumps--; p.vy = -JUMP_V * 0.95; p.jumpBuf = 0; p.jumpHeld = true; sfx('dbl'); p.squash = -1.35; p.flip = 1;
         for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; particles.push({ x: p.x + 5, y: p.y + p.h, vx: Math.cos(a) * 80, vy: Math.sin(a) * 22, life: 0.36, max: 0.36, c: i % 3 ? C.washi : C.sakura, s: 1.2, g: 0, a: 1 }); }
       }
     }
@@ -643,10 +643,10 @@ function updatePlayer(dt) {
   const preVy = p.vy;
   moveY(p, p.vy * dt);
   if (p.onGround) { p.coyote = 0.1; p.airJumps = 1; p.canDash = true; }
-  if (p.onGround && !p.wasGround && preVy > 160) { p.squash = Math.min(1, preVy / 380); dust(p.x + 5, p.y + p.h, 7); }
+  if (p.onGround && !p.wasGround && preVy > 100) { p.squash = Math.min(1.4, preVy / 260); dust(p.x + 5, p.y + p.h, preVy > 260 ? 10 : 6); }
   p.wasGround = p.onGround;
   if (p.onGround && Math.abs(p.vx) > 90 && (p.dustT -= dt) <= 0) { p.dustT = 0.16; dust(p.x + 5 - p.face * 3, p.y + p.h, 1); }
-  p.squash *= Math.pow(0.0008, dt); p.flip = Math.max(0, p.flip - dt * 3.2); p.turnT = Math.max(0, p.turnT - dt); p.atkLight = Math.max(0, p.atkLight - dt);
+  p.squash *= Math.pow(0.0015, dt); p.flip = Math.max(0, p.flip - dt * 3.2); p.turnT = Math.max(0, p.turnT - dt); p.atkLight = Math.max(0, p.atkLight - dt);
   p.anim += Math.abs(p.vx) * dt;
 }
 
@@ -1662,9 +1662,9 @@ function playerPose(t) {
   const sq = p.squash, k = p.atkT > 0 ? 1 - p.atkT / 0.16 : 0, br = idle ? Math.sin(t * 2.4) * .02 : 0;
   return { phase: p.anim * 0.24, run, air: !p.onGround, fall: !p.onGround && p.vy > 150, t, k,
     drawn: p.atkT > 0 || p.dashT > 0, dash: p.dashT > 0, aim: p.atkT > 0 ? p.atkDir : 'side', blink: idle && (t % 3.7) < .12,
-    hatTilt: run ? Math.sin(p.anim * .24 * 2) * .05 : (p.vy < -50 ? -.1 : p.vy > 80 ? .08 : 0),
-    sx: (1 + .17 * sq) * (1 - (p.turnT / 0.1) * .85) * (1 - br * .5), sy: (1 - .17 * sq) * (1 + br),
-    lean: p.dashT > 0 ? .25 : run ? .1 * Math.abs(p.vx) / RUN : 0, bob: run ? -Math.abs(Math.sin(p.anim * .24)) * .8 : 0 };
+    hatTilt: run ? Math.sin(p.anim * .24 * 2) * .08 : (p.vy < -50 ? -.14 : p.vy > 80 ? .12 : 0),
+    sx: (1 + .22 * sq) * (1 - (p.turnT / 0.1) * .85) * (1 - br * .5), sy: (1 - .22 * sq) * (1 + br),
+    lean: p.dashT > 0 ? .38 : run ? .16 * Math.abs(p.vx) / RUN : (p.vy > 150 ? -.06 : 0), bob: run ? -Math.abs(Math.sin(p.anim * .24)) * .8 : 0 };
 }
 function drawCastShadows(g) {
   if (!p.onGround) return;

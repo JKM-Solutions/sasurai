@@ -6,8 +6,8 @@ const RUN = 118, GRAV = 1400, JUMP_V = 385, MAX_FALL = 390, DASH_V = 480, DASH_T
 const SAVE_KEY = 'sasurai-save-v2', OLD_SAVE_KEY = 'sasurai-save-v1', PREF_KEY = 'sasurai-prefs', SLOTS = 3;
 const SERIF = '"Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif';
 const SANS = '"Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", system-ui, sans-serif';
-const VIEW_H = 200;            // alto visible del mundo (≈ 12,5 tiles): encuadre amplio estilo Hollow Knight
-const MIN_VW = 210;            // ancho mínimo visible (pantallas verticales)
+const VIEW_H = 140;            // alto visible del mundo (≈ 8,75 tiles): zoom tipo Hollow Knight, PJ más grande
+const MIN_VW = 160;            // ancho mínimo visible (pantallas verticales)
 const C = {
   ink: '#16182b', washi: '#efe6d2', shu: '#c8382a', kin: '#d8a445', take: '#6f9a4c', takeHi: '#a9c27a',
   kasa: '#d6b47a', kasaLo: '#8a6a3c', kimono: '#3d4c86', kimonoHi: '#6878b4', hakama: '#232850', steel: '#e8eef5',

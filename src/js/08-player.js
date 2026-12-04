@@ -16,10 +16,10 @@ function updatePlayer(dt) {
 
     if (p.jumpBuf > 0) {
       if (p.onGround || p.coyote > 0) {
-        p.vy = -JUMP_V; p.jumpBuf = 0; p.coyote = 0; p.jumpHeld = true; sfx('jump'); p.squash = -0.9;
-        dust(p.x + 5, p.y + p.h, 5);
+        p.vy = -JUMP_V; p.jumpBuf = 0; p.coyote = 0; p.jumpHeld = true; sfx('jump'); p.squash = -1.2;
+        dust(p.x + 5, p.y + p.h, 7);
       } else if (ab.double && p.airJumps > 0) {
-        p.airJumps--; p.vy = -JUMP_V * 0.95; p.jumpBuf = 0; p.jumpHeld = true; sfx('dbl'); p.squash = -1; p.flip = 1;
+        p.airJumps--; p.vy = -JUMP_V * 0.95; p.jumpBuf = 0; p.jumpHeld = true; sfx('dbl'); p.squash = -1.35; p.flip = 1;
         for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; particles.push({ x: p.x + 5, y: p.y + p.h, vx: Math.cos(a) * 80, vy: Math.sin(a) * 22, life: 0.36, max: 0.36, c: i % 3 ? C.washi : C.sakura, s: 1.2, g: 0, a: 1 }); }
       }
     }
@@ -41,10 +41,10 @@ function updatePlayer(dt) {
   const preVy = p.vy;
   moveY(p, p.vy * dt);
   if (p.onGround) { p.coyote = 0.1; p.airJumps = 1; p.canDash = true; }
-  if (p.onGround && !p.wasGround && preVy > 160) { p.squash = Math.min(1, preVy / 380); dust(p.x + 5, p.y + p.h, 7); }
+  if (p.onGround && !p.wasGround && preVy > 100) { p.squash = Math.min(1.4, preVy / 260); dust(p.x + 5, p.y + p.h, preVy > 260 ? 10 : 6); }
   p.wasGround = p.onGround;
   if (p.onGround && Math.abs(p.vx) > 90 && (p.dustT -= dt) <= 0) { p.dustT = 0.16; dust(p.x + 5 - p.face * 3, p.y + p.h, 1); }
-  p.squash *= Math.pow(0.0008, dt); p.flip = Math.max(0, p.flip - dt * 3.2); p.turnT = Math.max(0, p.turnT - dt); p.atkLight = Math.max(0, p.atkLight - dt);
+  p.squash *= Math.pow(0.0015, dt); p.flip = Math.max(0, p.flip - dt * 3.2); p.turnT = Math.max(0, p.turnT - dt); p.atkLight = Math.max(0, p.atkLight - dt);
   p.anim += Math.abs(p.vx) * dt;
 }
 
