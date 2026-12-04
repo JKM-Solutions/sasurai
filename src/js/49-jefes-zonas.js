@@ -72,7 +72,7 @@ function* escenaJefeG(E, id, d) {
   if (d.alEmpezar) d.alEmpezar(e);
 }
 function* victoriaJefeG(E, j, d) {
-  for (const o of enemies) if (o.invocado && o.alive) { o.alive = false; humo(o.x + o.w / 2, o.y + o.h / 2); }
+  for (const o of enemies) if (o.invocado && o.alive) { o.alive = false; humoNinja(o.x + o.w / 2, o.y + o.h / 2); }
   balas = [];
   if (d.adios) yield E.decir(d.adiosQuien === undefined ? d.quien : d.adiosQuien, d.adios);
   const hab = cur.ficha && cur.ficha.habilidad;
@@ -220,7 +220,7 @@ const M = {
         const x = clampJ(e.x + e.w / 2 + (k % 2 ? 1 : -1) * (34 + k * 14), TILE * 2, W - TILE * 2);
         const vuela = bd.tipo === 'vuela' || bd.vuela || bd.tipo === 'techo';
         const b = crearBestia(id, x, vuela ? e.y + e.h * .3 : e.y + e.h, true);
-        b.cd = .8; humo(x, b.y + b.h / 2);
+        b.cd = .8; humoNinja(x, b.y + b.h / 2);
       }
       sfx('humo');
     } }),
@@ -229,10 +229,10 @@ const M = {
     tick(e) { e.golpe = { x: e.x, y: e.y, w: e.w, h: e.h }; if (e.y + e.h >= H - 2 * TILE - 1) { e.vy = -Math.abs(e.vy) * .3; e.vx *= .5; if (e.stT > .2) { e.stT = .2; shake = .3; if (o.ondas) aterrizar(e, o); } } } }),
   teleporte: (o = {}) => ({ n: 'teleporte', prep: o.prep || .35, dur: .5, pausa: .45, peso: o.peso || 1,
     inicio(e, d) {
-      humo(e.x + e.w / 2, e.y + e.h / 2);
+      humoNinja(e.x + e.w / 2, e.y + e.h / 2);
       const bx = clampJ(p.x + p.w / 2 - p.face * (e.w / 2 + 22), TILE * 2 + e.w / 2, W - TILE * 2 - e.w / 2);
       e.x = bx - e.w / 2; e.y = d.mueve === 'suelo' ? p.y + p.h - e.h : p.y - e.h - 16; e.vx = e.vy = 0; e.dir = Math.sign(p.x - e.x) || 1;
-      humo(e.x + e.w / 2, e.y + e.h / 2);
+      humoNinja(e.x + e.w / 2, e.y + e.h / 2);
     },
     tick(e) { if (e.stT < .28) { const w = o.w || 30, h = o.h || 16; e.golpe = { x: e.dir > 0 ? e.x + e.w - 4 : e.x - w + 4, y: e.y + e.h - h - 4, w, h }; if (!e.sono) { e.sono = 1; sfx('slash'); } } },
     fin(e) { e.sono = 0; } }),

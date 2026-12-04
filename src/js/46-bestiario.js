@@ -91,7 +91,7 @@ function apuntar(e, vel) {
   const dx = p.x + p.w / 2 - x, dy = p.y + p.h / 2 - y, n = Math.hypot(dx, dy) || 1;
   return [dx / n * vel, dy / n * vel];
 }
-function humo(x, y) {
+function humoNinja(x, y) {
   sfx('humo');
   for (let i = 0; i < 14; i++) particles.push({ x: x + (Math.random() - .5) * 12, y: y + (Math.random() - .5) * 12, vx: (Math.random() - .5) * 60, vy: -10 - Math.random() * 30, life: .7, max: .7, c: i % 2 ? '#8a8898' : '#c8c4d0', s: 1.6, g: -10, a: .8 });
 }
@@ -212,7 +212,7 @@ const MOVS = {
           const bx = p.x + p.w / 2 - p.face * 22, by = p.y + p.h;
           const tx = Math.floor(bx / TILE), ty = Math.floor((by + 2) / TILE);
           if (bx > 8 && bx < W - 8 && isSolid(tx, ty) && !isSolid(tx, Math.floor((by - 8) / TILE))) {
-            humo(e.x + e.w / 2, e.y + e.h / 2); e.x = bx - e.w / 2; e.y = by - e.h; e.vy = 0; humo(e.x + e.w / 2, e.y + e.h / 2);
+            humoNinja(e.x + e.w / 2, e.y + e.h / 2); e.x = bx - e.w / 2; e.y = by - e.h; e.vy = 0; humoNinja(e.x + e.w / 2, e.y + e.h / 2);
             e.dir = p.face; e.st = 'prepara'; e.stT = .32;
           } else e.cd = .8;
         }
