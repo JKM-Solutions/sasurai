@@ -116,6 +116,31 @@ const MOVS = {
       andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) e.st = 'base';
     }
   },
+  // ninja de la ciudad: salta atrás tirando un abanico de kunai, después te cruza con un tajo de pasada
+  ninja2(e, d, dt, v) {
+    if (e.st === 'base') {
+      if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, e.dir * d.vel * (v.d < d.vista ? 1.3 : 1));
+      if (e.cd <= 0 && v.d < d.vista && respawnT <= 0) { e.st = 'prepara'; e.stT = .28; e.pasada = Math.abs(v.dx) < 70 && Math.random() < .55; }
+    } else if (e.st === 'prepara') {
+      andar(e, dt, 0, false); e.stT -= dt;
+      if (e.stT <= 0) {
+        if (e.pasada) { e.st = 'ataque'; e.stT = .32; e.dir = Math.sign(v.dx) || e.dir; sfx('slash'); }
+        else { e.st = 'lanza'; e.stT = .5; e.vy = -230; e.vx = -e.dir * 120; e.tiro = 0; }
+      }
+    } else if (e.st === 'lanza') {
+      andar(e, dt, undefined, false); e.stT -= dt;
+      if (!e.tiro && e.stT < .32) { e.tiro = 1; for (let k = -1; k <= 1; k++) { const [vx, vy] = apuntar(e, 230); const a = k * .2, c = Math.cos(a), s = Math.sin(a); disparar(e, vx * c - vy * s, vx * s + vy * c, { tipo: 'kunai', r: 2 }); } }
+      if (e.stT <= 0 && e.onGround) { e.vx = 0; e.st = 'base'; e.cd = d.cdAtq || 1.6; }
+    } else if (e.st === 'ataque') {   // te cruza: sigue de largo hasta pasarte
+      if (andar(e, dt, e.dir * 260, false)) e.stT = 0;
+      e.golpe = { x: e.x - 4, y: e.y + 3, w: e.w + 8, h: e.h - 4 };
+      e.stT -= dt; if (e.stT <= 0) { e.st = 'retrocede'; e.stT = .45; e.vy = -200; e.vx = e.dir * 60; }
+    } else if (e.st === 'retrocede') {
+      andar(e, dt, undefined, false); e.stT -= dt;
+      if (e.stT <= 0 && e.onGround) { e.vx = 0; e.dir = -e.dir; e.st = 'base'; e.cd = d.cdAtq || 1.6; }
+    }
+  },
   // arcabucero: se arrodilla y apunta (la mecha avisa), tiro muy rápido; después recarga y queda expuesto
   arcabucero(e, d, dt, v) {
     if (e.st === 'base') {
