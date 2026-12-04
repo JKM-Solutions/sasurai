@@ -53,3 +53,38 @@ function playerSpriteFor(o) {
   if (o.run) return pickFrame(S.run, 1, o.phase / 0.24 / RUN_PX_POR_FRAME);   // o.phase = p.anim * 0.24 (px recorridos)
   return pickFrame(S.idle, F.idle, o.t);
 }
+
+/* ---------- Sprites de otras entidades (src/sprites/<entidad>/<estado>/frame_N.png) ----------
+   ENT_SPRITES.ashigaru.walk = [Image, ...]. Igual que el PJ: si no cargó, el llamador dibuja por código. */
+const ENT_SPRITES = {};
+(function loadEntitySprites() {
+  for (const [cat, sets] of Object.entries(SPRITES || {})) {
+    if (cat === 'player') continue;
+    ENT_SPRITES[cat] = {};
+    for (const [name, val] of Object.entries(sets)) {
+      ENT_SPRITES[cat][name] = (Array.isArray(val) ? val : [val]).map(u => { const i = new Image(); i.src = u; return i; });
+    }
+  }
+})();
+// Versión de un sprite pintada de un solo color (destello al recibir golpe, silueta del cadáver). Se cachea.
+const tintCache = new Map();
+function tinted(img, color) {
+  let m = tintCache.get(img); if (!m) tintCache.set(img, m = new Map());
+  let c = m.get(color);
+  if (!c) {
+    c = mk(img.naturalWidth, img.naturalHeight); const g = c.getContext('2d');
+    g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
+    m.set(color, c);
+  }
+  return c;
+}
+
+// Lancero: lienzo 120×64, cuerpo en x=38, pies en y=62.5, 0.375 unidades del mundo por px (igual que el PJ)
+const ASHI_SPR = { px: 0.375, cx: 38, foot: 62.5, tip: { x: 17.25, y: -11.8 } };
+function ashigaruSprite(e, t) {
+  const S = ENT_SPRITES.ashigaru; if (!S) return null;
+  if (e.kbT > 0 || !e.alive) return pickFrame(S.hurt, 1, 0);
+  if (e.st === 'wind') return pickFrame(S.wind, 20, t);
+  if (e.st === 'lunge') return pickByProgress(S.lunge, 1 - Math.max(0, e.stT) / 0.32);
+  return pickFrame(S.walk, 8, e.anim);
+}

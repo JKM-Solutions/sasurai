@@ -49,6 +49,18 @@ function drawLever(g, lv, t) {
 }
 function drawAshigaru(g, e, t, mono) {
   const flash = !!mono || (e.hurt > 0 && Math.floor(t * 30) % 2 === 0), FL = mono || '#fff';
+  const spr = prefs.sprite !== false ? ashigaruSprite(e, t) : null;
+  if (spr) {   // títere: art-lab/pixelforge/scripts/ashigaru_puppet.py
+    const A = ASHI_SPR, x = e.x + e.w / 2, y = e.y + e.h;
+    g.save(); g.translate(x, y); g.scale(e.dir, 1);
+    g.fillStyle = 'rgba(0,0,0,.35)'; ellipse(g, 0, 0, 7, 1.2);
+    g.imageSmoothingEnabled = false;
+    g.drawImage(flash ? tinted(spr, FL) : spr, -A.cx * A.px, -A.foot * A.px, spr.naturalWidth * A.px, spr.naturalHeight * A.px);
+    g.imageSmoothingEnabled = true;
+    if (e.st === 'wind' && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, A.tip.x, A.tip.y, 7, '255,90,60', .9); }
+    g.restore();
+    return;
+  }
   const x = e.x + e.w / 2, y = e.y + e.h, d = e.dir;
   const wind = e.st === 'wind', lunge = e.st === 'lunge';
   g.save(); g.translate(x, y); g.scale(d, 1);

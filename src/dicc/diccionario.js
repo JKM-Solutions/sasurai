@@ -60,17 +60,18 @@ DICC.push({
 
 // --- Enemigos ---
 const ashi = (st, extra) => (g, t) => {
-  drawAshigaru(g, Object.assign({ x: 14, y: 10, w: 12, h: 14, dir: 1, st, anim: t * 6, hurt: 0, kbT: 0 }, extra && extra(t)), t);
+  drawAshigaru(g, Object.assign({ x: 14, y: 10, w: 12, h: 14, dir: 1, st, anim: t, stT: 0.32 - (t % 0.32), hurt: 0, kbT: 0, alive: true }, extra && extra(t)), t);
 };
 DICC.push({
   sec: 'enem', id: 'ashigaru', nombre: 'Ashigaru', jp: '足軽', fuente: 'src/js/23-entities-art.js · drawAshigaru · tile «ashigaru» (e)',
-  desc: 'Lancero de a pie. Patrulla, carga la lanza (brilla en rojo) y embiste. 2 golpes.',
-  w: 40, h: 28, z: 5,
+  desc: 'Lancero de a pie. Patrulla, carga la lanza (brilla en rojo) y embiste. 2 golpes. Títere: art-lab/pixelforge/scripts/ashigaru_puppet.py.',
+  w: 52, h: 28, z: 5,
   estados: [
     { nombre: 'patrulla', draw: ashi('walk') },
     { nombre: 'carga', draw: ashi('wind') },
     { nombre: 'embestida', draw: ashi('lunge') },
-    { nombre: 'golpeado', draw: ashi('walk', () => ({ hurt: 1 })) },
+    { nombre: 'golpeado', draw: ashi('walk', () => ({ hurt: 1, kbT: 0.1 })) },
+    { nombre: 'cadáver', draw(g, t) { drawAshigaru(g, { x: 14, y: 10, w: 12, h: 14, dir: 1, st: 'walk', anim: 0, hurt: 0, kbT: 0, alive: false }, t, '#07060c'); } },
   ],
 });
 const oni = (extra) => (g, t) => drawOnibi(g, Object.assign({ x: 10, y: 10 + Math.sin(t * 2) * 2, w: 10, h: 10, anim: 0, hurt: 0 }, extra), t);

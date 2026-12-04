@@ -74,16 +74,22 @@ def down(deg, length):
 
 
 class Canvas:
-    def __init__(self):
-        self.im = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0))
+    def __init__(self, w=None, h=None):
+        self.w, self.h = w or W, h or H
+        self.k, self.o = 1.0, (0.0, 0.0)   # escala del personaje alrededor de un pivote (los pies)
+        self.im = Image.new("RGBA", (self.w * SS, self.h * SS), (0, 0, 0, 0))
         self.d = ImageDraw.Draw(self.im)
 
+    def tf(self, x, y):
+        return ((self.o[0] + (x - self.o[0]) * self.k) * SS, (self.o[1] + (y - self.o[1]) * self.k) * SS)
+
     def poly(self, pts, col):
-        self.d.polygon([(x * SS, y * SS) for x, y in pts], fill=P[col])
+        self.d.polygon([self.tf(x, y) for x, y in pts], fill=P[col])
 
     def circle(self, c, r, col):
-        x, y = c
-        self.d.ellipse([(x - r) * SS, (y - r) * SS, (x + r) * SS, (y + r) * SS], fill=P[col])
+        x, y = self.tf(*c)
+        r = r * self.k * SS
+        self.d.ellipse([x - r, y - r, x + r, y + r], fill=P[col])
 
     def line(self, a, b, w, col):
         self.poly(limb_quad(a, b, w, w), col)
@@ -92,10 +98,10 @@ class Canvas:
 
     def downsample(self):
         src = self.im.load()
-        out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        out = Image.new("RGBA", (self.w, self.h), (0, 0, 0, 0))
         o = out.load()
-        for y in range(H):
-            for x in range(W):
+        for y in range(self.h):
+            for x in range(self.w):
                 c = Counter(src[x * SS + i, y * SS + j] for i in range(SS) for j in range(SS))
                 clear = sum(n for col, n in c.items() if col[3] == 0)
                 if clear > SS * SS * 0.55:

@@ -1,0 +1,19 @@
+# Notas para el plan (pendientes de pasar al roadmap)
+
+Ideas que el usuario va dejando mientras se trabaja. **No son para hacer ya**: van al roadmap
+(«Sasurai — Roadmap», Doc en claude.ai) cuando se replanifique.
+
+## 2026-12-04
+
+### Historia más profunda
+- La historia actual hay que cambiarla: más profunda, con giros y cambios.
+- Varios personajes con peso propio, al estilo Hollow Knight: personajes que reaparecen en distintos
+  lugares, con arcos que avanzan a medida que se los vuelve a encontrar.
+- Misiones secundarias.
+- Áreas ocultas (más allá de los recovecos tras paredes agrietadas que ya existen).
+
+### Cinemáticas y presentación
+- Ver cómo hacer cinemáticas con calidad profesional.
+- Transiciones entre escenas/zonas.
+- Entrada de jefes: escena de presentación del jefe (cartel con nombre, cámara, música) y sus
+  transiciones (inicio del combate, cambio de fase, derrota).
