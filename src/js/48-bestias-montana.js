@@ -20,7 +20,7 @@ function dibujarSamurai(armadura, adorno, pesado) {
     if (e.st === 'base' && e.def.guardia) { g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, 8, -11, 5, '200,220,255', .25); g.restore(); }
   };
 }
-B('samurai', { nombre: 'Samurái de guardia', kanji: '侍', zona: 'ciudad', w: 12, h: 15, hp: 4, vel: 24, persigue: true, guardia: true, golpe: [18, 10], alcance: 30, prep: .45, atq: .22, cdAtq: 1.4,
+B('samurai', { nombre: 'Samurái de guardia', kanji: '侍', zona: 'ciudad', w: 12, h: 15, hp: 4, tipo: 'samurai', vel: 20, vista: 150, guardia: true, contra: true, alcance: 30, prep: .7, cdAtq: 1.4,
   dibujar: dibujarSamurai('#2a2438', '#8a5a9a', false) });
 
 B('arcabucero', { nombre: 'Arcabucero', kanji: '鉄砲', zona: 'ciudad', w: 12, h: 14, hp: 2, tipo: 'tirador', recto: true, vista: 220, prep: 1.1, cdAtq: 2.8,
