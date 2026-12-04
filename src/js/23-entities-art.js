@@ -1,6 +1,8 @@
 /* ---------- Entidades ---------- */
 function isLit(s) { return save.shrine && save.shrine.room === cur.key && save.shrine.tx === s.tx && save.shrine.ty === s.ty; }
 function drawToro(g, x, y, lit, t) {
+  const spr = prefs.sprite !== false ? objSpr('toro', lit ? 'encendida' : 'apagada', 7, t) : null;
+  if (spr) { g.save(); g.translate(x, y); drawSpr(g, spr, 20, 63); g.restore(); return; }
   g.save(); g.translate(x, y);
   const st = '#6a697e', sd = '#45445a', sl = '#9a99ae';
   g.fillStyle = sd; g.fillRect(-5.5, -2, 11, 2); g.fillStyle = st; g.fillRect(-4.2, -3.2, 8.4, 1.4);
@@ -22,6 +24,11 @@ function drawPickup(g, k, t) {
   softGlow(g, x, y, 22, P.rgb, .5);
   g.strokeStyle = rgba(P.rgb, .5 - ((t * .8) % 1) * .5); g.lineWidth = .6; g.beginPath(); g.arc(x, y, 6 + ((t * .8) % 1) * 12, 0, TAU); g.stroke();
   g.restore();
+  const spr = prefs.sprite !== false ? (k.t === 'M' ? objSpr('mascara', 'M', 1, 0) : objSpr('pergamino', k.t, 1, 0)) : null;
+  if (spr) {
+    g.save(); g.translate(x, y); if (k.t === 'M') g.rotate(Math.sin(t * 1.6 + k.bob) * .15);
+    drawSpr(g, spr, 20, 24); g.restore(); return;
+  }
   if (k.t === 'M') {   // fragmento de máscara: un cuarto de máscara blanca con borde roto
     g.save(); g.translate(x, y); g.rotate(Math.sin(t * 1.6 + k.bob) * .15);
     g.fillStyle = '#f2ead8'; g.beginPath(); g.moveTo(0, 8); g.bezierCurveTo(-6.5, 4, -7, -5, 0, -7.5);
@@ -41,10 +48,15 @@ function drawLever(g, lv, t) {
   g.fillStyle = '#3a2a1c'; g.fillRect(x - 4, y - 3, 8, 3);
   g.fillStyle = '#2a1d14'; g.fillRect(x - 2.5, y - 6, 5, 3.5);
   const a = (lv.on ? .7 : -.7) + Math.sin(lv.swing * 14) * lv.swing * .3;
+  const base = prefs.sprite !== false ? objSpr('palanca', 'base', 1, 0) : null, mango = base && objSpr('palanca', lv.on ? 'mango_on' : 'mango_off', 1, 0);
+  if (base && mango) {
+    g.save(); g.translate(x, y); drawSpr(g, base, 12, 22); g.translate(0, -5); g.rotate(a); drawSpr(g, mango, 6, 32); g.restore();
+  } else {
   g.save(); g.translate(x, y - 5); g.rotate(a);
   g.strokeStyle = '#6a4a2c'; g.lineWidth = 1.3; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -10); g.stroke();
   g.fillStyle = lv.on ? '#8a8070' : C.shu; circle(g, 0, -10.5, 1.6);
   g.restore();
+  }
   if (!lv.on) { g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, x, y - 14, 10, '230,90,60', .25 + Math.sin(t * 3) * .1); g.restore(); }
 }
 function drawAshigaru(g, e, t, mono) {

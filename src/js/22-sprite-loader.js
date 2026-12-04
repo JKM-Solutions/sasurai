@@ -95,3 +95,12 @@ function onibiSprite(e, t) {
   const S = ENT_SPRITES.onibi; if (!S) return null;
   return pickFrame(S.float, 9, t + (e.anim || 0) * 0.37);
 }
+
+// Objetos (art-lab/pixelforge/scripts/objetos_puppet.py): todos a 0.375 unidades del mundo por px.
+// Dibuja un sprite con su punto de anclaje (ax, ay en px del sprite) en el origen actual del contexto.
+function drawSpr(g, img, ax, ay) {
+  const k = 0.375; g.imageSmoothingEnabled = false;
+  g.drawImage(img, -ax * k, -ay * k, img.naturalWidth * k, img.naturalHeight * k);
+  g.imageSmoothingEnabled = true;
+}
+const objSpr = (cat, name, fps, t) => { const S = ENT_SPRITES[cat]; return S && S[name] ? pickFrame(S[name], fps, t) : null; };
