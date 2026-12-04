@@ -43,21 +43,22 @@ def mezcla(c, f):
 class Lienzo:
     """Dibuja en unidades del mundo (origen en los pies) sobre un lienzo de píxeles con supersample."""
 
-    def __init__(self, w_mundo, h_mundo, flip=1):
+    def __init__(self, w_mundo, h_mundo, flip=1, esc=1.0):
+        self.esc = esc   # escala del cuerpo (los jefes son 1.3–3 veces más grandes)
         self.pw, self.ph = max(8, int(math.ceil(w_mundo * K)) + 4), max(8, int(math.ceil(h_mundo * K)) + 4)
         self.cx, self.foot = self.pw / 2, self.ph - 1.5
         self.im = Image.new("RGBA", (self.pw * SS, self.ph * SS), (0, 0, 0, 0))
         self.d = ImageDraw.Draw(self.im)
 
     def tf(self, x, y):
-        return ((self.cx + x * K) * SS, (self.foot + y * K) * SS)
+        return ((self.cx + x * K * self.esc) * SS, (self.foot + y * K * self.esc) * SS)
 
     def poly(self, pts, col):
         if len(pts) >= 3:
             self.d.polygon([self.tf(x, y) for x, y in pts], fill=hx(col))
 
     def circ(self, c, r, col):
-        x, y = self.tf(*c); r = r * K * SS
+        x, y = self.tf(*c); r = r * K * SS * self.esc
         self.d.ellipse([x - r, y - r, x + r, y + r], fill=hx(col))
 
     def elip(self, c, rx, ry, col, rot=0.0, n=20):

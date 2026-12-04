@@ -263,10 +263,23 @@ function dibujarJefeG(g, e, d, t, mono) {
   if (pose.startsWith('prep') && !mono) g.translate(Math.sin(t * 60) * .6, 0);
   if (pose === 'grito' && !mono) g.translate(Math.sin(t * 80) * 1.2, 0);
   g.scale(e.dir || 1, 1);
-  d.dibujar(g, e, t, pose);
+  const spr = prefs.sprite !== false ? spriteJefe(e, pose, t) : null;   // títere (art-lab/pixelforge/scripts/jefes_puppet.py)
+  if (spr) {
+    g.imageSmoothingEnabled = false;
+    g.drawImage(flash ? tinted(spr, '#ffffff') : spr, -spr.naturalWidth / 2 * .375, -(spr.naturalHeight - 1.5) * .375, spr.naturalWidth * .375, spr.naturalHeight * .375);
+    g.imageSmoothingEnabled = true;
+  } else d.dibujar(g, e, t, pose);
   g.restore();
   if (flash) { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,250,240,.5)'; ellipse(g, e.x + e.w / 2, e.y + e.h * .55, e.w * .75, e.h * .6); g.restore(); }
   if (pose === 'prep:teleporte' && !mono) { g.save(); g.globalAlpha = .5; humoDibujo(g, e, t); g.restore(); }
+}
+const MAGIA = new Set(['disparo', 'lluvia', 'circulo', 'invocar']);
+function spriteJefe(e, pose, t) {
+  const S = ENT_SPRITES['j-' + e.id]; if (!S || !S.base) return null;
+  if (pose === 'grito' && S.grito) return pickFrame(S.grito, 14, t);
+  if (pose.startsWith('prep') && S.prepara) return pickFrame(S.prepara, 10, t);
+  if (e.mov && pose === e.mov.n) { const set = MAGIA.has(pose) ? S.magia : S.golpe; if (set) return pickByProgress(set, 1 - Math.max(0, e.stT) / Math.max(.2, e.mov.dur || .3)); }
+  return pickFrame(S.base, 7, e.anim);
 }
 function humoDibujo(g, e, t) { g.fillStyle = '#c8c4d0'; for (let i = 0; i < 4; i++) circle(g, e.x + e.w / 2 + Math.sin(t * 9 + i * 2) * 6, e.y + e.h * .5 + Math.cos(t * 7 + i) * 6, 3); }
 // ángulo del arma según la pose (arriba al preparar, adelante al golpear)

@@ -173,6 +173,9 @@ El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, je
   del dique, Hermanos ninja, Capitán de los arcabuces, Maestro de armas, Halconero, el daimyō, Oni de la
   fragua, Yuki-onna, Gran tengu, el maestro, Umibōzu, lo que sellaba el maestro y la kitsune. El Capitán de
   lanceros sigue en `61-jefe-capitan.js`. `mundo.py` pone el disparador según `JEFE_IDS`.
+- Títeres de jefes: `art-lab/pixelforge/scripts/jefes_puppet.py [ids…] [--sheet hoja.png]` (arquetipos de
+  bestias_puppet.py a escala, con detalles propios) → `src/sprites/j-<id>/{base,prepara,golpe,magia,grito}/`;
+  `spriteJefe()` elige el grupo según el golpe en curso (magia = disparo, lluvia, círculo, invocar).
 - Nada de `ctx.filter` en dibujos que se repiten: es carísimo (el destello de golpe es un brillo sumado).
 
 ## Objetos de las zonas
