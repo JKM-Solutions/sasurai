@@ -124,7 +124,7 @@ function dibujarNinja(traje, banda) {
     g.fillStyle = '#c8ccd8'; g.fillRect(0, -.5, at ? 10 : 7, 1); g.fillStyle = '#1a1a20'; g.fillRect(-2, -.7, 2.2, 1.4); g.restore();
   };
 }
-B('shinobi', { nombre: 'Shinobi del humo', kanji: '忍', zona: 'bosque', w: 10, h: 14, hp: 3, tipo: 'ninja', vel: 30, vista: 120, persigue: true, golpe: [14, 8], cdAtq: 2.2,
+B('shinobi', { nombre: 'Shinobi del humo', kanji: '忍', zona: 'bosque', w: 10, h: 14, hp: 3, tipo: 'shinobi', vel: 30, vista: 130, cdAtq: 2.4,
   dibujar: dibujarNinja('#34463c', '#7aa06a') });
 
 B('tanuki', { nombre: 'Tanuki bromista', kanji: '狸', zona: 'bosque', w: 12, h: 12, hp: 3, tipo: 'salta', vel: 90, salto: 300, vista: 130, oculto: true, despierta: 40, surge: .5, golpe: [8, 8],

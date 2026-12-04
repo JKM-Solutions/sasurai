@@ -116,6 +116,32 @@ const MOVS = {
       andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) e.st = 'base';
     }
   },
+  // shinobi del humo: bomba de humo, desaparece, te cae encima con el tajo y se va con una voltereta
+  shinobi(e, d, dt, v) {
+    if (e.st === 'base') {
+      if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, e.dir * d.vel * (v.d < d.vista ? 1.6 : 1));
+      if (e.cd <= 0 && v.d < d.vista && respawnT <= 0) { e.st = 'prepara'; e.stT = .35; }
+    } else if (e.st === 'prepara') {
+      andar(e, dt, 0, false); e.stT -= dt;
+      if (e.stT <= 0) { humoNinja(e.x + e.w / 2, e.y + e.h / 2); e.st = 'esconde'; e.stT = .65; e.oculto = true; }
+    } else if (e.st === 'esconde') {   // nadie lo ve: aparece arriba tuyo (si hay lugar)
+      e.stT -= dt;
+      if (e.stT <= 0) {
+        let y = p.y - 56;
+        while (y < p.y - 16 && isSolid(Math.floor((p.x + p.w / 2) / TILE), Math.floor(y / TILE))) y += 8;
+        e.x = Math.max(4, Math.min(W - e.w - 4, p.x + p.w / 2 - e.w / 2 - p.vx * .15)); e.y = y; e.vx = 0; e.vy = 60;
+        e.oculto = false; e.dir = p.face; e.st = 'ataque'; humoNinja(e.x + e.w / 2, e.y + e.h / 2); sfx('slash');
+      }
+    } else if (e.st === 'ataque') {   // cae con el tajo hacia abajo
+      andar(e, dt, undefined, false);
+      e.golpe = { x: e.x - 3, y: e.y + e.h - 4, w: e.w + 6, h: 8 };
+      if (e.onGround) { e.st = 'retrocede'; e.stT = .5; e.vy = -260; e.vx = -(Math.sign(v.dx) || 1) * 120; e.dir = Math.sign(v.dx) || e.dir; shake = Math.max(shake, .12); }
+    } else if (e.st === 'retrocede') {
+      andar(e, dt, undefined, false); e.stT -= dt;
+      if (e.stT <= 0 && e.onGround) { e.vx = 0; e.st = 'base'; e.cd = d.cdAtq || 2.2; }
+    }
+  },
   // arquero: mantiene la distancia, tira directo y a veces una andanada en arco que cae alrededor tuyo
   arquero(e, d, dt, v) {
     const piso = lado => isSolid(Math.floor((e.x + e.w / 2 + lado * 14) / TILE), Math.floor((e.y + e.h + 4) / TILE));
@@ -371,6 +397,7 @@ function bestiaRecibe(e, dir, aim) {
 
 // ---------------- dibujo ----------------
 function drawBestia(g, e, t, mono) {
+  if (e.st === 'esconde' && !mono) return;   // el shinobi dentro del humo
   const d = e.def, flash = !mono && e.hurt > 0 && Math.floor(t * 30) % 2 === 0;
   if (d.luz && !mono && e.st !== 'oculto') { g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, e.x + e.w / 2, e.y + e.h / 2, d.luz * .45, d.luzRgb || '255,170,90', .35); g.restore(); }
   g.save();
