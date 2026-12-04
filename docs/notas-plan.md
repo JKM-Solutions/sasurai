@@ -30,3 +30,8 @@ Ideas que el usuario va dejando mientras se trabaja. **No son para hacer ya**: v
   muchas zonas ocultas, coleccionables, NPCs, jefes y minijefes. La biblia (`docs/biblia.md`) y el
   roadmap se planifican a esa escala; los sistemas (escenas, diálogos, jefes) se arman pensando en
   decenas de personajes y jefes, no en un puñado.
+
+## Pendiente tras la Aldea completa (2026-12-04)
+- **Tiendas**: el interior ya existe (puertas + `interior`), falta el sistema de moneda y compra (Kōsuke, el mercader).
+- **Títeres** para O-Tsuya, Tetsu, Gonbei y el Capitán: hoy son figuras procedurales provisorias.
+- Biblia (`docs/biblia.md`) en borrador: falta la revisión del usuario.
