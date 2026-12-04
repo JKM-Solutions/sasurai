@@ -30,21 +30,24 @@ function B(id, d) {
   return BESTIAS[id];
 }
 
+function crearBestia(id, fx, fy, invocado) {   // fx, fy: donde pisa
+  const d = BESTIAS[id];
+  const e = { kind: 'bestia', id, def: d, x: fx - d.w / 2, y: fy - d.h, w: d.w, h: d.h, vx: 0, vy: 0,
+    dir: Math.random() < .5 ? -1 : 1, hp: d.hp, max: d.hp, hurt: 0, kbT: 0, kb: 0, alive: true, onGround: false,
+    anim: Math.random() * 6, st: d.oculto && !invocado ? 'oculto' : d.tipo === 'techo' && !invocado ? 'colgado' : 'base', stT: 0, cd: .6 + Math.random() * 1.2,
+    x0: fx - d.w / 2, y0: fy - d.h, oculto: !!d.oculto && !invocado, golpe: null, aire: false, invocado: !!invocado };
+  if (d.tipo === 'techo' && !invocado) {   // subir hasta tocar el techo
+    while (e.y > 2 && !isSolid(Math.floor((e.x + e.w / 2) / TILE), Math.floor((e.y - 1) / TILE))) e.y -= 1;
+    e.y0 = e.y;
+  }
+  if (d.tipo === 'techo' && invocado) e.st = 'base';
+  enemies.push(e);
+  return e;
+}
 function prepararBestias(room) {
   balas = [];
-  for (const o of room.objs || []) {
-    if (o.t !== 'enemigo' || !BESTIAS[o.id]) continue;
-    const d = BESTIAS[o.id];
-    const e = { kind: 'bestia', id: o.id, def: d, x: o.x - d.w / 2, y: o.y - d.h, w: d.w, h: d.h, vx: 0, vy: 0,
-      dir: Math.random() < .5 ? -1 : 1, hp: d.hp, max: d.hp, hurt: 0, kbT: 0, kb: 0, alive: true, onGround: false,
-      anim: Math.random() * 6, st: d.oculto ? 'oculto' : d.tipo === 'techo' ? 'colgado' : 'base', stT: 0, cd: .6 + Math.random() * 1.2,
-      x0: o.x - d.w / 2, y0: o.y - d.h, oculto: !!d.oculto, golpe: null, aire: false };
-    if (d.tipo === 'techo') {   // subir hasta tocar el techo
-      while (e.y > 2 && !isSolid(Math.floor((e.x + e.w / 2) / TILE), Math.floor((e.y - 1) / TILE))) e.y -= 1;
-      e.y0 = e.y;
-    }
-    enemies.push(e);
-  }
+  for (const o of room.objs || []) if (o.t === 'enemigo' && BESTIAS[o.id]) crearBestia(o.id, o.x, o.y);
+  prepararSalaJefe(room);   // 49-jefes-zonas.js: portones que ya abrió un jefe vencido
 }
 
 // ---------------- movimiento ----------------
@@ -324,13 +327,14 @@ function drawBestia(g, e, t, mono) {
   const d = e.def, flash = !mono && e.hurt > 0 && Math.floor(t * 30) % 2 === 0;
   if (d.luz && !mono && e.st !== 'oculto') { g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, e.x + e.w / 2, e.y + e.h / 2, d.luz * .45, d.luzRgb || '255,170,90', .35); g.restore(); }
   g.save();
-  if (mono) g.filter = 'brightness(0)'; else if (flash) g.filter = 'brightness(0) invert(1)';
+  if (mono) g.globalAlpha *= .55;   // cadáver: se desvanece (sin ctx.filter: es carísimo)
   g.translate(e.x + e.w / 2, e.y + e.h);
   if (!d.vuelaDibujo && d.tipo !== 'vuela' && !d.vuela && d.tipo !== 'nada' && e.st !== 'colgado') { g.fillStyle = 'rgba(0,0,0,.32)'; ellipse(g, 0, 0, e.w * .55, 1.2); }
   if (e.st === 'prepara' && !mono) g.translate(Math.sin(t * 60) * .5, 0);   // tiembla antes de atacar
   g.scale(e.dir || 1, 1);
   d.dibujar(g, e, t);
   g.restore();
+  if (flash) { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,250,240,.6)'; ellipse(g, e.x + e.w / 2, e.y + e.h * .55, e.w * .7, e.h * .6); g.restore(); }
   if (e.alerta && !mono && e.def.tipo !== 'alarma') { g.fillStyle = C.shu; g.font = `700 7px ${SERIF}`; g.textAlign = 'center'; g.fillText('!', e.x + e.w / 2, e.y - 3 + Math.sin(t * 8)); }
 }
 function drawBalas(g, t) {

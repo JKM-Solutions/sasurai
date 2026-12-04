@@ -273,7 +273,7 @@ ENEMIGOS["arena"] = [q for z in ("aldea", "bosque", "cuevas", "arrozales", "ciud
 ENJAMBRE = {"langosta": 3, "avispa": 3}
 # la Aldea: a mano, sala por sala (el Camino y la Entrada quedan como tutorial; la Orilla es la antesala del jefe)
 ENEMIGOS_ALDEA = {"aldea-templo": [("cuervo", "aire")], "aldea-mercado": [("arquero", "suelo"), ("arquero", "suelo")],
-                  "calle-de-los-artesanos": [("arquero", "suelo")], "aldea-guardia": [("arquero", "suelo")],
+                  "calle-de-los-artesanos": [("arquero", "suelo")],
                   "aldea-barracas": [("perro", "suelo")], "aldea-huerto": [("aldeano", "suelo"), ("aldeano", "suelo")],
                   "aldea-arrozal": [("aldeano", "suelo"), ("cuervo", "aire"), ("perro", "suelo")], "aldea-mirador": [("cuervo", "aire"), ("cuervo", "aire")],
                   "aldea-cementerio": [("aldeano", "suelo")]}
@@ -923,10 +923,7 @@ class Construccion:
             c = self.piso_libre(cerca=s.W * 3 // 4, evitar=usados)
             if c:
                 G.g[c[1]][c[0]] = "H" if hab == "iai" else "D"; usados.append(c[0])
-        if s.zona == "santuario" and s.tipo == "jefe":
-            c = self.piso_libre(cerca=s.W // 2, evitar=usados)
-            if c:
-                G.g[c[1]][c[0]] = "R"; usados.append(c[0])
+        # la espada del maestro (R) ya no va en el piso: la da el maestro al perder (49-jefes-zonas.js)
         if s.premio:
             c = self.piso_libre(cerca=s.W // 2 + self.rng.randint(-6, 6), evitar=usados)
             if c:
@@ -1124,9 +1121,6 @@ def mano_aldea():
         ent(b, 10, "S")
     A["antepuente"].extra = antepuente
 
-    def guardia(b):
-        ent(b, 20, "e")
-    A["guardia"].extra = guardia
     A["guardia"].props["minijefe"] = "Sargento del tambor 太鼓"
 
     def barracas(b):
@@ -1282,7 +1276,23 @@ def escribir(plantilla, s: Sala, g: Grid, props):
     (MAPS / f"{s.key}.tmj").write_text(json.dumps(m, ensure_ascii=False, indent=1))
 
 
+# minijefes y jefes (src/js/49-jefes-zonas.js): el nombre del boceto → id del jefe
+JEFE_IDS = [("Sargento del tambor", "sargento"), ("Gran tanuki", "gran-tanuki"), ("Tetsu, duelo 2", "tetsu2"), ("Tsuchigumo", "tsuchigumo"),
+            ("La Madre de los onibi", "madre-onibi"), ("El Kappa del dique", "kappa-dique"), ("Hermanos ninja", "hermanos-ninja"),
+            ("Capitán de los arcabuces", "capitan-arcabuces"), ("Maestro de armas", "maestro-armas"), ("El Halconero", "halconero"),
+            ("El señor del castillo", "daimyo"), ("El Oni de la fragua", "oni-fragua"), ("Yuki-onna", "yuki-onna"), ("El Gran tengu", "gran-tengu"),
+            ("Tetsu, duelo 3", "tetsu3"), ("El maestro", "maestro"), ("Umibōzu", "umibozu"), ("Lo que sellaba", "sellado"), ("Kitsune", "kitsune")]
+
+
+def jefe_de(s: Sala):
+    nom = s.props.get("jefe") or s.props.get("minijefe") or ""
+    return next((i for (pre, i) in JEFE_IDS if nom.startswith(pre)), None)
+
+
 def poblar_sala(s: Sala, b: Construccion):
+    j = jefe_de(s)
+    if j:   # disparador de la pelea: una franja en el medio de la sala
+        obj(s, "escena", "jefe-" + j, s.W // 2 - 2, 1, 4, s.H - 2)
     if s.zona in ("aldea", "camino"):
         lst = ENEMIGOS_ALDEA.get(s.key, [])
         for (id_, lugar) in lst:

@@ -139,6 +139,20 @@ El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, je
   reparte con la tabla `ENEMIGOS` por zona (peso y lugar: suelo, aire o techo), lejos de las bocas de
   entrada; en la Aldea, sala por sala (`ENEMIGOS_ALDEA`). Minijefes y jefes van aparte (`42-jefes.js`).
 
+## Minijefes y jefes de las zonas
+
+- `src/js/49-jefes-zonas.js`: jefe genérico por datos sobre el marco de `42-jefes.js`. `jefeG(id, d)` registra
+  el jefe y su escena «jefe-<id>»; `d.golpes` (y `d.golpes2`, que suma en la fase 2 a media vida, más rápido)
+  salen de una biblioteca `M`: tajo, barrido, embestida, salto con ondas, onda, disparo (abanico o ráfaga),
+  lluvia desde el techo, círculo, invocar bestias, picada, teleporte y chorro. La arena se cierra en todas
+  las bocas de la sala. Al ganar: la habilidad de la sala (yamori, kappa, kaginawa, abanico, sombra),
+  se abren los portones del borde (el de la Muralla) y el maestro entrega la espada (fin de la demo).
+- 19 peleas: Sargento del tambor, Gran tanuki, Tetsu (duelos 2 y 3), Tsuchigumo, Madre de los onibi, Kappa
+  del dique, Hermanos ninja, Capitán de los arcabuces, Maestro de armas, Halconero, el daimyō, Oni de la
+  fragua, Yuki-onna, Gran tengu, el maestro, Umibōzu, lo que sellaba el maestro y la kitsune. El Capitán de
+  lanceros sigue en `61-jefe-capitan.js`. `mundo.py` pone el disparador según `JEFE_IDS`.
+- Nada de `ctx.filter` en dibujos que se repiten: es carísimo (el destello de golpe es un brillo sumado).
+
 ## Moneda y tiendas
 
 - **Mon (文)** (`src/js/43-moneda.js`): los enemigos lo sueltan al morir (`MON_POR`) y se junta pasando

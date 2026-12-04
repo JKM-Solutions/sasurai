@@ -105,6 +105,21 @@ for (const d of Object.values(BESTIAS)) {
     w: W, h: Hh, z: d.w > 15 ? 4 : 5, dark: !!d.luz, estados });
 }
 
+// minijefes y jefes de las zonas (49-jefes-zonas.js): sus poses
+for (const [id, J] of Object.entries(JEFES)) {
+  const d = J.g; if (!d) continue;
+  const Wd = d.w + 60, Hd = d.h + 30;
+  const pose = (st, mov, extra) => (g, t) => dibujarJefeG(g, Object.assign({ x: (Wd - d.w) / 2, y: Hd - d.h - 4, w: d.w, h: d.h, dir: 1, anim: t, st, stT: .15,
+    mov: mov ? { n: mov } : null, hurt: 0, fase: 1, ondas: [], enAire: false }, extra), d, t, extra && extra.mono);
+  const nombres = [...new Set(d.golpes.concat(d.golpes2).map(m => m.n))];
+  const estados = [{ nombre: 'quieto', draw: pose('base') }];
+  for (const n of nombres.slice(0, 2)) estados.push({ nombre: n, draw: pose('golpe', n) });
+  estados.push({ nombre: 'fase 2', draw: pose('grito', null, { fase: 2 }) }, { nombre: 'vencido', draw: pose('base', null, { mono: '#07060c' }) });
+  DICC.push({ sec: 'enem', id: 'jefe-' + id, nombre: (d.minijefe ? 'Minijefe: ' : 'Jefe: ') + d.nombre, jp: d.kanji, fuente: `src/js/49-jefes-zonas.js · jefeG('${id}') · escena «jefe-${id}»`,
+    desc: `${d.sub || ''}. ${d.hp} golpes; ${d.mueve === 'suelo' ? 'pelea en el piso' : d.mueve === 'vuela' ? 'vuela' : 'no se mueve'}. Golpes: ${nombres.join(', ')}. Dibujo provisorio.`,
+    w: Wd, h: Hd, z: 2, dark: !!d.luz, estados });
+}
+
 // --- Objetos ---
 DICC.push({
   sec: 'obj', id: 'toro', nombre: 'Tōrō (linterna de piedra)', jp: '灯籠', fuente: 'src/js/23-entities-art.js · drawToro · tile «linterna» (S)',

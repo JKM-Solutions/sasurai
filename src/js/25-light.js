@@ -26,6 +26,7 @@ function drawLighting(t, sx, sy) {
   for (const e of enemies) if (e.alive && e.kind === 'oni') lightHole(e.x + 5 - ox, e.y + 5 - oy, 48);
   for (const e of enemies) if (e.alive && e.def && e.def.luz && !e.oculto) lightHole(e.x + e.w / 2 - ox, e.y + e.h / 2 - oy, e.def.luz);
   for (const b of balas) if (b.tipo === 'bala' || b.tipo === 'fuego') lightHole(b.x - ox, b.y - oy, 26);
+  for (const e of enemies) if (e.alive && e.kind === 'jefe' && JEFES[e.id].g && JEFES[e.id].g.luz) lightHole(e.x + e.w / 2 - ox, e.y + e.h / 2 - oy, JEFES[e.id].g.luz);
   for (const hg of cur.deco.hangs) if (hg.lit) lightHole(hg.x + Math.sin(hg.ang) * hg.len - ox, hg.y + hg.len - oy, 58);
   for (const l of cur.deco.lights) lightHole(l.x - ox, l.y - oy, l.r);
   if (p.atkLight > 0) lightHole(p.x + 5 + (p.atkDir === 'side' ? p.face * 12 : 0) - ox, p.y + 6 + (p.atkDir === 'up' ? -10 : p.atkDir === 'down' ? 12 : 0) - oy, 60 * p.atkLight / .14);

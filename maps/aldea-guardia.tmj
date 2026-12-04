@@ -1014,7 +1014,7 @@
     0,
     0,
     0,
-    9,
+    0,
     0,
     0,
     0,
@@ -1094,15 +1094,14 @@
    "objects": [
     {
      "id": 1,
-     "name": "arquero",
-     "type": "enemigo",
-     "x": 120,
-     "y": 240,
-     "width": 0,
-     "height": 0,
+     "name": "jefe-sargento",
+     "type": "escena",
+     "x": 208,
+     "y": 16,
+     "width": 64,
+     "height": 240,
      "rotation": 0,
-     "visible": true,
-     "point": true
+     "visible": true
     }
    ],
    "opacity": 1,
