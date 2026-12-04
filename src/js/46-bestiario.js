@@ -332,10 +332,26 @@ function drawBestia(g, e, t, mono) {
   if (!d.vuelaDibujo && d.tipo !== 'vuela' && !d.vuela && d.tipo !== 'nada' && e.st !== 'colgado') { g.fillStyle = 'rgba(0,0,0,.32)'; ellipse(g, 0, 0, e.w * .55, 1.2); }
   if (e.st === 'prepara' && !mono) g.translate(Math.sin(t * 60) * .5, 0);   // tiembla antes de atacar
   g.scale(e.dir || 1, 1);
-  d.dibujar(g, e, t);
+  const spr = prefs.sprite !== false ? spriteBestia(e, t) : null;   // títere (art-lab/pixelforge/scripts/bestias_puppet.py)
+  if (spr) {
+    g.imageSmoothingEnabled = false;
+    g.drawImage(flash ? tinted(spr, '#ffffff') : spr, -spr.naturalWidth / 2 * .375, -(spr.naturalHeight - 1.5) * .375, spr.naturalWidth * .375, spr.naturalHeight * .375);
+    g.imageSmoothingEnabled = true;
+  } else d.dibujar(g, e, t);
   g.restore();
   if (flash) { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,250,240,.6)'; ellipse(g, e.x + e.w / 2, e.y + e.h * .55, e.w * .7, e.h * .6); g.restore(); }
   if (e.alerta && !mono && e.def.tipo !== 'alarma') { g.fillStyle = C.shu; g.font = `700 7px ${SERIF}`; g.textAlign = 'center'; g.fillText('!', e.x + e.w / 2, e.y - 3 + Math.sin(t * 8)); }
+}
+// el cuadro del títere según el estado (si la bestia no tiene títere, null → dibujo por código)
+function spriteBestia(e, t) {
+  const S = ENT_SPRITES['b-' + e.id]; if (!S || !S.base) return null;
+  const st = e.st;
+  if ((st === 'oculto') && S.oculto) return pickFrame(S.oculto, 4, t + e.anim);
+  if (st === 'colgado' && S.colgado) return pickFrame(S.colgado, 2, t + e.anim);
+  if (e.aire && S.aire) return pickFrame(S.aire, 6, e.anim);
+  if (st === 'prepara' && S.prepara) return pickFrame(S.prepara, 12, t);
+  if ((st === 'ataque' || st === 'lanza') && S.ataque) return pickByProgress(S.ataque, 1 - Math.max(0, e.stT) / .3);
+  return pickFrame(S.base, 8, e.anim + (e.def.tipo === 'trampa' || e.def.tipo === 'rueda' ? t : 0));
 }
 function drawBalas(g, t) {
   for (const b of balas) {

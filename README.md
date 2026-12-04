@@ -151,7 +151,12 @@ El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, je
   con un tajo.
 - `src/js/47-bestias-valle.js` (Aldea, Bosque, Cuevas, Arrozales) y `48-bestias-montana.js` (Ciudad,
   Muralla, Forja, Paso, Santuario, Sumergida, Del otro lado, Mil torii): 49 bestias con dibujo PROVISORIO
-  procedural, hasta que cada una tenga su títere como el ashigaru y el onibi.
+  procedural; con títere (abajo) se usa el sprite y el dibujo por código queda de respaldo (tecla G).
+- Títeres: `art-lab/pixelforge/scripts/bestias_puppet.py [ids…] [--sheet hoja.png]` — arquetipos (humanoide,
+  cuadrúpedo, ave, segmentos, araña, bicho, llama y especiales) y una ficha por bestia; escribe
+  `src/sprites/b-<id>/<estado>/frame_N.png` (base, prepara, ataque y, según la bestia, oculto/colgado/aire).
+  Mismo método que el ronin: supersample y mayoría de color, sin contorno, 0.375 unidades por píxel, pies
+  abajo al centro. `spriteBestia()` (46-bestiario.js) elige el cuadro por estado.
 - En Tiled van como objetos de clase `enemigo` (nombre = id; el punto es donde pisa). `mundo.py` los
   reparte con la tabla `ENEMIGOS` por zona (peso y lugar: suelo, aire o techo), lejos de las bocas de
   entrada; en la Aldea, sala por sala (`ENEMIGOS_ALDEA`). Minijefes y jefes van aparte (`42-jefes.js`).
