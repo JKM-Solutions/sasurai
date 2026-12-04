@@ -6,7 +6,7 @@
    Notas: modo «Nota» + clic en el mapa. Se guardan en docs/notas-mapa.json a través de
    tools/servidor.py (GET/PUT /api/notas). Coordenadas: sala + x,y en unidades dentro de la sala. */
 const VK = 2;                                   // px de imagen por unidad del mundo
-const VIS = { luz: false, ocultos: true, solidos: false, grilla: false, nombres: true, notas: true };
+const VIS = { objetos: true, luz: false, ocultos: true, solidos: false, grilla: false, nombres: true, notas: true };
 const TIPOS = { error: ['Error', '#e0483a'], idea: ['Idea', '#e8b04a'], otro: ['Otro', '#6aa8e0'] };
 const $ = (s, el = document) => el.querySelector(s);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -111,6 +111,19 @@ function pintar() {
       const w = g.measureText(txt).width + 10;
       g.fillStyle = 'rgba(8,8,12,.72)'; g.fillRect(s.x + 4, s.y + 4, w, 18);
       g.fillStyle = '#f0e6cf'; g.fillText(txt, s.x + 9, s.y + 7);
+    }
+  }
+  if (VIS.objetos) for (const r of SALAS()) for (const o of r.objs || []) {   // NPCs y disparadores de escena (capa «objetos» de Tiled)
+    const q = aPantalla(r.x + o.x, r.y + o.y);
+    g.font = '600 11px system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
+    if (o.t === 'escena') {
+      g.setLineDash([5, 4]); g.strokeStyle = '#e8b04a'; g.lineWidth = 1.5; g.strokeRect(q.x, q.y, o.w * vista.z, o.h * vista.z); g.setLineDash([]);
+      g.fillStyle = '#e8b04a'; g.fillText('▶ ' + o.id, q.x + 3, q.y + 9);
+    } else {
+      const def = NPCS[o.id];
+      g.fillStyle = def ? def.color : '#ff5050'; g.beginPath(); g.arc(q.x, q.y - 4, 4, 0, TAU); g.fill();
+      const tx = def ? def.nombre : o.id + ' (?)', w = g.measureText(tx).width + 8;
+      g.fillStyle = 'rgba(8,8,12,.75)'; g.fillRect(q.x + 7, q.y - 12, w, 16); g.fillStyle = def ? def.color : '#ff5050'; g.fillText(tx, q.x + 11, q.y - 4);
     }
   }
   if (VIS.notas) notasVisibles().forEach((n, i) => pin(g, n));
@@ -284,7 +297,7 @@ function armar() {
   }
   sl.onchange = () => { const r = rooms[sl.value]; selSala = r || null; if (r) verSala(r); else { verTodo(); history.replaceState(null, '', location.pathname + location.search); } };
   const tg = $('#vz-capas');
-  const capas = [['nombres', 'Nombres'], ['notas', 'Notas'], ['solidos', 'Sólidos'], ['grilla', 'Grilla'], ['ocultos', 'Ver ocultos', true], ['luz', 'Oscuridad', true]];
+  const capas = [['nombres', 'Nombres'], ['objetos', 'Personajes'], ['notas', 'Notas'], ['solidos', 'Sólidos'], ['grilla', 'Grilla'], ['ocultos', 'Ver ocultos', true], ['luz', 'Oscuridad', true]];
   for (const [k, nom, rerender] of capas) {
     const b = el('button', 'chip' + (VIS[k] ? ' on' : ''), nom); b.type = 'button';
     b.title = rerender ? 'Vuelve a renderizar las salas' : '';

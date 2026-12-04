@@ -86,6 +86,19 @@ Genera `index.html` y avisa si alguna salida de una sala no lleva a ningún lado
 
 El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, jefes, omamori, historia, audio y lanzamiento) está en el documento de roadmap del proyecto. Fase actual: **1 · Cimientos** (hito cumplido: la Aldea quemada tiene 10 salas).
 
+## Escenas, diálogos y personajes
+
+- **Motor** (`src/js/40-escenas.js`): una escena es una función generadora con pasos (`E.franjas`,
+  `E.camara`, `E.decir`, `E.elegir`, `E.caminar`, `E.cartel` para presentar jefes, `E.recuerdo`,
+  `E.velo`, `E.marca`, `E.npcIrse`…). Mientras corre, el PJ no recibe controles y el mundo se queda quieto.
+- **Personajes** (`src/js/41-personajes.js`): registro `NPCS` con nombre, kanji, color, figura y
+  `*hablar(E, n, vez)`. Se habla con ↑ al lado. Las marcas de la historia van en `save.flags`
+  y las veces que se habló con cada uno en `save.charlas`.
+- **Contenido** por zona en `src/js/6x-historia-*.js` (personajes, escenas `ESCENAS[id]`, recuerdos).
+- **En Tiled**: capa de objetos `objetos`; un punto de clase `npc` (nombre = id del personaje) o un
+  rectángulo de clase `escena` (nombre = id de la escena, corre una vez al entrar el PJ).
+- **Probar**: `index.html?sala=<id>&tx=N&ty=N` arranca una partida nueva en esa sala.
+
 ## Visor del mapa y notas
 
 `visor.html` (también lo genera el build) muestra **todas las salas enteras**, renderizadas con el

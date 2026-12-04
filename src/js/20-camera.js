@@ -2,6 +2,7 @@
 let S = 4, VW = W, VH = VIEW_H, artGen = 0, vignette = null, ui = 1;
 const cam = { x: 0, y: 0, look: 0 };
 function camTarget() {
+  if (camGuion) return { x: camGuion.x - VW / 2, y: camGuion.y - VH / 2 };   // la escena manda la cámara
   return { x: p.x + p.w / 2 - VW / 2 + cam.look, y: p.y + p.h / 2 - VH * 0.56 };
 }
 function clampCam() { cam.x = Math.max(0, Math.min(W - VW, cam.x)); cam.y = Math.max(0, Math.min(H - VH, cam.y)); }

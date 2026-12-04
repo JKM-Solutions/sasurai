@@ -19,6 +19,7 @@ function enterRoom(key) {
   if (cur.zone !== lastZone) { lastZone = cur.zone; roomLabel = { text: cur.zone, theme: cur.theme, t: 3.4, max: 3.4 }; }
   amb = []; ambSeeded = false;
   p.lastSafe = { x: p.x, y: p.y };
+  prepararObjetos(cur);   // NPCs y disparadores de escena (41-personajes.js)
 }
 
 function spawnAtShrine() {
@@ -31,6 +32,7 @@ function spawnAtShrine() {
 }
 
 function setupWorld(fresh) {
+  if (escena) terminarEscena();
   save = Object.assign(defaultSave(), fresh ? {} : (readSave() || {}));
   buildRooms(); lastZone = null; p.maxHp = maxHpFor(save);
   if (!save.shrine) setupStart(); else spawnAtShrine();
@@ -38,10 +40,30 @@ function setupWorld(fresh) {
   updatePadLocks();
 }
 function setupStart() {
+  if (inicioPedido()) return;
   const a = Object.values(rooms).find(r => r.ents.some(e => e.t === 'p'));
   const sp = a.ents.find(e => e.t === 'p'), sh = a.ents.find(e => e.t === 'S') || sp;
   save.shrine = { room: a.key, tx: sh.x, ty: sh.y };
   enterRoom(a.key);
   p.x = sp.x * TILE + 3; p.y = (sp.y + 1) * TILE - p.h; p.face = 1;
   p.vx = p.vy = 0; p.hp = p.maxHp; p.lastSafe = { x: p.x, y: p.y }; snapScarf(); snapCam();
+}
+
+// ?sala=<id>[&tx=N&ty=N]: la partida nueva arranca en esa sala (para probar; el visor lo usa en «jugar acá»).
+// Sin tx/ty, en el primer piso libre desde la izquierda.
+function inicioPedido() {
+  const q = new URLSearchParams(location.search), r = rooms[q.get('sala')];
+  if (!r) return false;
+  let tx = parseInt(q.get('tx')), ty = parseInt(q.get('ty'));
+  const libre = (x, y) => r.grid[y] && r.grid[y][x] === '.', piso = (x, y) => r.grid[y + 1] && r.grid[y + 1][x] !== '.';
+  if (!(libre(tx, ty))) {
+    tx = ty = NaN;
+    for (let x = 1; x < r.nc - 1 && isNaN(tx); x++) for (let y = r.nr - 2; y > 0; y--) if (libre(x, y) && libre(x, y - 1) && piso(x, y)) { tx = x; ty = y; break; }
+    if (isNaN(tx)) return false;
+  }
+  save.shrine = { room: r.key, tx, ty };   // si muere, reaparece acá
+  enterRoom(r.key);
+  p.x = tx * TILE + 3; p.y = (ty + 1) * TILE - p.h; p.face = 1;
+  p.vx = p.vy = 0; p.hp = p.maxHp; p.lastSafe = { x: p.x, y: p.y }; snapScarf(); snapCam();
+  return true;
 }

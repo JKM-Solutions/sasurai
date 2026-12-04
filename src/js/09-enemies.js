@@ -192,12 +192,13 @@ function interactions() {
     } else if (k.t === 'M') {
       save.frags = (save.frags || 0) + 1; sfx('pick');
       const n = save.frags % 4;
-      if (n === 0) { p.maxHp = maxHpFor(save); p.hp = p.maxHp; showBanner('面', 'Máscara completa', 'Tu vida máxima aumentó en una máscara.', 3.6); }
+      if (n === 0) { p.maxHp = maxHpFor(save); p.hp = p.maxHp; showBanner('面', 'Máscara completa', 'Tu vida máxima aumentó en una máscara.', 3.6); correrEscena(escenaRecuerdo, save.frags / 4 - 1); }
       else showBanner('面', 'Fragmento de máscara', `${n} de 4. Juntá cuatro para tener una máscara más.`, 3.2);
     } else if (k.t === 'R') { sfx('pick'); win(); }
     writeSave();
   }
   pickups = pickups.filter(k => !k.taken);
+  interaccionesNPC();   // hablar con NPCs y disparadores de escena (41-personajes.js)
 }
 
 function showBanner(kanji, title, sub, t) { banner = { kanji, title, sub, t, max: t }; }

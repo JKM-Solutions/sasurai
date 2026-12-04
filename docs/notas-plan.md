@@ -24,3 +24,9 @@ Ideas que el usuario va dejando mientras se trabaja. **No son para hacer ya**: v
   una vista) o no va.
 - El usuario marca estos casos (y otras ideas) en el visor de escenarios (`visor.html`), que guarda
   las notas en `docs/notas-mapa.json`.
+
+### Escala del juego (2026-12-04)
+- En extensión, el juego tiene que ser como Hollow Knight o Silksong: **muchos escenarios y zonas**,
+  muchas zonas ocultas, coleccionables, NPCs, jefes y minijefes. La biblia (`docs/biblia.md`) y el
+  roadmap se planifican a esa escala; los sistemas (escenas, diálogos, jefes) se arman pensando en
+  decenas de personajes y jefes, no en un puñado.

@@ -68,6 +68,7 @@ function render(t) {
   for (const s of shrines) drawToro(ctx, s.tx * TILE + 8, (s.ty + 1) * TILE, isLit(s), t);
   for (const k of pickups) if (!inPocket(cur, k.x + 6, k.y + 6)) drawPickup(ctx, k, t);
   for (const lv of levers) drawLever(ctx, lv, t);
+  drawNPCs(ctx, t);
   for (const e of enemies) if (e.alive) { if (e.kind === 'ashi') drawAshigaru(ctx, e, t); else drawOnibi(ctx, e, t); }
   drawCorpses(ctx, t);
   drawGhosts(ctx);
@@ -104,7 +105,8 @@ function render(t) {
   if (washiPat) { ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .55; ctx.fillStyle = washiPat; ctx.fillRect(0, 0, pw, ph); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   if (flashT > 0 && !REDUCED) { ctx.fillStyle = `rgba(255,248,230,${flashT * 1.6})`; ctx.fillRect(0, 0, pw, ph); }
 
-  if (state === 'play' || state === 'pause') drawHUD(t);
+  if ((state === 'play' || state === 'pause') && ESC.franjas < .02 && !ESC.recuerdo) drawHUD(t);
+  if (state === 'play' || state === 'pause') drawEscenaUI(t);
   if (state === 'map') drawMapScreen(t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (fade > 0 && state !== 'title') { ctx.fillStyle = `rgba(2,2,8,${Math.min(1, fade)})`; ctx.fillRect(0, 0, pw, ph); }

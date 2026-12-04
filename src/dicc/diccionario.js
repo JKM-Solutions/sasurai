@@ -9,6 +9,7 @@ const DICC = [];
 const SEC = {
   pj: 'Protagonista — sprites',
   pjp: 'Protagonista — dibujado por código',
+  npc: 'Personajes',
   enem: 'Enemigos',
   obj: 'Objetos',
   terr: 'Terreno',
@@ -130,6 +131,16 @@ DICC.push({
     { nombre: 'vacía', draw(g, t) { drawMask(g, 15, 15, false, t, 0); } },
   ],
 });
+
+// --- Personajes (NPCS, 41-personajes.js y 6x-historia-*.js): figura por código hasta tener títere ---
+for (const [id, def] of Object.entries(NPCS)) {
+  DICC.push({
+    sec: 'npc', id: 'npc-' + id, nombre: def.nombre, jp: def.kanji, fuente: `NPCS.${id} · src/js/6x-historia-*.js · capa «objetos» de Tiled (clase npc, nombre «${id}»)`,
+    desc: 'Personaje. Se habla con ↑ al lado. Figura provisoria dibujada por código (falta su títere).',
+    w: 30, h: 30, z: 5,
+    estados: [{ nombre: 'quieto', draw(g, t) { figura(g, 13, 27, 1, t, def.aspecto || {}); } }],
+  });
+}
 
 // --- Escenarios: una captura real de una sala por bioma, con el render del juego ---
 const ESC_INFO = { aldea: 'Aldea quemada', bambu: 'Bambusal', castillo: 'Castillo', cueva: 'Cueva', templo: 'Templo' };

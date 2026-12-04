@@ -16,7 +16,11 @@ function step(dt) {
     }
     clearPressed(); return;
   }
+  const enEscena = !!escena;
+  updateEscena(dt);   // 40-escenas.js
+  if (enEscena || escena) { pasoEnEscena(dt); clearPressed(); return; }
   updatePlayer(dt);
+  updateNPCs(dt);
   checkTransition();
   updateScarf();
   updateCam(dt);

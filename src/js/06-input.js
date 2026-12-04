@@ -1,6 +1,6 @@
 /* ---------- Entrada ---------- */
 const keys = { left: false, right: false, up: false, down: false, jump: false, dash: false, attack: false };
-const pressed = { jump: false, dash: false, attack: false };
+const pressed = { jump: false, dash: false, attack: false, up: false, down: false };   // up/down: hablar y elegir en diálogos
 const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', KeyZ: 'jump', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
   KeyX: 'attack', KeyJ: 'attack', KeyC: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash', KeyK: 'dash' };
 function press(k) { if (!keys[k] && k in pressed) pressed[k] = true; keys[k] = true; }
