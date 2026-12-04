@@ -2,7 +2,8 @@
      El resto del body del juego queda oculto: sólo está para que el código encuentre sus elementos. -->
 <style>
   body > *:not(#dicc):not(script) { position: fixed !important; left: -99999px !important; top: 0 !important; visibility: hidden !important; }
-  html, body { overflow: auto !important; height: auto !important; }
+  html { overflow-y: auto !important; height: auto !important; }
+  body { overflow: visible !important; height: auto !important; }   /* body sin scroll propio: si no, el índice «sticky» se va con la página */
   #dicc { --bg: #0e0f16; --panel: #171824; --line: #2a2c3d; --tx: #e9e3d4; --mut: #9a96a8; --acc: #c8382a;
     position: static; display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; background: var(--bg); color: var(--tx);
     font: 14px/1.45 system-ui, sans-serif; }
@@ -41,14 +42,35 @@
   .sw { width: 96px; height: 54px; border-radius: 6px; display: flex; align-items: flex-end; border: 1px solid var(--line); }
   .sw span { font-size: 10px; background: #000a; color: #fff; padding: 1px 4px; border-radius: 0 4px 0 6px; }
   .fuente { display: block; margin-top: 10px; font-size: 11px; color: var(--mut); word-break: break-word; }
-  @media (max-width: 720px) { #dicc { grid-template-columns: 1fr; } #dicc-nav { position: static; height: auto; } }
+  .card.marcada { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
+  #dicc-indice { display: none; }
+  #dicc-arriba { position: fixed; right: 16px; bottom: 16px; z-index: 5; border: 1px solid var(--line); background: var(--panel); color: var(--tx);
+    border-radius: 999px; padding: 8px 14px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  #dicc-arriba.ver { opacity: .95; pointer-events: auto; }
+  @media (max-width: 720px) {
+    #dicc { grid-template-columns: 1fr; }
+    /* en el celu el índice es una barra fija arriba con un desplegable */
+    #dicc-nav { position: sticky; top: 0; z-index: 4; height: auto; max-height: 100vh; padding: 8px 10px; border-right: 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
+    #dicc-nav h1 { font-size: 16px; margin: 0; }
+    #dicc-n { display: none; }
+    #dicc-q { margin: 0; }
+    #dicc-indice { display: block; border: 1px solid var(--line); background: var(--bg); color: var(--tx); border-radius: 6px; padding: 6px 10px; }
+    #dicc-nav .nav-sec { display: none; grid-column: 1 / -1; margin: 2px 0; }
+    #dicc.indice-abierto #dicc-nav { overflow: auto; }
+    #dicc.indice-abierto #dicc-nav .nav-sec { display: flex; }
+    .barra { position: static; }
+    .card { scroll-margin-top: 60px; }
+    section h2 { scroll-margin-top: 56px; }
+  }
 </style>
 <div id="dicc" hidden>
   <nav id="dicc-nav">
     <h1>Sasurai <b>辞書</b></h1>
     <div id="dicc-n"></div>
     <input id="dicc-q" type="search" placeholder="Buscar entidad, objeto, tile…" aria-label="Buscar">
+    <button id="dicc-indice" type="button">Índice ▾</button>
   </nav>
+  <button id="dicc-arriba" type="button">↑ arriba</button>
   <main id="dicc-main">
     <div class="barra" id="dicc-fondos"><span>Fondo:</span></div>
   </main>

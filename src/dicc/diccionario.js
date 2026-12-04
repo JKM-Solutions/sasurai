@@ -240,7 +240,23 @@ function armar() {
     document.querySelectorAll('.card').forEach(c => { c.hidden = q && !c.dataset.q.includes(q); });
   });
   $('#dicc-n').textContent = DICC.length + ' entradas';
+  // índice: scroll suave sin ensuciar el historial (antes cada clic era un «atrás» más)
+  nav.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]'); if (!a) return;
+    e.preventDefault();
+    const dest = document.getElementById(a.getAttribute('href').slice(1)); if (!dest) return;
+    dest.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    history.replaceState(null, '', a.getAttribute('href'));
+    document.querySelectorAll('.card.marcada').forEach(c => c.classList.remove('marcada'));
+    if (dest.classList.contains('card')) dest.classList.add('marcada');
+    root.classList.remove('indice-abierto');
+  });
+  $('#dicc-indice').onclick = () => root.classList.toggle('indice-abierto');
+  const arriba = $('#dicc-arriba');
+  arriba.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  addEventListener('scroll', () => arriba.classList.toggle('ver', scrollY > 600), { passive: true });
   root.hidden = false;
+  if (location.hash) { const d = document.getElementById(location.hash.slice(1)); if (d) setTimeout(() => d.scrollIntoView({ block: 'start' }), 50); }
   requestAnimationFrame(animar);
 }
 
@@ -264,6 +280,7 @@ if (/[?&]liso\b/.test(location.search)) prefs.pixelEsc = false;   // ?liso: esce
 else if (/[?&]pix\b/.test(location.search)) prefs.pixelEsc = true;
 fit();
 setupWorld(false);
-state = 'play';
+state = 'dicc';
+addEventListener('keydown', e => e.stopPropagation(), true);   // ni G ni V del juego mientras se escribe en el buscador   // no «play»: así el teclado del juego no se come las flechas ni el espacio (scroll)
 const esperar = [...Object.values(PLAYER_SPRITES).flat(), ...Object.values(ENT_SPRITES).flatMap(c => Object.values(c).flat())].filter(i => !spriteReady(i)).map(i => new Promise(r => { i.onload = i.onerror = r; }));
 Promise.all(esperar).then(armar);
