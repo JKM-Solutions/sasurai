@@ -116,7 +116,7 @@ B('golem', { nombre: 'Gólem de escoria', kanji: '鉄塊', zona: 'forja', w: 16,
     g.fillStyle = '#3a3430'; g.fillRect(0, -2, 9, 4); g.fillStyle = '#4a423c'; ellipse(g, 10, 0, 3.4, 3); g.restore();
   } });
 
-B('oni-herrero', { nombre: 'Oni herrero', kanji: '鬼', zona: 'forja', w: 14, h: 16, hp: 5, vel: 22, persigue: true, golpe: [16, 12], alcance: 28, prep: .55, atq: .25, cdAtq: 1.5,
+B('oni-herrero', { nombre: 'Oni herrero', kanji: '鬼', zona: 'forja', w: 14, h: 16, hp: 5, tipo: 'oni', vista: 150, vel: 22, persigue: true, golpe: [16, 12], alcance: 28, prep: .55, atq: .25, cdAtq: 1.5,
   dibujar(g, e, t) {
     const ph = e.anim * 6, prep = e.st === 'prepara', at = e.st === 'ataque';
     patas(g, [-2, 2], -5.5, 5.5, e.st === 'base' ? ph : 0, '#6a1a14', 3);
@@ -143,7 +143,7 @@ B('chispa', { nombre: 'Chispa viva', kanji: '火花', zona: 'forja', w: 5, h: 5,
 B('lobo', { nombre: 'Lobo de nieve', kanji: '狼', zona: 'paso', w: 16, h: 10, hp: 3, vel: 30, tipo: 'cazador', vista: 140, prep: .3, velAtq: 230, salta: 66, saltoV: 320, cdAtq: 1.2,
   dibujar: dibujarPerro('#c8d0dc', '#e8eef5') });
 
-B('karasu', { nombre: 'Karasu-tengu', kanji: '烏天狗', zona: 'paso', w: 12, h: 14, hp: 3, tipo: 'tirador', vuela: true, vel: 20, vista: 180, prep: .55, cdAtq: 2,
+B('karasu', { nombre: 'Karasu-tengu', kanji: '烏天狗', zona: 'paso', w: 12, h: 14, hp: 3, tipo: 'karasu', vuela: true, vel: 20, vista: 180, prep: .55, cdAtq: 2,
   tiro: { vel: 190, tipo: 'viento', r: 3.5, n: 3 }, vuelaDibujo: true,
   dibujar(g, e, t) {
     const a = Math.sin(e.anim * 8) * .7, prep = e.st === 'prepara';
@@ -158,7 +158,7 @@ B('karasu', { nombre: 'Karasu-tengu', kanji: '烏天狗', zona: 'paso', w: 12, h
     g.fillStyle = '#5a3a20'; g.fillRect(0, -.4, 3, .8); g.fillStyle = '#c8a050'; g.beginPath(); g.moveTo(3, 0); g.lineTo(9, -3); g.lineTo(9, 3); g.fill(); g.restore();   // abanico de plumas
   } });
 
-B('monje-helado', { nombre: 'Monje congelado', kanji: '凍僧', zona: 'paso', w: 12, h: 15, hp: 4, vel: 18, persigue: true, oculto: true, despierta: 44, surge: .9, golpe: [14, 10], alcance: 26, prep: .5, atq: .25,
+B('monje-helado', { nombre: 'Monje congelado', kanji: '凍僧', zona: 'paso', w: 12, h: 15, hp: 4, tipo: 'helado', vista: 170, vel: 18, persigue: true, oculto: true, despierta: 44, surge: .9, golpe: [14, 10], alcance: 26, prep: .5, atq: .25,
   dibujar(g, e, t) {
     const hielo = e.st === 'oculto' || e.st === 'surge';
     if (e.st === 'surge') g.translate(Math.sin(t * 50) * .8, 0);
@@ -234,7 +234,7 @@ function dibujarSombra(cuerpo, ojo) {
 B('sombra', { nombre: 'Discípulo sombra', kanji: '影', zona: 'santuario', w: 10, h: 14, hp: 4, tipo: 'copia', vel: 22, vista: 150, golpe: [14, 8], cdAtq: 1.2,
   dibujar: dibujarSombra('#0a0910', '255,255,255') });
 
-B('sellador', { nombre: 'Monje sellador', kanji: '封僧', zona: 'santuario', w: 12, h: 15, hp: 3, tipo: 'tirador', vel: 12, vista: 190, prep: .8, cdAtq: 2.6,
+B('sellador', { nombre: 'Monje sellador', kanji: '封僧', zona: 'santuario', w: 12, h: 15, hp: 3, tipo: 'sellador', vel: 12, vista: 190, prep: .8, cdAtq: 2.6,
   tiro: { vel: 85, tipo: 'ofuda', r: 3, guiada: 1.6, vida: 5 },
   dibujar(g, e, t) {
     const prep = e.st === 'prepara';
@@ -260,7 +260,7 @@ B('anguila', { nombre: 'Anguila', kanji: '鰻', zona: 'sumergida', w: 18, h: 6, 
     g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(120,230,230,.6)'; for (let i = 0; i < 4; i++) circle(g, -6 + i * 4, Math.sin(ph - i * 2.8) * 1.6 - 1.4, .4); g.restore();
   } });
 
-B('ahogado', { nombre: 'Ahogado', kanji: '溺', zona: 'sumergida', w: 11, h: 14, hp: 3, vel: 14, persigue: true, oculto: true, despierta: 50, surge: 1, golpe: [10, 10], alcance: 22, prep: .6, atq: .3,
+B('ahogado', { nombre: 'Ahogado', kanji: '溺', zona: 'sumergida', w: 11, h: 14, hp: 3, tipo: 'ahogado', vista: 150, vel: 14, persigue: true, oculto: true, despierta: 50, surge: 1, golpe: [10, 10], alcance: 22, prep: .6, atq: .3,
   dibujar(g, e, t) {
     if (e.st === 'oculto') { g.fillStyle = 'rgba(120,200,210,.35)'; ellipse(g, 0, -1, 6, 1.5); g.fillStyle = '#2a3a3a'; for (let i = 0; i < 3; i++) circle(g, -3 + i * 3, -1, .8); return; }
     const k = e.st === 'surge' ? 1 - e.stT : 1; g.translate(0, (1 - k) * 14);

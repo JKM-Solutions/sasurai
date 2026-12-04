@@ -116,6 +116,131 @@ const MOVS = {
       andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) e.st = 'base';
     }
   },
+  // aldeano de ceniza: se arrastra, levanta los brazos y se tira encima; después queda en el piso tratando de levantarse
+  ceniza(e, d, dt, v) {
+    if (e.st === 'base') {
+      if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, e.dir * d.vel);
+      if (e.cd <= 0 && Math.abs(v.dx) < 44 && Math.abs(v.dy) < 24 && respawnT <= 0) { e.st = 'prepara'; e.stT = .5; }
+    } else if (e.st === 'prepara') {
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .3; sfx('lunge'); }
+    } else if (e.st === 'ataque') {
+      if (andar(e, dt, e.dir * 150, false)) e.stT = 0;
+      e.golpe = { x: e.dir > 0 ? e.x + 2 : e.x - 10, y: e.y + 4, w: e.w + 8, h: e.h - 4 };
+      e.stT -= dt; if (e.stT <= 0) { e.st = 'caido'; e.stT = 1.1; for (let i = 0; i < 10; i++) particles.push({ x: e.x + e.w / 2 + (Math.random() - .5) * 14, y: e.y + e.h - 2, vx: (Math.random() - .5) * 60, vy: -30 - Math.random() * 40, life: .7, max: .7, c: '#8a847e', s: .9, g: 120, a: 1 }); }
+    } else if (e.st === 'caido') {   // en el piso: la ventana para castigarlo
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = 1; }
+    }
+  },
+  // monje congelado: clava el shakujō y una hilera de púas de hielo sale del piso hacia vos
+  helado(e, d, dt, v) {
+    if (e.st === 'base') {
+      if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, Math.abs(v.dx) > 40 ? e.dir * d.vel : 0);
+      if (e.cd <= 0 && v.d < d.vista && Math.abs(v.dy) < 30 && respawnT <= 0) { e.st = 'prepara'; e.stT = .7; }
+    } else if (e.st === 'prepara') {
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .75; e.picos = 0; e.picoT = 0; shake = Math.max(shake, .15); sfx('hit'); }
+    } else if (e.st === 'ataque') {
+      andar(e, dt, 0, false); e.stT -= dt; e.picoT -= dt;
+      if (e.stT > .3) e.golpe = golpeDe(e, { golpe: [12, 8] });
+      if (e.picos < 7 && e.picoT <= 0) {   // una púa cada tanto, cada vez más lejos
+        e.picoT = .07; const x = e.x + e.w / 2 + e.dir * (16 + e.picos * 13); e.picos++;
+        if (isSolid(Math.floor(x / TILE), Math.floor((e.y + e.h + 4) / TILE)) && !isSolid(Math.floor(x / TILE), Math.floor((e.y + e.h - 4) / TILE)))
+          balas.push({ x, y: e.y + e.h - 3, vx: 0, vy: -150, g: 560, r: 3, vida: .5, tipo: 'pico', guiada: 0 });
+        else e.picos = 7;   // se corta en el borde
+      }
+      if (e.stT <= 0) { e.st = 'base'; e.cd = 2; }
+    }
+  },
+  // ahogado: se hunde en el piso, viaja por debajo hasta vos y sale agarrándote desde abajo
+  ahogado(e, d, dt, v) {
+    if (e.st === 'base') {
+      if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, e.dir * d.vel);
+      if (e.cd <= 0 && v.d < d.vista && Math.abs(v.dy) < 30 && respawnT <= 0) { e.st = 'hunde'; e.stT = .5; }
+    } else if (e.st === 'hunde') {
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'esconde'; e.oculto = true; e.stT = 1.1; }
+    } else if (e.st === 'esconde') {   // bajo tierra: sólo burbujas
+      const dx = p.x + p.w / 2 - (e.x + e.w / 2);
+      andar(e, dt, Math.sign(dx) * 95, false); e.stT -= dt;
+      if (Math.random() < dt * 14) particles.push({ x: e.x + e.w / 2 + (Math.random() - .5) * 8, y: e.y + e.h - 1, vx: 0, vy: -25, life: .4, max: .4, c: '#9ad0e0', s: .7, g: 0, a: 1 });
+      if (Math.abs(dx) < 6 || e.stT <= 0) { e.st = 'ataque'; e.oculto = false; e.stT = .5; e.dir = Math.sign(dx) || e.dir; sfx('hit'); }
+    } else if (e.st === 'ataque') {   // sale con los brazos arriba
+      andar(e, dt, 0, false);
+      if (e.stT > .15) e.golpe = { x: e.x - 4, y: e.y - 6, w: e.w + 8, h: e.h + 4 };
+      e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = 1.8; }
+    }
+  },
+  // monje sellador: reza y tira tres ofuda que se clavan en el aire alrededor tuyo y quedan un rato como jaula
+  sellador(e, d, dt, v) {
+    if (e.st === 'base') {
+      if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, v.d < 70 ? -e.dir * d.vel : 0, false);   // guarda distancia
+      if (e.cd <= 0 && v.d < d.vista && respawnT <= 0) { e.st = 'prepara'; e.stT = .8; }
+    } else if (e.st === 'prepara') {
+      andar(e, dt, 0, false); e.stT -= dt;
+      if (e.stT <= 0) {
+        e.st = 'ataque'; e.stT = .3;
+        const ox = e.x + e.w / 2 + e.dir * 5, oy = e.y + e.h * .4, px = p.x + p.w / 2, py = p.y + p.h / 2;
+        for (const [ax, ay] of [[-26, -4], [0, -24], [26, -4]]) {
+          const tx = px + ax, ty = py + ay;
+          balas.push({ x: ox, y: oy, vx: (tx - ox) / .45, vy: (ty - oy) / .45, g: 0, r: 2.6, vida: 3, para: .45, tipo: 'ofuda', guiada: 0 });
+        }
+        sfx('tiro');
+      }
+    } else if (e.st === 'ataque') {
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = 2.8; }
+    }
+  },
+  // karasu-tengu: vuela; de cerca, abanicazo que te empuja con plumas; de lejos, se tira en picada
+  karasu(e, d, dt, v) {
+    const flotar = () => {
+      e.vx += ((Math.abs(v.dx) > 60 ? e.dir * d.vel : 0) - e.vx) * Math.min(1, dt * 2);
+      e.vy = (e.y0 + Math.sin(e.anim * 1.6) * 8 - e.y) * 2.5; volar(e, dt);
+    };
+    if (e.st === 'base') {
+      if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
+      flotar();
+      if (e.cd <= 0 && v.d < d.vista && respawnT <= 0) {
+        if (v.d < 80) { e.st = 'prepara'; e.stT = .45; } else { e.st = 'picada'; e.stT = .8; const [vx, vy] = apuntar(e, 230); e.vx = vx; e.vy = vy; sfx('dash'); }
+      }
+    } else if (e.st === 'prepara') {
+      e.vx *= .9; flotar(); e.stT -= dt;
+      if (e.stT <= 0) {
+        e.st = 'ataque'; e.stT = .3; sfx('dash');
+        for (let k = -1; k <= 1; k++) { const [vx, vy] = apuntar(e, 200); const a = k * .25, c = Math.cos(a), s = Math.sin(a); disparar(e, vx * c - vy * s, vx * s + vy * c, { tipo: 'viento', r: 2.4, vida: .9 }); }
+        const fx = p.x + p.w / 2 - (e.x + e.w / 2);
+        if (Math.sign(fx) === e.dir && Math.abs(fx) < 110 && Math.abs(v.dy) < 50) { p.vx = e.dir * 320; p.vy = Math.min(p.vy, -120); }   // la ráfaga te empuja
+      }
+    } else if (e.st === 'ataque') {
+      e.vx *= .9; flotar(); e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = 1.8; }
+    } else if (e.st === 'picada') {
+      volar(e, dt); e.golpe = { x: e.x, y: e.y, w: e.w, h: e.h }; e.stT -= dt;
+      if (e.stT <= 0) { e.st = 'sube'; e.stT = 1.2; }
+    } else if (e.st === 'sube') {   // vuelve a su altura
+      e.vx *= .95; e.vy = (e.y0 - e.y) * 2; volar(e, dt); e.stT -= dt;
+      if (e.stT <= 0 || Math.abs(e.y - e.y0) < 4) { e.st = 'base'; e.cd = 1.6; }
+    }
+  },
+  // oni herrero: martillazo que salpica brasas y deja el piso ardiendo un rato
+  oni(e, d, dt, v) {
+    if (e.st === 'base') {
+      if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
+      andar(e, dt, e.dir * d.vel * (v.d < d.vista ? 1.3 : 1));
+      if (e.cd <= 0 && Math.abs(v.dx) < 40 && Math.abs(v.dy) < 26 && respawnT <= 0) { e.st = 'prepara'; e.stT = .7; }
+    } else if (e.st === 'prepara') {
+      andar(e, dt, 0, false); e.stT -= dt;
+      if (e.stT <= 0) {
+        e.st = 'ataque'; e.stT = .4; shake = Math.max(shake, .3); sfx('hit');
+        const x = e.x + e.w / 2 + e.dir * 16, y = e.y + e.h - 3;
+        for (let k = 0; k < 4; k++) balas.push({ x, y: y - 4, vx: e.dir * (40 + k * 35) * (k % 2 ? 1 : -.6), vy: -190 - k * 20, g: 480, r: 2, vida: 1.4, tipo: 'fuego', guiada: 0 });
+        balas.push({ x, y: y - 1, vx: 0, vy: 0, g: 0, r: 3.5, vida: 1.6, tipo: 'fuego', guiada: 0 });   // el piso ardiendo
+      }
+    } else if (e.st === 'ataque') {
+      andar(e, dt, 0, false); if (e.stT > .25) e.golpe = golpeDe(e, { golpe: [20, 14] });
+      e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = 1.5; }
+    }
+  },
   // kappa: empujón de sumo si estás cerca, escupitajo en arco si no; si le pegás desde arriba se le vuelca el plato
   kappa(e, d, dt, v) {
     if (e.st === 'base') {
@@ -510,6 +635,7 @@ function actualizarBalas(dt) {
       const dx = p.x + p.w / 2 - b.x, dy = p.y + p.h / 2 - b.y, n = Math.hypot(dx, dy) || 1, vel = Math.hypot(b.vx, b.vy);
       b.vx += (dx / n * vel - b.vx) * Math.min(1, dt * b.guiada); b.vy += (dy / n * vel - b.vy) * Math.min(1, dt * b.guiada);
     }
+    if (b.para !== undefined && (b.para -= dt) <= 0 && b.vx) { b.vx = 0; b.vy = 0; }   // ofuda que se clava en el aire
     b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vida -= dt;
     if (b.x < -10 || b.x > W + 10 || b.y < -40 || b.y > H + 10) b.vida = 0;
     else if (isSolid(Math.floor(b.x / TILE), Math.floor(b.y / TILE))) {
@@ -595,6 +721,7 @@ function drawBalas(g, t) {
     else if (b.tipo === 'ofuda') { g.rotate(t * 3); g.fillStyle = '#efe4c8'; g.fillRect(-2.5, -4, 5, 8); g.fillStyle = C.shu; g.fillRect(-.5, -3, 1, 6); }
     else if (b.tipo === 'fuego') { g.globalCompositeOperation = 'lighter'; softGlow(g, 0, 0, 9, '255,140,60', .8); g.fillStyle = '#ffd080'; circle(g, 0, 0, 2); }
     else if (b.tipo === 'viento') { g.strokeStyle = 'rgba(220,240,255,.75)'; g.lineWidth = 1.2; g.beginPath(); g.arc(-3, 0, 5, -1.1, 1.1); g.stroke(); g.beginPath(); g.arc(-7, 0, 4, -1, 1); g.stroke(); }
+    else if (b.tipo === 'pico') { g.rotate(-a); g.fillStyle = '#e8f6ff'; g.beginPath(); g.moveTo(0, -7); g.lineTo(-2.6, 3); g.lineTo(2.6, 3); g.fill(); g.fillStyle = '#8ac0e0'; g.beginPath(); g.moveTo(0, -7); g.lineTo(0, 3); g.lineTo(2.6, 3); g.fill(); }
     else if (b.tipo === 'nieve') { g.fillStyle = '#f4f8ff'; circle(g, 0, 0, b.r); g.fillStyle = 'rgba(180,200,230,.6)'; circle(g, .8, .8, b.r * .5); }
     else { g.fillStyle = '#6a4a2a'; circle(g, 0, 0, b.r); g.fillStyle = '#9a7a4a'; circle(g, -.5, -.5, b.r * .45); }   // semilla
     g.restore();

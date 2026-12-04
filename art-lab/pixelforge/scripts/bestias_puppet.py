@@ -27,7 +27,7 @@ TAU = math.tau
 
 def hx(h):
     h = h.lstrip("#")
-    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 255)
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), int(h[6:8], 16) if len(h) >= 8 else 255)
 
 
 def mezcla(c, f):
