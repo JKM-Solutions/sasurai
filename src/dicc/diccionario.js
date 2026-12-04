@@ -225,7 +225,7 @@ for (const [id, def] of Object.entries(NPCS)) {
     sec: 'npc', id: 'npc-' + id, nombre: def.nombre, jp: def.kanji, fuente: `NPCS.${id} · src/js/6x-historia-*.js · capa «objetos» de Tiled (clase npc, nombre «${id}»)`,
     desc: 'Personaje. Se habla con ↑ al lado. Figura provisoria dibujada por código (falta su títere).',
     w: 30, h: 30, z: 5,
-    estados: [{ nombre: 'quieto', draw(g, t) { figura(g, 13, 27, 1, t, def.aspecto || {}); } }],
+    estados: [{ nombre: 'quieto', draw(g, t) { if (def.dibujar) def.dibujar(g, { x: 13, y: 27, face: 1 }, t); else figura(g, 13, 27, 1, t, def.aspecto || {}); } }],
   });
 }
 

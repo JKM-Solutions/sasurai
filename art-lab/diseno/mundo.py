@@ -564,6 +564,53 @@ VASIJA_ZONA = {"bosque": 15, "cuevas": 20, "arrozales": 20, "ciudad": 25, "arena
 TESOROS = {"Tesoro del daimyō": 120, "La aldea de antes del fuego": 100, "Granero de la colina": 60, "Casa de té escondida": 60}
 
 
+# personajes de las zonas (src/js/63-personajes-zonas.js): (id, qué sala)
+NPC_ZONA = {
+    "bosque": [("kosuke", "linterna"), ("lenador", "normal"), ("mame", "secreto")],
+    "cuevas": [("gonbei-cuevas", "normal"), ("mame", "secreto")],
+    "arrozales": [("kosuke", "linterna"), ("campesina", "normal"), ("mame", "secreto")],
+    "ciudad": [("kosuke", "linterna"), ("gonbei-ciudad", "normal"), ("cartografo", "normal"), ("geisha", "normal"), ("mame", "secreto")],
+    "arena": [("maestro-dojo", "entrada")],
+    "muralla": [("heisuke", "normal"), ("mame", "secreto")],
+    "forja": [("kanemori", "linterna")],
+    "paso": [("kosuke", "linterna"), ("peregrino", "normal"), ("mame", "secreto")],
+    "santuario": [("otsuya-santuario", "antejefe"), ("tetsu-santuario", "tetsu3"), ("mame", "secreto")],
+    "sumergida": [("mame", "secreto")],
+}
+
+
+def asignar_npcs(rng):
+    for zona, lista in NPC_ZONA.items():
+        rs = [s for s in SALAS if s.zona == zona]
+        usadas = set()
+        for (nid, donde) in lista:
+            cand = []
+            if donde == "linterna":
+                cand = sorted([s for s in rs if s.props.get("linterna")], key=lambda s: s.prof)
+            elif donde == "normal":
+                cand = [s for s in rs if s.tipo == "" and not s.props.get("linterna") and not getattr(s, "npcs", None)]
+                rng.shuffle(cand)
+                cand.sort(key=lambda s: abs(s.prof - 3))
+            elif donde == "secreto":
+                cand = [s for s in rs if s.tipo == "secreto"]
+            elif donde == "entrada":
+                cand = [s for s in rs if s.tipo == "entrada"]
+            elif donde == "antejefe":
+                j = next((s for s in rs if s.tipo == "jefe"), None)
+                cand = [o for o in (j.vecinas() if j else []) if o.zona == zona and o.tipo in ("", "entrada")]
+            elif donde == "tetsu3":
+                cand = [s for s in rs if str(s.props.get("minijefe", "")).startswith("Tetsu")]
+            cand = [s for s in cand if s not in usadas] or cand
+            if not cand:
+                print(f"  ! sin sala para {nid} en {zona}")
+                continue
+            s = cand[0]
+            usadas.add(s)
+            s.npcs = getattr(s, "npcs", []) + [nid]
+            if s.tipo in ("", "entrada"):
+                s.pacifica = True
+
+
 def asignar_objetos(rng):
     """Qué objeto va en qué sala (la ubicación exacta se decide al armar la geometría)."""
     for zona in ZONA:
@@ -619,6 +666,7 @@ def armar_mundo():
         if zona not in ("aldea", "camino"):
             especiales(zona, rng)
     asignar_objetos(rng)
+    asignar_npcs(rng)
     # oscuras: toda la Forja y la Aldea sumergida (farol); el pasaje de la galería honda también
     for s in SALAS:
         if s.zona in ("forja", "sumergida") or s.nombre.startswith("Pasaje hacia Forja"):
@@ -1023,6 +1071,10 @@ class Construccion:
                 c = self.lugar(modo)
                 if c:
                     obj(s, t, v, c[0], c[1])
+        for nid in getattr(s, "npcs", []):
+            c = self.lugar("suelo")
+            if c:
+                obj(s, "npc", nid, c[0], c[1])
         if getattr(s, "tesoro", None):
             c = self.lugar("suelo")
             if c:
@@ -1213,6 +1265,10 @@ def mano_aldea():
         ob(b, "vasija", "40", 16)
     A["desvan"].extra = desvan
 
+    def cem_templo(b):
+        ob(b, "npc", "mame", 12)
+    A["cem-templo"].extra = cem_templo
+
     def armeria(b):
         ent(b, 20, "M")
     A["armeria"].extra = armeria
@@ -1379,7 +1435,7 @@ def poblar_sala(s: Sala, b: Construccion):
         for (id_, lugar) in lst:
             b.poblar([(id_, 1, lugar)], 1)
         return
-    if s.tipo in ("jefe", "minijefe") or "minijefe" in s.props:
+    if s.tipo in ("jefe", "minijefe") or "minijefe" in s.props or getattr(s, "pacifica", False):
         return
     celdas = s.cw * s.ch
     dens = 1.5 if s.zona == "torii" else 1.25

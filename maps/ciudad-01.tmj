@@ -1089,9 +1089,9 @@
    "objects": [
     {
      "id": 1,
-     "name": "perro-guardia",
-     "type": "enemigo",
-     "x": 120,
+     "name": "kosuke",
+     "type": "npc",
+     "x": 344,
      "y": 240,
      "width": 0,
      "height": 0,

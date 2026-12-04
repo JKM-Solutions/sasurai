@@ -2121,9 +2121,9 @@
     },
     {
      "id": 2,
-     "name": "sellador",
-     "type": "enemigo",
-     "x": 888,
+     "name": "otsuya-santuario",
+     "type": "npc",
+     "x": 296,
      "y": 240,
      "width": 0,
      "height": 0,

@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 5,
+ "nextobjectid": 3,
  "properties": [
   {
    "name": "nombre",
@@ -1101,34 +1101,10 @@
     },
     {
      "id": 2,
-     "name": "langosta",
-     "type": "enemigo",
-     "x": 440,
-     "y": 112,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true
-    },
-    {
-     "id": 3,
-     "name": "langosta",
-     "type": "enemigo",
-     "x": 440,
-     "y": 112,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true
-    },
-    {
-     "id": 4,
-     "name": "langosta",
-     "type": "enemigo",
-     "x": 472,
-     "y": 112,
+     "name": "maestro-dojo",
+     "type": "npc",
+     "x": 120,
+     "y": 240,
      "width": 0,
      "height": 0,
      "rotation": 0,

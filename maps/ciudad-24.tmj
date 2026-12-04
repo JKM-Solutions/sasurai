@@ -1106,8 +1106,8 @@
     },
     {
      "id": 2,
-     "name": "60",
-     "type": "vasija",
+     "name": "mame",
+     "type": "npc",
      "x": 440,
      "y": 240,
      "width": 0,
@@ -1118,9 +1118,9 @@
     },
     {
      "id": 3,
-     "name": "arcabucero",
-     "type": "enemigo",
-     "x": 312,
+     "name": "60",
+     "type": "vasija",
+     "x": 328,
      "y": 208,
      "width": 0,
      "height": 0,

@@ -14,7 +14,7 @@ function drawMapScreen(t) {
   g.fillStyle = '#efe6d2'; g.font = `700 22px ${SERIF}`; g.fillText('Mapa', sw / 2, 30);
   g.strokeStyle = 'rgba(239,230,210,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(sw / 2 - 70, 48); g.lineTo(sw / 2 + 70, 48); g.stroke();
   // los interiores no van al mapa; con el mapa de una zona (tienda) también salen sus salas sin pisar
-  const vis = Object.values(rooms).filter(r => !r.interior && (save.visited.includes(r.key) || (save.mapas[r.zone] && !r.secreta)));
+  const vis = Object.values(rooms).filter(r => !r.interior && (save.visited.includes(r.key) || (save.mapas[r.zone] && (!r.secreta || om('mame')))));
   if (!vis.length) return;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const r of vis) { x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); }

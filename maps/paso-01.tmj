@@ -2109,10 +2109,10 @@
    "objects": [
     {
      "id": 1,
-     "name": "karasu",
-     "type": "enemigo",
-     "x": 632,
-     "y": 176,
+     "name": "kosuke",
+     "type": "npc",
+     "x": 680,
+     "y": 240,
      "width": 0,
      "height": 0,
      "rotation": 0,

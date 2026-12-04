@@ -59,7 +59,8 @@ function pullLever(lv) {
 }
 function damageEnemy(e, dir, aim) {
   if (e.kind === 'bestia' && !bestiaRecibe(e, dir, aim)) return;   // guardia o trampa (46-bestiario.js)
-  e.hp -= om('hoja') ? 2 : 1; e.hurt = 0.2;   // hoja pesada: doble (45-omamori.js)
+  // hoja pesada (45-omamori.js) y espada de hierro de estrella (63-personajes-zonas.js)
+  e.hp -= (om('hoja') ? 2 : 1) + (save.flags['espada:estrella'] ? 1 : 0); e.hurt = 0.2;   // hoja pesada: doble (45-omamori.js)
   hitstop = 0.06; sfx('hit');
   if (e.kind === 'ashi') { e.kbT = 0.15; e.kb = dir * 150; e.vy = aim === 'up' ? -230 : aim === 'down' ? 60 : -140; e.dir = -dir; e.st = 'walk'; e.cd = 0.8; }
   const cx = e.x + e.w / 2, cy = e.y + e.h / 2;

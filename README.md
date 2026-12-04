@@ -163,6 +163,17 @@ El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, je
 - `mundo.py` (`asignar_objetos`) reparte: la lectura de la entrada, otra a mitad de zona, el mirador en la sala
   más alta, el omamori en la primera vuelta o secreto, ~1 vasija cada 3 salas y los grandes tesoros.
 
+## Personajes de las zonas
+
+- `src/js/63-personajes-zonas.js` (carga después de 60/62 porque extiende a Kōsuke, Gonbei, O-Tsuya y Tetsu):
+  Mame escondido en un secreto de cada zona (9; premios a los 3, 5 y 9; su hoja muestra las salas secretas en
+  el mapa), Kōsuke en Bosque, Arrozales, Ciudad y Paso con el mapa de la zona y artículos propios, Ino el
+  cartógrafo (mapas de lo que ya pisaste), Kanemori (con 4 hierros de estrella forja la espada: +1 por tajo),
+  el arco Gonbei → Heisuke → Gonbei, y las misiones del leñador sin cabeza, O-Haru y el peregrino perdido.
+  También Kikuyo (la geisha que sabe del sello), el maestro del dōjō, O-Tsuya y Tetsu en el Santuario.
+- `mundo.py` (`NPC_ZONA`) los ubica por tipo de sala (la de la linterna, una normal, un secreto, la antesala
+  del jefe); las salas con personajes quedan sin enemigos. Textos en borrador.
+
 ## Moneda y tiendas
 
 - **Mon (文)** (`src/js/43-moneda.js`): los enemigos lo sueltan al morir (`MON_POR`) y se junta pasando
