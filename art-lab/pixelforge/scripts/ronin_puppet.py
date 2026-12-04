@@ -123,16 +123,16 @@ def leg(cv, hip, thigh_deg, knee_bend, near, flare):
 
 
 def arm(cv, shoulder, upper_deg, elbow_bend, near, sleeve_wave):
-    elbow = add(shoulder, down(upper_deg, 6.0))
+    elbow = add(shoulder, down(upper_deg, 7.2))
     fore_deg = upper_deg + elbow_bend
-    hand = add(elbow, down(fore_deg, 5.0))
+    hand = add(elbow, down(fore_deg, 6.2))
     col = "kimono_hi" if near else "kimono_lo"
     # manga ancha del kimono: cuelga y flamea hacia atrás
     sl0 = add(shoulder, (0, 0.5))
-    tip = add(elbow, rot((-(3.5 + sleeve_wave), 3.5), 0))
-    cv.poly([add(sl0, (-1.6, 0)), add(sl0, (1.6, 0)), add(elbow, (1.8, 1.0)), tip, add(elbow, (-2.4, -1.0))], col)
-    cv.line(elbow, hand, 2.0, "kimono" if near else "kimono_lo")
-    cv.circle(hand, 1.2, "skin" if near else "boot")
+    tip = add(elbow, rot((-(4.2 + sleeve_wave), 4.2), 0))
+    cv.poly([add(sl0, (-2.0, 0)), add(sl0, (2.0, 0)), add(elbow, (2.2, 1.2)), tip, add(elbow, (-2.8, -1.2))], col)
+    cv.line(elbow, hand, 2.7, "kimono_hi" if near else "kimono_lo")
+    cv.circle(hand, 1.6, "skin" if near else "boot")
     return hand
 
 
@@ -217,13 +217,13 @@ def draw_ronin(pose):
 # knee = cuánto se dobla la canilla hacia atrás. Mitad 2 es el espejo de la mitad 1.
 HALF = [
     # contacto: pierna adelante estirada, la de atrás doblada empujando
-    dict(a_thigh=34, a_knee=12, b_thigh=-28, b_knee=55, bob=0.6, lean=14, a_arm=-45, a_elb=-35, b_arm=40, b_elb=-60, flare=1.5),
+    dict(a_thigh=34, a_knee=12, b_thigh=-28, b_knee=55, bob=0.6, lean=14, a_arm=-60, a_elb=55, b_arm=55, b_elb=85, flare=1.5),
     # carga: el peso cae, rodilla de apoyo se dobla, la de atrás sube el talón
-    dict(a_thigh=16, a_knee=38, b_thigh=-12, b_knee=100, bob=2.2, lean=16, a_arm=-25, a_elb=-30, b_arm=20, b_elb=-55, flare=1.0),
+    dict(a_thigh=16, a_knee=38, b_thigh=-12, b_knee=100, bob=2.2, lean=16, a_arm=-35, a_elb=60, b_arm=30, b_elb=90, flare=1.0),
     # paso: apoyo bajo el cuerpo, la otra pasa alta y doblada
-    dict(a_thigh=-6, a_knee=22, b_thigh=28, b_knee=115, bob=0.8, lean=15, a_arm=5, a_elb=-30, b_arm=-10, b_elb=-50, flare=0.5),
+    dict(a_thigh=-6, a_knee=22, b_thigh=28, b_knee=115, bob=0.8, lean=15, a_arm=5, a_elb=75, b_arm=-5, b_elb=75, flare=0.5),
     # vuelo: empuje, ambos pies en el aire, rodilla delantera arriba
-    dict(a_thigh=-34, a_knee=40, b_thigh=55, b_knee=75, bob=-1.4, lean=13, a_arm=35, a_elb=-55, b_arm=-40, b_elb=-40, flare=2.0),
+    dict(a_thigh=-34, a_knee=40, b_thigh=55, b_knee=75, bob=-1.4, lean=13, a_arm=50, a_elb=90, b_arm=-55, b_elb=50, flare=2.0),
 ]
 
 
@@ -240,10 +240,10 @@ def run_cycle():
                 far_thigh=k["b_thigh"] if near_is_a else k["a_thigh"],
                 far_knee=k["b_knee"] if near_is_a else k["a_knee"],
                 # brazos opuestos a las piernas
-                near_arm=k["b_arm"] if near_is_a else k["a_arm"],
-                near_elbow=k["b_elb"] if near_is_a else k["a_elb"],
-                far_arm=k["a_arm"] if near_is_a else k["b_arm"],
-                far_elbow=k["a_elb"] if near_is_a else k["b_elb"],
+                near_arm=k["a_arm"] if near_is_a else k["b_arm"],
+                near_elbow=k["a_elb"] if near_is_a else k["b_elb"],
+                far_arm=k["b_arm"] if near_is_a else k["a_arm"],
+                far_elbow=k["b_elb"] if near_is_a else k["a_elb"],
                 tail=1.5 + 1.5 * math.sin(t * 4 * math.pi),
                 saya_swing=3 * math.sin(t * 4 * math.pi),
                 hat_tilt=-2 + k["bob"] * 0.6,
