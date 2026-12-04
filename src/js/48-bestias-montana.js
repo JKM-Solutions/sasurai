@@ -286,7 +286,7 @@ B('pez', { nombre: 'Pez linterna', kanji: '提灯魚', zona: 'sumergida', w: 12,
   } });
 
 // ================= Del otro lado =================
-B('eco', { nombre: 'Eco de tu pasado', kanji: '響', zona: 'abismo', w: 10, h: 14, hp: 3, tipo: 'copia', vel: 26, vista: 170, golpe: [14, 8], cdAtq: 1, espejo: 1,
+B('eco', { nombre: 'Eco de tu pasado', kanji: '響', zona: 'abismo', w: 10, h: 14, hp: 3, tipo: 'eco', atraso: .9, vel: 26, vista: 170, golpe: [14, 8], cdAtq: 1, espejo: 1,
   dibujar: dibujarSombra('#e8e0d0', '200,40,50') });
 
 B('nada', { nombre: 'La nada', kanji: '無', zona: 'abismo', w: 14, h: 14, hp: 4, tipo: 'nada', vel: 22, vista: 220, vuelaDibujo: true,

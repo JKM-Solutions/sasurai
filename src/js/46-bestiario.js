@@ -610,6 +610,22 @@ const MOVS = {
     if (e.st === 'base' && e.cd <= 0 && Math.abs(v.dx) < 30 && Math.abs(v.dy) < 20) { e.st = 'ataque'; e.stT = .2; sfx('slash'); }
     if (e.st === 'ataque') { e.golpe = golpeDe(e, d); e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = d.cdAtq || 1.3; } }
   },
+  // eco de tu pasado: repite tu recorrido con un segundo de atraso, atravesando todo; donde tiraste un tajo, él tira el suyo
+  eco(e, d, dt, v) {
+    if (!e.rastro) { e.rastro = []; e.reloj = 0; }
+    e.reloj += dt;
+    e.rastro.push({ t: e.reloj, x: p.x + p.w / 2, y: p.y + p.h, f: p.face, a: p.atkT > .1 });
+    if (v.d > d.vista && e.st === 'base') { e.rastro.length = 0; e.y = e.y0 + Math.sin(e.anim) * 3; return; }   // sin verte, se queda
+    while (e.rastro.length > 1 && e.rastro[1].t < e.reloj - (d.atraso || .9)) e.rastro.shift();
+    const r = e.rastro[0];
+    if (r && r.t < e.reloj - (d.atraso || .9) * .95) {
+      const ox = e.x, tx = r.x - e.w / 2, ty = r.y - e.h;
+      e.x += (tx - e.x) * Math.min(1, dt * 10); e.y += (ty - e.y) * Math.min(1, dt * 10);
+      e.dir = r.f || (Math.sign(e.x - ox) || e.dir);
+      if (r.a && e.st === 'base') { e.st = 'ataque'; e.stT = .2; sfx('slash'); }
+    }
+    if (e.st === 'ataque') { e.golpe = golpeDe(e, d); e.stT -= dt; if (e.stT <= 0) e.st = 'base'; }
+  },
   nada(e, d, dt, v) {
     if (e.kbT > 0) { e.kbT -= dt; e.x += e.kb * dt * .5; return; }
     if (v.d < d.vista) { e.x += v.dx / (v.d || 1) * d.vel * dt; e.y += v.dy / (v.d || 1) * d.vel * dt; e.dir = Math.sign(v.dx) || e.dir; }
