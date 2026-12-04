@@ -1,9 +1,48 @@
 /* ---------- Capas de fondo (parallax) ---------- */
+/* Escenarios pixelados: las capas se renderizan a la densidad de píxel de los sprites (PIX_R px por
+   unidad del mundo) y se pasan por pixelar(): bordes duros y paleta reducida con tramado ordenado.
+   Tecla V alterna con la versión lisa (prefs.pixelEsc). */
+const PIX_R = 8 / 3;
+const pixelEsc = () => prefs.pixelEsc !== false;
 function makeLayer(f, draw) {
   const lw = VW + (W - VW) * f, lh = VH + (H - VH) * f;
-  const c = mk(lw * S, lh * S), g = c.getContext('2d');
-  g.scale(S, S); draw(g, lw, lh);
-  return { c, f };
+  const R = pixelEsc() ? PIX_R : S;
+  const c = mk(lw * R, lh * R), g = c.getContext('2d');
+  g.scale(R, R); draw(g, lw, lh);
+  if (R === PIX_R) pixelar(c);
+  return { c, f, R };
+}
+const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16 - .5);
+const pixLut = {};
+function lutPara(niv) {   // lut[b * 256 + v] = valor cuantizado de v con el umbral de tramado b (16 umbrales)
+  if (pixLut[niv]) return pixLut[niv];
+  const q = 255 / (niv - 1), l = new Uint8ClampedArray(16 * 256);
+  for (let b = 0; b < 16; b++) for (let v = 0; v < 256; v++) l[b * 256 + v] = Math.round(v / q + BAYER4[b]) * q;
+  return (pixLut[niv] = l);
+}
+// El pixelado lee y escribe píxeles del lienzo (caro): se encola y se hace en franjas, con un tope de
+// tiempo por cuadro (pixTick, desde el bucle). La capa se ve lisa un instante y se pixela sin tirón.
+const pixCola = [];
+function pixelar(c, nivRGB = 20, nivA = 8) { pixCola.push({ c, y: 0, L: lutPara(nivRGB), LA: lutPara(nivA) }); }
+function pixTick(tope = 4) {
+  const t0 = performance.now();
+  while (pixCola.length && performance.now() - t0 < tope) {
+    const q = pixCola[0], c = q.c, w = c.width, alto = Math.min(24, c.height - q.y);
+    if (alto <= 0) { pixCola.shift(); continue; }
+    const g = c.getContext('2d'), im = g.getImageData(0, q.y, w, alto), d = im.data, L = q.L, LA = q.LA;
+    for (let yy = 0; yy < alto; yy++) {
+      const fila = ((q.y + yy) & 3) * 4;
+      let i = yy * w * 4;
+      for (let x = 0; x < w; x++, i += 4) {
+        const a = d[i + 3]; if (a === 0) continue;
+        const o = (fila + (x & 3)) * 256;
+        const qa = LA[o + a]; d[i + 3] = qa; if (qa === 0) continue;
+        d[i] = L[o + d[i]]; d[i + 1] = L[o + d[i + 1]]; d[i + 2] = L[o + d[i + 2]];
+      }
+    }
+    g.putImageData(im, 0, q.y);
+    q.y += alto;
+  }
 }
 function drawFar(room, T, g, w, h) {
   const r = seeded(room.seed + 1);

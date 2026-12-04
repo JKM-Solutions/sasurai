@@ -1,7 +1,9 @@
 /* ---------- Terreno ---------- */
 function buildTerrain(room) {
-  const T = TH[room.theme], c = mk(W * S, H * S), g = c.getContext('2d');
-  g.scale(S, S);
+  const R = pixelEsc() ? PIX_R : S;
+  const T = TH[room.theme], c = mk(W * R, H * R), g = c.getContext('2d');
+  g.scale(R, R);
+  c.pix = R === PIX_R;
   const rnd = seeded(room.seed + 99);
   const at = (x, y) => (x < 0 || x >= COLS || y < 0 || y >= ROWS) ? '#' : room.grid[y][x];
   const sol = (x, y) => '#X'.includes(at(x, y));
@@ -88,6 +90,7 @@ function buildTerrain(room) {
   // 7. decorados fijos de cada zona
   if (!room.deco) room.deco = buildDeco(room);
   for (const q of room.deco.statics) drawStatic(g, q);
+  if (c.pix) pixelar(c, 20, 2);
   return c;
 }
 function brushW(c) { return .75 + .45 * Math.sin(c * .31) + .25 * Math.sin(c * 1.37 + 1) + .15 * Math.sin(c * 3.1); }
@@ -261,7 +264,13 @@ function stakes(g, X, Y, rnd) {
   g.fillStyle = '#1a120c'; g.fillRect(X, Y + TILE - 2, TILE, 2);
 }
 
+let artMs = 0;   // cuánto tardó en armarse el arte de la última sala (lo muestra el contador ?fps)
 function ensureArt(room) {
+  const t0 = performance.now(), habia = room.art && room.art.gen === artGen && room.art.far && room.art.terrain;
+  ensureArt0(room);
+  if (!habia) artMs = performance.now() - t0;
+}
+function ensureArt0(room) {
   if (!room.art || room.art.gen !== artGen) room.art = { gen: artGen };
   const A = room.art, T = TH[room.theme];
   if (!A.far) {

@@ -92,6 +92,12 @@ El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, je
 animaciones del PJ, enemigos con sus estados, objetos, tiles especiales, interfaz, una captura por
 bioma y la paleta. Dibuja con las mismas funciones del juego, así que nunca queda desactualizado.
 Para sumar una entidad nueva, agregar una entrada a `DICC` en `src/dicc/diccionario.js`.
+`diccionario.html?liso` muestra los escenarios sin pixelar, para comparar.
+
+Los escenarios (fondos con parallax y terreno) se renderizan a la misma densidad de píxel que los
+sprites (8/3 px por unidad) y se pixelan con paleta reducida y tramado ordenado, en franjas para no
+trabar al entrar a una sala. La tecla `V` alterna con la versión lisa; `G` alterna sprites y código.
+`?fps` en la dirección muestra fps, calidad y cuánto tardó en armarse la sala.
 
 Los sprites del PJ salen del títere `art-lab/pixelforge/scripts/ronin_puppet.py`
 (`python3 ronin_puppet.py art-lab/outputs/puppet` y copiar a `src/sprites/player/`).

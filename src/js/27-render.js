@@ -1,8 +1,4 @@
 /* ---------- Composición ---------- */
-function drawLayer(L, ox, oy) {
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(L.c, Math.round(-cam.x * L.f * S + ox), Math.round(-cam.y * L.f * S + oy));
-}
 const GRADE = { aldea: ['#3a4a8c', '#ff7a3c'], bambu: ['#245c70', '#d8e490'], castillo: ['#3a4aa0', '#e8b4d4'], cueva: ['#1c4c60', '#5ee0c0'], templo: ['#5a1820', '#ffb060'] };
 let quality = 1, perfAvg = 1 / 60, perfT = 0, bl1 = null, bl2 = null, washiPat = null;
 function buildWashi() {
@@ -43,7 +39,10 @@ function heatShimmer(t) {
 }
 function drawLayer(L, ox, oy) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(L.c, Math.round(-cam.x * L.f * S + ox), Math.round(-cam.y * L.f * S + oy));
+  const x = Math.round(-cam.x * L.f * S + ox), y = Math.round(-cam.y * L.f * S + oy);
+  if (L.R && L.R !== S) {   // capa pixelada: se agranda sin suavizar
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(L.c, x, y, L.c.width * S / L.R, L.c.height * S / L.R); ctx.imageSmoothingEnabled = true;
+  } else ctx.drawImage(L.c, x, y);
 }
 function render(t) {
   if (!cur) return;
@@ -60,7 +59,9 @@ function render(t) {
 
   // mundo
   ctx.setTransform(S, 0, 0, S, -cam.x * S + sx, -cam.y * S + sy);
+  if (A.terrain.pix) ctx.imageSmoothingEnabled = false;
   ctx.drawImage(A.terrain, 0, 0, W, H);
+  ctx.imageSmoothingEnabled = true;
   drawSplats(ctx);
   drawBanners(ctx, t);
   for (const s of shrines) drawToro(ctx, s.tx * TILE + 8, (s.ty + 1) * TILE, isLit(s), t);

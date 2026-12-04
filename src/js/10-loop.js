@@ -78,7 +78,7 @@ function medirFps(now, dt) {
   fpsN++; fpsPeor = Math.max(fpsPeor, dt);
   if (now - fpsT0 < 500) return;
   const fps = fpsN * 1000 / (now - fpsT0);
-  fpsBox.textContent = `${fps.toFixed(0)} fps · prom ${(perfAvg * 1000).toFixed(1)} ms · peor ${(fpsPeor * 1000).toFixed(0)} ms · ${quality ? 'bloom' : 'sin bloom'} · res ${Math.round(RES_SCALE[resLevel] * 100)}% · ${cv.width}×${cv.height}`;
+  fpsBox.textContent = `${fps.toFixed(0)} fps · prom ${(perfAvg * 1000).toFixed(1)} ms · peor ${(fpsPeor * 1000).toFixed(0)} ms · ${quality ? 'bloom' : 'sin bloom'} · res ${Math.round(RES_SCALE[resLevel] * 100)}% · ${cv.width}×${cv.height} · sala ${artMs.toFixed(0)} ms${pixelEsc() ? ' · pixel' : ' · liso'}`;
   fpsN = 0; fpsT0 = now; fpsPeor = 0;
 }
 function frame(now) {
@@ -88,6 +88,7 @@ function frame(now) {
   if (fpsBox) medirFps(now, dt);
   if (state === 'play') { acc += dt; while (acc >= STEP && state === 'play') { prevSnap = snapState(); step(STEP); acc -= STEP; } }
   else { acc = 0; prevSnap = null; clock += dt; if (cur) { updateAmb(dt); updateWorld(dt); updateScarf(); updateCam(dt); } }
+  if (pixCola.length) pixTick(4);
   if (state === 'play' && prevSnap) renderInterp(now / 1000, Math.min(1, acc / STEP)); else render(now / 1000);
   requestAnimationFrame(frame);
 }

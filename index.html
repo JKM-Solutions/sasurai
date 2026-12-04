@@ -562,6 +562,7 @@ function press(k) { if (!keys[k] && k in pressed) pressed[k] = true; keys[k] = t
 addEventListener('keydown', e => {
   if ((e.code === 'KeyM' || e.code === 'Tab') && !e.repeat) { if (state === 'play' || state === 'map') { toggleMap(); e.preventDefault(); } return; }
   if (e.code === 'Escape' || e.code === 'KeyP') { if (state === 'map') toggleMap(); else if (state === 'play' || state === 'pause') togglePause(); e.preventDefault(); return; }
+  if (e.code === 'KeyV' && !e.repeat) { prefs.pixelEsc = !pixelEsc(); savePrefs(); artGen++; e.preventDefault(); return; }   // escenarios pixelados / lisos
   if (e.code === 'KeyG' && !e.repeat) { prefs.sprite = prefs.sprite === false ? true : false; savePrefs(); if (cur && cur.art) cur.art.terrain = null; e.preventDefault(); return; }
   const k = KEYMAP[e.code]; if (!k || state !== 'play') return;
   e.preventDefault(); ensureAudio(); press(k);
@@ -985,7 +986,7 @@ function medirFps(now, dt) {
   fpsN++; fpsPeor = Math.max(fpsPeor, dt);
   if (now - fpsT0 < 500) return;
   const fps = fpsN * 1000 / (now - fpsT0);
-  fpsBox.textContent = `${fps.toFixed(0)} fps · prom ${(perfAvg * 1000).toFixed(1)} ms · peor ${(fpsPeor * 1000).toFixed(0)} ms · ${quality ? 'bloom' : 'sin bloom'} · res ${Math.round(RES_SCALE[resLevel] * 100)}% · ${cv.width}×${cv.height}`;
+  fpsBox.textContent = `${fps.toFixed(0)} fps · prom ${(perfAvg * 1000).toFixed(1)} ms · peor ${(fpsPeor * 1000).toFixed(0)} ms · ${quality ? 'bloom' : 'sin bloom'} · res ${Math.round(RES_SCALE[resLevel] * 100)}% · ${cv.width}×${cv.height} · sala ${artMs.toFixed(0)} ms${pixelEsc() ? ' · pixel' : ' · liso'}`;
   fpsN = 0; fpsT0 = now; fpsPeor = 0;
 }
 function frame(now) {
@@ -995,6 +996,7 @@ function frame(now) {
   if (fpsBox) medirFps(now, dt);
   if (state === 'play') { acc += dt; while (acc >= STEP && state === 'play') { prevSnap = snapState(); step(STEP); acc -= STEP; } }
   else { acc = 0; prevSnap = null; clock += dt; if (cur) { updateAmb(dt); updateWorld(dt); updateScarf(); updateCam(dt); } }
+  if (pixCola.length) pixTick(4);
   if (state === 'play' && prevSnap) renderInterp(now / 1000, Math.min(1, acc / STEP)); else render(now / 1000);
   requestAnimationFrame(frame);
 }
@@ -1119,11 +1121,50 @@ function grassClump(g, x, base, hgt, color, rnd, n = 9) {
 
 // ===== 21-backgrounds.js =====
 /* ---------- Capas de fondo (parallax) ---------- */
+/* Escenarios pixelados: las capas se renderizan a la densidad de píxel de los sprites (PIX_R px por
+   unidad del mundo) y se pasan por pixelar(): bordes duros y paleta reducida con tramado ordenado.
+   Tecla V alterna con la versión lisa (prefs.pixelEsc). */
+const PIX_R = 8 / 3;
+const pixelEsc = () => prefs.pixelEsc !== false;
 function makeLayer(f, draw) {
   const lw = VW + (W - VW) * f, lh = VH + (H - VH) * f;
-  const c = mk(lw * S, lh * S), g = c.getContext('2d');
-  g.scale(S, S); draw(g, lw, lh);
-  return { c, f };
+  const R = pixelEsc() ? PIX_R : S;
+  const c = mk(lw * R, lh * R), g = c.getContext('2d');
+  g.scale(R, R); draw(g, lw, lh);
+  if (R === PIX_R) pixelar(c);
+  return { c, f, R };
+}
+const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16 - .5);
+const pixLut = {};
+function lutPara(niv) {   // lut[b * 256 + v] = valor cuantizado de v con el umbral de tramado b (16 umbrales)
+  if (pixLut[niv]) return pixLut[niv];
+  const q = 255 / (niv - 1), l = new Uint8ClampedArray(16 * 256);
+  for (let b = 0; b < 16; b++) for (let v = 0; v < 256; v++) l[b * 256 + v] = Math.round(v / q + BAYER4[b]) * q;
+  return (pixLut[niv] = l);
+}
+// El pixelado lee y escribe píxeles del lienzo (caro): se encola y se hace en franjas, con un tope de
+// tiempo por cuadro (pixTick, desde el bucle). La capa se ve lisa un instante y se pixela sin tirón.
+const pixCola = [];
+function pixelar(c, nivRGB = 20, nivA = 8) { pixCola.push({ c, y: 0, L: lutPara(nivRGB), LA: lutPara(nivA) }); }
+function pixTick(tope = 4) {
+  const t0 = performance.now();
+  while (pixCola.length && performance.now() - t0 < tope) {
+    const q = pixCola[0], c = q.c, w = c.width, alto = Math.min(24, c.height - q.y);
+    if (alto <= 0) { pixCola.shift(); continue; }
+    const g = c.getContext('2d'), im = g.getImageData(0, q.y, w, alto), d = im.data, L = q.L, LA = q.LA;
+    for (let yy = 0; yy < alto; yy++) {
+      const fila = ((q.y + yy) & 3) * 4;
+      let i = yy * w * 4;
+      for (let x = 0; x < w; x++, i += 4) {
+        const a = d[i + 3]; if (a === 0) continue;
+        const o = (fila + (x & 3)) * 256;
+        const qa = LA[o + a]; d[i + 3] = qa; if (qa === 0) continue;
+        d[i] = L[o + d[i]]; d[i + 1] = L[o + d[i + 1]]; d[i + 2] = L[o + d[i + 2]];
+      }
+    }
+    g.putImageData(im, 0, q.y);
+    q.y += alto;
+  }
 }
 function drawFar(room, T, g, w, h) {
   const r = seeded(room.seed + 1);
@@ -1370,8 +1411,10 @@ function drawTileSpr(g, name, X, Y) {
 // ===== 22-terrain.js =====
 /* ---------- Terreno ---------- */
 function buildTerrain(room) {
-  const T = TH[room.theme], c = mk(W * S, H * S), g = c.getContext('2d');
-  g.scale(S, S);
+  const R = pixelEsc() ? PIX_R : S;
+  const T = TH[room.theme], c = mk(W * R, H * R), g = c.getContext('2d');
+  g.scale(R, R);
+  c.pix = R === PIX_R;
   const rnd = seeded(room.seed + 99);
   const at = (x, y) => (x < 0 || x >= COLS || y < 0 || y >= ROWS) ? '#' : room.grid[y][x];
   const sol = (x, y) => '#X'.includes(at(x, y));
@@ -1458,6 +1501,7 @@ function buildTerrain(room) {
   // 7. decorados fijos de cada zona
   if (!room.deco) room.deco = buildDeco(room);
   for (const q of room.deco.statics) drawStatic(g, q);
+  if (c.pix) pixelar(c, 20, 2);
   return c;
 }
 function brushW(c) { return .75 + .45 * Math.sin(c * .31) + .25 * Math.sin(c * 1.37 + 1) + .15 * Math.sin(c * 3.1); }
@@ -1631,7 +1675,13 @@ function stakes(g, X, Y, rnd) {
   g.fillStyle = '#1a120c'; g.fillRect(X, Y + TILE - 2, TILE, 2);
 }
 
+let artMs = 0;   // cuánto tardó en armarse el arte de la última sala (lo muestra el contador ?fps)
 function ensureArt(room) {
+  const t0 = performance.now(), habia = room.art && room.art.gen === artGen && room.art.far && room.art.terrain;
+  ensureArt0(room);
+  if (!habia) artMs = performance.now() - t0;
+}
+function ensureArt0(room) {
   if (!room.art || room.art.gen !== artGen) room.art = { gen: artGen };
   const A = room.art, T = TH[room.theme];
   if (!A.far) {
@@ -2223,10 +2273,6 @@ function wrapText(g, str, x, y, maxW, lh) {
 
 // ===== 27-render.js =====
 /* ---------- Composición ---------- */
-function drawLayer(L, ox, oy) {
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(L.c, Math.round(-cam.x * L.f * S + ox), Math.round(-cam.y * L.f * S + oy));
-}
 const GRADE = { aldea: ['#3a4a8c', '#ff7a3c'], bambu: ['#245c70', '#d8e490'], castillo: ['#3a4aa0', '#e8b4d4'], cueva: ['#1c4c60', '#5ee0c0'], templo: ['#5a1820', '#ffb060'] };
 let quality = 1, perfAvg = 1 / 60, perfT = 0, bl1 = null, bl2 = null, washiPat = null;
 function buildWashi() {
@@ -2267,7 +2313,10 @@ function heatShimmer(t) {
 }
 function drawLayer(L, ox, oy) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(L.c, Math.round(-cam.x * L.f * S + ox), Math.round(-cam.y * L.f * S + oy));
+  const x = Math.round(-cam.x * L.f * S + ox), y = Math.round(-cam.y * L.f * S + oy);
+  if (L.R && L.R !== S) {   // capa pixelada: se agranda sin suavizar
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(L.c, x, y, L.c.width * S / L.R, L.c.height * S / L.R); ctx.imageSmoothingEnabled = true;
+  } else ctx.drawImage(L.c, x, y);
 }
 function render(t) {
   if (!cur) return;
@@ -2284,7 +2333,9 @@ function render(t) {
 
   // mundo
   ctx.setTransform(S, 0, 0, S, -cam.x * S + sx, -cam.y * S + sy);
+  if (A.terrain.pix) ctx.imageSmoothingEnabled = false;
   ctx.drawImage(A.terrain, 0, 0, W, H);
+  ctx.imageSmoothingEnabled = true;
   drawSplats(ctx);
   drawBanners(ctx, t);
   for (const s of shrines) drawToro(ctx, s.tx * TILE + 8, (s.ty + 1) * TILE, isLit(s), t);

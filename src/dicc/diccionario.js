@@ -159,7 +159,7 @@ function capturaEscena(theme) {
   const sp = room.ents.find(e => e.t === 'p' || e.t === 'S') || room.ents[0];
   p.x = sp ? sp.x * TILE + 3 : room.w / 2; p.y = sp ? (sp.y + 1) * TILE - p.h : room.h / 2; p.face = 1;
   p.vx = p.vy = 0; p.onGround = true; snapScarf(); snapCam(); fade = 0; roomLabel = null;
-  render(1.5);
+  render(1.5); while (pixCola.length) pixTick(1e9); render(1.5);   // en el diccionario, pixelar ya
   const c = mk(cv.width, cv.height); c.getContext('2d').drawImage(cv, 0, 0);
   return { c, sala: room.name || room.key };
 }
@@ -249,6 +249,8 @@ function animar(now) {
 }
 
 /* arranque: igual que el juego pero sin título ni bucle */
+if (/[?&]liso\b/.test(location.search)) prefs.pixelEsc = false;   // ?liso: escenarios sin pixelar (para comparar)
+else if (/[?&]pix\b/.test(location.search)) prefs.pixelEsc = true;
 fit();
 setupWorld(false);
 state = 'play';
