@@ -836,7 +836,7 @@ class Construccion:
         s, G, rng = self.s, self.g, self.rng
         W, H = s.W, s.H
         tema = TEMA[s.zona]
-        if s.tipo == "jefe":
+        if s.tipo == "jefe" or s.zona == "camino":   # el Camino es el tutorial: sólo lo puesto a mano
             return
         libre_piso = lambda x: all((x, y) not in self.reservado for y in range(H - 6, H)) and not any(a <= x <= b for a, b in self.bajo_agujero)
         n = max(1, W // 14)
