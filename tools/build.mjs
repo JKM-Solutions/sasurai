@@ -123,18 +123,20 @@ fs.writeFileSync(path.join(root, 'index.html'), out);
 const spriteSummary = Object.entries(sprites).map(([c, m]) => `${c}:${Object.keys(m).length}`).join(', ') || 'ninguno';
 console.log(`index.html listo: ${rooms.length} salas, ${files.length} archivos de código, ${(out.length / 1024).toFixed(0)} KB (sprites: ${spriteSummary}, ${(spritesBytes / 1024).toFixed(1)} KB)`);
 
-// ---- Diccionario visual (diccionario.html) ----
-// Mismo código del juego, pero en lugar de 99-init corre src/dicc/diccionario.js, que dibuja cada
-// entidad, objeto, tile, animación y escenario con las funciones del juego.
-{
-  const diccJs = rd('src/dicc/diccionario.js');
-  const diccHtml = rd('src/dicc/diccionario.html');
-  const codeDicc = files.filter(f => f !== '99-init.js')
+// ---- Páginas de herramientas: diccionario.html y visor.html ----
+// Mismo código del juego, pero en lugar de 99-init corre su propio script, que usa las funciones del
+// juego (si cambia el arte del juego, cambian ellas). Su fragmento HTML va al principio del <body>.
+//   diccionario: cada entidad, objeto, tile, animación y escenario
+//   visor: todas las salas renderizadas en su lugar del mundo + notas del mapa (tools/servidor.py)
+function herramienta(salida, js, html, titulo) {
+  const codigo = files.filter(f => f !== '99-init.js')
     .map(f => `// ===== ${f} =====\n` + fs.readFileSync(path.join(jsDir, f), 'utf8')).join('\n');
-  const gameDicc = `(() => {\n'use strict';\nconst WORLD_DATA = ${JSON.stringify(rooms)};\nconst SPRITES = ${JSON.stringify(sprites)};\n${codeDicc}\n// ===== diccionario.js =====\n${diccJs}\n})();`;
-  const outDicc = tpl.replace('/*@@GAME@@*/', () => gameDicc)
-    .replace(/<title>[^<]*<\/title>/, '<title>Sasurai — diccionario</title>')
-    .replace(/<body([^>]*)>/, (m) => m + '\n' + diccHtml);
-  fs.writeFileSync(path.join(root, 'diccionario.html'), outDicc);
-  console.log(`diccionario.html listo (${(outDicc.length / 1024).toFixed(0)} KB)`);
+  const prog = `(() => {\n'use strict';\nconst WORLD_DATA = ${JSON.stringify(rooms)};\nconst SPRITES = ${JSON.stringify(sprites)};\n${codigo}\n// ===== ${path.basename(js)} =====\n${rd(js)}\n})();`;
+  const out = tpl.replace('/*@@GAME@@*/', () => prog)
+    .replace(/<title>[^<]*<\/title>/, `<title>${titulo}</title>`)
+    .replace(/<body([^>]*)>/, (m) => m + '\n' + rd(html));
+  fs.writeFileSync(path.join(root, salida), out);
+  console.log(`${salida} listo (${(out.length / 1024).toFixed(0)} KB)`);
 }
+herramienta('diccionario.html', 'src/dicc/diccionario.js', 'src/dicc/diccionario.html', 'Sasurai — diccionario');
+herramienta('visor.html', 'src/visor/visor.js', 'src/visor/visor.html', 'Sasurai — visor del mapa');

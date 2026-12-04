@@ -86,6 +86,17 @@ Genera `index.html` y avisa si alguna salida de una sala no lleva a ningún lado
 
 El plan completo (progresión, mapas, secretos, habilidades, zonas, enemigos, jefes, omamori, historia, audio y lanzamiento) está en el documento de roadmap del proyecto. Fase actual: **1 · Cimientos** (hito cumplido: la Aldea quemada tiene 10 salas).
 
+## Visor del mapa y notas
+
+`visor.html` (también lo genera el build) muestra **todas las salas enteras**, renderizadas con el
+juego y puestas en su lugar del mundo. Se arrastra para moverse, rueda o pellizco para zoom, y se
+pueden prender capas: sólidos (colisión), grilla de tiles, zonas ocultas, oscuridad y pixelado.
+`visor.html#<sala>` abre directo en una sala.
+
+Con «＋ Nota» (o la tecla `N`) se toca un lugar y se deja una nota (error, idea u otro). Se guardan
+en `docs/notas-mapa.json` a través de `tools/servidor.py`, que es el que sirve el juego
+(`GET`/`PUT /api/notas`, con copia `.bak`). Abierto como archivo suelto, el visor anda pero no guarda.
+
 ## Diccionario visual
 
 `diccionario.html` (lo genera `node tools/build.mjs`) es el mapa de todos los diseños del juego:
