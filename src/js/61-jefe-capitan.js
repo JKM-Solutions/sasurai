@@ -3,7 +3,9 @@
    ataque queda abierto un momento (la ventana para castigarlo).
    Fase 2 (mitad de vida): grita, es más rápido y suma un salto que golpea el piso y larga dos ondas
    de brasas por el suelo (hay que saltarlas).
-   Dibujo provisorio: el lancero agrandado con casco de cimera y estandarte (falta su títere). */
+   Garrocha (si estás lejos): clava la lanza, salta por encima tuyo y al caer pincha hacia atrás; hay que
+   darse vuelta o alejarse apenas toca el piso.
+   Dibujo: títere fino art-lab/pixelforge/scripts/finas/capitan.py → src/sprites/j-capitan/<estado>. */
 NPCS.capitan = { nombre: 'Capitán de lanceros', kanji: '槍', color: '#d0503a', alto: 22, soloDialogo: true };   // para la caja de diálogo
 
 JEFES.capitan = {
@@ -30,6 +32,7 @@ JEFES.capitan = {
         e.cd -= dt;
         if (e.cd <= 0) {
           if (Math.abs(dx) < 40 && Math.random() < .7) ir('barrido-carga', .42 / f);
+          else if (Math.abs(dx) > 90 && Math.random() < .45) ir('garrocha-carga', .45 / f);
           else if (e.fase === 2 && Math.random() < .45) ir('salto-carga', .38 / f);
           else ir('estocada-carga', .6 / f);
         }
@@ -54,12 +57,25 @@ JEFES.capitan = {
           ir('pausa', .7 / f);
         }
         break;
+      case 'garrocha-carga': e.vx = 0; if (e.stT <= 0) {   // salta por encima y cae detrás tuyo
+        const dest = Math.max(16 * TILE + 4, Math.min(W - TILE - e.w - 4, px + e.dir * 46 - e.w / 2));
+        ir('garrocha', 2); e.vy = -400; e.vx = (dest - e.x) / .57; e.onGround = false; e.salto0 = .57; sfx('jump');
+      } break;
+      case 'garrocha':
+        if (e.onGround && e.vy >= 0) { e.vx = 0; e.dir = dx < 0 ? -1 : 1; ir('contra', .26); sfx('lunge'); inkSpray(cx, e.y + e.h, 10, 0, 140, false); }
+        break;
+      case 'contra':   // pinchazo corto hacia atrás al caer
+        e.vx = e.dir * 60;
+        e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 26, y: e.y + 8, w: 26, h: 6 };
+        if (e.stT <= 0) ir('pausa', .8 / f);
+        break;
       case 'grito': e.vx = 0; if (e.stT <= 0) { ir('guardia', 0); e.cd = .4; } break;
       case 'pausa': e.vx = approach(e.vx, 0, 900 * dt); if (e.stT <= 0) { ir('guardia', 0); e.cd = (.45 + Math.random() * .5) / f; } break;
     }
     e.anim += dt * (Math.abs(e.vx) > 5 ? 1 : .3);
     e.vy = Math.min(e.vy + GRAV * dt, MAX_FALL * 1.4);
-    moveX(e, e.vx * dt, false); moveY(e, e.vy * dt);
+    if ((e.st === 'garrocha' || e.st === 'salto') && e.vy < 0) { e.x += e.vx * dt; e.y += e.vy * dt; }   // sube por encima de las tarimas sin chocar
+    else { moveX(e, e.vx * dt, false); moveY(e, e.vy * dt); }
     e.x = Math.max(16 * TILE, Math.min(W - TILE - e.w, e.x));
   },
   draw(g, e, t, mono) {
@@ -73,24 +89,35 @@ JEFES.capitan = {
       g.fillStyle = `rgba(255,${120 + Math.sin(t * 30) * 40 | 0},60,${a})`;
       g.beginPath(); g.moveTo(o.x - 2, o.y + 9); g.quadraticCurveTo(o.x + 4, o.y - 4 + Math.sin(t * 25) * 2, o.x + 10, o.y + 9); g.fill();
     }
-    g.save(); g.translate(x, y); g.scale(e.dir * K, K);
-    // estandarte (sashimono) en la espalda: se dibuja antes que el cuerpo
-    const ond = Math.sin(t * 3) * .8;
-    g.strokeStyle = flash ? '#fff' : '#2a1a10'; g.lineWidth = .7; g.beginPath(); g.moveTo(-3.5, -9); g.lineTo(-5.5, -27); g.stroke();
-    g.fillStyle = flash ? '#fff' : C.shu; g.beginPath(); g.moveTo(-5.3, -26.5); g.lineTo(-11 + ond, -25.5); g.lineTo(-10.5 + ond * 1.3, -17); g.lineTo(-4.6, -18); g.closePath(); g.fill();
-    if (!flash) { g.fillStyle = '#efe6d2'; g.font = `700 4px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('槍', -7.8 + ond * .6, -21.8); }
-    g.restore();
-    // cuerpo: el lancero (sprite del títere) a escala
-    const fake = { x: -6, y: -14, w: 12, h: 14, dir: 1, alive: true, kbT: e.st === 'grito' ? 1 : 0, anim: e.anim,
-      st: carga ? 'wind' : ataque ? 'lunge' : 'walk', stT: ataque ? Math.max(0, e.stT) * (e.st === 'barrido' ? 1.3 : .76) : 0, hurt: e.hurt };
-    g.save(); g.translate(x, y); g.scale(e.dir * K, K);
-    drawAshigaru(g, fake, t, mono);
-    // casco con cimera dorada (maedate) sobre el sombrero
-    g.fillStyle = flash ? '#fff' : C.kin;
-    g.beginPath(); g.moveTo(-.4, -21.6); g.quadraticCurveTo(-3.4, -25.4, -4.6, -24.4); g.quadraticCurveTo(-2.4, -23.2, -1, -21.2); g.fill();
-    g.beginPath(); g.moveTo(.8, -21.6); g.quadraticCurveTo(3.8, -25.4, 5, -24.4); g.quadraticCurveTo(2.8, -23.2, 1.4, -21.2); g.fill();
-    if (carga && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, 17, -11.8, 9, '255,90,60', .8 + Math.sin(t * 40) * .2); }
-    g.restore();
+    const spr = prefs.sprite !== false ? spriteCapitan(e, t) : null;
+    if (spr) {   // títere fino (finas/capitan.py)
+      g.save(); g.translate(x, y); g.scale(e.dir, 1);
+      g.fillStyle = 'rgba(0,0,0,.35)'; ellipse(g, 0, 0, 10, 1.6);
+      g.imageSmoothingEnabled = false;
+      g.drawImage(flash ? tinted(spr, '#ffffff') : spr, -spr.naturalWidth / 2 * .375, -(spr.naturalHeight - 1.5) * .375, spr.naturalWidth * .375, spr.naturalHeight * .375);
+      g.imageSmoothingEnabled = true;
+      if (e.st === 'estocada-carga' && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, 19.5, -11.8, 9, '255,90,60', .8 + Math.sin(t * 40) * .2); }
+      g.restore();
+    } else {
+      g.save(); g.translate(x, y); g.scale(e.dir * K, K);
+      // estandarte (sashimono) en la espalda: se dibuja antes que el cuerpo
+      const ond = Math.sin(t * 3) * .8;
+      g.strokeStyle = flash ? '#fff' : '#2a1a10'; g.lineWidth = .7; g.beginPath(); g.moveTo(-3.5, -9); g.lineTo(-5.5, -27); g.stroke();
+      g.fillStyle = flash ? '#fff' : C.shu; g.beginPath(); g.moveTo(-5.3, -26.5); g.lineTo(-11 + ond, -25.5); g.lineTo(-10.5 + ond * 1.3, -17); g.lineTo(-4.6, -18); g.closePath(); g.fill();
+      if (!flash) { g.fillStyle = '#efe6d2'; g.font = `700 4px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('槍', -7.8 + ond * .6, -21.8); }
+      g.restore();
+      // cuerpo: el lancero (sprite del títere) a escala
+      const fake = { x: -6, y: -14, w: 12, h: 14, dir: 1, alive: true, kbT: e.st === 'grito' ? 1 : 0, anim: e.anim,
+        st: carga ? 'wind' : ataque ? 'lunge' : 'walk', stT: ataque ? Math.max(0, e.stT) * (e.st === 'barrido' ? 1.3 : .76) : 0, hurt: e.hurt };
+      g.save(); g.translate(x, y); g.scale(e.dir * K, K);
+      drawAshigaru(g, fake, t, mono);
+      // casco con cimera dorada (maedate) sobre el sombrero
+      g.fillStyle = flash ? '#fff' : C.kin;
+      g.beginPath(); g.moveTo(-.4, -21.6); g.quadraticCurveTo(-3.4, -25.4, -4.6, -24.4); g.quadraticCurveTo(-2.4, -23.2, -1, -21.2); g.fill();
+      g.beginPath(); g.moveTo(.8, -21.6); g.quadraticCurveTo(3.8, -25.4, 5, -24.4); g.quadraticCurveTo(2.8, -23.2, 1.4, -21.2); g.fill();
+      if (carga && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, 17, -11.8, 9, '255,90,60', .8 + Math.sin(t * 40) * .2); }
+      g.restore();
+    }
     if (e.st === 'barrido' && !mono) {   // trazo de tinta del barrido
       g.save(); g.strokeStyle = 'rgba(250,246,232,.75)'; g.lineWidth = 2; g.lineCap = 'round';
       const k = 1 - Math.max(0, e.stT) / .24; g.beginPath(); g.arc(x, y - 12, 26, e.dir > 0 ? -1.4 : Math.PI + 1.4, e.dir > 0 ? -1.4 + k * 2.2 : Math.PI + 1.4 - k * 2.2, e.dir < 0); g.stroke(); g.restore();
@@ -108,6 +135,20 @@ JEFES.capitan = {
     yield E.aviso('橋', 'El puente quedó libre', 'El camino al Bosque de bambú está abierto.', 3.6);
   },
 };
+
+// estado del jefe → grupo del títere; los golpes avanzan según cuánto falta para terminar
+const CAP_POSE = { cae: 'salto', guardia: 'base', 'estocada-carga': 'carga', estocada: 'estocada', 'barrido-carga': 'alza', barrido: 'barrido',
+  'salto-carga': 'agacha', salto: 'salto', 'garrocha-carga': 'agacha', garrocha: 'garrocha', contra: 'estocada', grito: 'grito', pausa: 'pausa' };
+const CAP_DUR = { estocada: .42, barrido: .24, contra: .26 };
+function spriteCapitan(e, t) {
+  const S = ENT_SPRITES['j-capitan']; if (!S || !S.base) return null;
+  const set = S[CAP_POSE[e.st]] || S.base;
+  if (CAP_DUR[e.st]) return pickByProgress(set, 1 - Math.max(0, e.stT) / CAP_DUR[e.st]);
+  if (e.st === 'garrocha') return pickByProgress(set, Math.min(1, (2 - e.stT) / (e.salto0 || .8)));
+  if (e.st === 'salto' || e.st === 'cae') return pickFrame(set, 6, t);
+  if (e.st === 'guardia') return pickFrame(set, 7, e.anim);
+  return pickFrame(set, e.st === 'grito' ? 14 : 6, t);
+}
 
 ESCENAS.capitan = function* (E) {
   if (save.flags['jefe:capitan']) return;
