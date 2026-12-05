@@ -45,6 +45,8 @@ function playerSpriteFor(o) {
   const S = PLAYER_SPRITES, F = PLAYER_ANIM_FPS;
   if (o.hurt) return pickFrame(S.hurt, F.hurt, o.t);
   if (o.dash) return pickFrame(S.dash, F.dash, o.t);
+  if (o.cura && S.cura) return pickFrame(S.cura, 2.2, o.t);   // rodilla en tierra, respira
+  if (o.kiai >= 0 && S.kiai) { const f = S.kiai[o.kiai < .12 ? 0 : o.kiai < .72 ? 1 : 2]; return spriteReady(f) ? f : null; }   // inspira (corto: la onda ya salió), grita, se asienta
   if (o.drawn) {
     const set = o.aim === 'up' ? S.slash_up : o.aim === 'down' ? S.slash_down : S.slash_side;
     return pickByProgress(set, o.k);

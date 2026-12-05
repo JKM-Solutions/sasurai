@@ -389,9 +389,37 @@ def hurt_frames():
             for i, k in enumerate(keys)]
 
 
+def cura_frames():
+    """Concentrarse (curarse): rodilla en tierra, katana vertical frente al pecho, cabeza baja. Respira (2 cuadros)."""
+    out = []
+    for i in range(2):
+        br = (-0.4, 0.4)[i]
+        out.append(draw_ronin(base_pose(
+            t=0.3 + i * 0.5, bob=8 + br * 0.3, lean=6 + br, hip_x=22,
+            near_thigh=80, near_knee=80, far_thigh=-12, far_knee=78,
+            near_arm=40, near_elbow=70, far_arm=30, far_elbow=80, blade=-92, blade_len=14,
+            tail=0.2, hat_tilt=7 + br, scarf_dy=7, scarf_amp=0.3, scarf_dx=6)))
+    return out
+
+
+def kiai_frames():
+    """Kiai: inspira echado atrás, grita con el pecho adelante y la mano abierta, y se asienta (3 cuadros)."""
+    keys = [
+        dict(lean=-9, bob=0.6, near_thigh=10, near_knee=12, far_thigh=-12, far_knee=14,
+             near_arm=-40, near_elbow=60, far_arm=-60, far_elbow=50, hat_tilt=-8, tail=1, scarf_amp=0.8),
+        dict(lean=16, bob=2.4, near_thigh=38, near_knee=30, far_thigh=-32, far_knee=18,
+             near_arm=100, near_elbow=-5, far_arm=-70, far_elbow=10, hat_tilt=-14, tail=4, flare=2.5,
+             scarf_dy=-2, scarf_dx=-4, scarf_amp=1.6),
+        dict(lean=10, bob=2.0, near_thigh=32, near_knee=30, far_thigh=-28, far_knee=20,
+             near_arm=80, near_elbow=10, far_arm=-50, far_elbow=20, hat_tilt=-6, tail=3, flare=1.5,
+             scarf_dy=1, scarf_dx=-2, scarf_amp=1.2),
+    ]
+    return [draw_ronin(base_pose(t=0.2 + i * 0.3, **k)) for i, k in enumerate(keys)]
+
+
 SETS = {"run": run_cycle, "idle": idle_cycle, "jump_up": jump_frames, "fall": fall_frames,
         "slash_side": slash_frames, "slash_up": slash_up_frames, "slash_down": slash_down_frames,
-        "dash": dash_frames, "hurt": hurt_frames}
+        "dash": dash_frames, "hurt": hurt_frames, "cura": cura_frames, "kiai": kiai_frames}
 
 
 def save_sheet(path, sets):

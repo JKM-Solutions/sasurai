@@ -4,13 +4,14 @@
        una máscara. Si te pegan mientras te concentrás, se corta y el ki se pierde.
      · tocar el botón de ki: kiai, una onda de tinta que avanza, atraviesa enemigos y pega KIAI_DANO.
    Se llama desde step() (10-loop.js): pasoKi antes de updatePlayer, actualizarKiai después de los enemigos. */
+const KIAI_POSE_T = .42;   // cuánto dura la pose del grito (23-entities-art.js)
 const KI_MAX = 99, KI_GOLPE = 11, KI_COSTO = 33, CURA_T = .9, KIAI_DANO = 3, TOQUE_T = .22;
 let kiais = [];   // ondas de kiai en vuelo
 function ganarKi(n) { p.ki = Math.min(KI_MAX, (p.ki || 0) + n); p.kiBrillo = .25; }
 function perderKi() { p.ki = 0; }
 
 function pasoKi(dt) {
-  p.ki = p.ki || 0; p.kiBrillo = Math.max(0, (p.kiBrillo || 0) - dt);
+  p.ki = p.ki || 0; p.kiBrillo = Math.max(0, (p.kiBrillo || 0) - dt); p.kiaiT = Math.max(0, (p.kiaiT || 0) - dt);
   if (respawnT > 0 || escena) { p.cura = 0; p.kiT = 0; return null; }
   // cuánto hace que está apretado: corto = kiai al soltar; largo = concentrarse
   if (keys.ki) p.kiT = (p.kiT || 0) + dt;
@@ -49,7 +50,7 @@ function cortarCura(golpe) {
 }
 function lanzarKiai() {
   if (p.ki < KI_COSTO || p.dashT > 0) { if (p.ki < KI_COSTO) sfx('nop'); return; }
-  p.ki -= KI_COSTO; sfx('kiai'); shake = Math.max(shake, .12);
+  p.ki -= KI_COSTO; sfx('kiai'); shake = Math.max(shake, .12); p.kiaiT = KIAI_POSE_T;
   const dir = p.face || 1;
   kiais.push({ x: p.x + p.w / 2 + dir * 8, y: p.y + p.h / 2 - 2, vx: dir * 290, dir, vida: .9, golpeados: new Set(), t: 0 });
   p.vx = -dir * 70; p.recoilT = .12;   // el grito empuja un poco hacia atrás
