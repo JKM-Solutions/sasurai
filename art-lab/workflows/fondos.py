@@ -91,8 +91,8 @@ ZONAS = {
 
 def vram_libre() -> int:
     with urllib.request.urlopen(f"http://{SERVER}/system_stats", timeout=10) as r:
-        d = json.load(r)
-    return int(d["devices"][0]["vram_free"] // 2**20)
+        d = json.load(r)["devices"][0]
+    return int((d["vram_free"] + d.get("torch_vram_free", 0)) // 2**20)   # lo que ComfyUI ya tiene reservado también cuenta
 
 
 def liberar():

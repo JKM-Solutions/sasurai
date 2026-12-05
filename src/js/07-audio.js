@@ -1,16 +1,125 @@
-/* ---------- Sonido ---------- */
-let actx = null;
+/* ---------- Sonido: motor y efectos ----------
+   Todo se sintetiza con WebAudio (no hay archivos de efectos): tonos, ruido filtrado y un «metal» por FM para
+   el acero y las campanas. Tres canales con volumen propio (efectos, ambiente, música; prefs.volEfectos/…)
+   y una reverberación que cambia con el lugar (cueva larga, exterior corta). El ambiente y la música están en
+   07b-ambiente-musica.js. */
+let actx = null, bus = null;
+const VOL = k => (prefs.sound === false ? 0 : (prefs[k] ?? { volEfectos: .9, volAmbiente: .8, volMusica: .7 }[k]));
 function ensureAudio() {
-  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } }
+  if (!actx) {
+    try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    const master = actx.createGain(); master.gain.value = .9;
+    const comp = actx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+    master.connect(comp); comp.connect(actx.destination);
+    const mk = () => { const g = actx.createGain(); g.connect(master); return g; };
+    bus = { master, efectos: mk(), ambiente: mk(), musica: mk() };
+    // reverberación compartida (efectos y ambiente le mandan una parte)
+    bus.rev = actx.createConvolver(); bus.revOut = actx.createGain(); bus.rev.connect(bus.revOut); bus.revOut.connect(master);
+    bus.envio = actx.createGain(); bus.envio.connect(bus.rev);
+    bus.efectos.connect(bus.envio); bus.ambiente.connect(bus.envio);
+    // la música pasa por un pasabajos (se cierra en la pausa)
+    bus.musFiltro = actx.createBiquadFilter(); bus.musFiltro.type = 'lowpass'; bus.musFiltro.frequency.value = 20000;
+    bus.musEntrada = actx.createGain(); bus.musEntrada.connect(bus.musFiltro); bus.musFiltro.connect(bus.musica);
+    bus.ruido = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
+    const d = bus.ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    bus.salaRev = null; ponerReverb('afuera');
+    aplicarVolumenes();
+  }
   if (actx.state === 'suspended') actx.resume();
 }
-const SFX = { jump: [520, 780, .08, 'square'], dbl: [660, 1180, .12, 'triangle'], dash: [1400, 220, .14, 'sawtooth'], hit: [260, 70, .12, 'square'],
-  hurt: [180, 50, .3, 'sawtooth'], pogo: [300, 900, .1, 'triangle'], ui: [660, 880, .06, 'triangle'], secret: [330, 1320, .6, 'triangle'], lever: [140, 70, .25, 'square'], pick: [523, 1568, .5, 'triangle'], save: [392, 784, .45, 'triangle'], slash: [1800, 500, .07, 'sawtooth'],
-  break: [160, 50, .25, 'square'], kill: [420, 90, .22, 'square'], lunge: [220, 330, .2, 'square'] };
+function aplicarVolumenes() {
+  if (!bus) return;
+  const t = actx.currentTime;
+  bus.efectos.gain.setTargetAtTime(VOL('volEfectos'), t, .05);
+  bus.ambiente.gain.setTargetAtTime(VOL('volAmbiente') * .8, t, .05);
+  bus.musica.gain.setTargetAtTime(VOL('volMusica') * .55, t, .05);
+}
+// reverberación por lugar: [duración, cantidad, brillo]
+const REVERB = { afuera: [.9, .12, 1], interior: [.7, .16, .7], cueva: [2.6, .38, .55], agua: [2.2, .3, .25], vacio: [3.5, .45, .8] };
+function ponerReverb(tipo) {
+  if (!bus || bus.salaRev === tipo) return;
+  bus.salaRev = tipo;
+  const [dur, cant, brillo] = REVERB[tipo] || REVERB.afuera, n = Math.floor(actx.sampleRate * dur), b = actx.createBuffer(2, n, actx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = b.getChannelData(c); let lp = 0;
+    for (let i = 0; i < n; i++) { const r = Math.random() * 2 - 1; lp += (r - lp) * brillo; d[i] = lp * Math.pow(1 - i / n, 2.6); }
+  }
+  bus.rev.buffer = b;
+  bus.envio.gain.setTargetAtTime(cant, actx.currentTime, .3);
+}
+
+// ---------- piezas ----------
+const azar = (a, b) => a + Math.random() * (b - a);
+function env(g, t, vol, ataque, dur) {
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + ataque); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+}
+function tono(out, t, { f0, f1 = f0, dur = .1, tipo = 'sine', vol = .3, ataque = .004 }) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = tipo; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+  env(g, t, vol, ataque, dur); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .03);
+}
+function ruido(out, t, { dur = .1, vol = .3, filtro = 'bandpass', f0 = 1000, f1 = f0, q = 1, ataque = .003 }) {
+  const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+  s.buffer = bus.ruido; s.playbackRate.value = azar(.9, 1.1);
+  f.type = filtro; f.Q.value = q; f.frequency.setValueAtTime(f0, t); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+  env(g, t, vol, ataque, dur); s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * 1.5); s.stop(t + dur + .03);
+}
+// acero y campanas: FM con índice que cae (el «shing» de la hoja, el gong, las campanitas)
+function metal(out, t, { f = 1200, dur = .3, vol = .2, razon = 1.41, indice = 3 }) {
+  const c = actx.createOscillator(), m = actx.createOscillator(), mg = actx.createGain(), g = actx.createGain();
+  c.frequency.value = f; m.frequency.value = f * razon;
+  mg.gain.setValueAtTime(f * indice, t); mg.gain.exponentialRampToValueAtTime(f * .05, t + dur);
+  m.connect(mg); mg.connect(c.frequency); env(g, t, vol, .002, dur); c.connect(g); g.connect(out);
+  c.start(t); m.start(t); c.stop(t + dur + .03); m.stop(t + dur + .03);
+}
+// escala miyako-bushi (la de las campanas y los avisos): mi fa la si do
+const MIYAKO = [329.6, 349.2, 440, 493.9, 523.3, 659.3, 698.5, 880];
+
+// ---------- recetas ----------
+const RECETAS = {
+  jump: (o, t) => { ruido(o, t, { f0: 700, f1: 1800, dur: .1, vol: .16, q: .8 }); tono(o, t, { f0: 260, f1: 380, dur: .07, tipo: 'triangle', vol: .06 }); },
+  dbl: (o, t) => { ruido(o, t, { f0: 1200, f1: 3000, dur: .14, vol: .16, q: .8 }); metal(o, t + .02, { f: 1760, dur: .25, vol: .05, indice: 1 }); },
+  dash: (o, t) => { ruido(o, t, { f0: 2600, f1: 420, dur: .18, vol: .34, q: 1.4 }); tono(o, t, { f0: 140, f1: 70, dur: .12, tipo: 'sine', vol: .12 }); },
+  slash: (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 3200, f1: 1400, dur: .09, vol: .26 }); metal(o, t + .01, { f: azar(2300, 2700), dur: .14, vol: .035, indice: 2 }); },
+  hit: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 1400, f1: 200, dur: .09, vol: .5 }); tono(o, t, { f0: 160, f1: 55, dur: .12, tipo: 'square', vol: .12 }); metal(o, t, { f: azar(800, 1000), dur: .12, vol: .06 }); },
+  kill: (o, t) => { RECETAS.hit(o, t); ruido(o, t + .04, { filtro: 'lowpass', f0: 900, f1: 150, dur: .4, vol: .3 }); tono(o, t + .03, { f0: 90, f1: 40, dur: .3, vol: .2 }); },
+  hurt: (o, t) => { tono(o, t, { f0: 240, f1: 70, dur: .26, tipo: 'sawtooth', vol: .14 }); ruido(o, t, { filtro: 'lowpass', f0: 900, f1: 120, dur: .22, vol: .45 }); tono(o, t, { f0: 70, f1: 40, dur: .2, vol: .3 }); },
+  pogo: (o, t) => { metal(o, t, { f: 1500, dur: .2, vol: .08, indice: 1.5 }); tono(o, t, { f0: 300, f1: 720, dur: .1, tipo: 'triangle', vol: .08 }); },
+  lunge: (o, t) => { ruido(o, t, { f0: 600, f1: 1900, dur: .22, vol: .28, q: 1.2 }); },
+  tiro: (o, t) => { tono(o, t, { f0: azar(650, 800), f1: 260, dur: .13, tipo: 'sine', vol: .1 }); ruido(o, t, { f0: 2000, f1: 800, dur: .06, vol: .1 }); },
+  voz: (o, t) => { tono(o, t, { f0: azar(330, 480), f1: azar(300, 420), dur: .05, tipo: 'triangle', vol: .07, ataque: .006 }); },
+  pick: (o, t) => { [0, 2, 4].forEach((k, i) => metal(o, t + i * .07, { f: MIYAKO[k + 2] * 2, dur: .5, vol: .06, indice: .8, razon: 2 })); },
+  gong: (o, t) => { metal(o, t, { f: 110, dur: 3, vol: .3, indice: 4, razon: 1.37 }); tono(o, t, { f0: 55, dur: 2.5, vol: .2, ataque: .01 }); ruido(o, t, { filtro: 'lowpass', f0: 400, dur: .3, vol: .2 }); },
+  brinco: (o, t) => { tono(o, t, { f0: 220, f1: 380, dur: .08, tipo: 'triangle', vol: .05 }); },
+  bloqueo: (o, t) => { metal(o, t, { f: azar(1700, 2000), dur: .35, vol: .14, indice: 2.5, razon: 1.53 }); ruido(o, t, { filtro: 'highpass', f0: 4000, dur: .04, vol: .25 }); },
+  ui: (o, t) => { metal(o, t, { f: 1320, dur: .12, vol: .04, indice: .6, razon: 2 }); },
+  bolsa: (o, t) => { for (let i = 0; i < 6; i++) metal(o, t + i * .045 + azar(0, .02), { f: azar(2000, 3200), dur: .12, vol: .035, indice: 1 }); ruido(o, t, { f0: 3000, dur: .2, vol: .06 }); },
+  tinta: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 700, f1: 180, dur: .45, vol: .3, q: 4 }); tono(o, t, { f0: 130, f1: 70, dur: .4, vol: .12 }); },
+  nop: (o, t) => { tono(o, t, { f0: 200, f1: 170, dur: .12, tipo: 'square', vol: .05 }); },
+  humo: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 1800, f1: 250, dur: .5, vol: .3, ataque: .02 }); },
+  vasija: (o, t) => { ruido(o, t, { f0: 2400, dur: .12, vol: .3, q: 2 }); for (let i = 0; i < 4; i++) ruido(o, t + .03 + i * azar(.025, .05), { f0: azar(3000, 5000), dur: .03, vol: .14, q: 6 }); },
+  save: (o, t) => { [0, 2, 4, 7].forEach((k, i) => metal(o, t + i * .16, { f: MIYAKO[k], dur: 1.4, vol: .07, indice: .7, razon: 2 })); tono(o, t, { f0: 110, dur: 1.6, vol: .06, ataque: .2 }); },
+  mon: (o, t) => { metal(o, t, { f: azar(2000, 2200), dur: .16, vol: .06, indice: 1 }); metal(o, t + .05, { f: 2637, dur: .2, vol: .05, indice: 1 }); },
+  lever: (o, t) => { tono(o, t, { f0: 140, f1: 70, dur: .22, tipo: 'square', vol: .08 }); ruido(o, t, { f0: 900, dur: .06, vol: .3, q: 3 }); ruido(o, t + .18, { filtro: 'lowpass', f0: 500, dur: .2, vol: .25 }); },
+  secret: (o, t) => { [0, 1, 2, 4, 5].forEach((k, i) => metal(o, t + i * .12, { f: MIYAKO[k] * 2, dur: 1, vol: .06, indice: .6, razon: 2 })); },
+  rompe: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 1000, f1: 90, dur: .5, vol: .45 }); tono(o, t, { f0: 80, f1: 35, dur: .35, vol: .25 }); for (let i = 0; i < 5; i++) ruido(o, t + .05 + i * .06, { f0: azar(600, 1600), dur: .05, vol: .12, q: 4 }); },
+  // hyōshigi (las tablitas del sereno): la alarma
+  alarma: (o, t) => { for (let i = 0; i < 3; i++) { ruido(o, t + i * .22, { f0: 1900, dur: .05, vol: .45, q: 12 }); tono(o, t + i * .22, { f0: 950, dur: .06, vol: .1 }); } },
+  // pasos y caídas según el piso
+  'paso:pasto': (o, t) => ruido(o, t, { filtro: 'highpass', f0: 2500, dur: .05, vol: .05 }),
+  'paso:madera': (o, t) => { tono(o, t, { f0: azar(180, 220), f1: 120, dur: .05, vol: .07 }); ruido(o, t, { f0: 900, dur: .03, vol: .05, q: 3 }); },
+  'paso:piedra': (o, t) => ruido(o, t, { f0: azar(1400, 1900), dur: .035, vol: .07, q: 2 }),
+  'paso:nieve': (o, t) => ruido(o, t, { filtro: 'lowpass', f0: 2200, f1: 900, dur: .09, vol: .1 }),
+  'paso:agua': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 1200, f1: 400, dur: .12, vol: .09 }); tono(o, t, { f0: 400, f1: 900, dur: .05, vol: .03 }); },
+  aterriza: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 600, f1: 120, dur: .12, vol: .22 }); tono(o, t, { f0: 90, f1: 45, dur: .1, vol: .12 }); },
+};
+RECETAS.break = RECETAS.rompe;
+const ultimoSfx = {};
 function sfx(name) {
-  if (!prefs.sound || !actx) return;
-  const s = SFX[name], t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
-  o.type = s[3]; o.frequency.setValueAtTime(s[0], t); o.frequency.exponentialRampToValueAtTime(s[1], t + s[2]);
-  g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + s[2]);
-  o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + s[2] + 0.02);
+  if (prefs.sound === false || !actx || !bus) return;
+  const r = RECETAS[name]; if (!r) return;
+  const t = actx.currentTime;
+  if (ultimoSfx[name] && t - ultimoSfx[name] < .035) return;   // una lluvia de balas no satura
+  ultimoSfx[name] = t;
+  try { r(bus.efectos, t + .005); } catch (e) { /* un efecto nunca corta el juego */ }
 }

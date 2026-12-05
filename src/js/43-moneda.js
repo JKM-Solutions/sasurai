@@ -10,7 +10,7 @@ const MON_POR = { ashi: [4, 6], oni: [2, 3], jefe: [40, 40] };
 const PERDER_BOLSA = true;   // regla de Hollow Knight; en false morir no cuesta mon
 let monedas = [], vasijas = [], bolsaAqui = null;
 const HUDMON = { ver: 0, mas: 0, masT: 0 };   // el contador sube de a poco; «+n» al juntar
-Object.assign(SFX, { mon: [1900, 2500, .05, 'square'], vasija: [180, 90, .1, 'square'], rompe: [320, 60, .22, 'sawtooth'], bolsa: [440, 990, .35, 'triangle'], nop: [160, 120, .14, 'square'] });
+// (sus sonidos están en 07-audio.js, RECETAS)
 
 function soltarMon(x, y, cuanto, mult = 1) {
   let n = Array.isArray(cuanto) ? cuanto[0] + Math.floor(Math.random() * (cuanto[1] - cuanto[0] + 1)) : cuanto;

@@ -22,7 +22,7 @@
    tenga su títere como el ashigaru y el onibi. */
 const BESTIAS = {};
 let balas = [];
-Object.assign(SFX, { tiro: [700, 200, .12, 'sawtooth'], bloqueo: [1500, 1100, .07, 'square'], alarma: [880, 660, .5, 'square'], brinco: [300, 520, .08, 'triangle'], humo: [200, 900, .18, 'triangle'] });
+// (sus sonidos están en 07-audio.js, RECETAS)
 const ZMON = { aldea: [3, 5], bosque: [4, 7], cuevas: [5, 8], arrozales: [5, 9], ciudad: [6, 10], muralla: [7, 11], forja: [8, 12], paso: [8, 13], santuario: [9, 14], sumergida: [9, 14], abismo: [10, 16], torii: [0, 0] };
 function B(id, d) {
   BESTIAS[id] = Object.assign({ id, w: 12, h: 12, hp: 2, tipo: 'patrulla', vel: 28, vista: 150, color: '#c8c0b0' }, d);

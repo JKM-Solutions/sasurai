@@ -59,4 +59,8 @@ document.getElementById('btnPause').onclick = () => { if (state === 'play' || st
 const btnSound = document.getElementById('btnSound');
 function syncSound() { btnSound.textContent = prefs.sound ? 'Sonido: sí' : 'Sonido: no'; btnSound.setAttribute('aria-pressed', String(prefs.sound)); }
 btnSound.onclick = () => { prefs.sound = !prefs.sound; savePrefs(); syncSound(); ensureAudio(); };
+for (const r of document.querySelectorAll('[data-vol]')) {   // volúmenes de música, ambiente y efectos (07-audio.js)
+  r.value = VOL(r.dataset.vol) || ({ volEfectos: .9, volAmbiente: .8, volMusica: .7 })[r.dataset.vol];
+  r.oninput = () => { prefs[r.dataset.vol] = +r.value; savePrefs(); ensureAudio(); aplicarVolumenes(); if (r.dataset.vol === 'volEfectos') sfx('ui'); };
+}
 syncSound();

@@ -93,6 +93,7 @@ function frame(now) {
   perfAvg += (dt - perfAvg) * .05; perfT += dt;
   ajusteCalidad(now);
   if (fpsBox) medirFps(now, dt);
+  try { updateAudio(dt); } catch (e) {}   // 07b-ambiente-musica.js
   if (state === 'play') { acc += dt; while (acc >= STEP && state === 'play') { prevSnap = snapState(); step(STEP); acc -= STEP; } }
   else { acc = 0; prevSnap = null; clock += dt; if (cur) { updateAmb(dt); updateWorld(dt); updateScarf(); updateCam(dt); } }
   if (pixCola.length) pixTick(4);

@@ -20,7 +20,7 @@ let escena = null;
 let camGuion = null;                       // centro de cámara pedido por la escena (null = sigue al PJ)
 const escKeys = { left: false, right: false };
 const ESC = { franjas: 0, franjasObj: 0, caja: null, cartel: null, recuerdo: null, velo: 0, veloObj: 0, veloV: 2 };
-Object.assign(SFX, { voz: [380, 300, .035, 'triangle'], gong: [110, 55, .9, 'sawtooth'], tinta: [900, 140, .3, 'triangle'] });
+// (sus sonidos están en 07-audio.js, RECETAS)
 
 function correrEscena(fn, ...args) {
   if (escena) return false;

@@ -60,6 +60,9 @@ canvas{display:block;width:100%;height:100%}
   background:none;border:0;color:#efe6d2;padding:.35em 1.6em;cursor:pointer;opacity:.78;transition:opacity .2s}
 .menu-item::before,.menu-item::after{content:"";position:absolute;top:50%;width:.42em;height:.42em;background:#c8382a;transform:translateY(-50%) rotate(45deg) scale(0);transition:transform .2s}
 .menu-item::before{left:.4em}.menu-item::after{right:.4em}
+.volumenes{display:grid;gap:.45em;margin:1.2em auto 0;width:min(18em,80vw);font-family:"Shippori Mincho","Yu Mincho",Georgia,serif;font-size:.95rem;letter-spacing:.06em}
+.volumenes label{display:grid;grid-template-columns:6.5em 1fr;align-items:center;gap:.6em;text-align:left}
+.volumenes input{accent-color:#c8382a;width:100%}
 .menu-item:hover,.menu-item:focus-visible{opacity:1}
 .menu-item:hover::before,.menu-item:hover::after,.menu-item:focus-visible::before,.menu-item:focus-visible::after{transform:translateY(-50%) rotate(45deg) scale(1)}
 :focus-visible{outline:2px solid #d8a445;outline-offset:3px}
@@ -145,6 +148,11 @@ canvas{display:block;width:100%;height:100%}
           <button class="menu-item" id="btnResume">Seguir</button>
           <button class="menu-item" id="btnMapPause">Mapa</button>
           <button class="menu-item" id="btnToTitle">Volver al inicio</button>
+        </div>
+        <div class="volumenes" aria-label="Volumen">
+          <label>Música <input type="range" min="0" max="1" step="0.05" data-vol="volMusica"></label>
+          <label>Ambiente <input type="range" min="0" max="1" step="0.05" data-vol="volAmbiente"></label>
+          <label>Efectos <input type="range" min="0" max="1" step="0.05" data-vol="volEfectos"></label>
         </div>
       </div>
     </div>
