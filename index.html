@@ -63,6 +63,24 @@ canvas{display:block;width:100%;height:100%}
 .volumenes{display:grid;gap:.45em;margin:1.2em auto 0;width:min(18em,80vw);font-family:"Shippori Mincho","Yu Mincho",Georgia,serif;font-size:.95rem;letter-spacing:.06em}
 .volumenes label{display:grid;grid-template-columns:6.5em 1fr;align-items:center;gap:.6em;text-align:left}
 .volumenes input{accent-color:#c8382a;width:100%}
+.controles{margin:1em auto 0;width:min(30em,92vw);font-family:"Shippori Mincho","Yu Mincho",Georgia,serif}
+.controles table{width:100%;border-collapse:collapse;font-size:.92rem}
+.controles th{font-weight:500;text-align:left;padding:.18em .5em;letter-spacing:.04em;opacity:.85}
+.controles thead th{text-align:center;font-size:.8rem;opacity:.6;letter-spacing:.12em}
+.controles td{padding:.12em .25em}
+.ctl{width:100%;font:inherit;font-size:.88rem;color:inherit;background:rgba(239,230,210,.06);border:1px solid rgba(239,230,210,.22);border-radius:3px;padding:.22em .4em;cursor:pointer}
+.ctl:hover,.ctl:focus-visible{border-color:#c8382a;outline:none}
+.ctl.oye{border-color:#c8382a;background:rgba(200,56,42,.2)}
+.ctl:disabled{opacity:.4;cursor:default}
+.ctl-nota{font-size:.78rem;opacity:.6;margin:.7em 0 .4em}
+.ctl-pie{display:flex;gap:.5em;justify-content:center;flex-wrap:wrap}
+.ctl-pie .chip{color:#efe6d2;background:rgba(239,230,210,.06);border:1px solid rgba(239,230,210,.35)}
+.ctl-pie .chip:hover,.ctl-pie .chip:focus-visible{border-color:#c8382a}
+html.foco-mando .overlay :focus{outline:2px solid #c8382a;outline-offset:3px}
+html.foco-mando .menu-item:focus{outline:none;opacity:1}
+html.foco-mando .menu-item:focus::before,html.foco-mando .menu-item:focus::after{transform:translateY(-50%) rotate(45deg) scale(1)}
+.aviso-mando{position:fixed;left:50%;top:14px;transform:translate(-50%,-8px);z-index:50;padding:.4em 1em;background:rgba(10,10,16,.88);color:#efe6d2;border:1px solid rgba(239,230,210,.25);border-radius:4px;font:500 .9rem "Shippori Mincho",Georgia,serif;letter-spacing:.06em;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+.aviso-mando.ve{opacity:1;transform:translate(-50%,0)}
 .menu-item:hover,.menu-item:focus-visible{opacity:1}
 .menu-item:hover::before,.menu-item:hover::after,.menu-item:focus-visible::before,.menu-item:focus-visible::after{transform:translateY(-50%) rotate(45deg) scale(1)}
 :focus-visible{outline:2px solid #d8a445;outline-offset:3px}
@@ -144,15 +162,27 @@ canvas{display:block;width:100%;height:100%}
       <div>
         <h2 class="logo" style="font-size:clamp(1.8rem,7vw,3.4rem)">Pausa</h2>
         <div class="flourish" aria-hidden="true"><span></span></div>
-        <div class="menu">
-          <button class="menu-item" id="btnResume">Seguir</button>
-          <button class="menu-item" id="btnMapPause">Mapa</button>
-          <button class="menu-item" id="btnToTitle">Volver al inicio</button>
+        <div id="pausaMenu">
+          <div class="menu">
+            <button class="menu-item" id="btnResume">Seguir</button>
+            <button class="menu-item" id="btnMapPause">Mapa</button>
+            <button class="menu-item" id="btnControles">Controles</button>
+            <button class="menu-item" id="btnToTitle">Volver al inicio</button>
+          </div>
+          <div class="volumenes" aria-label="Volumen">
+            <label>Música <input type="range" min="0" max="1" step="0.05" data-vol="volMusica"></label>
+            <label>Ambiente <input type="range" min="0" max="1" step="0.05" data-vol="volAmbiente"></label>
+            <label>Efectos <input type="range" min="0" max="1" step="0.05" data-vol="volEfectos"></label>
+          </div>
         </div>
-        <div class="volumenes" aria-label="Volumen">
-          <label>Música <input type="range" min="0" max="1" step="0.05" data-vol="volMusica"></label>
-          <label>Ambiente <input type="range" min="0" max="1" step="0.05" data-vol="volAmbiente"></label>
-          <label>Efectos <input type="range" min="0" max="1" step="0.05" data-vol="volEfectos"></label>
+        <div id="controles" class="controles" hidden>
+          <table><thead><tr><th></th><th>Teclado</th><th>Mando</th></tr></thead><tbody></tbody></table>
+          <p class="ctl-nota">Elegí una casilla y pulsá la tecla o el botón nuevo. Esc o Start cancela.</p>
+          <div class="ctl-pie">
+            <button class="chip" id="btnVibra">Vibración: sí</button>
+            <button class="chip" id="btnCtlReset">Restablecer</button>
+            <button class="chip" id="btnCtlVolver">Volver</button>
+          </div>
         </div>
       </div>
     </div>
@@ -614,10 +644,20 @@ function updateWorld(dt) {
 /* ---------- Entrada ---------- */
 const keys = { left: false, right: false, up: false, down: false, jump: false, dash: false, attack: false, gancho: false };
 const pressed = { jump: false, dash: false, attack: false, up: false, down: false, gancho: false };   // up/down: hablar y elegir en diálogos
-const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', KeyZ: 'jump', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
-  KeyX: 'attack', KeyJ: 'attack', KeyC: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash', KeyK: 'dash', KeyF: 'gancho', KeyL: 'gancho' };   // gancho: kaginawa (64-habilidades.js)
+// teclas por acción; prefs.teclas[acción] reemplaza la lista de esa acción (Controles, en la pausa: 06b-mando.js)
+const TECLAS_DEF = { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
+  jump: ['KeyZ', 'Space'], attack: ['KeyX', 'KeyJ'], dash: ['KeyC', 'ShiftLeft', 'ShiftRight', 'KeyK'], gancho: ['KeyF', 'KeyL'] };   // gancho: kaginawa (64-habilidades.js)
+const KEYMAP = {};
+const teclasDe = a => (prefs.teclas && prefs.teclas[a]) || TECLAS_DEF[a];
+function armarKeymap() {
+  for (const c in KEYMAP) delete KEYMAP[c];
+  for (const a in TECLAS_DEF) for (const c of teclasDe(a)) if (!KEYMAP[c]) KEYMAP[c] = a;
+}
+armarKeymap();
 function press(k) { if (!keys[k] && k in pressed) pressed[k] = true; keys[k] = true; }
 addEventListener('keydown', e => {
+  if (esperandoTecla(e)) return;   // Controles: se está eligiendo una tecla nueva
+  dispositivo('teclado');
   if ((e.code === 'KeyM' || e.code === 'Tab') && !e.repeat) { if (state === 'play' || state === 'map') { toggleMap(); e.preventDefault(); } return; }
   if (e.code === 'Escape' || e.code === 'KeyP') { if (state === 'map') toggleMap(); else if (state === 'play' || state === 'pause') togglePause(); e.preventDefault(); return; }
   if (e.code === 'KeyV' && !e.repeat) { prefs.pixelEsc = !pixelEsc(); savePrefs(); artGen++; e.preventDefault(); return; }   // escenarios pixelados / lisos
@@ -641,6 +681,219 @@ pad.querySelectorAll('[data-k]').forEach(b => {
   b.addEventListener('contextmenu', e => e.preventDefault());
 });
 function updatePadLocks() { pad.querySelector('[data-k="dash"]').classList.toggle('locked', !save.abilities.dash); }
+
+// ===== 06b-mando.js =====
+/* ---------- Mando (Gamepad API) y pantalla de controles ----------
+   Diseño estándar (Xbox / PlayStation / Switch Pro por posición): A salta, X tajo, B o gatillos derechos impulso,
+   Y o gatillos izquierdos garfio; palanca izquierda o cruceta para moverse; Start pausa, Select mapa.
+   En los menús: cruceta/palanca recorre, A elige, B vuelve, ←/→ mueve los volúmenes.
+   Vibra al recibir un golpe, al pegar y al caer un jefe (prefs.vibracion).
+   Controles (en la pausa): cambiar la tecla o el botón de cada acción → prefs.teclas / prefs.botones. */
+const BOTONES_DEF = { jump: [0], attack: [2], dash: [1, 5, 7], gancho: [3, 4, 6] };
+const botonesDe = a => (prefs.botones && prefs.botones[a]) || BOTONES_DEF[a] || [];
+const ACCIONES = [['left', 'Izquierda'], ['right', 'Derecha'], ['up', 'Arriba · hablar'], ['down', 'Abajo'],
+  ['jump', 'Saltar'], ['attack', 'Tajo'], ['dash', 'Impulso'], ['gancho', 'Garfio']];
+const RESERVADAS = ['Escape', 'KeyP', 'KeyM', 'Tab', 'KeyV', 'KeyG'];   // pausa, mapa y vistas: no se reasignan
+const GLIFOS = {
+  xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Select', 'Start', 'L3', 'R3', '↑', '↓', '←', '→'],
+  ps: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Share', 'Options', 'L3', 'R3', '↑', '↓', '←', '→'],
+  nin: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '+', 'L3', 'R3', '↑', '↓', '←', '→'],
+};
+let disp = 'teclado', estiloPad = 'xbox', padActual = null;
+
+function nombreTecla(c) {
+  if (/^Key/.test(c)) return c.slice(3);
+  if (/^Digit/.test(c)) return c.slice(5);
+  return ({ ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: 'espacio', ShiftLeft: 'Shift', ShiftRight: 'Shift',
+    ControlLeft: 'Ctrl', ControlRight: 'Ctrl', AltLeft: 'Alt', AltRight: 'Alt', Enter: 'Enter', Backspace: '⌫' })[c] || c.replace(/^Numpad/, 'Num ');
+}
+const nombreBoton = i => (GLIFOS[estiloPad] || GLIFOS.xbox)[i] || 'botón ' + i;
+// cómo se llama una acción con lo que se está usando ahora (para los carteles del juego)
+function tecla(a) {
+  if (disp === 'mando') return ({ up: '↑', down: '↓', left: '←', right: '→' })[a] || nombreBoton(botonesDe(a)[0]);
+  return [...new Set(teclasDe(a).map(nombreTecla))].slice(0, 2).join(' o ') || '—';
+}
+function dispositivo(d) { if (disp === d) return; disp = d; actualizarAyuda(); if (typeof refrescarControles === 'function') refrescarControles(); }
+function actualizarAyuda() {
+  const h = document.getElementById('keysHint'); if (!h) return;
+  h.textContent = disp === 'mando'
+    ? `Moverse: palanca o cruceta. Saltar: ${tecla('jump')} (mantené para más altura). Tajo: ${tecla('attack')} — con ↑ corta hacia arriba, con ↓ en el aire hacia abajo. Impulso: ${tecla('dash')}. Garfio: ${tecla('gancho')}. Mapa: ${nombreBoton(8)}. Pausa: ${nombreBoton(9)}.`
+    : `Moverse: ${tecla('left')} / ${tecla('right')}. Saltar: ${tecla('jump')} (mantené para más altura). Tajo: ${tecla('attack')} — con ${tecla('up')} corta hacia arriba, con ${tecla('down')} en el aire corta hacia abajo y rebota. Impulso: ${tecla('dash')}. Garfio (cuando lo tengas): ${tecla('gancho')}. Mapa: M o Tab. Pausa: Esc.`;
+}
+
+/* ----- lectura del mando ----- */
+const mandoTiene = {};       // acción → la tiene apretada el mando
+let botAntes = [], dirAntes = {}, repT = 0, hpAntes = null, hsAntes = 0, escucha = null;
+function vibrar(fuerte, debil, ms) {
+  if (prefs.vibracion === false || disp !== 'mando' || !padActual || !padActual.vibrationActuator) return;
+  try { padActual.vibrationActuator.playEffect('dual-rumble', { duration: ms, strongMagnitude: fuerte, weakMagnitude: debil }); } catch (e) {}
+}
+function elegirPad() {
+  const lista = navigator.getGamepads ? navigator.getGamepads() : [];
+  let gp = null;
+  for (const g of lista) if (g && g.connected && (!gp || g.timestamp > gp.timestamp)) gp = g;   // el último que se tocó
+  return gp;
+}
+function leerMando(dt) {
+  const gp = elegirPad(); padActual = gp;
+  if (!gp) { for (const a in mandoTiene) if (mandoTiene[a]) { keys[a] = false; mandoTiene[a] = false; } return; }
+  const b = gp.buttons.map(x => x && (x.pressed || x.value > .5));
+  const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+  const dir = { left: b[14] || ax < -.45, right: b[15] || ax > .45, up: b[12] || ay < -.6, down: b[13] || ay > .6 };
+  const nuevo = i => b[i] && !botAntes[i];
+  if (b.some(Boolean) || Math.abs(ax) > .45 || Math.abs(ay) > .45) dispositivo('mando');
+
+  if (escucha && escucha.tipo === 'mando') {   // Controles: esperando un botón
+    if (!escucha.listo) escucha.listo = !b.some(Boolean);   // primero se suelta el botón con que se eligió la casilla
+    else for (let i = 0; i < b.length; i++) if (nuevo(i) && i !== 8 && i !== 9 && (i < 12 || i > 15)) { asignarBoton(escucha.a, i); break; }
+    if (escucha && nuevo(9)) cancelarEscucha();
+  } else if (state === 'play') {
+    const tiene = { ...dir };
+    for (const a in BOTONES_DEF) tiene[a] = botonesDe(a).some(i => b[i]);
+    for (const a in tiene) {
+      if (tiene[a] && !mandoTiene[a]) press(a);
+      else if (!tiene[a] && mandoTiene[a]) keys[a] = false;
+      mandoTiene[a] = tiene[a];
+    }
+    if (nuevo(9)) togglePause(); else if (nuevo(8)) toggleMap();
+    // vibración: golpe recibido, golpe dado (hitstop corto) o la caída de un jefe (hitstop largo)
+    try {
+      if (hpAntes !== null && p.hp < hpAntes) vibrar(.85, .5, 240);
+      else if (hitstop > hsAntes + .001) hitstop >= .3 ? vibrar(1, .9, 650) : vibrar(0, .35, 55);
+      hpAntes = p.hp; hsAntes = hitstop;
+    } catch (e) {}
+  } else {
+    for (const a in mandoTiene) mandoTiene[a] = a in dir ? dir[a] : botonesDe(a).some(i => b[i]);   // al volver al juego no salta solo
+    if (state === 'map') { if (nuevo(1) || nuevo(8) || nuevo(9)) toggleMap(); }
+    else navegarMenu(dir, nuevo, dt);
+  }
+  botAntes = b; dirAntes = dir;
+}
+
+/* ----- menús con el mando ----- */
+function enfocables() {
+  const o = document.querySelector('.overlay:not([hidden])'); if (!o) return [];
+  return [...o.querySelectorAll('button, input')].filter(el => el.offsetParent && !el.disabled && !el.classList.contains('slot-del'));
+}
+function navegarMenu(dir, nuevo, dt) {
+  const lista = enfocables(); if (!lista.length) return;
+  let i = lista.indexOf(document.activeElement);
+  const mover = d => { document.documentElement.classList.add('foco-mando'); i = i < 0 ? 0 : (i + d + lista.length) % lista.length; lista[i].focus(); sfx('voz'); };
+  // con repetición al mantener: primero .35 s, después cada .12 s
+  const algo = dir.up || dir.down || dir.left || dir.right, recien = ['up', 'down', 'left', 'right'].some(k => dir[k] && !dirAntes[k]);
+  repT = recien ? .35 : algo ? repT - dt : 0;
+  const toca = recien || (algo && repT <= 0 && (repT = .12, true));
+  if (toca) {
+    const el = lista[i];
+    if (el && el.type === 'range' && (dir.left || dir.right)) {
+      el.value = Math.max(+el.min, Math.min(+el.max, +el.value + (dir.right ? 1 : -1) * (+el.step || .1)));
+      el.dispatchEvent(new Event('input'));
+    } else if (dir.up || dir.left) mover(-1); else if (dir.down || dir.right) mover(1);
+  }
+  if (nuevo(0)) { if (i < 0) mover(0); else if (lista[i].type !== 'range') lista[i].click(); }
+  if (nuevo(1)) atras();
+  if (nuevo(9) && state === 'pause') { if (controlesAbiertos()) cerrarControles(); togglePause(); }
+}
+function atras() {
+  if (escucha) return cancelarEscucha();
+  if (controlesAbiertos()) return cerrarControles();
+  if (state === 'pause') togglePause();
+}
+addEventListener('pointerdown', () => document.documentElement.classList.remove('foco-mando'));
+addEventListener('mousemove', () => document.documentElement.classList.remove('foco-mando'));
+
+/* ----- conexión ----- */
+let avisoMando = null;
+function avisar(texto) {
+  if (!avisoMando) { avisoMando = document.createElement('div'); avisoMando.className = 'aviso-mando'; avisoMando.setAttribute('role', 'status'); document.body.append(avisoMando); }
+  avisoMando.textContent = texto; avisoMando.classList.add('ve');
+  clearTimeout(avisar.t); avisar.t = setTimeout(() => avisoMando.classList.remove('ve'), 2600);
+}
+let mandoCorriendo = false;
+function bucleMando(now) {
+  const dt = Math.min(.1, (now - (bucleMando.t || now)) / 1000); bucleMando.t = now;
+  try { leerMando(dt); } catch (e) {}
+  requestAnimationFrame(bucleMando);
+}
+addEventListener('gamepadconnected', e => {
+  const id = e.gamepad.id;
+  estiloPad = /054c|playstation|dualsense|dualshock/i.test(id) || /wireless controller/i.test(id) && !/xbox|045e/i.test(id) ? 'ps' : /057e|nintendo|pro controller/i.test(id) ? 'nin' : 'xbox';
+  avisar('Mando conectado · ' + (estiloPad === 'ps' ? 'PlayStation' : estiloPad === 'nin' ? 'Nintendo' : 'Xbox / genérico'));
+  dispositivo('mando'); ensureAudio();
+  if (!mandoCorriendo) { mandoCorriendo = true; requestAnimationFrame(bucleMando); }
+});
+addEventListener('gamepaddisconnected', () => {
+  if (!elegirPad()) { avisar('Mando desconectado'); dispositivo('teclado'); if (state === 'play') togglePause(); }
+});
+
+/* ----- pantalla de controles (en la pausa) ----- */
+const panelCtl = document.getElementById('controles');
+const controlesAbiertos = () => panelCtl && !panelCtl.hidden;
+function abrirControles() {
+  panelCtl.hidden = false; document.getElementById('pausaMenu').hidden = true;
+  refrescarControles(); const b = panelCtl.querySelector('button'); if (b) b.focus();
+}
+function cerrarControles() {
+  cancelarEscucha(); panelCtl.hidden = true; document.getElementById('pausaMenu').hidden = false;
+  document.getElementById('btnControles').focus();
+}
+function refrescarControles() {
+  if (!panelCtl) return;
+  const t = panelCtl.querySelector('tbody'); t.textContent = '';
+  for (const [a, nom] of ACCIONES) {
+    const tr = document.createElement('tr'), th = document.createElement('th'); th.textContent = nom; tr.append(th);
+    for (const tipo of ['teclado', 'mando']) {
+      const td = document.createElement('td'), bt = document.createElement('button'); bt.className = 'ctl';
+      const oye = escucha && escucha.a === a && escucha.tipo === tipo;
+      if (tipo === 'mando' && ['left', 'right', 'up', 'down'].includes(a)) { bt.textContent = 'palanca / cruceta'; bt.disabled = true; }
+      else {
+        bt.textContent = oye ? (tipo === 'teclado' ? 'pulsá una tecla…' : 'pulsá un botón…')
+          : tipo === 'teclado' ? ([...new Set(teclasDe(a).map(nombreTecla))].join(' · ') || '—') : (botonesDe(a).map(nombreBoton).join(' · ') || '—');
+        bt.classList.toggle('oye', !!oye);
+        bt.setAttribute('aria-label', `${nom}, ${tipo}: ${bt.textContent}. Elegir para cambiar`);
+        bt.onclick = () => { escucha = { tipo, a, listo: false, t: setTimeout(cancelarEscucha, 7000) }; refrescarControles(); bt.focus(); };
+      }
+      td.append(bt); tr.append(td);
+    }
+    t.append(tr);
+  }
+  document.getElementById('btnVibra').textContent = 'Vibración: ' + (prefs.vibracion === false ? 'no' : 'sí');
+}
+function cancelarEscucha() {
+  if (!escucha) return; clearTimeout(escucha.t);
+  const a = escucha.a, tipo = escucha.tipo; escucha = null; refrescarControles();
+  const b = [...panelCtl.querySelectorAll('tbody tr')][ACCIONES.findIndex(x => x[0] === a)];
+  if (b) b.querySelectorAll('button')[tipo === 'teclado' ? 0 : 1].focus();
+}
+// una tecla o botón es de una sola acción: se saca de las demás
+function asignarTecla(a, code) {
+  prefs.teclas = prefs.teclas || {};
+  for (const [x] of ACCIONES) if (x !== a && teclasDe(x).includes(code)) prefs.teclas[x] = teclasDe(x).filter(c => c !== code);
+  prefs.teclas[a] = [code]; savePrefs(); armarKeymap(); actualizarAyuda(); sfx('ui'); cancelarEscucha();
+}
+function asignarBoton(a, i) {
+  prefs.botones = prefs.botones || {};
+  for (const x in BOTONES_DEF) if (x !== a && botonesDe(x).includes(i)) prefs.botones[x] = botonesDe(x).filter(n => n !== i);
+  prefs.botones[a] = [i]; savePrefs(); actualizarAyuda(); sfx('ui'); cancelarEscucha();
+}
+// desde 06-input.js: si la pantalla de controles espera una tecla, se la queda
+function esperandoTecla(e) {
+  if (escucha && escucha.tipo === 'teclado') {
+    e.preventDefault();
+    if (e.code === 'Escape') cancelarEscucha();
+    else if (!RESERVADAS.includes(e.code)) asignarTecla(escucha.a, e.code);
+    return true;
+  }
+  if (controlesAbiertos() && e.code === 'Escape') { e.preventDefault(); if (escucha) cancelarEscucha(); else cerrarControles(); return true; }
+  return false;
+}
+if (panelCtl) {
+  document.getElementById('btnControles').onclick = abrirControles;
+  document.getElementById('btnCtlVolver').onclick = cerrarControles;
+  document.getElementById('btnCtlReset').onclick = () => { delete prefs.teclas; delete prefs.botones; savePrefs(); armarKeymap(); actualizarAyuda(); refrescarControles(); sfx('ui'); };
+  document.getElementById('btnVibra').onclick = () => { prefs.vibracion = prefs.vibracion === false; savePrefs(); refrescarControles(); vibrar(.6, .4, 180); };
+}
+actualizarAyuda();
 
 // ===== 07-audio.js =====
 /* ---------- Sonido: motor y efectos ----------
@@ -1245,7 +1498,7 @@ function interactions() {
       showBanner('鶴', 'Salto de grulla', touch ? 'Tocá Saltar otra vez en el aire.' : 'Pulsá saltar otra vez en el aire.', 4);
     } else if (k.t === 'H') {
       save.abilities.dash = true; sfx('pick'); updatePadLocks();
-      showBanner('居', 'Impulso iai', (touch ? 'Tocá Impulso para desenvainar y lanzarte.' : 'Pulsá C o Shift para desenvainar y lanzarte.') + ' Corta enemigos y barricadas de bambú.', 4.8);
+      showBanner('居', 'Impulso iai', (touch ? 'Tocá Impulso para desenvainar y lanzarte.' : 'Pulsá ' + tecla('dash') + ' para desenvainar y lanzarte.') + ' Corta enemigos y barricadas de bambú.', 4.8);
     } else if (k.t === 'M') {
       if (darFragmento()) correrEscena(escenaRecuerdo, save.frags / 4 - 1);
     } else if (k.t === 'R') { sfx('pick'); win(); }
@@ -3814,7 +4067,7 @@ function drawEscenaUI(t) {
   // aviso para hablar
   if (npcCerca && !escena && state === 'play') {
     const sx = (npcCerca.x - cam.x) * S / ui, sy = (npcCerca.y - npcCerca.def.alto - 9 - cam.y) * S / ui;
-    const tx = document.documentElement.classList.contains('touch') ? '▲ hablar' : '↑ hablar';
+    const tx = document.documentElement.classList.contains('touch') ? '▲ hablar' : tecla('up') + ' hablar';
     g.font = `600 11px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     const w = g.measureText(tx).width + 12, a = .75 + Math.sin(t * 4) * .2;
     g.globalAlpha = a; g.fillStyle = 'rgba(6,6,14,.75)'; g.fillRect(sx - w / 2, sy - 9, w, 18);
@@ -3822,7 +4075,7 @@ function drawEscenaUI(t) {
   }
   if (puertaCerca && !escena && state === 'play') {
     const sx = (puertaCerca.x - cam.x) * S / ui, sy = (puertaCerca.y - 36 - cam.y) * S / ui;
-    const tx = (document.documentElement.classList.contains('touch') ? '▲ ' : '↑ ') + (puertaCerca.lectura ? 'leer' : cur.interior ? 'salir' : 'entrar');
+    const tx = (document.documentElement.classList.contains('touch') ? '▲ ' : tecla('up') + ' ') + (puertaCerca.lectura ? 'leer' : cur.interior ? 'salir' : 'entrar');
     g.font = `600 11px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     const w = g.measureText(tx).width + 12;
     g.globalAlpha = .75 + Math.sin(t * 4) * .2; g.fillStyle = 'rgba(6,6,14,.75)'; g.fillRect(sx - w / 2, sy - 9, w, 18);
@@ -4507,7 +4760,7 @@ function drawTienda(g, sw, sh, t) {
   else if (sel) { g.fillStyle = '#3a2a1e'; g.font = `italic 400 12px ${SERIF}`; const l = lineasTexto(g, sel.desc, bw - 36); l.slice(0, 2).forEach((s, k) => g.fillText(s, x0 + 18, yd + 13 + k * 15)); }
   const touch = document.documentElement.classList.contains('touch');
   g.fillStyle = 'rgba(28,20,14,.55)'; g.font = `400 10px ${SANS}`; g.textAlign = 'center';
-  g.fillText(touch ? '▲▼ elegir  ·  Saltar: comprar  ·  Tajo: salir' : '↑↓ elegir  ·  Z o espacio: comprar  ·  X: salir', x0 + bw / 2, y0 + bh - 10);
+  g.fillText(touch ? '▲▼ elegir  ·  Saltar: comprar  ·  Tajo: salir' : `${tecla('up')}${tecla('down')} elegir  ·  ${tecla('jump')}: comprar  ·  ${tecla('attack')}: salir`, x0 + bw / 2, y0 + bh - 10);
   g.restore(); g.textAlign = 'left';
 }
 
@@ -4539,7 +4792,7 @@ function darOmamori(id, silencio) {
   save.omamori.push(id); writeSave();
   if (!silencio) {
     const d = OMAMORI[id], primero = save.omamori.length === 1;
-    showBanner(d.kanji, d.nombre, primero ? 'Un omamori. Se equipa en una linterna: parate al lado y apretá ↑.' : d.desc, primero ? 4.6 : 3.8);
+    showBanner(d.kanji, d.nombre, primero ? 'Un omamori. Se equipa en una linterna: parate al lado y apretá ' + tecla('up') + '.' : d.desc, primero ? 4.6 : 3.8);
   }
   return true;
 }
@@ -4594,7 +4847,7 @@ E.amuletos = function () {
 function drawAvisoLinterna(g, t) {
   if (!p.atShrine || escena || state !== 'play' || !save.omamori.length || npcCerca || puertaCerca) return;
   const sx = (p.x + p.w / 2 - cam.x) * S / ui, sy = (p.y - 14 - cam.y) * S / ui;
-  const tx = (document.documentElement.classList.contains('touch') ? '▲ ' : '↑ ') + 'amuletos';
+  const tx = (document.documentElement.classList.contains('touch') ? '▲ ' : tecla('up') + ' ') + 'amuletos';
   g.font = `600 11px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle';
   const w = g.measureText(tx).width + 12;
   g.globalAlpha = .75 + Math.sin(t * 4) * .2; g.fillStyle = 'rgba(6,6,14,.75)'; g.fillRect(sx - w / 2, sy - 9, w, 18);
@@ -4669,7 +4922,7 @@ function drawAmuletos(g, sw, sh, t) {
   else if (sel) { g.fillStyle = '#cfc8d9'; g.font = `italic 400 12px ${SERIF}`; lineasTexto(g, sel.desc, bw - 36).slice(0, 2).forEach((s, k) => g.fillText(s, x0 + 18, yd + 13 + k * 15)); }
   const touch = document.documentElement.classList.contains('touch');
   g.fillStyle = 'rgba(239,230,210,.45)'; g.font = `400 10px ${SANS}`; g.textAlign = 'center';
-  g.fillText(touch ? '▲▼ elegir  ·  Saltar: poner o sacar  ·  Tajo: listo' : '↑↓ elegir  ·  Z o espacio: poner o sacar  ·  X: listo', x0 + bw / 2, y0 + bh - 10);
+  g.fillText(touch ? '▲▼ elegir  ·  Saltar: poner o sacar  ·  Tajo: listo' : `${tecla('up')}${tecla('down')} elegir  ·  ${tecla('jump')}: poner o sacar  ·  ${tecla('attack')}: listo`, x0 + bw / 2, y0 + bh - 10);
   g.restore(); g.textAlign = 'left';
 }
 
@@ -8270,6 +8523,7 @@ if (document.fonts) {
 requestAnimationFrame(frame);
 // ?dev: acceso al estado para pruebas automáticas (no cambia nada del juego)
 if (/[?&]dev\b/.test(location.search)) window.dev = { rooms, step, sfx, audio: () => ({ ctx: actx && actx.state, suena: mus.jug.filter(r => !r.sale).map(r => r.pista + "@" + r.a.currentTime.toFixed(1) + (r.a.paused ? "(parada)" : "")).join(","), filtro: bus && Math.round(bus.musFiltro.frequency.value), tema: ambSon.tema, camas: ambSon.camas.length, rev: bus && bus.salaRev, pista: mus.pista, falta: Object.keys(mus.falta) }), keys, pressed, get hitstop() { return hitstop; }, set hitstop(v) { hitstop = v; }, get respawnT() { return respawnT; }, BESTIAS, drawBestia, JEFES, dibujarJefeG, get balas() { return balas; }, get jefe() { return jefe; }, get enemies() { return enemies; }, get save() { return save; }, get cur() { return cur; }, p, get escena() { return escena; }, get puertas() { return puertas; }, get monedas() { return monedas; }, get vasijas() { return vasijas; }, get npcs() { return npcs; }, get esc() { return ESC; },
+  get state() { return state; }, prefs, KEYMAP, tecla, hurtPlayer,
   ir(k, x, y) { enterRoom(k); p.x = x; p.y = y; p.vx = p.vy = 0; snapScarf(); snapCam(); } };
 
 })();

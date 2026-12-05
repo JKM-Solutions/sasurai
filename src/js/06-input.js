@@ -1,10 +1,20 @@
 /* ---------- Entrada ---------- */
 const keys = { left: false, right: false, up: false, down: false, jump: false, dash: false, attack: false, gancho: false };
 const pressed = { jump: false, dash: false, attack: false, up: false, down: false, gancho: false };   // up/down: hablar y elegir en diálogos
-const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', KeyZ: 'jump', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
-  KeyX: 'attack', KeyJ: 'attack', KeyC: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash', KeyK: 'dash', KeyF: 'gancho', KeyL: 'gancho' };   // gancho: kaginawa (64-habilidades.js)
+// teclas por acción; prefs.teclas[acción] reemplaza la lista de esa acción (Controles, en la pausa: 06b-mando.js)
+const TECLAS_DEF = { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
+  jump: ['KeyZ', 'Space'], attack: ['KeyX', 'KeyJ'], dash: ['KeyC', 'ShiftLeft', 'ShiftRight', 'KeyK'], gancho: ['KeyF', 'KeyL'] };   // gancho: kaginawa (64-habilidades.js)
+const KEYMAP = {};
+const teclasDe = a => (prefs.teclas && prefs.teclas[a]) || TECLAS_DEF[a];
+function armarKeymap() {
+  for (const c in KEYMAP) delete KEYMAP[c];
+  for (const a in TECLAS_DEF) for (const c of teclasDe(a)) if (!KEYMAP[c]) KEYMAP[c] = a;
+}
+armarKeymap();
 function press(k) { if (!keys[k] && k in pressed) pressed[k] = true; keys[k] = true; }
 addEventListener('keydown', e => {
+  if (esperandoTecla(e)) return;   // Controles: se está eligiendo una tecla nueva
+  dispositivo('teclado');
   if ((e.code === 'KeyM' || e.code === 'Tab') && !e.repeat) { if (state === 'play' || state === 'map') { toggleMap(); e.preventDefault(); } return; }
   if (e.code === 'Escape' || e.code === 'KeyP') { if (state === 'map') toggleMap(); else if (state === 'play' || state === 'pause') togglePause(); e.preventDefault(); return; }
   if (e.code === 'KeyV' && !e.repeat) { prefs.pixelEsc = !pixelEsc(); savePrefs(); artGen++; e.preventDefault(); return; }   // escenarios pixelados / lisos

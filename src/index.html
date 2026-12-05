@@ -63,6 +63,24 @@ canvas{display:block;width:100%;height:100%}
 .volumenes{display:grid;gap:.45em;margin:1.2em auto 0;width:min(18em,80vw);font-family:"Shippori Mincho","Yu Mincho",Georgia,serif;font-size:.95rem;letter-spacing:.06em}
 .volumenes label{display:grid;grid-template-columns:6.5em 1fr;align-items:center;gap:.6em;text-align:left}
 .volumenes input{accent-color:#c8382a;width:100%}
+.controles{margin:1em auto 0;width:min(30em,92vw);font-family:"Shippori Mincho","Yu Mincho",Georgia,serif}
+.controles table{width:100%;border-collapse:collapse;font-size:.92rem}
+.controles th{font-weight:500;text-align:left;padding:.18em .5em;letter-spacing:.04em;opacity:.85}
+.controles thead th{text-align:center;font-size:.8rem;opacity:.6;letter-spacing:.12em}
+.controles td{padding:.12em .25em}
+.ctl{width:100%;font:inherit;font-size:.88rem;color:inherit;background:rgba(239,230,210,.06);border:1px solid rgba(239,230,210,.22);border-radius:3px;padding:.22em .4em;cursor:pointer}
+.ctl:hover,.ctl:focus-visible{border-color:#c8382a;outline:none}
+.ctl.oye{border-color:#c8382a;background:rgba(200,56,42,.2)}
+.ctl:disabled{opacity:.4;cursor:default}
+.ctl-nota{font-size:.78rem;opacity:.6;margin:.7em 0 .4em}
+.ctl-pie{display:flex;gap:.5em;justify-content:center;flex-wrap:wrap}
+.ctl-pie .chip{color:#efe6d2;background:rgba(239,230,210,.06);border:1px solid rgba(239,230,210,.35)}
+.ctl-pie .chip:hover,.ctl-pie .chip:focus-visible{border-color:#c8382a}
+html.foco-mando .overlay :focus{outline:2px solid #c8382a;outline-offset:3px}
+html.foco-mando .menu-item:focus{outline:none;opacity:1}
+html.foco-mando .menu-item:focus::before,html.foco-mando .menu-item:focus::after{transform:translateY(-50%) rotate(45deg) scale(1)}
+.aviso-mando{position:fixed;left:50%;top:14px;transform:translate(-50%,-8px);z-index:50;padding:.4em 1em;background:rgba(10,10,16,.88);color:#efe6d2;border:1px solid rgba(239,230,210,.25);border-radius:4px;font:500 .9rem "Shippori Mincho",Georgia,serif;letter-spacing:.06em;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+.aviso-mando.ve{opacity:1;transform:translate(-50%,0)}
 .menu-item:hover,.menu-item:focus-visible{opacity:1}
 .menu-item:hover::before,.menu-item:hover::after,.menu-item:focus-visible::before,.menu-item:focus-visible::after{transform:translateY(-50%) rotate(45deg) scale(1)}
 :focus-visible{outline:2px solid #d8a445;outline-offset:3px}
@@ -144,15 +162,27 @@ canvas{display:block;width:100%;height:100%}
       <div>
         <h2 class="logo" style="font-size:clamp(1.8rem,7vw,3.4rem)">Pausa</h2>
         <div class="flourish" aria-hidden="true"><span></span></div>
-        <div class="menu">
-          <button class="menu-item" id="btnResume">Seguir</button>
-          <button class="menu-item" id="btnMapPause">Mapa</button>
-          <button class="menu-item" id="btnToTitle">Volver al inicio</button>
+        <div id="pausaMenu">
+          <div class="menu">
+            <button class="menu-item" id="btnResume">Seguir</button>
+            <button class="menu-item" id="btnMapPause">Mapa</button>
+            <button class="menu-item" id="btnControles">Controles</button>
+            <button class="menu-item" id="btnToTitle">Volver al inicio</button>
+          </div>
+          <div class="volumenes" aria-label="Volumen">
+            <label>Música <input type="range" min="0" max="1" step="0.05" data-vol="volMusica"></label>
+            <label>Ambiente <input type="range" min="0" max="1" step="0.05" data-vol="volAmbiente"></label>
+            <label>Efectos <input type="range" min="0" max="1" step="0.05" data-vol="volEfectos"></label>
+          </div>
         </div>
-        <div class="volumenes" aria-label="Volumen">
-          <label>Música <input type="range" min="0" max="1" step="0.05" data-vol="volMusica"></label>
-          <label>Ambiente <input type="range" min="0" max="1" step="0.05" data-vol="volAmbiente"></label>
-          <label>Efectos <input type="range" min="0" max="1" step="0.05" data-vol="volEfectos"></label>
+        <div id="controles" class="controles" hidden>
+          <table><thead><tr><th></th><th>Teclado</th><th>Mando</th></tr></thead><tbody></tbody></table>
+          <p class="ctl-nota">Elegí una casilla y pulsá la tecla o el botón nuevo. Esc o Start cancela.</p>
+          <div class="ctl-pie">
+            <button class="chip" id="btnVibra">Vibración: sí</button>
+            <button class="chip" id="btnCtlReset">Restablecer</button>
+            <button class="chip" id="btnCtlVolver">Volver</button>
+          </div>
         </div>
       </div>
     </div>

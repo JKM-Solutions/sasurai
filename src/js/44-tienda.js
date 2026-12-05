@@ -86,6 +86,6 @@ function drawTienda(g, sw, sh, t) {
   else if (sel) { g.fillStyle = '#3a2a1e'; g.font = `italic 400 12px ${SERIF}`; const l = lineasTexto(g, sel.desc, bw - 36); l.slice(0, 2).forEach((s, k) => g.fillText(s, x0 + 18, yd + 13 + k * 15)); }
   const touch = document.documentElement.classList.contains('touch');
   g.fillStyle = 'rgba(28,20,14,.55)'; g.font = `400 10px ${SANS}`; g.textAlign = 'center';
-  g.fillText(touch ? '▲▼ elegir  ·  Saltar: comprar  ·  Tajo: salir' : '↑↓ elegir  ·  Z o espacio: comprar  ·  X: salir', x0 + bw / 2, y0 + bh - 10);
+  g.fillText(touch ? '▲▼ elegir  ·  Saltar: comprar  ·  Tajo: salir' : `${tecla('up')}${tecla('down')} elegir  ·  ${tecla('jump')}: comprar  ·  ${tecla('attack')}: salir`, x0 + bw / 2, y0 + bh - 10);
   g.restore(); g.textAlign = 'left';
 }

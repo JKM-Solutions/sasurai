@@ -25,7 +25,7 @@ function darOmamori(id, silencio) {
   save.omamori.push(id); writeSave();
   if (!silencio) {
     const d = OMAMORI[id], primero = save.omamori.length === 1;
-    showBanner(d.kanji, d.nombre, primero ? 'Un omamori. Se equipa en una linterna: parate al lado y apretá ↑.' : d.desc, primero ? 4.6 : 3.8);
+    showBanner(d.kanji, d.nombre, primero ? 'Un omamori. Se equipa en una linterna: parate al lado y apretá ' + tecla('up') + '.' : d.desc, primero ? 4.6 : 3.8);
   }
   return true;
 }
@@ -80,7 +80,7 @@ E.amuletos = function () {
 function drawAvisoLinterna(g, t) {
   if (!p.atShrine || escena || state !== 'play' || !save.omamori.length || npcCerca || puertaCerca) return;
   const sx = (p.x + p.w / 2 - cam.x) * S / ui, sy = (p.y - 14 - cam.y) * S / ui;
-  const tx = (document.documentElement.classList.contains('touch') ? '▲ ' : '↑ ') + 'amuletos';
+  const tx = (document.documentElement.classList.contains('touch') ? '▲ ' : tecla('up') + ' ') + 'amuletos';
   g.font = `600 11px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle';
   const w = g.measureText(tx).width + 12;
   g.globalAlpha = .75 + Math.sin(t * 4) * .2; g.fillStyle = 'rgba(6,6,14,.75)'; g.fillRect(sx - w / 2, sy - 9, w, 18);
@@ -155,6 +155,6 @@ function drawAmuletos(g, sw, sh, t) {
   else if (sel) { g.fillStyle = '#cfc8d9'; g.font = `italic 400 12px ${SERIF}`; lineasTexto(g, sel.desc, bw - 36).slice(0, 2).forEach((s, k) => g.fillText(s, x0 + 18, yd + 13 + k * 15)); }
   const touch = document.documentElement.classList.contains('touch');
   g.fillStyle = 'rgba(239,230,210,.45)'; g.font = `400 10px ${SANS}`; g.textAlign = 'center';
-  g.fillText(touch ? '▲▼ elegir  ·  Saltar: poner o sacar  ·  Tajo: listo' : '↑↓ elegir  ·  Z o espacio: poner o sacar  ·  X: listo', x0 + bw / 2, y0 + bh - 10);
+  g.fillText(touch ? '▲▼ elegir  ·  Saltar: poner o sacar  ·  Tajo: listo' : `${tecla('up')}${tecla('down')} elegir  ·  ${tecla('jump')}: poner o sacar  ·  ${tecla('attack')}: listo`, x0 + bw / 2, y0 + bh - 10);
   g.restore(); g.textAlign = 'left';
 }

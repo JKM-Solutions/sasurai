@@ -215,7 +215,7 @@ function interactions() {
       showBanner('鶴', 'Salto de grulla', touch ? 'Tocá Saltar otra vez en el aire.' : 'Pulsá saltar otra vez en el aire.', 4);
     } else if (k.t === 'H') {
       save.abilities.dash = true; sfx('pick'); updatePadLocks();
-      showBanner('居', 'Impulso iai', (touch ? 'Tocá Impulso para desenvainar y lanzarte.' : 'Pulsá C o Shift para desenvainar y lanzarte.') + ' Corta enemigos y barricadas de bambú.', 4.8);
+      showBanner('居', 'Impulso iai', (touch ? 'Tocá Impulso para desenvainar y lanzarte.' : 'Pulsá ' + tecla('dash') + ' para desenvainar y lanzarte.') + ' Corta enemigos y barricadas de bambú.', 4.8);
     } else if (k.t === 'M') {
       if (darFragmento()) correrEscena(escenaRecuerdo, save.frags / 4 - 1);
     } else if (k.t === 'R') { sfx('pick'); win(); }

@@ -161,7 +161,7 @@ function drawEscenaUI(t) {
   // aviso para hablar
   if (npcCerca && !escena && state === 'play') {
     const sx = (npcCerca.x - cam.x) * S / ui, sy = (npcCerca.y - npcCerca.def.alto - 9 - cam.y) * S / ui;
-    const tx = document.documentElement.classList.contains('touch') ? '▲ hablar' : '↑ hablar';
+    const tx = document.documentElement.classList.contains('touch') ? '▲ hablar' : tecla('up') + ' hablar';
     g.font = `600 11px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     const w = g.measureText(tx).width + 12, a = .75 + Math.sin(t * 4) * .2;
     g.globalAlpha = a; g.fillStyle = 'rgba(6,6,14,.75)'; g.fillRect(sx - w / 2, sy - 9, w, 18);
@@ -169,7 +169,7 @@ function drawEscenaUI(t) {
   }
   if (puertaCerca && !escena && state === 'play') {
     const sx = (puertaCerca.x - cam.x) * S / ui, sy = (puertaCerca.y - 36 - cam.y) * S / ui;
-    const tx = (document.documentElement.classList.contains('touch') ? '▲ ' : '↑ ') + (puertaCerca.lectura ? 'leer' : cur.interior ? 'salir' : 'entrar');
+    const tx = (document.documentElement.classList.contains('touch') ? '▲ ' : tecla('up') + ' ') + (puertaCerca.lectura ? 'leer' : cur.interior ? 'salir' : 'entrar');
     g.font = `600 11px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     const w = g.measureText(tx).width + 12;
     g.globalAlpha = .75 + Math.sin(t * 4) * .2; g.fillStyle = 'rgba(6,6,14,.75)'; g.fillRect(sx - w / 2, sy - 9, w, 18);
