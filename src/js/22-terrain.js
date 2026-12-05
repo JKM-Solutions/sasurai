@@ -5,11 +5,12 @@ function buildTerrain(room) {
   g.scale(R, R);
   c.pix = R === PIX_R;
   const rnd = seeded(room.seed + 99);
-  const at = (x, y) => (x < 0 || x >= COLS || y < 0 || y >= ROWS) ? '#' : room.grid[y][x];
+  const tap = tapado(room);   // tiles con arte propio (21f-hitos.js): se pisan pero no se pintan como roca
+  const at = (x, y) => (x < 0 || x >= COLS || y < 0 || y >= ROWS) ? '#' : tap.has(x + ',' + y) ? '.' : room.grid[y][x];
   const sol = (x, y) => '#X'.includes(at(x, y));
   const open = (x, y) => !'#BX'.includes(at(x, y));
   const cells = [];
-  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if ('#X'.includes(room.grid[y][x])) cells.push([x, y]);
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if ('#X'.includes(room.grid[y][x]) && !tap.has(x + ',' + y)) cells.push([x, y]);
 
   // 1. masa base
   g.fillStyle = T.rock;
@@ -112,6 +113,7 @@ function buildTerrain(room) {
   // 7. decorados fijos de cada zona
   if (!room.deco) room.deco = buildDeco(room);
   for (const q of room.deco.statics) drawStatic(g, q);
+  hitosEnTerreno(g, room);   // la pieza de cada sala (21f-hitos.js)
   if (c.pix) pixelar(c, 20, 2);
   return c;
 }

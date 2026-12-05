@@ -60,9 +60,11 @@ function render(t) {
 
   // mundo
   ctx.setTransform(S, 0, 0, S, -cam.x * S + sx, -cam.y * S + sy);
+  drawHitos(ctx, t, 'detras');   // lo que se mueve de los hitos (rueda, campana, soga): detrás de la roca
   if (A.terrain.pix) ctx.imageSmoothingEnabled = false;
   ctx.drawImage(A.terrain, 0, 0, W, H);
   ctx.imageSmoothingEnabled = true;
+  drawHitos(ctx, t, 'encima');
   drawSplats(ctx);
   drawBanners(ctx, t);
   for (const s of shrines) drawToro(ctx, s.tx * TILE + 8, (s.ty + 1) * TILE, isLit(s), t);

@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 2,
+ "nextobjectid": 4,
  "properties": [
   {
    "name": "nombre",
@@ -2120,6 +2120,28 @@
      "y": 176,
      "width": 32,
      "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 2,
+     "name": "rio",
+     "type": "hito",
+     "x": 0,
+     "y": 244,
+     "width": 960,
+     "height": 28,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 3,
+     "name": "puente",
+     "type": "hito",
+     "x": 0,
+     "y": 240,
+     "width": 960,
+     "height": 32,
      "rotation": 0,
      "visible": true
     }

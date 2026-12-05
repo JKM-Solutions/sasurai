@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 4,
+ "nextobjectid": 6,
  "properties": [
   {
    "name": "nombre",
@@ -2142,6 +2142,28 @@
      "rotation": 0,
      "visible": true,
      "point": true
+    },
+    {
+     "id": 4,
+     "name": "puesto",
+     "type": "hito",
+     "x": 48,
+     "y": 192,
+     "width": 64,
+     "height": 48,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 5,
+     "name": "puesto",
+     "type": "hito",
+     "x": 512,
+     "y": 192,
+     "width": 64,
+     "height": 48,
+     "rotation": 0,
+     "visible": true
     }
    ],
    "opacity": 1,

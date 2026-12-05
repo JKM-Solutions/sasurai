@@ -8,6 +8,10 @@
                                                       → sala nueva en el mundo (x, y en píxeles, múltiplos de 16)
   python3 tools/salas.py objetos <sala> <json>         → reemplaza la capa «objetos»: [{"t":"npc|puerta|lectura|vasija|omamori","id":…,"x":…,"y":…}
                                                         o {"t":"escena","id":…,"x":…,"y":…,"w":…,"h":…}] en píxeles
+  python3 tools/salas.py agregar <sala> <json>         → como «objetos» pero suma a los que ya hay (los de mismo tipo y nombre
+                                                        en la misma posición se reemplazan); «hito» es un rectángulo como «escena»
+  python3 tools/salas.py quitar <sala> <tipo> [nombre]  → saca los objetos de ese tipo (y nombre)
+  python3 tools/salas.py prop <sala> clave=valor…      → propiedad de la sala (p. ej. fondo=templo); valor vacío la borra
   python3 tools/salas.py analizar [sala…]             → alcance por habilidades y plataformas que no llevan a nada
 
 Caracteres: los de src/js/01-world.js (# ^ B X G L p S D H R e f M) y «.» vacío.
@@ -106,6 +110,48 @@ def crear(sala: str, archivo: str, x: int, y: int, props: list[str]) -> None:
     print(f"{sala}: agregada al mundo en ({x}, {y})")
 
 
+def _capa_objetos(m):
+    for L in m["layers"]:
+        if L.get("name") == "objetos" and L["type"] == "objectgroup":
+            return L
+    lid = max(L["id"] for L in m["layers"]) + 1
+    L = {"id": lid, "name": "objetos", "type": "objectgroup", "draworder": "topdown", "objects": [], "opacity": 1, "visible": True, "x": 0, "y": 0}
+    m["layers"].append(L); m["nextlayerid"] = lid + 1
+    return L
+
+
+def agregar(sala: str, js: str) -> None:
+    m = cargar(sala); L = _capa_objetos(m)
+    nid = max([o["id"] for o in L["objects"]] + [m.get("nextobjectid", 1) - 1]) + 1
+    for o in json.loads(js):
+        L["objects"] = [q for q in L["objects"] if not ((q.get("type") or q.get("class")) == o["t"] and q["name"] == o["id"] and q["x"] == o["x"] and q["y"] == o["y"])]
+        d = {"id": nid, "name": o["id"], "type": o["t"], "x": o["x"], "y": o["y"], "width": o.get("w", 0), "height": o.get("h", 0), "rotation": 0, "visible": True}
+        if o["t"] not in ("escena", "hito"):
+            d["point"] = True
+        L["objects"].append(d); nid += 1
+    m["nextobjectid"] = nid
+    (MAPS / f"{sala}.tmj").write_text(json.dumps(m, ensure_ascii=False, indent=1))
+    print(f"{sala}: {len(L['objects'])} objetos")
+
+
+def quitar(sala: str, tipo: str, nombre: str | None = None) -> None:
+    m = cargar(sala); L = _capa_objetos(m); n = len(L["objects"])
+    L["objects"] = [q for q in L["objects"] if not ((q.get("type") or q.get("class")) == tipo and (nombre is None or q["name"] == nombre))]
+    (MAPS / f"{sala}.tmj").write_text(json.dumps(m, ensure_ascii=False, indent=1))
+    print(f"{sala}: {n - len(L['objects'])} quitados")
+
+
+def prop(sala: str, pares: list[str]) -> None:
+    m = cargar(sala); props = m.setdefault("properties", [])
+    for par in pares:
+        k, v = par.split("=", 1)
+        props[:] = [q for q in props if q["name"] != k]
+        if v:
+            props.append({"name": k, "type": "string", "value": v})
+    (MAPS / f"{sala}.tmj").write_text(json.dumps(m, ensure_ascii=False, indent=1))
+    print(f"{sala}: " + ", ".join(f"{q['name']}={q['value']}" for q in props))
+
+
 def objetos(sala: str, js: str) -> None:
     m = cargar(sala)
     m["layers"] = [L for L in m["layers"] if L.get("name") != "objetos"]
@@ -113,7 +159,7 @@ def objetos(sala: str, js: str) -> None:
     out = []
     for o in json.loads(js):
         d = {"id": nid, "name": o["id"], "type": o["t"], "x": o["x"], "y": o["y"], "width": o.get("w", 0), "height": o.get("h", 0), "rotation": 0, "visible": True}
-        if o["t"] != "escena":
+        if o["t"] not in ("escena", "hito"):
             d["point"] = True
         out.append(d); nid += 1
     lid = max(L["id"] for L in m["layers"]) + 1
@@ -335,6 +381,12 @@ if __name__ == "__main__":
         importar(sys.argv[2], sys.argv[3])
     elif cmd == "crear":
         crear(sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]), sys.argv[6:])
+    elif cmd == "agregar":
+        agregar(sys.argv[2], sys.argv[3])
+    elif cmd == "quitar":
+        quitar(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else None)
+    elif cmd == "prop":
+        prop(sys.argv[2], sys.argv[3:])
     elif cmd == "objetos":
         objetos(sys.argv[2], sys.argv[3])
     elif cmd == "analizar":

@@ -205,6 +205,7 @@ function combat() {
       tf.cut = true;
       for (let i = 0; i < 5; i++) particles.push({ x: tf.x, y: tf.y - 3, vx: (Math.random() - .5) * 90, vy: -40 - Math.random() * 70, life: .6, max: .6, c: Math.random() < .5 ? TH[cur.theme].top : TH[cur.theme].topHi, s: .8, g: 350, leaf: 1 });
     }
+    tocarHito(hb);   // la campana del campanario suena a tajos (21f-hitos.js)
     for (const hg of deco.hangs) if (overlap(hb, { x: hg.x - 3, y: hg.y + hg.len - 4, w: 6, h: 8 }) && !p.hitSet.has(hg)) { p.hitSet.add(hg); hg.angV += p.face * 3.2; }
   }
   // el impulso ya no corta enemigos ni te hace invulnerable: es para moverse (y cortar barricadas de bambú)

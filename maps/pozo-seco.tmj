@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 3,
+ "nextobjectid": 4,
  "properties": [
   {
    "name": "nombre",
@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Aldea quemada"
+  },
+  {
+   "name": "fondo",
+   "type": "string",
+   "value": "cueva"
   }
  ],
  "tilesets": [
@@ -2130,6 +2135,17 @@
      "rotation": 0,
      "visible": true,
      "point": true
+    },
+    {
+     "id": 3,
+     "name": "soga",
+     "type": "hito",
+     "x": 344,
+     "y": 0,
+     "width": 8,
+     "height": 190,
+     "rotation": 0,
+     "visible": true
     }
    ],
    "opacity": 1,

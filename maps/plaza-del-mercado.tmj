@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 5,
+ "nextobjectid": 6,
  "properties": [
   {
    "name": "nombre",
@@ -1131,6 +1131,17 @@
      "y": 176,
      "width": 64,
      "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 5,
+     "name": "pozo",
+     "type": "hito",
+     "x": 304,
+     "y": 160,
+     "width": 80,
+     "height": 80,
      "rotation": 0,
      "visible": true
     }

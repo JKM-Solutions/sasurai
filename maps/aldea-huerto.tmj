@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 3,
+ "nextobjectid": 6,
  "properties": [
   {
    "name": "nombre",
@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Aldea quemada"
+  },
+  {
+   "name": "fondo",
+   "type": "string",
+   "value": "arrozal"
   }
  ],
  "tilesets": [
@@ -2106,7 +2111,41 @@
    "name": "objetos",
    "type": "objectgroup",
    "draworder": "topdown",
-   "objects": [],
+   "objects": [
+    {
+     "id": 3,
+     "name": "caqui",
+     "type": "hito",
+     "x": 16,
+     "y": 176,
+     "width": 64,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 4,
+     "name": "caqui",
+     "type": "hito",
+     "x": 420,
+     "y": 160,
+     "width": 64,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 5,
+     "name": "caqui",
+     "type": "hito",
+     "x": 820,
+     "y": 176,
+     "width": 64,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    }
+   ],
    "opacity": 1,
    "visible": true,
    "x": 0,

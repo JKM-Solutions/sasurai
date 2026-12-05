@@ -48,8 +48,9 @@ function colorearFondo(f, capa, T, tema) {
 // dibuja la capa pintada repitiéndola a lo ancho; devuelve false si no hay pintura para este tema
 function fondoIA(room, capa, T, g, w, h) {
   if (prefs.fondosIA === false) return false;
-  const f = fondoImg(room.theme, capa); if (!f) return false;
-  const c = colorearFondo(f, capa, T, room.theme);
+  const tema = room.fondo || room.theme;   // propiedad «fondo» de la sala: otra pintura del mismo color (p. ej. templo, arrozal)
+  const f = fondoImg(tema, capa); if (!f) return false;
+  const c = colorearFondo(f, capa, T, tema);
   const alto = capa === 'far' ? h : h * .62, s = alto / c.height, ancho = c.width * s, y = h - alto;
   const x0 = -((Math.abs(room.seed | 0) % 97) / 97) * ancho;   // cada sala arranca en otro punto del paisaje
   if (capa === 'far') { g.fillStyle = T.sky[0]; g.fillRect(0, 0, w, y + 1); }

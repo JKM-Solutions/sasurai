@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Aldea quemada"
+  },
+  {
+   "name": "fondo",
+   "type": "string",
+   "value": "templo"
   }
  ],
  "tilesets": [

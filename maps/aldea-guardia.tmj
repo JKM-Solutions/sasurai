@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 2,
+ "nextobjectid": 3,
  "properties": [
   {
    "name": "nombre",
@@ -1100,6 +1100,17 @@
      "y": 16,
      "width": 448,
      "height": 240,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 2,
+     "name": "torre",
+     "type": "hito",
+     "x": 400,
+     "y": 144,
+     "width": 48,
+     "height": 96,
      "rotation": 0,
      "visible": true
     }

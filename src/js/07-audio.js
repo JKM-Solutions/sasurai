@@ -98,6 +98,7 @@ const RECETAS = {
   tiro: (o, t) => { tono(o, t, { f0: azar(650, 800), f1: 260, dur: .13, tipo: 'sine', vol: .1 }); ruido(o, t, { f0: 2000, f1: 800, dur: .06, vol: .1 }); },
   voz: (o, t) => { tono(o, t, { f0: azar(330, 480), f1: azar(300, 420), dur: .05, tipo: 'triangle', vol: .07, ataque: .006 }); },
   pick: (o, t) => { [0, 2, 4].forEach((k, i) => metal(o, t + i * .07, { f: MIYAKO[k + 2] * 2, dur: .5, vol: .06, indice: .8, razon: 2 })); },
+  campana: (o, t) => { metal(o, t, { f: 196, dur: 4, vol: .22, indice: 2.5, razon: 1.41 }); metal(o, t, { f: 392.4, dur: 2.5, vol: .06, indice: 1, razon: 2.76 }); tono(o, t, { f0: 98, dur: 3.5, vol: .14, ataque: .01 }); },
   gong: (o, t) => { metal(o, t, { f: 110, dur: 3, vol: .3, indice: 4, razon: 1.37 }); tono(o, t, { f0: 55, dur: 2.5, vol: .2, ataque: .01 }); ruido(o, t, { filtro: 'lowpass', f0: 400, dur: .3, vol: .2 }); },
   brinco: (o, t) => { tono(o, t, { f0: 220, f1: 380, dur: .08, tipo: 'triangle', vol: .05 }); },
   bloqueo: (o, t) => { metal(o, t, { f: azar(1700, 2000), dur: .35, vol: .14, indice: 2.5, razon: 1.53 }); ruido(o, t, { filtro: 'highpass', f0: 4000, dur: .04, vol: .25 }); },

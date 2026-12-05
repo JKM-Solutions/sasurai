@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 1,
+ "nextobjectid": 2,
  "properties": [
   {
    "name": "nombre",
@@ -1086,7 +1086,19 @@
    "name": "objetos",
    "type": "objectgroup",
    "draworder": "topdown",
-   "objects": [],
+   "objects": [
+    {
+     "id": 1,
+     "name": "torii-parado",
+     "type": "hito",
+     "x": 168,
+     "y": 176,
+     "width": 56,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    }
+   ],
    "opacity": 1,
    "visible": true,
    "x": 0,

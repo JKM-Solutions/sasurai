@@ -40,7 +40,7 @@ for (const m of world.maps) {
   const prop = n => (map.properties || []).find(q => q.name === n)?.value;
   const name = prop('nombre') || key, theme = prop('tema') || 'aldea', zone = prop('zona') || name;
   const interior = !!prop('interior'), estilo = prop('estilo') || '', secreta = !!prop('secreta'), oscuro = !!prop('oscuro');
-  const extra = { habilidad: prop('habilidad'), jefe: prop('jefe'), minijefe: prop('minijefe') };   // fichas del armado (las muestra el visor)   // secreta: el mapa comprado no la revela   // interiores: se entra por puertas, no por los bordes
+  const extra = { fondo: prop('fondo'), habilidad: prop('habilidad'), jefe: prop('jefe'), minijefe: prop('minijefe') };   // fichas del armado (las muestra el visor)   // secreta: el mapa comprado no la revela   // interiores: se entra por puertas, no por los bordes
   if (!THEMES.includes(theme)) errors.push(`${where}: tema "${theme}" desconocido (usá ${THEMES.join(', ')})`);
   const ts = map.tilesets[0], tmap = loadTileset(ts.source);
   const w = map.width, h = map.height;
@@ -61,11 +61,11 @@ for (const m of world.maps) {
     if (layer.type !== 'objectgroup') continue;
     for (const o of layer.objects) {
       const cls = o.type || o.class, id = (o.name || '').trim();
-      if (!['npc', 'escena', 'puerta', 'lectura', 'vasija', 'omamori', 'enemigo', 'hierro'].includes(cls)) { warnings.push(`${where}: objeto «${id}» con clase desconocida «${cls}» (usá npc, escena, puerta, lectura, vasija, omamori, enemigo o hierro)`); continue; }
+      if (!['npc', 'escena', 'puerta', 'lectura', 'vasija', 'omamori', 'enemigo', 'hierro', 'hito'].includes(cls)) { warnings.push(`${where}: objeto «${id}» con clase desconocida «${cls}» (usá npc, escena, puerta, lectura, vasija, omamori, enemigo, hierro o hito)`); continue; }
       if (cls === 'vasija' && !(+id > 0)) { errors.push(`${where}: la vasija «${id}» tiene que llamarse con la cantidad de mon (p. ej. «25»)`); continue; }
       if (!id) { errors.push(`${where}: un objeto «${cls}» no tiene nombre (el nombre es el id)`); continue; }
-      if (cls !== 'escena') objs.push({ t: cls, id, x: Math.round(o.x), y: Math.round(o.y) });
-      else objs.push({ t: 'escena', id, x: Math.round(o.x), y: Math.round(o.y), w: Math.round(o.width), h: Math.round(o.height) });
+      if (cls !== 'escena' && cls !== 'hito') objs.push({ t: cls, id, x: Math.round(o.x), y: Math.round(o.y) });
+      else objs.push({ t: cls, id, x: Math.round(o.x), y: Math.round(o.y), w: Math.round(o.width), h: Math.round(o.height) });
     }
   }
   const rows = grid.map(r => r.join(''));

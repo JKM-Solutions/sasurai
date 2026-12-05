@@ -49,9 +49,10 @@ function buildDeco(room) {
   const r = seeded(room.seed + 777), T = TH[room.theme], g = room.grid;
   const at = (x, y) => (x < 0 || x >= COLS || y < 0 || y >= ROWS) ? '#' : g[y][x];
   const isOpen = (x, y) => { const c = at(x, y); return !'#BXG'.includes(c); };
+  const tap = tapado(room);
   const d = { tufts: [], hangs: [], banners: [], statics: [], drips: [], lights: [], flies: null };
   for (let y = 1; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-    if (g[y][x] !== '#') continue;
+    if (g[y][x] !== '#' || tap.has(x + ',' + y)) continue;
     const topOpen = isOpen(x, y - 1);
     if (topOpen && (T.style === 'earth' || T.style === 'cave')) {
       const n = T.style === 'cave' ? 1 : 2;
