@@ -342,7 +342,7 @@ function ensureArt0(room) {
     const fog = ctx.createLinearGradient(0, cv.height * .35, 0, cv.height);
     fog.addColorStop(0, rgba(T.fog, 0)); fog.addColorStop(1, rgba(T.fog, .16));
     A.fog = fog;
-    const gd = ctx.createLinearGradient(0, 0, 0, cv.height), G = GRADE[room.theme];
+    const gd = ctx.createLinearGradient(0, 0, 0, cv.height), G = GRADE[room.theme] || GRADE[room.theme.split('-')[0]];   // casa-farol → casa
     gd.addColorStop(0, G[0]); gd.addColorStop(.5, 'rgb(128,128,128)'); gd.addColorStop(1, G[1]);
     A.grade = gd;
   }

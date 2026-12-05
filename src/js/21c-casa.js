@@ -121,3 +121,156 @@ BIOMA.casa = {
     }
   },
 };
+
+/* ----- cada interior con su paleta, su pared y su primer plano (el back de arriba pone los objetos) -----
+   La sala de tema «casa» con estilo farol/bodega/tienda pasa a tema «casa-<estilo>» (02-core.js) */
+const CASA_TEMAS = {
+  farol: { sky: ['#140806', '#2a120a', '#3a1a0c'], fog: '255,170,100', far: '#3a1c10', far2: '#2a140c', mid: '#1a0c06',
+    rock: '#2e1a10', rockHi: '#4a2a18', edge: '#8a5a30', top: '#6a4224', topHi: '#a8743c', dark: .08,
+    amb: { kind: 'ember', c: ['#ffb060', '#ff8a40', '#ffe0a0'], vx: 3, vy: -8, rate: .22, from: 'any' } },
+  bodega: { sky: ['#050807', '#0b1210', '#111a17'], fog: '140,180,170', far: '#141c19', far2: '#0e1412', mid: '#090d0c',
+    rock: '#1e2420', rockHi: '#2e3631', edge: '#56625a', top: '#3a423c', topHi: '#5c685f', style: 'block', dark: .22, piso: 'piedra',
+    amb: { kind: 'spore', c: ['#a8c8c0', '#d0e0d8', '#88a8a0'], vx: 1, vy: 2, rate: .12, from: 'any' } },
+  tienda: { sky: ['#120c08', '#22180e', '#2e2012'], fog: '255,225,170', far: '#2c2014', far2: '#22180e', mid: '#140e08',
+    rock: '#2a1c12', rockHi: '#40301e', edge: '#7a5a34', top: '#6a5030', topHi: '#a08050', dark: .05,
+    amb: { kind: 'spore', c: ['#fff0c8', '#f0d8a0', '#ffffff'], vx: 2, vy: -2, rate: .14, from: 'any' } },
+};
+const CASA_ESTILO = {
+  farol: {
+    far(room, T, g, w, h) {   // taller: paredes de barro claro, papel washi secándose en cuerdas, luz de fragua de faroles
+      const r = seeded(room.seed + 21);
+      g.fillStyle = '#4a2a18'; g.fillRect(-10, -10, w + 20, h + 20);
+      for (let x = 0; x < w; x += 60 + r() * 20) { g.fillStyle = 'rgba(255,190,120,.06)'; g.fillRect(x, 0, 30 + r() * 20, h); }   // revoque desparejo
+      g.fillStyle = '#24120a'; g.fillRect(-10, h * .1, w + 20, 3.5); g.fillRect(-10, h * .62, w + 20, 2.4);
+      for (let x = 30; x < w; x += 110 + r() * 40) { g.fillStyle = '#24120a'; g.fillRect(x, h * .1, 4, h * .52); }   // postes
+      for (let fila = 0; fila < 2; fila++) {   // cuerdas con hojas de washi
+        const y0 = h * (.2 + fila * .16);
+        g.strokeStyle = 'rgba(30,15,8,.8)'; g.lineWidth = .4; g.beginPath(); g.moveTo(0, y0);
+        for (let x = 0; x <= w; x += 40) g.quadraticCurveTo(x + 20, y0 + 4, x + 40, y0); g.stroke();
+        for (let x = 6 + r() * 10; x < w - 8; x += 13 + r() * 10) {
+          const hw = 7 + r() * 4, hh = 9 + r() * 5, yy = y0 + 1.5 + Math.sin(x / 40 * Math.PI) * 2;
+          g.fillStyle = r() < .2 ? 'rgba(220,120,80,.75)' : 'rgba(240,225,195,.72)'; g.fillRect(x, yy, hw, hh);
+          g.fillStyle = 'rgba(60,30,15,.25)'; g.fillRect(x, yy + hh - 1, hw, 1);
+          if (r() < .25) { g.fillStyle = 'rgba(140,30,20,.6)'; g.font = `700 ${hw * .7}px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('灯', x + hw / 2, yy + hh / 2); }
+        }
+      }
+      softGlow(g, w * .5, h * .55, w * .5, '255,140,60', .18);
+      haze(g, w, h * .55, h, '255,150,80', .16);
+    },
+    mid(room, T, g, w, h) {   // armazones de bambú de faroles sin papel, colgando
+      const r = seeded(room.seed + 23);
+      for (let x = 40 + r() * 30; x < w; x += 120 + r() * 60) {
+        const y = h * .3 + r() * 20, rr = 9 + r() * 4;
+        g.strokeStyle = '#1a0c06'; g.lineWidth = .6; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, y - rr * 1.3); g.stroke();
+        for (let k = -2; k <= 2; k++) { g.beginPath(); g.ellipse(x, y + k * rr * .42, rr * Math.cos(k * .42), rr * .13, 0, 0, TAU); g.stroke(); }
+        g.beginPath(); g.moveTo(x - rr, y); g.lineTo(x + rr, y); g.moveTo(x, y - rr * 1.25); g.lineTo(x, y + rr * 1.25); g.stroke();
+      }
+    },
+    fg(room, T, g, w, h) {
+      const r = seeded(room.seed + 24);
+      g.fillStyle = '#0a0402'; g.fillRect(-10, -4, w + 20, 6);
+      for (let x = 30 + r() * 40; x < w; x += 140 + r() * 80) farolPapel(g, x, 22 + r() * 8, 7, true, '燈');   // faroles grandes encendidos, cerca
+    },
+  },
+  bodega: {
+    far(room, T, g, w, h) {   // sótano: muro de piedra, un respiradero con reja y luz de luna, raíces del techo
+      const r = seeded(room.seed + 31);
+      g.fillStyle = '#121916'; g.fillRect(-10, -10, w + 20, h + 20);
+      for (let y = 0; y < h; y += 11) for (let x = -(y % 22) / 2; x < w; x += 16 + r() * 10) {   // piedras
+        const sw = 13 + r() * 8, sh = 9 + r() * 2;
+        g.fillStyle = r() < .5 ? '#1a2320' : '#161e1b'; g.beginPath();
+        g.moveTo(x + 2, y + 1); g.lineTo(x + sw - 1, y + r()); g.lineTo(x + sw, y + sh - 1); g.lineTo(x + 1, y + sh); g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = .5; g.stroke();
+        if (r() < .12) { g.fillStyle = 'rgba(80,120,80,.25)'; ellipse(g, x + sw / 2, y + sh - 1, sw * .35, 1.4); }   // musgo
+      }
+      const vx = w * (.55 + r() * .2), vy = h * .12;   // respiradero alto con reja
+      g.fillStyle = 'rgba(170,200,230,.10)'; g.beginPath(); g.moveTo(vx, vy); g.lineTo(vx + 26, vy); g.lineTo(vx + 70, h); g.lineTo(vx - 10, h); g.fill();   // haz de luna
+      g.fillStyle = '#2a3a48'; g.fillRect(vx, vy, 26, 12); g.fillStyle = 'rgba(190,210,235,.55)'; g.fillRect(vx + 1, vy + 1, 24, 10);
+      g.fillStyle = '#0a0e0c'; for (let k = 1; k < 6; k++) g.fillRect(vx + k * 4.3, vy, 1, 12);
+      for (let x = 10 + r() * 20; x < w; x += 30 + r() * 40) {   // raíces colgando
+        g.strokeStyle = 'rgba(40,30,20,.8)'; g.lineWidth = .5 + r() * .6; g.beginPath(); g.moveTo(x, 0);
+        let yy = 0, xx = x; for (let k = 0; k < 4; k++) { xx += (r() - .5) * 6; yy += 4 + r() * 5; g.lineTo(xx, yy); } g.stroke();
+      }
+      haze(g, w, h * .6, h, '90,130,120', .14);
+    },
+    mid(room, T, g, w, h) {   // puntales gruesos con travesaño
+      const r = seeded(room.seed + 33);
+      for (let x = 50 + r() * 30; x < w; x += 150 + r() * 50) {
+        g.fillStyle = '#0c100e'; g.fillRect(x, 0, 9, h); g.fillRect(x - 18, h * .12, 45, 6);
+        g.fillStyle = 'rgba(140,170,160,.08)'; g.fillRect(x + 1.5, 0, 1.5, h);
+      }
+      // vela sobre un cajón: el único calor del escondite
+      const cx = w * (.3 + r() * .2), base = h - 16;
+      softGlow(g, cx, base - 18, 40, '255,190,110', .45);
+      g.fillStyle = '#2a1c10'; g.fillRect(cx - 9, base - 12, 18, 12);
+      g.fillStyle = '#e8dcc0'; g.fillRect(cx - 1.2, base - 19, 2.4, 7); g.fillStyle = '#ffcc70'; ellipse(g, cx, base - 21, 1.2, 2.2);
+    },
+    fg(room, T, g, w, h) {   // vigas bajas, soga y telaraña
+      const r = seeded(room.seed + 34);
+      g.fillStyle = '#030504'; g.fillRect(-10, -4, w + 20, 9);
+      for (let x = 60 + r() * 60; x < w; x += 200 + r() * 80) {
+        g.strokeStyle = 'rgba(120,100,70,.7)'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(x, 4); g.quadraticCurveTo(x + 6, 30, x - 2, 48); g.stroke();
+      }
+      g.strokeStyle = 'rgba(200,210,205,.18)'; g.lineWidth = .3;   // telaraña en la esquina
+      for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(0, 5); g.lineTo(Math.cos(k * .3) * 30, 5 + Math.sin(k * .3) * 30); g.stroke(); }
+      for (let k = 1; k < 4; k++) { g.beginPath(); g.arc(0, 5, k * 8, 0, Math.PI / 2); g.stroke(); }
+    },
+  },
+  tienda: {
+    far(room, T, g, w, h) {   // pared de cajoncitos (tansu) y un noren índigo al fondo
+      const r = seeded(room.seed + 41);
+      g.fillStyle = '#2e2012'; g.fillRect(-10, -10, w + 20, h + 20);
+      const y0 = h * .14, y1 = h * .62, cw = 15, ch = 10;
+      for (let x = 4; x < w - cw; x += cw + 1) for (let y = y0; y < y1 - ch; y += ch + 1) {
+        g.fillStyle = r() < .5 ? '#4a3420' : '#523a24'; g.fillRect(x, y, cw, ch);
+        g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x, y + ch - .8, cw, .8);
+        g.fillStyle = '#b8944a'; g.fillRect(x + cw / 2 - 1.6, y + ch / 2 - .5, 3.2, 1);   // tirador de latón
+        if (r() < .08) { g.fillStyle = 'rgba(240,230,200,.8)'; g.fillRect(x + 2, y + 2, 4, 3); }   // etiqueta
+      }
+      g.fillStyle = '#1a120a'; g.fillRect(-10, y0 - 4, w + 20, 4); g.fillRect(-10, y1, w + 20, 3);
+      const nx = w * (.2 + r() * .15), nw = 46;   // noren índigo de la trastienda
+      g.fillStyle = '#0c0806'; g.fillRect(nx - 2, y0 - 2, nw + 4, y1 - y0 + 4);
+      for (let k = 0; k < 3; k++) { g.fillStyle = k === 1 ? '#22325a' : '#1c2a4c'; g.fillRect(nx + k * nw / 3, y0, nw / 3 - .8, (y1 - y0) * .7); }
+      g.fillStyle = 'rgba(235,230,215,.85)'; g.font = `700 12px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('萬', nx + nw / 2, y0 + (y1 - y0) * .32);
+      softGlow(g, w * .6, h * .4, w * .45, '255,220,160', .14);
+      haze(g, w, h * .55, h, '255,210,150', .1);
+    },
+    mid(room, T, g, w, h) {   // mostrador con ábaco y balanza; mercadería colgando del techo
+      const r = seeded(room.seed + 43), base = h - 16;
+      const mx = w * .55;
+      g.fillStyle = '#3a2814'; g.fillRect(mx, base - 18, 60, 18); g.fillStyle = '#5a4024'; g.fillRect(mx - 2, base - 20, 64, 3);
+      g.fillStyle = '#1a120a'; g.fillRect(mx + 6, base - 25, 22, 5);   // ábaco
+      g.fillStyle = '#c8a050'; for (let k = 0; k < 7; k++) circle(g, mx + 8 + k * 3, base - 22.5, .9);
+      g.strokeStyle = '#8a6a3a'; g.lineWidth = .5; g.beginPath(); g.moveTo(mx + 44, base - 20); g.lineTo(mx + 44, base - 34); g.moveTo(mx + 36, base - 32); g.lineTo(mx + 52, base - 32); g.stroke();   // balanza
+      g.fillStyle = '#8a6a3a'; ellipse(g, mx + 37, base - 27, 3, 1); ellipse(g, mx + 51, base - 28, 3, 1);
+      for (let x = 20 + r() * 20; x < w - 10; x += 34 + r() * 30) {   // sandalias de paja, pescado seco, paraguas
+        const tipo = Math.floor(r() * 3), y = 14 + r() * 10;
+        g.strokeStyle = '#1a120a'; g.lineWidth = .4; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, y); g.stroke();
+        if (tipo === 0) { g.fillStyle = '#b8a060'; ellipse(g, x - 2, y + 5, 2, 5); ellipse(g, x + 2, y + 5, 2, 5); }
+        else if (tipo === 1) { g.fillStyle = '#8a8070'; for (let k = 0; k < 3; k++) ellipse(g, x - 4 + k * 4, y + 6, 1.4, 5); }
+        else { g.fillStyle = r() < .5 ? '#a83a2a' : '#2a4a6a'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3, y + 20); g.lineTo(x + 3, y + 20); g.fill(); }
+      }
+    },
+    fg(room, T, g, w, h) {   // viga de la entrada con noren índigo y un farol de la tienda
+      const r = seeded(room.seed + 44);
+      g.fillStyle = '#060402'; g.fillRect(-10, -4, w + 20, 7);
+      for (let x = 10; x < w; x += 90 + r() * 60) {
+        const nw = 22 + r() * 8;
+        for (let k = 0; k < 3; k++) { g.fillStyle = k === 1 ? '#22325a' : '#18254a'; g.fillRect(x + k * nw / 3, 2, nw / 3 - .6, 13 + r() * 3); }
+      }
+      farolPapel(g, w - 26, 24, 6, true, '萬');
+    },
+  },
+};
+for (const [est, t] of Object.entries(CASA_TEMAS)) {
+  const tema = 'casa-' + est;
+  TH[tema] = Object.assign({}, TH.casa, t);
+  BIOMA[tema] = {
+    far: (...a) => CASA_ESTILO[est].far(...a),
+    back: BIOMA.casa.back,   // los objetos de cada estilo (arriba)
+    mid: (...a) => CASA_ESTILO[est].mid(...a),
+    fg: (...a) => CASA_ESTILO[est].fg(...a),
+  };
+  PISO[tema] = t.piso || PISO.casa;
+  PISTA_TEMA[tema] = PISTA_TEMA.casa;
+}
