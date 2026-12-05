@@ -54,7 +54,8 @@ function buildDeco(room) {
   for (let y = 1; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     if (g[y][x] !== '#' || tap.has(x + ',' + y)) continue;
     const topOpen = isOpen(x, y - 1) && at(x, y - 1) !== 'W';   // sin pasto bajo el agua
-    if (topOpen && (T.style === 'earth' || T.style === 'cave')) {
+    const pincho = at(x - 1, y - 1) === '^' || at(x, y - 1) === '^' || at(x + 1, y - 1) === '^';   // ni junto a los pinchos: que se vean
+    if (topOpen && !pincho && (T.style === 'earth' || T.style === 'cave')) {
       const n = T.style === 'cave' ? 1 : 2;
       for (let k = 0; k < n; k++) if (r() < .85) d.tufts.push({ x: x * 16 + 2 + r() * 12, y: y * 16, h: (T.style === 'cave' ? 4 : 6) + r() * 5, n: 3 + Math.floor(r() * 3), seed: r() * 100, cut: false, b: 0, glow: T.style === 'cave' && r() < .5 });
     }
@@ -108,7 +109,7 @@ function updateWorld(dt) {
     if (!d.flies) d.flies = Array.from({ length: 14 }, () => ({ x: Math.random() * W, y: 40 + Math.random() * (H - 70), ph: Math.random() * 6 }));
     for (const fl of d.flies) { fl.ph += dt; fl.x += Math.cos(fl.ph * .7 + fl.y) * 9 * dt; fl.y += Math.sin(fl.ph * .9) * 6 * dt; }
   }
-  if (cur.theme === 'aldea' && !REDUCED) {
+  if (cur.theme === 'aldea' && !REDUCED && cur.fondo !== 'cueva') {   // bajo tierra o a cubierto (pozo, bodegas) no llueve
     while (rain.length < 80) rain.push({ x: cam.x - 10 + Math.random() * (VW + 60), y: cam.y + Math.random() * VH, v: 300 + Math.random() * 140 });
     for (const q of rain) {
       q.x -= q.v * .2 * dt; q.y += q.v * dt;

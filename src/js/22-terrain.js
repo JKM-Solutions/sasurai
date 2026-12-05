@@ -90,7 +90,7 @@ function buildTerrain(room) {
   for (const [x, y] of cells) {
     const X = x * TILE, Y = y * TILE;
     const oL = open(x - 1, y), oR = open(x + 1, y);
-    if (open(x, y - 1)) topEdge(g, T, X, Y, rnd, oL, oR);
+    if (open(x, y - 1)) topEdge(g, T, X, Y, rnd, oL, oR, at(x - 1, y - 1) === '^' || at(x, y - 1) === '^' || at(x + 1, y - 1) === '^');
     if (open(x, y + 1)) bottomEdge(g, T, X, Y, rnd);
     if (oL) sideEdge(g, T, X, Y, -1, rnd);
     if (oR) sideEdge(g, T, X + TILE, Y, 1, rnd);
@@ -200,7 +200,7 @@ function drawStatic(g, q) {
   }
   g.restore();
 }
-function topEdge(g, T, X, Y, rnd, oL, oR) {
+function topEdge(g, T, X, Y, rnd, oL, oR, sinPasto) {
   const x0 = X + (oL ? 2 : 0), x1 = X + TILE - (oR ? 2 : 0);
   if (T.style === 'block') {                       // tejado de tejas kawara
     g.fillStyle = '#d9cfb6'; g.fillRect(X, Y + 1.2, TILE, 1.8);
@@ -220,7 +220,7 @@ function topEdge(g, T, X, Y, rnd, oL, oR) {
   gr.addColorStop(0, T.top); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.fillRect(x0 - .3, Y, x1 - x0 + .6, 7);
   g.fillStyle = T.topHi; g.globalAlpha = .9; g.fillRect(x0, Y, x1 - x0, .6); g.globalAlpha = 1;
-  const n = T.style === 'cave' ? 3 : 6;
+  const n = sinPasto ? 0 : T.style === 'cave' ? 3 : 6;
   for (let i = 0; i < n; i++) {                     // briznas de pasto / musgo
     const bx = x0 + rnd() * (x1 - x0), h = (T.style === 'cave' ? 1 : 1.6) + rnd() * (T.style === 'cave' ? 2.2 : 4.2), lean = (rnd() - .5) * 2.4, w = .45 + rnd() * .4;
     g.fillStyle = rnd() < .45 ? T.topHi : T.top;

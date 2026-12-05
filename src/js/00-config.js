@@ -21,7 +21,7 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Temas visuales por sala (paleta tipo acuarela nocturna) */
 const TH = {
   aldea:    { sky: ['#07081a', '#1a1630', '#3a1f33'], fog: '214,96,64', far: '#1c1832', far2: '#141127', mid: '#0e0c1d', fg: '#030209',
-              rock: '#151324', rockHi: '#25213b', edge: '#3b3456', top: '#46603a', topHi: '#8fb067', style: 'earth', dark: .34, rays: '255,170,120',
+              rock: '#151324', rockHi: '#25213b', edge: '#3b3456', top: '#45453a', topHi: '#7d7965', style: 'earth', dark: .34, rays: '255,170,120',   // pasto quemado: ceniza
               amb: { kind: 'ember', c: ['#f4a259', '#e0603e', '#ffd08a'], vx: 6, vy: -22, rate: .6, from: 'bottom' } },
   bambu:    { sky: ['#040c12', '#0c2226', '#183a33'], fog: '150,214,186', far: '#12302f', far2: '#0d2324', mid: '#081719', fg: '#020808',
               rock: '#10181b', rockHi: '#1f2d31', edge: '#33494d', top: '#3d6a38', topHi: '#93c06f', style: 'earth', dark: .36, rays: '200,240,210',

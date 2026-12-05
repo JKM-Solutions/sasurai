@@ -95,6 +95,7 @@ function drawFar(room, T, g, w, h) {
 }
 function drawMid(room, T, g, w, h) {
   if (fondoIA(room, 'mid', T, g, w, h)) return;
+  if (room.fondo === 'cueva') return;   // bajo tierra (pozo, bodegas): sin el pueblo del plano medio
   if (BIOMA[room.theme] && BIOMA[room.theme].mid) return BIOMA[room.theme].mid(room, T, g, w, h);   // escenario rediseñado (21b-*.js)
   const r = seeded(room.seed + 2), col = T.mid;
   switch (room.theme) {

@@ -32,6 +32,7 @@ function drawTufts(g, t) {
       g.fillStyle = i % 2 ? T.topHi : T.top;
       g.beginPath(); g.moveTo(bx - .55, tf.y + .6); g.quadraticCurveTo(bx + bend * .3, tf.y - h * .55, bx + bend * 1.3, tf.y - h);
       g.quadraticCurveTo(bx + bend * .35 + .2, tf.y - h * .5, bx + .55, tf.y + .6); g.fill();
+      if (cur.theme === 'aldea' && !tf.cut && i === 0 && tf.seed % 7 < 1.4) { g.fillStyle = `rgba(232,110,60,${.55 + .35 * Math.sin(t * 3 + tf.seed)})`; circle(g, bx + bend * 1.3, tf.y - h, .5); }   // punta que todavía arde
       if (tf.glow && !tf.cut && i === 0) { g.globalCompositeOperation = 'lighter'; softGlow(g, bx + bend * 1.3, tf.y - h, 4, '120,230,200', .5); g.fillStyle = '#c4fff0'; circle(g, bx + bend * 1.3, tf.y - h, .45); g.globalCompositeOperation = 'source-over'; }
     }
   }

@@ -22,12 +22,14 @@ function tapado(room) {
       for (let x = Math.floor(o.x / TILE); x < Math.ceil((o.x + o.w) / TILE); x++)
         if (room.grid[y] && '#X'.includes(room.grid[y][x])) s.add(x + ',' + y);
   }
+  for (const I of islasDe(room)) for (const [x, y] of I.cells) s.add(x + ',' + y);   // islas de madera (21g-islas.js)
   return (room._tapado = s);
 }
 
 let _hitoBuf = null;
 function hitosEnTerreno(g, room) {
   const m = g.getTransform(); _salaHitos = room;
+  g.save(); dibujarIslas(g, room); g.restore();   // 21g-islas.js
   for (const o of hitosDe(room)) {
     const H = HITOS[o.id]; if (!H.fijo) continue;
     const r = seeded(room.seed + o.x * 7 + o.y * 13);
