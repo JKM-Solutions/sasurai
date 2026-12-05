@@ -12,6 +12,7 @@ const CAMAS = {
   viento: ['bandpass', 520, 1.2, .1, .7, .07], vientoFuerte: ['bandpass', 700, 1.6, .16, .85, .11], brisa: ['bandpass', 900, .9, .04, .6, .05],
   agua: ['lowpass', 320, 1, .2, .3, .09], hueco: ['lowpass', 180, .8, .16, .25, .04], fragua: ['lowpass', 240, 1.2, .18, .35, .3],
   vacio: ['bandpass', 1400, 6, .03, .9, .03], interior: ['lowpass', 260, .7, .05, .2, .05],
+  rio: ['bandpass', 850, .6, .14, .25, .13], cascada: ['lowpass', 520, .8, .18, .2, .17], lluviaTecho: ['lowpass', 1100, .7, .07, .2, .12],
 };
 // sucesos: nombre → [cada cuántos segundos (mín, máx), receta]
 const SUCESOS = {
@@ -27,6 +28,9 @@ const SUCESOS = {
   burbujas: [[.5, 2.5], (o, t) => { for (let i = 0; i < 3; i++) tono(o, t + i * azar(.05, .12), { f0: azar(250, 500), f1: azar(700, 1300), dur: .06, vol: .03 }); }],
   susurro: [[4, 10], (o, t) => ruido(o, t, { f0: azar(1000, 2200), f1: azar(600, 1400), dur: azar(.8, 1.6), vol: .05, q: 8, ataque: .4 })],
   banderas: [[2, 5], (o, t) => { for (let i = 0; i < 6; i++) ruido(o, t + i * .07, { f0: 600, dur: .05, vol: .04, q: 1 }); }],
+  cruje: [[1.1, 2.2], (o, t) => { tono(o, t, { f0: azar(90, 130), f1: azar(60, 80), dur: azar(.18, .3), tipo: 'sawtooth', vol: .035 }); ruido(o, t, { f0: azar(400, 700), dur: .2, vol: .05, q: 6 }); }],
+  tejas: [[1.5, 4], (o, t) => { for (let i = 0; i < 2; i++) ruido(o, t + i * azar(.04, .09), { f0: azar(2600, 3600), dur: .03, vol: .06, q: 5 }); }],
+  barril: [[5, 12], (o, t) => { tono(o, t, { f0: azar(70, 95), f1: 55, dur: .5, vol: .06, ataque: .05 }); ruido(o, t, { filtro: 'lowpass', f0: 300, dur: .4, vol: .05 }); }],
   cuervo: [[12, 30], (o, t) => { for (let i = 0; i < 2; i++) tono(o, t + i * .3, { f0: 520, f1: 380, dur: .2, tipo: 'sawtooth', vol: .025 }); }],
 };
 // por tema: [camas], [sucesos], reverb
@@ -45,7 +49,49 @@ const AMBIENTE = {
   sumergida: [['agua'], ['burbujas'], 'agua'],
   tinta: [['vacio', 'hueco'], ['susurro'], 'vacio'],
   casa: [['interior'], ['brasas'], 'interior'],
+  // salas de la aldea con sonido propio (SALA_AMB)
+  pozo: [['hueco'], ['goteo', 'gota'], 'cueva'],
+  bodega: [['hueco', 'lluviaTecho'], ['goteo', 'barril'], 'cueva'],
+  molino: [['lluvia', 'cascada'], ['gota', 'brasas'], 'afuera'],
+  campanario: [['viento', 'lluviaSuave'], ['campana', 'cuervo', 'banderas'], 'afuera'],
+  tejados: [['vientoFuerte', 'lluvia'], ['tejas', 'cuervo'], 'afuera'],
+  cementerio: [['brisa', 'lluviaSuave'], ['cuervo', 'campanitas', 'susurro'], 'afuera'],
+  mercado: [['lluvia'], ['brasas', 'banderas', 'gota'], 'afuera'],
+  armeria: [['lluvia'], ['brasas', 'martillo'], 'afuera'],
+  camino: [['viento', 'lluviaSuave'], ['cuervo'], 'afuera'],
 };
+const SALA_AMB = {
+  'camino-del-exilio': 'camino', 'aldea-torii-caido': 'camino', 'aldea-cementerio': 'cementerio', 'aldea-cem-templo': 'cementerio',
+  'aldea-templo': 'templo', 'pozo-seco': 'pozo', 'bodegas-de-sake': 'bodega', 'molino-de-agua': 'molino', 'aldea-rueda': 'molino',
+  campanario: 'campanario', tejados: 'tejados', 'plaza-del-mercado': 'mercado', 'aldea-mercado': 'mercado', 'calle-de-los-artesanos': 'mercado',
+  'aldea-armeria': 'armeria', 'aldea-barracas': 'armeria', 'aldea-guardia': 'armeria', 'aldea-huerto': 'arrozal', 'aldea-arrozal': 'arrozal',
+};
+const ambienteDeSala = r => r.interior ? 'casa' : SALA_AMB[r.key] || (r.fondo === 'cueva' ? 'cueva' : r.theme);
+
+// fuentes con lugar: suenan más cerca y del lado en que están (hitos de 21f-hitos.js)
+const EMISORES = { rueda: { cama: 'cascada', suceso: 'cruje', radio: 230, vol: 1.3 }, rio: { cama: 'rio', radio: 300, vol: 1 }, campana: { suceso: 'campanitas', radio: 160, vol: .8 } };
+let emisores = { sala: null, L: [] };
+function ponerEmisores() {
+  if (emisores.sala === cur.key) return;
+  const t = actx.currentTime;
+  for (const em of emisores.L) { em.g.gain.setTargetAtTime(0, t, .4); if (em.c) { em.c.s.stop(t + 2); em.c.lfo.stop(t + 2); } }
+  emisores = { sala: cur.key, L: [] };
+  for (const o of cur.objs || []) {
+    const E = o.t === 'hito' && EMISORES[o.id]; if (!E) continue;
+    const g = actx.createGain(), pan = actx.createStereoPanner(); g.gain.value = 0; g.connect(pan); pan.connect(bus.ambiente);
+    let c = null;
+    if (E.cama) { c = cama(E.cama); c.g.disconnect(); c.g.connect(g); }
+    emisores.L.push({ E, g, pan, c, x: o.x + (o.w || 0) / 2, y: o.y + (o.h || 0) / 2, prox: E.suceso ? azar(...SUCESOS[E.suceso][0]) : 0 });
+  }
+}
+function tickEmisores(dt) {
+  const t = actx.currentTime, px = p.x + p.w / 2, py = p.y + p.h / 2;
+  for (const em of emisores.L) {
+    const dx = em.x - px, d = Math.hypot(dx, em.y - py), k = Math.max(0, 1 - d / em.E.radio) ** 1.5 * em.E.vol;
+    em.g.gain.setTargetAtTime(k, t, .15); em.pan.pan.setTargetAtTime(Math.max(-.85, Math.min(.85, dx / 160)), t, .15);
+    if (em.E.suceso && k > .02 && (em.prox -= dt) <= 0) { em.prox = azar(...SUCESOS[em.E.suceso][0]); try { SUCESOS[em.E.suceso][1](em.g, t + .01); } catch (e) {} }
+  }
+}
 let ambSon = { tema: null, camas: [], prox: {} };
 function cama(nombre) {
   const [tipo, f, q, vol, resp, vel] = CAMAS[nombre];
@@ -75,13 +121,20 @@ function tickAmbiente(dt) {
 }
 
 // ---------- pasos y caídas ----------
+const PISO_HITO = { tablado: 'madera', puente: 'madera', tejas: 'madera', baranda: 'madera', torre: 'madera', barriles: 'madera', puesto: 'madera', lapida: 'piedra', pozo: 'piedra', jizo: 'piedra', torii: 'piedra', 'torii-pata': 'piedra', 'torii-parado': 'piedra' };
+function pisoBajoPies() {   // lo que pisa: un hito (tablado, puente, lápida…) o el agua
+  const fx = p.x + p.w / 2, fy = p.y + p.h + 2;
+  if (tileAt(Math.floor(fx / TILE), Math.floor((p.y + p.h - 2) / TILE)) === 'W') return 'agua';
+  for (const o of cur.objs || []) if (o.t === 'hito' && PISO_HITO[o.id] && fx >= o.x && fx <= o.x + (o.w || 0) && fy >= o.y - 4 && fy <= o.y + (o.h || 0) + 4) return PISO_HITO[o.id];
+  return null;
+}
 let pasoAcum = 0, enSueloAntes = true, vyAntes = 0;
 const PISO = { nieve: 'nieve', cueva: 'piedra', minas: 'piedra', tinta: 'piedra', templo: 'piedra', torii: 'piedra', ciudad: 'madera', castillo: 'piedra', dojo: 'madera', casa: 'madera', sumergida: 'agua' };
 function tickPasos(dt) {
   if (p.onGround && !enSueloAntes && vyAntes > 220) sfx('aterriza');
   if (p.onGround && Math.abs(p.vx) > 30 && p.dashT <= 0) {
     pasoAcum += Math.abs(p.vx) * dt;
-    if (pasoAcum > 15) { pasoAcum = 0; sfx('paso:' + (PISO[cur.theme] || 'pasto')); }
+    if (pasoAcum > 15) { pasoAcum = 0; sfx('paso:' + (pisoBajoPies() || PISO[cur.interior ? 'casa' : cur.theme] || 'pasto')); }
   } else pasoAcum = 12;
   enSueloAntes = p.onGround; vyAntes = p.vy;
 }
@@ -151,8 +204,8 @@ function updateAudio(dt) {
   ponerMusica(pistaDeseada(), jefe && jefe.fin);
   tickMusica();
   if (cur && (state === 'play' || state === 'pause' || state === 'map')) {
-    ponerAmbiente(cur.interior ? 'casa' : cur.theme);
-    if (state === 'play') { tickAmbiente(dt); tickPasos(dt); }
+    ponerAmbiente(ambienteDeSala(cur)); ponerEmisores();
+    if (state === 'play') { tickAmbiente(dt); tickPasos(dt); tickEmisores(dt); }
   }
 }
 // el navegador sólo deja arrancar el audio después de un gesto: el primero (también en el título) lo enciende
