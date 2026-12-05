@@ -116,9 +116,10 @@ html.foco-mando .menu-item:focus::before,html.foco-mando .menu-item:focus::after
 .pad-move button{width:62px;height:62px;font-size:1.3rem}
 .pad-move [data-k="up"],.pad-move [data-k="down"]{width:48px;height:48px;font-size:1rem}
 .pad-move [data-k="up"]{grid-area:up}.pad-move [data-k="down"]{grid-area:down}.pad-move [data-k="left"]{grid-area:left}.pad-move [data-k="right"]{grid-area:right}
-.pad-act{display:grid;grid-template-areas:". dash" "atk jump";gap:10px;align-items:end;justify-items:end}
+.pad-act{display:grid;grid-template-areas:"ki dash" "atk jump";gap:10px;align-items:end;justify-items:end}
 .pad-act [data-k="dash"]{grid-area:dash;width:72px;height:72px;font-size:.74rem}
 .pad-act [data-k="attack"]{grid-area:atk;width:70px;height:70px}
+.pad-act [data-k="ki"]{grid-area:ki;width:60px;height:60px;font-size:1.2rem}
 .pad-act [data-k="jump"]{grid-area:jump;width:86px;height:86px;font-size:1rem}
 .font-warm{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 .font-warm .s{font-family:"Shippori Mincho"}
@@ -233,6 +234,7 @@ html.foco-mando .menu-item:focus::before,html.foco-mando .menu-item:focus::after
     <div class="pad-act">
       <button data-k="dash" class="locked">Impulso</button>
       <button data-k="attack">Tajo</button>
+      <button data-k="ki">気</button>
       <button data-k="jump">Saltar</button>
     </div>
   </div>

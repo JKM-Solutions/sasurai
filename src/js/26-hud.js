@@ -28,8 +28,17 @@ function drawHUD(t) {
   const ex = 36, ey = 36;
   g.fillStyle = 'rgba(6,6,14,.6)'; circle(g, ex, ey, 24);
   enso(g, ex, ey, 20.5);
-  g.strokeStyle = C.shu; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.arc(ex, ey, 15.5, -Math.PI / 2, -Math.PI / 2 + TAU * (p.hp / p.maxHp)); g.stroke();
-  g.fillStyle = '#efe6d2'; g.font = `700 22px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('浪', ex, ey + 1);
+  // ki (08c-ki.js): el emblema se llena de tinta blanca desde abajo, como el recipiente de alma de HK
+  const kf = (p.ki || 0) / KI_MAX;
+  if (kf > 0) {
+    g.save(); g.beginPath(); g.arc(ex, ey, 17, 0, TAU); g.clip();
+    const top = ey + 17 - 34 * kf, ola = Math.sin(t * 3) * 1.2;
+    g.fillStyle = `rgba(239,230,210,${.82 + (p.kiBrillo || 0)})`; g.beginPath(); g.moveTo(ex - 18, top + ola);
+    g.quadraticCurveTo(ex, top - ola * 1.5, ex + 18, top + ola); g.lineTo(ex + 18, ey + 18); g.lineTo(ex - 18, ey + 18); g.fill();
+    g.restore();
+  }
+  if ((p.ki || 0) >= KI_COSTO) { g.strokeStyle = `rgba(200,56,42,${.6 + .3 * Math.sin(t * 4)})`; g.lineWidth = 1.6; g.beginPath(); g.arc(ex, ey, 18.5, 0, TAU); g.stroke(); }   // alcanza para curar o kiai
+  g.fillStyle = kf > .55 ? '#16182b' : '#efe6d2'; g.font = `700 22px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('浪', ex, ey + 1);
   // máscaras de vida
   for (let i = 0; i < p.maxHp; i++) drawMask(g, 74 + i * 21, 26, i < p.hp, t, i);
   const fr = (save.frags || 0) % 4;   // fragmentos juntados hacia la próxima máscara

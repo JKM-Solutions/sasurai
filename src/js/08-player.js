@@ -3,6 +3,8 @@ function updatePlayer(dt) {
   const ab = save.abilities;
   p.inv = Math.max(0, p.inv - dt); p.justPogo = Math.max(0, (p.justPogo || 0) - dt); p.atkCD -= dt; p.atkT -= dt; p.dashCD -= dt; p.coyote -= dt; p.jumpBuf -= dt;
   if (pressed.jump) p.jumpBuf = 0.12;
+  if (pressed.attack) p.atkBuf = 0.16; else p.atkBuf = (p.atkBuf || 0) - dt;   // apretar un poco antes no se pierde
+  if (pressed.dash) p.dashBuf = 0.12; else p.dashBuf = (p.dashBuf || 0) - dt;
   const dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
 
   if (p.dashT > 0) {
@@ -28,11 +30,13 @@ function updatePlayer(dt) {
     if (p.vy >= 0) p.jumpHeld = false;
     p.vy = Math.min(p.vy + GRAV * dt, MAX_FALL);
 
-    if (pressed.dash && ab.dash && p.canDash && p.dashCD <= 0) {
+    if (p.dashBuf > 0 && ab.dash && p.canDash && p.dashCD <= 0 && !p.cura) {
+      p.dashBuf = 0;
       if (dir) p.face = dir;
       p.dashT = DASH_T; p.canDash = false; p.dashCD = 0.55; p.vy = 0; p.atkT = 0; p.dashHit = new Set(); sfx('dash');
     }
-    if (pressed.attack && p.atkCD <= 0 && p.dashT <= 0) {
+    if (p.atkBuf > 0 && p.atkCD <= 0 && p.dashT <= 0 && !p.cura) {
+      p.atkBuf = 0;
       p.atkT = 0.17; p.atkCD = 0.42; p.hitSet = new Set(); sfx('slash'); p.pogoDone = false; p.atkLight = 0.14; p.recoil = false;   // como el aguijón de HK: ~0,4 s entre tajos
       p.atkDir = keys.up ? 'up' : (keys.down && !p.onGround ? 'down' : 'side');
     }

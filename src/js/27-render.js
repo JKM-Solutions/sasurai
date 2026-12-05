@@ -75,6 +75,7 @@ function render(t) {
   drawHierro(ctx, t);   // vetas de hierro de estrella (50-objetos.js)   // amuletos tirados y brillo de la campanita (45-omamori.js)
   for (const e of enemies) if (e.alive) { if (e.kind === 'ashi') drawAshigaru(ctx, e, t); else if (e.kind === 'jefe') JEFES[e.id].draw(ctx, e, t); else if (e.kind === 'bestia') drawBestia(ctx, e, t); else drawOnibi(ctx, e, t); }
   drawBalas(ctx, t);
+  drawKiai(ctx); drawCura(ctx, t);   // 08c-ki.js
   drawCorpses(ctx, t);
   drawGhosts(ctx);
   drawScarf(ctx);

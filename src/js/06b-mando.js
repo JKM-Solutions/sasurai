@@ -4,10 +4,10 @@
    En los menús: cruceta/palanca recorre, A elige, B vuelve, ←/→ mueve los volúmenes.
    Vibra al recibir un golpe, al pegar y al caer un jefe (prefs.vibracion).
    Controles (en la pausa): cambiar la tecla o el botón de cada acción → prefs.teclas / prefs.botones. */
-const BOTONES_DEF = { jump: [0], attack: [2], dash: [1, 5, 7], gancho: [3, 4, 6] };
+const BOTONES_DEF = { jump: [0], attack: [2], dash: [5, 7], gancho: [3, 4, 6], ki: [1] };   // ki en B, como el alma de HK
 const botonesDe = a => (prefs.botones && prefs.botones[a]) || BOTONES_DEF[a] || [];
 const ACCIONES = [['left', 'Izquierda'], ['right', 'Derecha'], ['up', 'Arriba · hablar'], ['down', 'Abajo'],
-  ['jump', 'Saltar'], ['attack', 'Tajo'], ['dash', 'Impulso'], ['gancho', 'Garfio']];
+  ['jump', 'Saltar'], ['attack', 'Tajo'], ['dash', 'Impulso'], ['gancho', 'Garfio'], ['ki', 'Ki: curar · kiai']];
 const RESERVADAS = ['Escape', 'KeyP', 'KeyM', 'Tab', 'KeyV', 'KeyG'];   // pausa, mapa y vistas: no se reasignan
 const GLIFOS = {
   xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Select', 'Start', 'L3', 'R3', '↑', '↓', '←', '→'],
@@ -32,8 +32,8 @@ function dispositivo(d) { if (disp === d) return; disp = d; actualizarAyuda(); i
 function actualizarAyuda() {
   const h = document.getElementById('keysHint'); if (!h) return;
   h.textContent = disp === 'mando'
-    ? `Moverse: palanca o cruceta. Saltar: ${tecla('jump')} (mantené para más altura). Tajo: ${tecla('attack')} — con ↑ corta hacia arriba, con ↓ en el aire hacia abajo. Impulso: ${tecla('dash')}. Garfio: ${tecla('gancho')}. Mapa: ${nombreBoton(8)}. Pausa: ${nombreBoton(9)}.`
-    : `Moverse: ${tecla('left')} / ${tecla('right')}. Saltar: ${tecla('jump')} (mantené para más altura). Tajo: ${tecla('attack')} — con ${tecla('up')} corta hacia arriba, con ${tecla('down')} en el aire corta hacia abajo y rebota. Impulso: ${tecla('dash')}. Garfio (cuando lo tengas): ${tecla('gancho')}. Mapa: M o Tab. Pausa: Esc.`;
+    ? `Moverse: palanca o cruceta. Saltar: ${tecla('jump')} (mantené para más altura). Tajo: ${tecla('attack')} — con ↑ corta hacia arriba, con ↓ en el aire hacia abajo. Impulso: ${tecla('dash')}. Ki: ${tecla('ki')} (mantené para curarte, tocá para el kiai). Garfio: ${tecla('gancho')}. Mapa: ${nombreBoton(8)}. Pausa: ${nombreBoton(9)}.`
+    : `Moverse: ${tecla('left')} / ${tecla('right')}. Saltar: ${tecla('jump')} (mantené para más altura). Tajo: ${tecla('attack')} — con ${tecla('up')} corta hacia arriba, con ${tecla('down')} en el aire corta hacia abajo y rebota. Impulso: ${tecla('dash')}. Ki: ${tecla('ki')} (mantené para curarte, tocá para el kiai). Garfio (cuando lo tengas): ${tecla('gancho')}. Mapa: M o Tab. Pausa: Esc.`;
 }
 
 /* ----- lectura del mando ----- */

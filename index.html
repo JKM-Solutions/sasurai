@@ -116,9 +116,10 @@ html.foco-mando .menu-item:focus::before,html.foco-mando .menu-item:focus::after
 .pad-move button{width:62px;height:62px;font-size:1.3rem}
 .pad-move [data-k="up"],.pad-move [data-k="down"]{width:48px;height:48px;font-size:1rem}
 .pad-move [data-k="up"]{grid-area:up}.pad-move [data-k="down"]{grid-area:down}.pad-move [data-k="left"]{grid-area:left}.pad-move [data-k="right"]{grid-area:right}
-.pad-act{display:grid;grid-template-areas:". dash" "atk jump";gap:10px;align-items:end;justify-items:end}
+.pad-act{display:grid;grid-template-areas:"ki dash" "atk jump";gap:10px;align-items:end;justify-items:end}
 .pad-act [data-k="dash"]{grid-area:dash;width:72px;height:72px;font-size:.74rem}
 .pad-act [data-k="attack"]{grid-area:atk;width:70px;height:70px}
+.pad-act [data-k="ki"]{grid-area:ki;width:60px;height:60px;font-size:1.2rem}
 .pad-act [data-k="jump"]{grid-area:jump;width:86px;height:86px;font-size:1rem}
 .font-warm{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 .font-warm .s{font-family:"Shippori Mincho"}
@@ -233,6 +234,7 @@ html.foco-mando .menu-item:focus::before,html.foco-mando .menu-item:focus::after
     <div class="pad-act">
       <button data-k="dash" class="locked">Impulso</button>
       <button data-k="attack">Tajo</button>
+      <button data-k="ki">気</button>
       <button data-k="jump">Saltar</button>
     </div>
   </div>
@@ -673,11 +675,11 @@ function updateWorld(dt) {
 
 // ===== 06-input.js =====
 /* ---------- Entrada ---------- */
-const keys = { left: false, right: false, up: false, down: false, jump: false, dash: false, attack: false, gancho: false };
-const pressed = { jump: false, dash: false, attack: false, up: false, down: false, gancho: false };   // up/down: hablar y elegir en diálogos
+const keys = { left: false, right: false, up: false, down: false, jump: false, dash: false, attack: false, gancho: false, ki: false };
+const pressed = { jump: false, dash: false, attack: false, up: false, down: false, gancho: false, ki: false };   // up/down: hablar y elegir en diálogos
 // teclas por acción; prefs.teclas[acción] reemplaza la lista de esa acción (Controles, en la pausa: 06b-mando.js)
 const TECLAS_DEF = { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
-  jump: ['KeyZ', 'Space'], attack: ['KeyX', 'KeyJ'], dash: ['KeyC', 'ShiftLeft', 'ShiftRight', 'KeyK'], gancho: ['KeyF', 'KeyL'] };   // gancho: kaginawa (64-habilidades.js)
+  jump: ['KeyZ', 'Space'], attack: ['KeyX', 'KeyJ'], dash: ['KeyC', 'ShiftLeft', 'ShiftRight', 'KeyK'], gancho: ['KeyF', 'KeyL'], ki: ['KeyQ', 'KeyI'] };   // ki: 08c-ki.js   // gancho: kaginawa (64-habilidades.js)
 const KEYMAP = {};
 const teclasDe = a => (prefs.teclas && prefs.teclas[a]) || TECLAS_DEF[a];
 function armarKeymap() {
@@ -720,10 +722,10 @@ function updatePadLocks() { pad.querySelector('[data-k="dash"]').classList.toggl
    En los menús: cruceta/palanca recorre, A elige, B vuelve, ←/→ mueve los volúmenes.
    Vibra al recibir un golpe, al pegar y al caer un jefe (prefs.vibracion).
    Controles (en la pausa): cambiar la tecla o el botón de cada acción → prefs.teclas / prefs.botones. */
-const BOTONES_DEF = { jump: [0], attack: [2], dash: [1, 5, 7], gancho: [3, 4, 6] };
+const BOTONES_DEF = { jump: [0], attack: [2], dash: [5, 7], gancho: [3, 4, 6], ki: [1] };   // ki en B, como el alma de HK
 const botonesDe = a => (prefs.botones && prefs.botones[a]) || BOTONES_DEF[a] || [];
 const ACCIONES = [['left', 'Izquierda'], ['right', 'Derecha'], ['up', 'Arriba · hablar'], ['down', 'Abajo'],
-  ['jump', 'Saltar'], ['attack', 'Tajo'], ['dash', 'Impulso'], ['gancho', 'Garfio']];
+  ['jump', 'Saltar'], ['attack', 'Tajo'], ['dash', 'Impulso'], ['gancho', 'Garfio'], ['ki', 'Ki: curar · kiai']];
 const RESERVADAS = ['Escape', 'KeyP', 'KeyM', 'Tab', 'KeyV', 'KeyG'];   // pausa, mapa y vistas: no se reasignan
 const GLIFOS = {
   xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Select', 'Start', 'L3', 'R3', '↑', '↓', '←', '→'],
@@ -748,8 +750,8 @@ function dispositivo(d) { if (disp === d) return; disp = d; actualizarAyuda(); i
 function actualizarAyuda() {
   const h = document.getElementById('keysHint'); if (!h) return;
   h.textContent = disp === 'mando'
-    ? `Moverse: palanca o cruceta. Saltar: ${tecla('jump')} (mantené para más altura). Tajo: ${tecla('attack')} — con ↑ corta hacia arriba, con ↓ en el aire hacia abajo. Impulso: ${tecla('dash')}. Garfio: ${tecla('gancho')}. Mapa: ${nombreBoton(8)}. Pausa: ${nombreBoton(9)}.`
-    : `Moverse: ${tecla('left')} / ${tecla('right')}. Saltar: ${tecla('jump')} (mantené para más altura). Tajo: ${tecla('attack')} — con ${tecla('up')} corta hacia arriba, con ${tecla('down')} en el aire corta hacia abajo y rebota. Impulso: ${tecla('dash')}. Garfio (cuando lo tengas): ${tecla('gancho')}. Mapa: M o Tab. Pausa: Esc.`;
+    ? `Moverse: palanca o cruceta. Saltar: ${tecla('jump')} (mantené para más altura). Tajo: ${tecla('attack')} — con ↑ corta hacia arriba, con ↓ en el aire hacia abajo. Impulso: ${tecla('dash')}. Ki: ${tecla('ki')} (mantené para curarte, tocá para el kiai). Garfio: ${tecla('gancho')}. Mapa: ${nombreBoton(8)}. Pausa: ${nombreBoton(9)}.`
+    : `Moverse: ${tecla('left')} / ${tecla('right')}. Saltar: ${tecla('jump')} (mantené para más altura). Tajo: ${tecla('attack')} — con ${tecla('up')} corta hacia arriba, con ${tecla('down')} en el aire corta hacia abajo y rebota. Impulso: ${tecla('dash')}. Ki: ${tecla('ki')} (mantené para curarte, tocá para el kiai). Garfio (cuando lo tengas): ${tecla('gancho')}. Mapa: M o Tab. Pausa: Esc.`;
 }
 
 /* ----- lectura del mando ----- */
@@ -1221,6 +1223,8 @@ function updatePlayer(dt) {
   const ab = save.abilities;
   p.inv = Math.max(0, p.inv - dt); p.justPogo = Math.max(0, (p.justPogo || 0) - dt); p.atkCD -= dt; p.atkT -= dt; p.dashCD -= dt; p.coyote -= dt; p.jumpBuf -= dt;
   if (pressed.jump) p.jumpBuf = 0.12;
+  if (pressed.attack) p.atkBuf = 0.16; else p.atkBuf = (p.atkBuf || 0) - dt;   // apretar un poco antes no se pierde
+  if (pressed.dash) p.dashBuf = 0.12; else p.dashBuf = (p.dashBuf || 0) - dt;
   const dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
 
   if (p.dashT > 0) {
@@ -1246,11 +1250,13 @@ function updatePlayer(dt) {
     if (p.vy >= 0) p.jumpHeld = false;
     p.vy = Math.min(p.vy + GRAV * dt, MAX_FALL);
 
-    if (pressed.dash && ab.dash && p.canDash && p.dashCD <= 0) {
+    if (p.dashBuf > 0 && ab.dash && p.canDash && p.dashCD <= 0 && !p.cura) {
+      p.dashBuf = 0;
       if (dir) p.face = dir;
       p.dashT = DASH_T; p.canDash = false; p.dashCD = 0.55; p.vy = 0; p.atkT = 0; p.dashHit = new Set(); sfx('dash');
     }
-    if (pressed.attack && p.atkCD <= 0 && p.dashT <= 0) {
+    if (p.atkBuf > 0 && p.atkCD <= 0 && p.dashT <= 0 && !p.cura) {
+      p.atkBuf = 0;
       p.atkT = 0.17; p.atkCD = 0.42; p.hitSet = new Set(); sfx('slash'); p.pogoDone = false; p.atkLight = 0.14; p.recoil = false;   // como el aguijón de HK: ~0,4 s entre tajos
       p.atkDir = keys.up ? 'up' : (keys.down && !p.onGround ? 'down' : 'side');
     }
@@ -1359,6 +1365,97 @@ function pasoSubida(dt) {
   const real = { left: keys.left, right: keys.right };
   keys.left = subida.dir < 0; keys.right = subida.dir > 0;
   return real;
+}
+
+// ===== 08c-ki.js =====
+/* ---------- Ki (気): el «alma» de Sasurai, como en Hollow Knight ----------
+   Cada tajo que conecta llena el ki (el emblema 浪 del HUD se llena de tinta blanca).
+     · mantener el botón de ki (en el piso): el ronin se concentra, quieto; al terminar gasta KI_COSTO y recupera
+       una máscara. Si te pegan mientras te concentrás, se corta y el ki se pierde.
+     · tocar el botón de ki: kiai, una onda de tinta que avanza, atraviesa enemigos y pega KIAI_DANO.
+   Se llama desde step() (10-loop.js): pasoKi antes de updatePlayer, actualizarKiai después de los enemigos. */
+const KI_MAX = 99, KI_GOLPE = 11, KI_COSTO = 33, CURA_T = .9, KIAI_DANO = 3, TOQUE_T = .22;
+let kiais = [];   // ondas de kiai en vuelo
+function ganarKi(n) { p.ki = Math.min(KI_MAX, (p.ki || 0) + n); p.kiBrillo = .25; }
+function perderKi() { p.ki = 0; }
+
+function pasoKi(dt) {
+  p.ki = p.ki || 0; p.kiBrillo = Math.max(0, (p.kiBrillo || 0) - dt);
+  if (respawnT > 0 || escena) { p.cura = 0; p.kiT = 0; return null; }
+  // cuánto hace que está apretado: corto = kiai al soltar; largo = concentrarse
+  if (keys.ki) p.kiT = (p.kiT || 0) + dt;
+  else {
+    if ((p.kiT > 0 || pressed.ki) && p.kiT < TOQUE_T && !p.cura) lanzarKiai();   // toque (aunque haya durado menos de un cuadro)
+    p.kiT = 0;
+    if (p.cura) cortarCura(false);
+  }
+  if (!p.cura && keys.ki && p.kiT >= TOQUE_T && p.onGround && p.ki >= KI_COSTO && p.hp < p.maxHp && p.atkT <= 0 && p.dashT <= 0) {
+    p.cura = .001; p.curaHp = p.hp; sfx('ui');
+  }
+  if (p.cura) {
+    if (p.hp < p.curaHp || !p.onGround) { cortarCura(true); return null; }   // te pegaron: se corta
+    p.cura += dt;
+    if (Math.random() < .6) {   // la tinta vuelve al cuerpo
+      const a = Math.random() * TAU, r = 18 + Math.random() * 8;
+      particles.push({ x: p.x + p.w / 2 + Math.cos(a) * r, y: p.y + p.h / 2 + Math.sin(a) * r, vx: -Math.cos(a) * r * 2.2, vy: -Math.sin(a) * r * 2.2, life: .45, max: .45, c: Math.random() < .3 ? C.shu : C.washi, s: .9, g: 0, a: 1 });
+    }
+    if (p.cura >= CURA_T) {
+      p.ki -= KI_COSTO; p.hp = Math.min(p.maxHp, p.hp + 1); p.curaHp = p.hp; sfx('save');
+      burst(p.x + p.w / 2, p.y + p.h / 2, 16, [C.washi, C.kin], 110, -30);
+      p.cura = (keys.ki && p.ki >= KI_COSTO && p.hp < p.maxHp) ? .001 : 0;   // manteniendo, encadena otra
+    }
+    // quieto mientras se concentra: la dirección y el salto no cuentan
+    const real = { left: keys.left, right: keys.right, jump: keys.jump };
+    keys.left = keys.right = keys.jump = false; pressed.jump = pressed.attack = pressed.dash = false;
+    p.vx = approach(p.vx, 0, 900 * dt);
+    return real;
+  }
+  return null;
+}
+function cortarCura(golpe) {
+  if (golpe && p.cura > .15) { p.ki = Math.max(0, p.ki - KI_COSTO); for (let i = 0; i < 8; i++) particles.push({ x: p.x + p.w / 2, y: p.y + p.h / 2, vx: (Math.random() - .5) * 120, vy: -Math.random() * 90, life: .5, max: .5, c: C.washi, s: .8, g: 120, a: 1 }); }
+  p.cura = 0;
+  if (golpe) p.kiT = -99;   // hay que soltar y volver a apretar
+}
+function lanzarKiai() {
+  if (p.ki < KI_COSTO || p.dashT > 0) { if (p.ki < KI_COSTO) sfx('nop'); return; }
+  p.ki -= KI_COSTO; sfx('gong'); shake = Math.max(shake, .12);
+  const dir = p.face || 1;
+  kiais.push({ x: p.x + p.w / 2 + dir * 8, y: p.y + p.h / 2 - 2, vx: dir * 290, dir, vida: .9, golpeados: new Set(), t: 0 });
+  p.vx = -dir * 70; p.recoilT = .12;   // el grito empuja un poco hacia atrás
+}
+function actualizarKiai(dt) {
+  for (const k of kiais) {
+    k.t += dt; k.vida -= dt; k.x += k.vx * dt;
+    const caja = { x: k.x - 9, y: k.y - 10, w: 18, h: 20 };
+    if (isSolid(Math.floor((k.x + k.dir * 8) / TILE), Math.floor(k.y / TILE))) { k.vida = 0; burst(k.x, k.y, 10, [C.washi, C.shu], 120); }
+    for (const e of enemies) {
+      if (!e.alive || k.golpeados.has(e) || !overlap(caja, e)) continue;
+      k.golpeados.add(e);
+      for (let n = 0; n < KIAI_DANO && e.alive; n++) { const hp = e.hp; damageEnemy(e, k.dir, 'side'); if (e.hp === hp) break; }   // la guardia lo frena como a un tajo
+    }
+    if (Math.random() < .8) particles.push({ x: k.x - k.dir * 6, y: k.y + (Math.random() - .5) * 16, vx: -k.dir * 30, vy: (Math.random() - .5) * 20, life: .35, max: .35, c: Math.random() < .25 ? C.shu : '#1a1420', s: 1.1, g: 0, a: 1 });
+  }
+  kiais = kiais.filter(k => k.vida > 0);
+}
+function drawKiai(g) {
+  for (const k of kiais) {
+    const a = Math.min(1, k.vida * 3);
+    g.save(); g.translate(k.x, k.y); g.scale(k.dir, 1);
+    g.globalCompositeOperation = 'lighter'; softGlow(g, 0, 0, 20, '239,230,210', .25 * a); g.globalCompositeOperation = 'source-over';
+    g.fillStyle = `rgba(20,14,24,${.85 * a})`;   // media luna de tinta
+    g.beginPath(); g.arc(-6, 0, 12, -1.2, 1.2); g.arc(-9, 0, 9, 1.1, -1.1, true); g.closePath(); g.fill();
+    g.strokeStyle = `rgba(250,246,232,${.9 * a})`; g.lineWidth = .8; g.beginPath(); g.arc(-6, 0, 12.4, -1.1, 1.1); g.stroke();
+    g.strokeStyle = `rgba(200,56,42,${.7 * a})`; g.lineWidth = .6; g.beginPath(); g.arc(-7, 0, 10.5, -.9, .9); g.stroke();
+    g.restore();
+  }
+}
+// el aura mientras se concentra
+function drawCura(g, t) {
+  if (!p.cura) return;
+  const k = Math.min(1, p.cura / CURA_T), cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+  g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, cx, cy, 14 + k * 10, '239,230,210', .25 + k * .35); g.restore();
+  g.strokeStyle = `rgba(239,230,210,${.3 + .5 * k})`; g.lineWidth = .6; g.beginPath(); g.arc(cx, cy, 16 - k * 6, -Math.PI / 2, -Math.PI / 2 + TAU * k); g.stroke();
 }
 
 // ===== 09-enemies.js =====
@@ -1527,7 +1624,8 @@ function combat() {
     }
     for (const e of enemies) {
       if (!e.alive || p.hitSet.has(e) || !overlap(hb, e)) continue;
-      p.hitSet.add(e); damageEnemy(e, p.face, p.atkDir);
+      p.hitSet.add(e); const hpAntes = e.hp; damageEnemy(e, p.face, p.atkDir);
+      if (e.hp < hpAntes && !e.invocado || e.hp < hpAntes && e.kind === 'jefe') ganarKi(KI_GOLPE);   // 08c-ki.js (las criaturas invocadas no dan ki)
       if (p.atkDir === 'down') { if (!p.pogoDone) pogo(); }
       else if (p.atkDir === 'side') {   // retroceso al pegar (como HK): cada golpe te separa un poco, hay que volver a entrar
         if (!p.recoil) { p.recoil = true; p.vx = -p.face * (p.onGround ? 150 : 110); p.recoilT = .09; }
@@ -1649,7 +1747,7 @@ function step(dt) {
   if (respawnT > 0) {
     respawnT -= dt;
     if (respawnT <= 0) {
-      if (respawnKind === 'shrine') { perderBolsa(); spawnAtShrine(); }   // 43-moneda.js
+      if (respawnKind === 'shrine') { perderBolsa(); perderKi(); spawnAtShrine(); }   // 43-moneda.js · 08c-ki.js
       else { p.x = p.lastSafe.x; p.y = p.lastSafe.y; p.vx = p.vy = 0; p.inv = 0.8; p.dashT = 0; p.knockT = 0; snapScarf(); snapCam(); }
       fade = 1;
     }
@@ -1659,9 +1757,11 @@ function step(dt) {
   updateEscena(dt);   // 40-escenas.js
   if (enEscena || escena) { pasoEnEscena(dt); clearPressed(); return; }
   pasoDios();   // 65-dios.js
+  const kiReal = pasoKi(dt);   // 08c-ki.js: concentrarse deja quieto
   const salaAntes = cur, teclasReales = pasoSubida(dt);   // 08b-subida.js
   updatePlayer(dt);
   if (teclasReales) { keys.left = teclasReales.left; keys.right = teclasReales.right; }
+  if (kiReal) Object.assign(keys, kiReal);
   updateNPCs(dt);
   checkTransition();
   if (cur !== salaAntes) empezarSubida();
@@ -1672,6 +1772,7 @@ function step(dt) {
   updateMoneda(dt);   // 43-moneda.js
   updateOmamori(dt);   // 45-omamori.js
   combat();
+  actualizarKiai(dt);   // 08c-ki.js
   if (respawnT <= 0) hazards();
   if (respawnT <= 0 && state === 'play') interactions();
   clearPressed();
@@ -3529,7 +3630,7 @@ function drawCloth(g) {
 }
 function playerPose(t) {
   const run = p.onGround && Math.abs(p.vx) > 15, idle = p.onGround && !run && p.atkT <= 0;
-  const sq = p.squash, k = p.atkT > 0 ? 1 - p.atkT / 0.16 : 0, br = idle ? Math.sin(t * 2.4) * .02 : 0;
+  const sq = p.squash, k = p.atkT > 0 ? 1 - p.atkT / 0.17 : 0, br = idle ? Math.sin(t * 2.4) * .02 : 0;
   return { phase: p.anim * 0.24, run, air: !p.onGround, fall: !p.onGround && p.vy > 150, t, k,
     drawn: p.atkT > 0 || p.dashT > 0, dash: p.dashT > 0, hurt: p.knockT > 0, aim: p.atkT > 0 ? p.atkDir : 'side', blink: idle && (t % 3.7) < .12,
     hatTilt: run ? Math.sin(p.anim * .24 * 2) * .08 : (p.vy < -50 ? -.14 : p.vy > 80 ? .12 : 0),
@@ -3812,8 +3913,17 @@ function drawHUD(t) {
   const ex = 36, ey = 36;
   g.fillStyle = 'rgba(6,6,14,.6)'; circle(g, ex, ey, 24);
   enso(g, ex, ey, 20.5);
-  g.strokeStyle = C.shu; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.arc(ex, ey, 15.5, -Math.PI / 2, -Math.PI / 2 + TAU * (p.hp / p.maxHp)); g.stroke();
-  g.fillStyle = '#efe6d2'; g.font = `700 22px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('浪', ex, ey + 1);
+  // ki (08c-ki.js): el emblema se llena de tinta blanca desde abajo, como el recipiente de alma de HK
+  const kf = (p.ki || 0) / KI_MAX;
+  if (kf > 0) {
+    g.save(); g.beginPath(); g.arc(ex, ey, 17, 0, TAU); g.clip();
+    const top = ey + 17 - 34 * kf, ola = Math.sin(t * 3) * 1.2;
+    g.fillStyle = `rgba(239,230,210,${.82 + (p.kiBrillo || 0)})`; g.beginPath(); g.moveTo(ex - 18, top + ola);
+    g.quadraticCurveTo(ex, top - ola * 1.5, ex + 18, top + ola); g.lineTo(ex + 18, ey + 18); g.lineTo(ex - 18, ey + 18); g.fill();
+    g.restore();
+  }
+  if ((p.ki || 0) >= KI_COSTO) { g.strokeStyle = `rgba(200,56,42,${.6 + .3 * Math.sin(t * 4)})`; g.lineWidth = 1.6; g.beginPath(); g.arc(ex, ey, 18.5, 0, TAU); g.stroke(); }   // alcanza para curar o kiai
+  g.fillStyle = kf > .55 ? '#16182b' : '#efe6d2'; g.font = `700 22px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('浪', ex, ey + 1);
   // máscaras de vida
   for (let i = 0; i < p.maxHp; i++) drawMask(g, 74 + i * 21, 26, i < p.hp, t, i);
   const fr = (save.frags || 0) % 4;   // fragmentos juntados hacia la próxima máscara
@@ -3962,6 +4072,7 @@ function render(t) {
   drawHierro(ctx, t);   // vetas de hierro de estrella (50-objetos.js)   // amuletos tirados y brillo de la campanita (45-omamori.js)
   for (const e of enemies) if (e.alive) { if (e.kind === 'ashi') drawAshigaru(ctx, e, t); else if (e.kind === 'jefe') JEFES[e.id].draw(ctx, e, t); else if (e.kind === 'bestia') drawBestia(ctx, e, t); else drawOnibi(ctx, e, t); }
   drawBalas(ctx, t);
+  drawKiai(ctx); drawCura(ctx, t);   // 08c-ki.js
   drawCorpses(ctx, t);
   drawGhosts(ctx);
   drawScarf(ctx);

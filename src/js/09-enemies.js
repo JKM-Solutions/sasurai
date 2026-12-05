@@ -163,7 +163,8 @@ function combat() {
     }
     for (const e of enemies) {
       if (!e.alive || p.hitSet.has(e) || !overlap(hb, e)) continue;
-      p.hitSet.add(e); damageEnemy(e, p.face, p.atkDir);
+      p.hitSet.add(e); const hpAntes = e.hp; damageEnemy(e, p.face, p.atkDir);
+      if (e.hp < hpAntes && !e.invocado || e.hp < hpAntes && e.kind === 'jefe') ganarKi(KI_GOLPE);   // 08c-ki.js (las criaturas invocadas no dan ki)
       if (p.atkDir === 'down') { if (!p.pogoDone) pogo(); }
       else if (p.atkDir === 'side') {   // retroceso al pegar (como HK): cada golpe te separa un poco, hay que volver a entrar
         if (!p.recoil) { p.recoil = true; p.vx = -p.face * (p.onGround ? 150 : 110); p.recoilT = .09; }

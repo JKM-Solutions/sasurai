@@ -10,7 +10,7 @@ function step(dt) {
   if (respawnT > 0) {
     respawnT -= dt;
     if (respawnT <= 0) {
-      if (respawnKind === 'shrine') { perderBolsa(); spawnAtShrine(); }   // 43-moneda.js
+      if (respawnKind === 'shrine') { perderBolsa(); perderKi(); spawnAtShrine(); }   // 43-moneda.js · 08c-ki.js
       else { p.x = p.lastSafe.x; p.y = p.lastSafe.y; p.vx = p.vy = 0; p.inv = 0.8; p.dashT = 0; p.knockT = 0; snapScarf(); snapCam(); }
       fade = 1;
     }
@@ -20,9 +20,11 @@ function step(dt) {
   updateEscena(dt);   // 40-escenas.js
   if (enEscena || escena) { pasoEnEscena(dt); clearPressed(); return; }
   pasoDios();   // 65-dios.js
+  const kiReal = pasoKi(dt);   // 08c-ki.js: concentrarse deja quieto
   const salaAntes = cur, teclasReales = pasoSubida(dt);   // 08b-subida.js
   updatePlayer(dt);
   if (teclasReales) { keys.left = teclasReales.left; keys.right = teclasReales.right; }
+  if (kiReal) Object.assign(keys, kiReal);
   updateNPCs(dt);
   checkTransition();
   if (cur !== salaAntes) empezarSubida();
@@ -33,6 +35,7 @@ function step(dt) {
   updateMoneda(dt);   // 43-moneda.js
   updateOmamori(dt);   // 45-omamori.js
   combat();
+  actualizarKiai(dt);   // 08c-ki.js
   if (respawnT <= 0) hazards();
   if (respawnT <= 0 && state === 'play') interactions();
   clearPressed();
