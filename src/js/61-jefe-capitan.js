@@ -37,7 +37,7 @@ JEFES.capitan = {
     e.hurt -= dt; e.stT -= dt; e.golpe = null;
     for (const o of e.ondas) { o.x += o.vx * dt; o.t -= dt; }
     e.ondas = e.ondas.filter(o => o.t > 0 && o.x > 15 * TILE && o.x < W - TILE);
-    const ir = (st, t) => { e.st = st; e.stT = t; };
+    const ir = (st, t) => { e.st = st; e.stT = t; if (RECETAS['cap:' + st]) sfx('cap:' + st); };   // cada ataque avisa con su sonido (07-audio.js)
     if (activo && e.fase === 1 && e.hp <= e.max / 2) { e.fase = 2; ir('grito', 1.1); sfx('gong'); shake = .5; flashT = .15; inkSpray(cx, e.y + 6, 30, 0, 220, true); }
     switch (e.st) {
       case 'cae': if (e.onGround) { ir('guardia', 0); shake = .45; sfx('lunge'); inkSpray(cx, e.y + e.h, 20, 0, 180, false); } break;
@@ -61,7 +61,7 @@ JEFES.capitan = {
         e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 30, y: e.y + 8, w: 30, h: 5 };
         if (e.stT <= 0) ir('pausa', 1.1 / f);   // clavado: la ventana para castigarlo
         break;
-      case 'barrido-carga': e.vx = 0; if (e.stT <= 0) { ir('barrido', .24); sfx('dash'); } break;
+      case 'barrido-carga': e.vx = 0; if (e.stT <= 0) { ir('barrido', .24); } break;
       case 'barrido':
         e.vx = 0; e.golpe = { x: e.x - 14, y: e.y + 2, w: e.w + 14 + 30, h: 16 };
         if (e.dir < 0) e.golpe.x = e.x - 30;

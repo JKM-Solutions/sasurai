@@ -11,7 +11,7 @@ function step(dt) {
   if (respawnT > 0) {
     respawnT -= dt;
     if (respawnT <= 0) {
-      if (respawnKind === 'shrine') { perderBolsa(); perderKi(); spawnAtShrine(); }   // 43-moneda.js · 08c-ki.js
+      if (respawnKind === 'shrine') { perderBolsa(); perderKi(); spawnAtShrine(); sfx('renace'); }   // 43-moneda.js · 08c-ki.js
       else {
         p.x = p.lastSafe.x; p.y = p.lastSafe.y; p.vx = p.vy = 0; p.inv = 0.8; p.dashT = 0;
         const pie = p.y + p.h, lado = [-1, 1].find(s => peligroCerca(p.x + p.w / 2 + s * 20, pie, 0) || peligroCerca(p.x + p.w / 2 + s * 36, pie, 0));
@@ -130,3 +130,8 @@ function golpeRecibido() {
   mascaraRota.push({ i: p.hp, t: .7, trozos: Array.from({ length: 5 }, () => ({ vx: Math.random() * 2 - 1, vy: -Math.random() * 1.2, r: Math.random() - .5, s: 2 + Math.random() * 2.5 })) });
 }
 function pasoMascaraRota(dt) { for (const q of mascaraRota) q.t -= dt; mascaraRota = mascaraRota.filter(q => q.t > 0); }
+// morir suena (die vive en 08-player.js; acá se envuelve para no tocarlo)
+{
+  const dieOriginal = die;
+  die = function () { sfx('muerte'); return dieOriginal(); };
+}

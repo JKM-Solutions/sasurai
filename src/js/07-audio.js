@@ -81,6 +81,17 @@ const RECETAS = {
   aviso: (o, t) => { ruido(o, t, { f0: 500, f1: 1600, dur: .22, vol: .14, q: 2 }); metal(o, t + .12, { f: 2100, dur: .18, vol: .025, indice: 1 }); },
   'aviso:ashi': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2600, f1: 5200, dur: .28, vol: .12 }); metal(o, t, { f: 640, dur: .35, vol: .05, indice: 4, razon: 2.7 }); },
   'aviso:cazador': (o, t) => { tono(o, t, { f0: 95, f1: 72, dur: .34, tipo: 'sawtooth', vol: .1 }); ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 300, dur: .3, vol: .2 }); },
+  // el Capitán: un aviso propio por ataque, para leerlo de oído (61-jefe-capitan.js, al entrar a cada estado)
+  'cap:estocada-carga': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2800, f1: 7000, dur: .5, vol: .1 }); metal(o, t + .05, { f: 880, dur: .6, vol: .05, indice: 2, razon: 2.1 }); tono(o, t, { f0: 200, f1: 330, dur: .45, tipo: 'triangle', vol: .05 }); },
+  'cap:barrido-carga': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 200, f1: 1100, dur: .42, vol: .32 }); tono(o, t, { f0: 70, f1: 120, dur: .4, tipo: 'sine', vol: .16 }); },
+  'cap:barrido': (o, t) => { ruido(o, t, { f0: 1800, f1: 200, dur: .3, vol: .42, q: 1.1 }); tono(o, t, { f0: 95, f1: 45, dur: .22, tipo: 'sine', vol: .18 }); },
+  'cap:salto-carga': (o, t) => { RECETAS.taiko(o, t); ruido(o, t + .05, { f0: 320, f1: 150, dur: .3, vol: .22, q: 3 }); },
+  'cap:garrocha-carga': (o, t) => { for (const d of [0, .12]) ruido(o, t + d, { f0: 950, dur: .05, vol: .4, q: 8 }); tono(o, t + .1, { f0: 180, f1: 380, dur: .35, tipo: 'triangle', vol: .06 }); },
+  'cap:grito': (o, t) => { tono(o, t, { f0: 160, f1: 105, dur: .9, tipo: 'sawtooth', vol: .11, ataque: .03 }); ruido(o, t, { f0: 700, f1: 380, dur: .9, vol: .24, q: 2 }); RECETAS.taiko(o, t); RECETAS.taiko(o, t + .3); },
+  // morir, renacer en la linterna y curarse
+  muerte: (o, t) => { metal(o, t, { f: 900, dur: .5, vol: .12, indice: 6, razon: 2.31 }); ruido(o, t, { filtro: 'highpass', f0: 1800, f1: 600, dur: .3, vol: .3 }); tono(o, t + .05, { f0: 220, f1: 50, dur: 1.4, tipo: 'sine', vol: .2 }); ruido(o, t + .1, { filtro: 'lowpass', f0: 600, f1: 80, dur: 1.6, vol: .25 }); },
+  renace: (o, t) => { tono(o, t, { f0: 110, f1: 220, dur: 1.2, tipo: 'sine', vol: .08, ataque: .4 }); [4, 2, 0].forEach((k, i) => metal(o, t + .35 + i * .22, { f: MIYAKO[k] * 2, dur: 1.2, vol: .035, indice: .5, razon: 2 })); ruido(o, t, { filtro: 'bandpass', f0: 400, f1: 1600, dur: .9, vol: .06, q: 2, ataque: .3 }); },
+  cura: (o, t) => { metal(o, t, { f: MIYAKO[2] * 2, dur: 1.1, vol: .06, indice: .6, razon: 2 }); metal(o, t + .09, { f: MIYAKO[4] * 2, dur: 1.2, vol: .05, indice: .6, razon: 2 }); tono(o, t, { f0: 165, f1: 330, dur: .5, tipo: 'sine', vol: .1, ataque: .02 }); ruido(o, t, { filtro: 'highpass', f0: 4000, dur: .4, vol: .04 }); },
   'aviso:oni': (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 300, f1: 1400, dur: .5, vol: .09, q: 3 }); tono(o, t, { f0: 330, f1: 520, dur: .5, tipo: 'sine', vol: .035 }); },
   'oni:lanza': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 1800, f1: 400, dur: .35, vol: .12 }); tono(o, t, { f0: 520, f1: 260, dur: .3, tipo: 'triangle', vol: .04 }); },
   'aviso:cuervo': (o, t) => { tono(o, t, { f0: 760, f1: 520, dur: .11, tipo: 'square', vol: .05 }); tono(o, t + .15, { f0: 720, f1: 480, dur: .13, tipo: 'square', vol: .05 }); },

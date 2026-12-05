@@ -116,7 +116,7 @@ function ponerMusica(pista, rapido) {
   if (mus.pista === pista) return;
   mus.pista = pista;
   for (const r of mus.jug) if (!r.sale) soltarPista(r, rapido);
-  if (pista && !mus.falta[pista]) entrar(pista, 0, /jefe|final/.test(pista) ? .25 : FUNDIDO);   // la pelea entra de golpe
+  if (pista && !mus.falta[pista]) entrar(pista, 0, /jefe|final|capitan/.test(pista) ? .25 : FUNDIDO);   // la pelea entra de golpe
 }
 function tickMusica() {
   mus.jug = mus.jug.filter(r => !(r.sale && r.a.paused));
@@ -134,7 +134,8 @@ function pistaDeseada() {
     if (jefe.fin) return null;                       // cae el jefe: silencio
     if (!jefe.activo) return null;                   // presentación: silencio, sólo el ambiente
     const g = jefe.def.g;
-    return jefe.id === 'maestro' || jefe.id === 'sellado' ? 'final' : (g && g.minijefe) || jefe.id === 'capitan' ? 'minijefe' : 'jefe';
+    if (jefe.id === 'capitan') return 'capitan';   // pista propia: duelo en la aldea quemada
+    return jefe.id === 'maestro' || jefe.id === 'sellado' ? 'final' : (g && g.minijefe) ? 'minijefe' : 'jefe';
   }
   return PISTA_TEMA[cur.theme] !== undefined ? PISTA_TEMA[cur.theme] : 'aldea';
 }

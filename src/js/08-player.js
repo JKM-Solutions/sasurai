@@ -19,16 +19,18 @@ function updatePlayer(dt) {
 
     if (p.jumpBuf > 0) {
       if (p.onGround || p.coyote > 0) {
-        p.vy = -JUMP_V; p.jumpBuf = 0; p.coyote = 0; p.jumpHeld = true; sfx('jump'); p.squash = -1.2;
+        p.vy = -JUMP_V; p.jumpBuf = 0; p.coyote = 0; p.jumpHeld = true; p.jumpT = 0; sfx('jump'); p.squash = -1.2;
         dust(p.x + 5, p.y + p.h, 7);
       } else if (ab.double && p.airJumps > 0) {
-        p.airJumps--; p.vy = -JUMP_V * 0.95; p.jumpBuf = 0; p.jumpHeld = true; sfx('dbl'); p.squash = -1.35; p.flip = 1;
+        p.airJumps--; p.vy = -JUMP_V * 0.95; p.jumpBuf = 0; p.jumpHeld = true; p.jumpT = 0; sfx('dbl'); p.squash = -1.35; p.flip = 1;
         for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; particles.push({ x: p.x + 5, y: p.y + p.h, vx: Math.cos(a) * 80, vy: Math.sin(a) * 22, life: 0.36, max: 0.36, c: i % 3 ? C.washi : C.sakura, s: 1.2, g: 0, a: 1 }); }
       }
     }
     if (!keys.jump && p.jumpHeld && p.vy < 0) { p.vy *= 0.45; p.jumpHeld = false; }
     if (p.vy >= 0) p.jumpHeld = false;
-    p.vy = Math.min(p.vy + GRAV * dt, MAX_FALL);
+    // ascenso sostenido (como HK): los primeros 0,1 s con el salto apretado la gravedad pesa el 70 % → ápice ≈ 60 px medido (antes 51)
+    p.jumpT = (p.jumpT ?? 9) + dt;
+    p.vy = Math.min(p.vy + GRAV * (p.jumpHeld && p.vy < 0 && p.jumpT < .1 ? .7 : 1) * dt, MAX_FALL);
 
     if (p.dashBuf > 0 && ab.dash && p.canDash && p.dashCD <= 0 && !p.cura) {
       p.dashBuf = 0;

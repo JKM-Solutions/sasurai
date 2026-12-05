@@ -45,6 +45,7 @@ PISTAS = {
     "tinta": (100, "surreal, dissonant, eerie ambient, reversed sounds, whispering drones, void, unsettling, 50 bpm"),
     # jefes y pantallas
     "minijefe": (90, "intense battle, fast taiko drums, shamisen riffs, urgent, combat, samurai duel, 140 bpm"),
+    "capitan": (90, "dark duel in a burning village, relentless low taiko ostinato, tsuzumi hits, distorted shamisen tremolo, shakuhachi cries, spear clashes, grief and fury, minor key, 128 bpm"),
     "jefe": (90, "epic boss battle, heavy taiko ensemble, shakuhachi screams, dramatic strings, powerful, 150 bpm"),
     "final": (90, "climactic final battle, massive taiko, choir drones, shakuhachi, tragic and heroic, master versus student, 145 bpm"),
     "titulo": (60, "main theme, wistful, solo shakuhachi over koto arpeggios, lone wandering ronin, hopeful melancholy, 72 bpm"),

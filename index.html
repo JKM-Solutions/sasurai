@@ -606,7 +606,7 @@ function buildDeco(room) {
   const d = { tufts: [], hangs: [], banners: [], statics: [], drips: [], lights: [], flies: null };
   for (let y = 1; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     if (g[y][x] !== '#' || tap.has(x + ',' + y)) continue;
-    const topOpen = isOpen(x, y - 1);
+    const topOpen = isOpen(x, y - 1) && at(x, y - 1) !== 'W';   // sin pasto bajo el agua
     if (topOpen && (T.style === 'earth' || T.style === 'cave')) {
       const n = T.style === 'cave' ? 1 : 2;
       for (let k = 0; k < n; k++) if (r() < .85) d.tufts.push({ x: x * 16 + 2 + r() * 12, y: y * 16, h: (T.style === 'cave' ? 4 : 6) + r() * 5, n: 3 + Math.floor(r() * 3), seed: r() * 100, cut: false, b: 0, glow: T.style === 'cave' && r() < .5 });
@@ -1017,6 +1017,17 @@ const RECETAS = {
   aviso: (o, t) => { ruido(o, t, { f0: 500, f1: 1600, dur: .22, vol: .14, q: 2 }); metal(o, t + .12, { f: 2100, dur: .18, vol: .025, indice: 1 }); },
   'aviso:ashi': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2600, f1: 5200, dur: .28, vol: .12 }); metal(o, t, { f: 640, dur: .35, vol: .05, indice: 4, razon: 2.7 }); },
   'aviso:cazador': (o, t) => { tono(o, t, { f0: 95, f1: 72, dur: .34, tipo: 'sawtooth', vol: .1 }); ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 300, dur: .3, vol: .2 }); },
+  // el Capitán: un aviso propio por ataque, para leerlo de oído (61-jefe-capitan.js, al entrar a cada estado)
+  'cap:estocada-carga': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2800, f1: 7000, dur: .5, vol: .1 }); metal(o, t + .05, { f: 880, dur: .6, vol: .05, indice: 2, razon: 2.1 }); tono(o, t, { f0: 200, f1: 330, dur: .45, tipo: 'triangle', vol: .05 }); },
+  'cap:barrido-carga': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 200, f1: 1100, dur: .42, vol: .32 }); tono(o, t, { f0: 70, f1: 120, dur: .4, tipo: 'sine', vol: .16 }); },
+  'cap:barrido': (o, t) => { ruido(o, t, { f0: 1800, f1: 200, dur: .3, vol: .42, q: 1.1 }); tono(o, t, { f0: 95, f1: 45, dur: .22, tipo: 'sine', vol: .18 }); },
+  'cap:salto-carga': (o, t) => { RECETAS.taiko(o, t); ruido(o, t + .05, { f0: 320, f1: 150, dur: .3, vol: .22, q: 3 }); },
+  'cap:garrocha-carga': (o, t) => { for (const d of [0, .12]) ruido(o, t + d, { f0: 950, dur: .05, vol: .4, q: 8 }); tono(o, t + .1, { f0: 180, f1: 380, dur: .35, tipo: 'triangle', vol: .06 }); },
+  'cap:grito': (o, t) => { tono(o, t, { f0: 160, f1: 105, dur: .9, tipo: 'sawtooth', vol: .11, ataque: .03 }); ruido(o, t, { f0: 700, f1: 380, dur: .9, vol: .24, q: 2 }); RECETAS.taiko(o, t); RECETAS.taiko(o, t + .3); },
+  // morir, renacer en la linterna y curarse
+  muerte: (o, t) => { metal(o, t, { f: 900, dur: .5, vol: .12, indice: 6, razon: 2.31 }); ruido(o, t, { filtro: 'highpass', f0: 1800, f1: 600, dur: .3, vol: .3 }); tono(o, t + .05, { f0: 220, f1: 50, dur: 1.4, tipo: 'sine', vol: .2 }); ruido(o, t + .1, { filtro: 'lowpass', f0: 600, f1: 80, dur: 1.6, vol: .25 }); },
+  renace: (o, t) => { tono(o, t, { f0: 110, f1: 220, dur: 1.2, tipo: 'sine', vol: .08, ataque: .4 }); [4, 2, 0].forEach((k, i) => metal(o, t + .35 + i * .22, { f: MIYAKO[k] * 2, dur: 1.2, vol: .035, indice: .5, razon: 2 })); ruido(o, t, { filtro: 'bandpass', f0: 400, f1: 1600, dur: .9, vol: .06, q: 2, ataque: .3 }); },
+  cura: (o, t) => { metal(o, t, { f: MIYAKO[2] * 2, dur: 1.1, vol: .06, indice: .6, razon: 2 }); metal(o, t + .09, { f: MIYAKO[4] * 2, dur: 1.2, vol: .05, indice: .6, razon: 2 }); tono(o, t, { f0: 165, f1: 330, dur: .5, tipo: 'sine', vol: .1, ataque: .02 }); ruido(o, t, { filtro: 'highpass', f0: 4000, dur: .4, vol: .04 }); },
   'aviso:oni': (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 300, f1: 1400, dur: .5, vol: .09, q: 3 }); tono(o, t, { f0: 330, f1: 520, dur: .5, tipo: 'sine', vol: .035 }); },
   'oni:lanza': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 1800, f1: 400, dur: .35, vol: .12 }); tono(o, t, { f0: 520, f1: 260, dur: .3, tipo: 'triangle', vol: .04 }); },
   'aviso:cuervo': (o, t) => { tono(o, t, { f0: 760, f1: 520, dur: .11, tipo: 'square', vol: .05 }); tono(o, t + .15, { f0: 720, f1: 480, dur: .13, tipo: 'square', vol: .05 }); },
@@ -1192,7 +1203,7 @@ function ponerMusica(pista, rapido) {
   if (mus.pista === pista) return;
   mus.pista = pista;
   for (const r of mus.jug) if (!r.sale) soltarPista(r, rapido);
-  if (pista && !mus.falta[pista]) entrar(pista, 0, /jefe|final/.test(pista) ? .25 : FUNDIDO);   // la pelea entra de golpe
+  if (pista && !mus.falta[pista]) entrar(pista, 0, /jefe|final|capitan/.test(pista) ? .25 : FUNDIDO);   // la pelea entra de golpe
 }
 function tickMusica() {
   mus.jug = mus.jug.filter(r => !(r.sale && r.a.paused));
@@ -1210,7 +1221,8 @@ function pistaDeseada() {
     if (jefe.fin) return null;                       // cae el jefe: silencio
     if (!jefe.activo) return null;                   // presentación: silencio, sólo el ambiente
     const g = jefe.def.g;
-    return jefe.id === 'maestro' || jefe.id === 'sellado' ? 'final' : (g && g.minijefe) || jefe.id === 'capitan' ? 'minijefe' : 'jefe';
+    if (jefe.id === 'capitan') return 'capitan';   // pista propia: duelo en la aldea quemada
+    return jefe.id === 'maestro' || jefe.id === 'sellado' ? 'final' : (g && g.minijefe) ? 'minijefe' : 'jefe';
   }
   return PISTA_TEMA[cur.theme] !== undefined ? PISTA_TEMA[cur.theme] : 'aldea';
 }
@@ -1255,16 +1267,18 @@ function updatePlayer(dt) {
 
     if (p.jumpBuf > 0) {
       if (p.onGround || p.coyote > 0) {
-        p.vy = -JUMP_V; p.jumpBuf = 0; p.coyote = 0; p.jumpHeld = true; sfx('jump'); p.squash = -1.2;
+        p.vy = -JUMP_V; p.jumpBuf = 0; p.coyote = 0; p.jumpHeld = true; p.jumpT = 0; sfx('jump'); p.squash = -1.2;
         dust(p.x + 5, p.y + p.h, 7);
       } else if (ab.double && p.airJumps > 0) {
-        p.airJumps--; p.vy = -JUMP_V * 0.95; p.jumpBuf = 0; p.jumpHeld = true; sfx('dbl'); p.squash = -1.35; p.flip = 1;
+        p.airJumps--; p.vy = -JUMP_V * 0.95; p.jumpBuf = 0; p.jumpHeld = true; p.jumpT = 0; sfx('dbl'); p.squash = -1.35; p.flip = 1;
         for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; particles.push({ x: p.x + 5, y: p.y + p.h, vx: Math.cos(a) * 80, vy: Math.sin(a) * 22, life: 0.36, max: 0.36, c: i % 3 ? C.washi : C.sakura, s: 1.2, g: 0, a: 1 }); }
       }
     }
     if (!keys.jump && p.jumpHeld && p.vy < 0) { p.vy *= 0.45; p.jumpHeld = false; }
     if (p.vy >= 0) p.jumpHeld = false;
-    p.vy = Math.min(p.vy + GRAV * dt, MAX_FALL);
+    // ascenso sostenido (como HK): los primeros 0,1 s con el salto apretado la gravedad pesa el 70 % → ápice ≈ 60 px medido (antes 51)
+    p.jumpT = (p.jumpT ?? 9) + dt;
+    p.vy = Math.min(p.vy + GRAV * (p.jumpHeld && p.vy < 0 && p.jumpT < .1 ? .7 : 1) * dt, MAX_FALL);
 
     if (p.dashBuf > 0 && ab.dash && p.canDash && p.dashCD <= 0 && !p.cura) {
       p.dashBuf = 0;
@@ -1416,7 +1430,7 @@ function pasoKi(dt) {
       particles.push({ x: p.x + p.w / 2 + Math.cos(a) * r, y: p.y + p.h / 2 + Math.sin(a) * r, vx: -Math.cos(a) * r * 2.2, vy: -Math.sin(a) * r * 2.2, life: .45, max: .45, c: Math.random() < .3 ? C.shu : C.washi, s: .9, g: 0, a: 1 });
     }
     if (p.cura >= CURA_T) {
-      p.ki -= KI_COSTO; p.hp = Math.min(p.maxHp, p.hp + 1); p.curaHp = p.hp; sfx('save');
+      p.ki -= KI_COSTO; p.hp = Math.min(p.maxHp, p.hp + 1); p.curaHp = p.hp; sfx('cura');
       burst(p.x + p.w / 2, p.y + p.h / 2, 16, [C.washi, C.kin], 110, -30);
       p.cura = (keys.ki && p.ki >= KI_COSTO && p.hp < p.maxHp) ? .001 : 0;   // manteniendo, encadena otra
     }
@@ -1813,7 +1827,7 @@ function step(dt) {
   if (respawnT > 0) {
     respawnT -= dt;
     if (respawnT <= 0) {
-      if (respawnKind === 'shrine') { perderBolsa(); perderKi(); spawnAtShrine(); }   // 43-moneda.js · 08c-ki.js
+      if (respawnKind === 'shrine') { perderBolsa(); perderKi(); spawnAtShrine(); sfx('renace'); }   // 43-moneda.js · 08c-ki.js
       else {
         p.x = p.lastSafe.x; p.y = p.lastSafe.y; p.vx = p.vy = 0; p.inv = 0.8; p.dashT = 0;
         const pie = p.y + p.h, lado = [-1, 1].find(s => peligroCerca(p.x + p.w / 2 + s * 20, pie, 0) || peligroCerca(p.x + p.w / 2 + s * 36, pie, 0));
@@ -1932,6 +1946,11 @@ function golpeRecibido() {
   mascaraRota.push({ i: p.hp, t: .7, trozos: Array.from({ length: 5 }, () => ({ vx: Math.random() * 2 - 1, vy: -Math.random() * 1.2, r: Math.random() - .5, s: 2 + Math.random() * 2.5 })) });
 }
 function pasoMascaraRota(dt) { for (const q of mascaraRota) q.t -= dt; mascaraRota = mascaraRota.filter(q => q.t > 0); }
+// morir suena (die vive en 08-player.js; acá se envuelve para no tocarlo)
+{
+  const dieOriginal = die;
+  die = function () { sfx('muerte'); return dieOriginal(); };
+}
 
 // ===== 20-camera.js =====
 /* ---------- Cámara y escala ---------- */
@@ -3879,11 +3898,34 @@ function barricade(g, X, Y, isTop, isBottom, rnd) {
   for (const ry of [Y + 4, Y + 12]) { g.fillRect(X + .6, ry, 14.8, 1.3); g.fillStyle = 'rgba(80,60,30,.8)'; for (let k = 0; k < 6; k++) g.fillRect(X + 1 + k * 2.5, ry, .4, 1.3); g.fillStyle = '#b89a62'; }
 }
 /* Agua honda (W): se ve el fondo verdoso; la superficie con un brillo. Sin kappa te arrastra (09-enemies). */
-function agua(g, X, Y, sup) {
-  const gr = g.createLinearGradient(0, Y, 0, Y + TILE);
-  gr.addColorStop(0, sup ? 'rgba(70,150,170,.62)' : 'rgba(30,90,120,.7)'); gr.addColorStop(1, 'rgba(14,50,80,.78)');
-  g.fillStyle = gr; g.fillRect(X, Y, TILE, TILE);
-  if (sup) { g.fillStyle = 'rgba(200,240,235,.55)'; g.fillRect(X, Y + 1, TILE, 1); g.fillStyle = 'rgba(200,240,235,.25)'; g.fillRect(X + 3, Y + 4, 6, 1); }
+function agua(g, X, Y, sup) { }   // el agua se pinta viva, de a cuerpos enteros (drawAgua, abajo): por tile quedaba una grilla
+// columnas de agua de la sala: { x, y0, y1, sup } en tiles (sup: la de arriba es aire, ahí va la superficie)
+function columnasAgua(room) {
+  if (room._agua) return room._agua;
+  const L = [], gr = room.grid;
+  for (let x = 0; x < room.nc; x++) for (let y = 0; y < room.nr; y++) {
+    if (gr[y][x] !== 'W') continue;
+    let y1 = y; while (y1 + 1 < room.nr && gr[y1 + 1][x] === 'W') y1++;
+    L.push({ x, y0: y, y1, sup: y > 0 && gr[y - 1][x] !== 'W' && !'#BXG'.includes(gr[y - 1][x]) });
+    y = y1;
+  }
+  return room._agua = L;
+}
+function drawAgua(g, t) {
+  const L = columnasAgua(cur); if (!L.length) return;
+  const ola = X => Math.sin(t * 1.9 + X * .13) * .9 + Math.sin(t * 3.3 - X * .06) * .5;
+  for (const c of L) {
+    const X = c.x * TILE, top = c.y0 * TILE, bot = (c.y1 + 1) * TILE;
+    const a = c.sup ? top + 2 + ola(X) : top, b = c.sup ? top + 2 + ola(X + TILE) : top;
+    const gr = g.createLinearGradient(0, top, 0, top + 56);
+    gr.addColorStop(0, 'rgba(64,132,150,.42)'); gr.addColorStop(.35, 'rgba(26,74,100,.66)'); gr.addColorStop(1, 'rgba(8,24,40,.86)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(X, a); g.lineTo(X + TILE, b); g.lineTo(X + TILE, bot); g.lineTo(X, bot); g.closePath(); g.fill();
+    if (!c.sup) continue;
+    g.strokeStyle = 'rgba(214,240,232,.7)'; g.lineWidth = .8; g.beginPath(); g.moveTo(X, a); g.lineTo(X + TILE, b); g.stroke();
+    const h = hash(c.x, c.y0), k = (t * .35 + h) % 1;   // destellos que corren por la superficie
+    g.fillStyle = `rgba(214,240,232,${.35 * Math.sin(k * Math.PI)})`; g.fillRect(X + k * 14, (a + b) / 2 + 2.5, 2.5, .6);
+    g.fillStyle = 'rgba(214,240,232,.12)'; g.fillRect(X + ((h * 13 + t * 4) % 14), (a + b) / 2 + 7 + Math.sin(t + h * 9) * 1.5, 4, .5);
+  }
 }
 /* Barrera de tinta (K): tinta negra espesa con vetas; el Paso de sombra la atraviesa. */
 function tinta(g, X, Y, rnd, arriba, abajo) {
@@ -4643,6 +4685,7 @@ function render(t) {
   ctx.drawImage(A.terrain, 0, 0, W, H);
   ctx.imageSmoothingEnabled = true;
   drawHitos(ctx, t, 'encima');
+  drawAgua(ctx, t);   // 22-terrain.js
   drawSplats(ctx);
   drawBanners(ctx, t);
   for (const s of shrines) drawToro(ctx, s.tx * TILE + 8, (s.ty + 1) * TILE, isLit(s), t);
@@ -8957,7 +9000,7 @@ JEFES.capitan = {
     e.hurt -= dt; e.stT -= dt; e.golpe = null;
     for (const o of e.ondas) { o.x += o.vx * dt; o.t -= dt; }
     e.ondas = e.ondas.filter(o => o.t > 0 && o.x > 15 * TILE && o.x < W - TILE);
-    const ir = (st, t) => { e.st = st; e.stT = t; };
+    const ir = (st, t) => { e.st = st; e.stT = t; if (RECETAS['cap:' + st]) sfx('cap:' + st); };   // cada ataque avisa con su sonido (07-audio.js)
     if (activo && e.fase === 1 && e.hp <= e.max / 2) { e.fase = 2; ir('grito', 1.1); sfx('gong'); shake = .5; flashT = .15; inkSpray(cx, e.y + 6, 30, 0, 220, true); }
     switch (e.st) {
       case 'cae': if (e.onGround) { ir('guardia', 0); shake = .45; sfx('lunge'); inkSpray(cx, e.y + e.h, 20, 0, 180, false); } break;
@@ -8981,7 +9024,7 @@ JEFES.capitan = {
         e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 30, y: e.y + 8, w: 30, h: 5 };
         if (e.stT <= 0) ir('pausa', 1.1 / f);   // clavado: la ventana para castigarlo
         break;
-      case 'barrido-carga': e.vx = 0; if (e.stT <= 0) { ir('barrido', .24); sfx('dash'); } break;
+      case 'barrido-carga': e.vx = 0; if (e.stT <= 0) { ir('barrido', .24); } break;
       case 'barrido':
         e.vx = 0; e.golpe = { x: e.x - 14, y: e.y + 2, w: e.w + 14 + 30, h: 16 };
         if (e.dir < 0) e.golpe.x = e.x - 30;

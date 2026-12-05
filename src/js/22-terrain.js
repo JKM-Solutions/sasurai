@@ -287,11 +287,34 @@ function barricade(g, X, Y, isTop, isBottom, rnd) {
   for (const ry of [Y + 4, Y + 12]) { g.fillRect(X + .6, ry, 14.8, 1.3); g.fillStyle = 'rgba(80,60,30,.8)'; for (let k = 0; k < 6; k++) g.fillRect(X + 1 + k * 2.5, ry, .4, 1.3); g.fillStyle = '#b89a62'; }
 }
 /* Agua honda (W): se ve el fondo verdoso; la superficie con un brillo. Sin kappa te arrastra (09-enemies). */
-function agua(g, X, Y, sup) {
-  const gr = g.createLinearGradient(0, Y, 0, Y + TILE);
-  gr.addColorStop(0, sup ? 'rgba(70,150,170,.62)' : 'rgba(30,90,120,.7)'); gr.addColorStop(1, 'rgba(14,50,80,.78)');
-  g.fillStyle = gr; g.fillRect(X, Y, TILE, TILE);
-  if (sup) { g.fillStyle = 'rgba(200,240,235,.55)'; g.fillRect(X, Y + 1, TILE, 1); g.fillStyle = 'rgba(200,240,235,.25)'; g.fillRect(X + 3, Y + 4, 6, 1); }
+function agua(g, X, Y, sup) { }   // el agua se pinta viva, de a cuerpos enteros (drawAgua, abajo): por tile quedaba una grilla
+// columnas de agua de la sala: { x, y0, y1, sup } en tiles (sup: la de arriba es aire, ahí va la superficie)
+function columnasAgua(room) {
+  if (room._agua) return room._agua;
+  const L = [], gr = room.grid;
+  for (let x = 0; x < room.nc; x++) for (let y = 0; y < room.nr; y++) {
+    if (gr[y][x] !== 'W') continue;
+    let y1 = y; while (y1 + 1 < room.nr && gr[y1 + 1][x] === 'W') y1++;
+    L.push({ x, y0: y, y1, sup: y > 0 && gr[y - 1][x] !== 'W' && !'#BXG'.includes(gr[y - 1][x]) });
+    y = y1;
+  }
+  return room._agua = L;
+}
+function drawAgua(g, t) {
+  const L = columnasAgua(cur); if (!L.length) return;
+  const ola = X => Math.sin(t * 1.9 + X * .13) * .9 + Math.sin(t * 3.3 - X * .06) * .5;
+  for (const c of L) {
+    const X = c.x * TILE, top = c.y0 * TILE, bot = (c.y1 + 1) * TILE;
+    const a = c.sup ? top + 2 + ola(X) : top, b = c.sup ? top + 2 + ola(X + TILE) : top;
+    const gr = g.createLinearGradient(0, top, 0, top + 56);
+    gr.addColorStop(0, 'rgba(64,132,150,.42)'); gr.addColorStop(.35, 'rgba(26,74,100,.66)'); gr.addColorStop(1, 'rgba(8,24,40,.86)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(X, a); g.lineTo(X + TILE, b); g.lineTo(X + TILE, bot); g.lineTo(X, bot); g.closePath(); g.fill();
+    if (!c.sup) continue;
+    g.strokeStyle = 'rgba(214,240,232,.7)'; g.lineWidth = .8; g.beginPath(); g.moveTo(X, a); g.lineTo(X + TILE, b); g.stroke();
+    const h = hash(c.x, c.y0), k = (t * .35 + h) % 1;   // destellos que corren por la superficie
+    g.fillStyle = `rgba(214,240,232,${.35 * Math.sin(k * Math.PI)})`; g.fillRect(X + k * 14, (a + b) / 2 + 2.5, 2.5, .6);
+    g.fillStyle = 'rgba(214,240,232,.12)'; g.fillRect(X + ((h * 13 + t * 4) % 14), (a + b) / 2 + 7 + Math.sin(t + h * 9) * 1.5, 4, .5);
+  }
 }
 /* Barrera de tinta (K): tinta negra espesa con vetas; el Paso de sombra la atraviesa. */
 function tinta(g, X, Y, rnd, arriba, abajo) {

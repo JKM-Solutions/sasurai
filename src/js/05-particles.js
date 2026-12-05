@@ -53,7 +53,7 @@ function buildDeco(room) {
   const d = { tufts: [], hangs: [], banners: [], statics: [], drips: [], lights: [], flies: null };
   for (let y = 1; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     if (g[y][x] !== '#' || tap.has(x + ',' + y)) continue;
-    const topOpen = isOpen(x, y - 1);
+    const topOpen = isOpen(x, y - 1) && at(x, y - 1) !== 'W';   // sin pasto bajo el agua
     if (topOpen && (T.style === 'earth' || T.style === 'cave')) {
       const n = T.style === 'cave' ? 1 : 2;
       for (let k = 0; k < n; k++) if (r() < .85) d.tufts.push({ x: x * 16 + 2 + r() * 12, y: y * 16, h: (T.style === 'cave' ? 4 : 6) + r() * 5, n: 3 + Math.floor(r() * 3), seed: r() * 100, cut: false, b: 0, glow: T.style === 'cave' && r() < .5 });

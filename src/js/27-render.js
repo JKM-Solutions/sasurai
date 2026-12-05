@@ -65,6 +65,7 @@ function render(t) {
   ctx.drawImage(A.terrain, 0, 0, W, H);
   ctx.imageSmoothingEnabled = true;
   drawHitos(ctx, t, 'encima');
+  drawAgua(ctx, t);   // 22-terrain.js
   drawSplats(ctx);
   drawBanners(ctx, t);
   for (const s of shrines) drawToro(ctx, s.tx * TILE + 8, (s.ty + 1) * TILE, isLit(s), t);

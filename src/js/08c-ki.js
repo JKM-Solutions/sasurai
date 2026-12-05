@@ -30,7 +30,7 @@ function pasoKi(dt) {
       particles.push({ x: p.x + p.w / 2 + Math.cos(a) * r, y: p.y + p.h / 2 + Math.sin(a) * r, vx: -Math.cos(a) * r * 2.2, vy: -Math.sin(a) * r * 2.2, life: .45, max: .45, c: Math.random() < .3 ? C.shu : C.washi, s: .9, g: 0, a: 1 });
     }
     if (p.cura >= CURA_T) {
-      p.ki -= KI_COSTO; p.hp = Math.min(p.maxHp, p.hp + 1); p.curaHp = p.hp; sfx('save');
+      p.ki -= KI_COSTO; p.hp = Math.min(p.maxHp, p.hp + 1); p.curaHp = p.hp; sfx('cura');
       burst(p.x + p.w / 2, p.y + p.h / 2, 16, [C.washi, C.kin], 110, -30);
       p.cura = (keys.ki && p.ki >= KI_COSTO && p.hp < p.maxHp) ? .001 : 0;   // manteniendo, encadena otra
     }
