@@ -50,7 +50,42 @@ class Manejador(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.split("?")[0] == "/api/notas":
             return self._json(200, leer_notas())
+        rango = self.headers.get("Range")
+        if rango and rango.startswith("bytes=") and self.path.split("?")[0].endswith(".mp4"):
+            return self._rango(rango)
         return super().do_GET()
+
+    def _rango(self, rango: str):
+        """Videos (tráiler): el navegador pide pedazos para adelantar; sin esto el celu no lo reproduce bien."""
+        ruta = Path(self.translate_path(self.path.split("?")[0]))
+        if not ruta.is_file():
+            return self.send_error(404)
+        total = ruta.stat().st_size
+        a, _, b = rango[6:].split(",")[0].partition("-")
+        try:
+            ini = int(a) if a else max(0, total - int(b))
+            fin = min(int(b), total - 1) if (a and b) else total - 1
+        except ValueError:
+            return self.send_error(416)
+        if ini >= total or ini > fin:
+            self.send_response(416); self.send_header("Content-Range", f"bytes */{total}"); self.end_headers(); return
+        self.send_response(206)
+        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Range", f"bytes {ini}-{fin}/{total}")
+        self.send_header("Content-Length", str(fin - ini + 1))
+        self.end_headers()
+        with ruta.open("rb") as fh:
+            fh.seek(ini); falta = fin - ini + 1
+            while falta > 0:
+                trozo = fh.read(min(1 << 16, falta))
+                if not trozo:
+                    break
+                try:
+                    self.wfile.write(trozo)
+                except (BrokenPipeError, ConnectionResetError):
+                    return
+                falta -= len(trozo)
 
     def do_PUT(self):
         if self.path.split("?")[0] != "/api/notas":

@@ -86,7 +86,7 @@ document.addEventListener('visibilitychange', () => { winT0 = 0; winsVistas = 0;
 let resLevel = 0;
 let winT0 = 0, winN = 0, winsVistas = 0;
 function ajusteCalidad(now) {   // mide con el reloj real (el dt del juego viene recortado a 0,1 s)
-  if (state !== 'play') { winT0 = 0; return; }
+  if (state !== 'play' || window.__cine) { winT0 = 0; return; }   // __cine: grabación cuadro a cuadro (?dev), no es lentitud
   if (!winT0) { winT0 = now; winN = 0; return; }
   winN++;
   if (now - winT0 < 2500) return;

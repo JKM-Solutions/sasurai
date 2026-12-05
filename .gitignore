@@ -15,3 +15,4 @@ art-lab/outputs/*/*-sheet-*.png
 # Tests exploratorios
 art-lab/video-test/
 art-lab/tmp/
+/trailer/

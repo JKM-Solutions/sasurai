@@ -1,0 +1,8 @@
+frames/
+seg/
+placas/
+chk/
+*.mp4
+*.m4a
+lista.txt
+cortes.json

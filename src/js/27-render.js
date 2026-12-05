@@ -123,7 +123,7 @@ function render(t) {
   }
   if (flashT > 0 && !REDUCED) { ctx.fillStyle = `rgba(255,248,230,${flashT * 1.6})`; ctx.fillRect(0, 0, pw, ph); }
 
-  if ((state === 'play' || state === 'pause') && ESC.franjas < .02 && !ESC.recuerdo) drawHUD(t);
+  if ((state === 'play' || state === 'pause') && ESC.franjas < .02 && !ESC.recuerdo && !window.__cine) drawHUD(t);   // __cine: grabación del tráiler (?dev)
   if (state === 'play' || state === 'pause') drawEscenaUI(t);
   if (state === 'map') drawMapScreen(t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
