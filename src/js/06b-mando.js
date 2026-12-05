@@ -88,7 +88,7 @@ function leerMando(dt) {
 /* ----- menús con el mando ----- */
 function enfocables() {
   const o = document.querySelector('.overlay:not([hidden])'); if (!o) return [];
-  return [...o.querySelectorAll('button, input')].filter(el => el.offsetParent && !el.disabled && !el.classList.contains('slot-del'));
+  return [...o.querySelectorAll('button, input, select')].filter(el => el.offsetParent && !el.disabled && !el.classList.contains('slot-del'));
 }
 function navegarMenu(dir, nuevo, dt) {
   const lista = enfocables(); if (!lista.length) return;
@@ -100,18 +100,21 @@ function navegarMenu(dir, nuevo, dt) {
   const toca = recien || (algo && repT <= 0 && (repT = .12, true));
   if (toca) {
     const el = lista[i];
-    if (el && el.type === 'range' && (dir.left || dir.right)) {
+    if (el && el.tagName === 'SELECT' && (dir.left || dir.right)) {
+      el.selectedIndex = Math.max(0, Math.min(el.options.length - 1, el.selectedIndex + (dir.right ? 1 : -1))); el.dispatchEvent(new Event('change'));
+    } else if (el && el.type === 'range' && (dir.left || dir.right)) {
       el.value = Math.max(+el.min, Math.min(+el.max, +el.value + (dir.right ? 1 : -1) * (+el.step || .1)));
       el.dispatchEvent(new Event('input'));
     } else if (dir.up || dir.left) mover(-1); else if (dir.down || dir.right) mover(1);
   }
-  if (nuevo(0)) { if (i < 0) mover(0); else if (lista[i].type !== 'range') lista[i].click(); }
+  if (nuevo(0)) { if (i < 0) mover(0); else if (lista[i].type !== 'range' && lista[i].tagName !== 'SELECT') lista[i].click(); }
   if (nuevo(1)) atras();
-  if (nuevo(9) && state === 'pause') { if (controlesAbiertos()) cerrarControles(); togglePause(); }
+  if (nuevo(9) && state === 'pause') { if (controlesAbiertos()) cerrarControles(); if (diosAbierto()) cerrarDios(); togglePause(); }
 }
 function atras() {
   if (escucha) return cancelarEscucha();
   if (controlesAbiertos()) return cerrarControles();
+  if (typeof diosAbierto === 'function' && diosAbierto()) return cerrarDios();
   if (state === 'pause') togglePause();
 }
 addEventListener('pointerdown', () => document.documentElement.classList.remove('foco-mando'));
@@ -199,6 +202,7 @@ function esperandoTecla(e) {
     else if (!RESERVADAS.includes(e.code)) asignarTecla(escucha.a, e.code);
     return true;
   }
+  if (diosAbierto() && e.code === 'Escape') { e.preventDefault(); cerrarDios(); return true; }
   if (controlesAbiertos() && e.code === 'Escape') { e.preventDefault(); if (escucha) cancelarEscucha(); else cerrarControles(); return true; }
   return false;
 }

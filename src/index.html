@@ -68,13 +68,19 @@ canvas{display:block;width:100%;height:100%}
 .controles th{font-weight:500;text-align:left;padding:.18em .5em;letter-spacing:.04em;opacity:.85}
 .controles thead th{text-align:center;font-size:.8rem;opacity:.6;letter-spacing:.12em}
 .controles td{padding:.12em .25em}
-.ctl{width:100%;font:inherit;font-size:.88rem;color:inherit;background:rgba(239,230,210,.06);border:1px solid rgba(239,230,210,.22);border-radius:3px;padding:.22em .4em;cursor:pointer}
+.ctl{width:100%;font:inherit;font-size:.88rem;color:#efe6d2;background:rgba(18,18,26,.92);border:1px solid rgba(239,230,210,.22);border-radius:3px;padding:.22em .4em;cursor:pointer}
 .ctl:hover,.ctl:focus-visible{border-color:#c8382a;outline:none}
 .ctl.oye{border-color:#c8382a;background:rgba(200,56,42,.2)}
 .ctl:disabled{opacity:.4;cursor:default}
 .ctl-nota{font-size:.78rem;opacity:.6;margin:.7em 0 .4em}
 .ctl-pie{display:flex;gap:.5em;justify-content:center;flex-wrap:wrap}
-.ctl-pie .chip{color:#efe6d2;background:rgba(239,230,210,.06);border:1px solid rgba(239,230,210,.35)}
+.dios-grilla{display:grid;grid-template-columns:1fr 1fr;gap:.3em}
+.ctl.on{border-color:#c8382a;background:rgba(200,56,42,.28)}
+.ctl.on::before{content:"● ";color:#e05a48}
+.dios-ir{display:grid;grid-template-columns:1fr auto;gap:.3em;margin-top:.5em}
+.dios-ir select{font:inherit;font-size:.88rem;color:#efe6d2;background:#14141c;border:1px solid rgba(239,230,210,.22);border-radius:3px;padding:.22em .3em}
+.dios-ir .ctl{width:auto;padding:.22em 1em}
+.ctl-pie .chip{color:#efe6d2;background:rgba(18,18,26,.92);border:1px solid rgba(239,230,210,.35)}
 .ctl-pie .chip:hover,.ctl-pie .chip:focus-visible{border-color:#c8382a}
 html.foco-mando .overlay :focus{outline:2px solid #c8382a;outline-offset:3px}
 html.foco-mando .menu-item:focus{outline:none;opacity:1}
@@ -167,6 +173,7 @@ html.foco-mando .menu-item:focus::before,html.foco-mando .menu-item:focus::after
             <button class="menu-item" id="btnResume">Seguir</button>
             <button class="menu-item" id="btnMapPause">Mapa</button>
             <button class="menu-item" id="btnControles">Controles</button>
+            <button class="menu-item" id="btnDios">Modo dios</button>
             <button class="menu-item" id="btnToTitle">Volver al inicio</button>
           </div>
           <div class="volumenes" aria-label="Volumen">
@@ -174,6 +181,24 @@ html.foco-mando .menu-item:focus::before,html.foco-mando .menu-item:focus::after
             <label>Ambiente <input type="range" min="0" max="1" step="0.05" data-vol="volAmbiente"></label>
             <label>Efectos <input type="range" min="0" max="1" step="0.05" data-vol="volEfectos"></label>
           </div>
+        </div>
+        <div id="dios" class="controles dios" hidden>
+          <p class="ctl-nota">Para probar el juego sin trabarse. Queda guardado hasta que lo apagues.</p>
+          <div class="dios-grilla">
+            <button class="ctl" data-dios="inv">Invencible</button>
+            <button class="ctl" data-dios="vuelo">Saltos infinitos</button>
+            <button class="ctl" data-dios="mapa">Ver todo el mapa</button>
+            <button class="ctl" data-dios="tp">Ir tocando el mapa</button>
+            <button class="ctl" data-accion="habilidades">Todas las habilidades</button>
+            <button class="ctl" data-accion="vida">Vida llena</button>
+            <button class="ctl" data-accion="mascara">Una máscara más</button>
+            <button class="ctl" data-accion="mon">+500 monedas</button>
+            <button class="ctl" data-accion="jefe">Ganar la pelea</button>
+            <button class="ctl" data-accion="linterna">Volver a la linterna</button>
+          </div>
+          <div class="dios-ir"><select id="diosSala" aria-label="Sala a la que ir"></select><button class="ctl" id="btnDiosIr">Ir</button></div>
+          <p class="ctl-nota" id="diosEstado" role="status"></p>
+          <div class="ctl-pie"><button class="chip" id="btnDiosVolver">Volver</button></div>
         </div>
         <div id="controles" class="controles" hidden>
           <table><thead><tr><th></th><th>Teclado</th><th>Mando</th></tr></thead><tbody></tbody></table>

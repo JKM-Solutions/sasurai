@@ -68,7 +68,11 @@ function damageEnemy(e, dir, aim) {
   burst(cx, cy, 5, [C.washi, e.kind === 'oni' ? C.oni : C.ashiHi], 120);
   inkSpray(cx, cy, 9, aim === 'side' || !aim ? dir : 0, 170, e.kind === 'ashi');
   strokes.push({ x: cx, y: cy, ang: aim === 'up' ? -1.4 : aim === 'down' ? 1.4 : (dir > 0 ? -.35 : Math.PI + .35), len: 26, t: .22, max: .22, w: 1.6 });
-  if (e.hp <= 0) {
+  if (e.hp <= 0) matarEnemigo(e, dir);
+}
+function matarEnemigo(e, dir) {
+  const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+  {
     e.alive = false; sfx('kill'); flashT = 0.1; shake = Math.max(shake, 0.16);
     corpses.push({ e: Object.assign({}, e), t: .6, max: .6 });
     inkSpray(cx, cy, 26, 0, 230, e.kind === 'ashi');
@@ -79,13 +83,28 @@ function damageEnemy(e, dir, aim) {
     bajaParaArroz();   // 45-omamori.js
   }
 }
+// los pinchos (^) también lastiman a los enemigos: 3 de daño por toque, con medio segundo de respiro
+function pinchosEnemigo(e, dt) {
+  if ((e.pinchoT = (e.pinchoT || 0) - dt) > 0 || e.kind === 'jefe') return;
+  const t0 = Math.floor(e.x / TILE), t1 = Math.floor((e.x + e.w - 1) / TILE), y0 = Math.floor(e.y / TILE), y1 = Math.floor((e.y + e.h - 1) / TILE);
+  for (let ty = y0; ty <= y1; ty++) for (let tx = t0; tx <= t1; tx++) {
+    if (tileAt(tx, ty) !== '^' || !overlap(e, { x: tx * TILE + 2, y: ty * TILE + 8, w: 12, h: 8 })) continue;
+    e.pinchoT = .5; e.hp -= 3; e.hurt = .2; sfx('hit');
+    const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+    burst(cx, cy, 6, [C.shu, C.washi], 120); inkSpray(cx, cy, 10, 0, 160, true);
+    if (e.kind === 'ashi') { e.vy = -160; e.kbT = .12; e.kb = -e.dir * 90; }
+    else if (e.vy !== undefined && !e.vuela) e.vy = Math.min(e.vy, -140);
+    if (e.hp <= 0) matarEnemigo(e, e.dir || 1);
+    return;
+  }
+}
 const spearBox = e => ({ x: e.dir > 0 ? e.x + e.w : e.x - 9, y: e.y + 6, w: 9, h: 3 });
 
 function updateEnemies(dt) {
   for (const e of enemies) {
     if (!e.alive || e.kind === 'jefe') continue;   // los jefes se mueven en 42-jefes.js
     e.hurt -= dt; e.anim += dt;
-    if (e.kind === 'bestia') { actualizarBestia(e, dt); continue; }   // 46-bestiario.js
+    if (e.kind === 'bestia') { actualizarBestia(e, dt); if (e.alive) pinchosEnemigo(e, dt); continue; }   // 46-bestiario.js
     if (e.kind === 'oni') {
       const nx = e.x + e.dir * e.speed * dt;
       const fx = e.dir > 0 ? nx + e.w : nx;
@@ -110,6 +129,7 @@ function updateEnemies(dt) {
     const hitWall = moveX(e, e.vx * dt, false);
     moveY(e, e.vy * dt);
     e.x = Math.max(0, Math.min(W - e.w, e.x));
+    pinchosEnemigo(e, dt); if (!e.alive) continue;
     if (e.kbT <= 0 && e.onGround && e.st !== 'wind') {
       const fx = e.dir > 0 ? e.x + e.w + 1 : e.x - 1;
       if (hitWall || fx < 0 || fx > W || !isSolid(Math.floor(fx / TILE), Math.floor((e.y + e.h + 2) / TILE))) {
@@ -171,6 +191,7 @@ function hazards() {
     if (tileAt(tx, ty) === 'W' && !save.abilities.kappa && overlap(p, { x: tx * TILE + 3, y: ty * TILE + 5, w: 10, h: 11 })) touching = true;   // agua honda: sin el Aliento de kappa, te arrastra
   }
   if (touching && p.justPogo > 0) touching = false;   // rebote justo a tiempo: no lastima
+  if (touching && dios.inv) touching = false;   // modo dios (65-dios.js)
   if (touching) {
     p.hp--; shake = 0.25; hitstop = 0.08; sfx('hurt'); burst(p.x + 5, p.y + 10, 10, [C.shu, C.washi], 140);
     if (p.hp <= 0) die(); else { respawnT = 0.45; respawnKind = 'safe'; }

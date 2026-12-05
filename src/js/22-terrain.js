@@ -101,7 +101,7 @@ function buildTerrain(room) {
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     const ch = room.grid[y][x];
     if (ch === 'B') barricade(g, x * TILE, y * TILE, at(x, y - 1) !== 'B', at(x, y + 1) !== 'B', rnd);
-    else if (ch === 'X') cracks(g, x * TILE, y * TILE, rnd);
+    else if (ch === 'X') cracks(g, x * TILE, y * TILE, rnd, open(x - 1, y) || open(x + 1, y) || open(x, y - 1) || open(x, y + 1));
     else if (ch === 'G') gate(g, x * TILE, y * TILE, at(x - 1, y) === 'G' || at(x + 1, y) === 'G');
     else if (ch === '^') stakes(g, x * TILE, y * TILE, rnd);
     else if (ch === 'W') agua(g, x * TILE, y * TILE, at(x, y - 1) !== 'W');
@@ -246,17 +246,16 @@ function sideEdge(g, T, X, Y, d, rnd) {
   for (let i = 0; i < 2; i++) { if (rnd() < .5) { const r = .7 + rnd() * 1.1; circle(g, X + d * r * .25, Y + 2 + rnd() * 12, r); } }
 }
 // Pared agrietada: casi igual a la roca, con grietas finas como pista
-function cracks(g, X, Y, rnd) {
-  if (drawTileSpr(g, 'agrietada', X, Y)) return;
+function cracks(g, X, Y, rnd, expuesta) {
+  // como en Hollow Knight: casi igual a la roca. Una sola grieta finita y sólo en la cara que da al aire;
+  // el resto del bloque no se distingue (hay que sospechar y pegarle)
+  if (!expuesta || rnd() < .35) return;
   g.save(); g.beginPath(); g.rect(X, Y, TILE, TILE); g.clip();
   g.lineCap = 'round';
-  for (let k = 0; k < 2; k++) {
-    let x = X + 3 + rnd() * 10, y = Y;
-    g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = .55; g.beginPath(); g.moveTo(x, y);
-    for (let i = 0; i < 5; i++) { x += (rnd() - .5) * 6; y += 3 + rnd() * 1.5; g.lineTo(x, y); }
-    g.stroke();
-    g.strokeStyle = 'rgba(255,240,220,.1)'; g.lineWidth = .3; g.stroke();
-  }
+  let x = X + 4 + rnd() * 8, y = Y + rnd() * 4;
+  g.strokeStyle = 'rgba(0,0,0,.2)'; g.lineWidth = .45; g.beginPath(); g.moveTo(x, y);
+  for (let i = 0; i < 3; i++) { x += (rnd() - .5) * 5; y += 2.5 + rnd() * 1.5; g.lineTo(x, y); }
+  g.stroke();
   g.restore();
 }
 // Portón de madera con herrajes (horizontal si está en un piso)

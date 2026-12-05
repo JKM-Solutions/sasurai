@@ -38,6 +38,7 @@ function prepararObjetos(room) {
     } else if (o.t === 'escena') {
       if (!ESCENAS[o.id]) { console.warn(`Escena desconocida «${o.id}» en ${room.key}`); continue; }
       if (save.flags['vista:' + o.id]) continue;
+      o.hecho = false;   // el objeto es de la sala y dura toda la partida: si moriste ante el jefe, la escena vuelve a correr
       disparadores.push(o);
     }
   }

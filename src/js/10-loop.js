@@ -19,9 +19,13 @@ function step(dt) {
   const enEscena = !!escena;
   updateEscena(dt);   // 40-escenas.js
   if (enEscena || escena) { pasoEnEscena(dt); clearPressed(); return; }
+  pasoDios();   // 65-dios.js
+  const salaAntes = cur, teclasReales = pasoSubida(dt);   // 08b-subida.js
   updatePlayer(dt);
+  if (teclasReales) { keys.left = teclasReales.left; keys.right = teclasReales.right; }
   updateNPCs(dt);
   checkTransition();
+  if (cur !== salaAntes) empezarSubida();
   updateScarf();
   updateCam(dt);
   updateEnemies(dt);
