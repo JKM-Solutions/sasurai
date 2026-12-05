@@ -45,6 +45,7 @@ function pixTick(tope = 4) {
   }
 }
 function drawFar(room, T, g, w, h) {
+  if (fondoIA(room, 'far', T, g, w, h)) return;   // pintura (21e-fondos-ia.js)
   if (BIOMA[room.theme] && BIOMA[room.theme].far) return BIOMA[room.theme].far(room, T, g, w, h);   // escenario rediseñado (21b-*.js)
   const r = seeded(room.seed + 1);
   switch (room.theme) {
@@ -93,6 +94,7 @@ function drawFar(room, T, g, w, h) {
   }
 }
 function drawMid(room, T, g, w, h) {
+  if (fondoIA(room, 'mid', T, g, w, h)) return;
   if (BIOMA[room.theme] && BIOMA[room.theme].mid) return BIOMA[room.theme].mid(room, T, g, w, h);   // escenario rediseñado (21b-*.js)
   const r = seeded(room.seed + 2), col = T.mid;
   switch (room.theme) {
