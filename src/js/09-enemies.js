@@ -106,6 +106,18 @@ function updateEnemies(dt) {
     e.hurt -= dt; e.anim += dt;
     if (e.kind === 'bestia') { actualizarBestia(e, dt * ritmoBestia(e)); if (e.alive) pinchosEnemigo(e, dt); continue; }   // 46-bestiario.js · ritmo: 66-ritmo.js
     if (e.kind === 'oni') {
+      // onibi: flota tranquilo; si te ve de cerca titila (aviso) y se te tira encima, lento. Se lo baja en el aire o con un rebote
+      const ox = p.x + p.w / 2 - (e.x + e.w / 2), oy = p.y + p.h / 2 - (e.y + e.h / 2), od = Math.hypot(ox, oy) || 1;
+      if (respawnT <= 0 && od < 96) e.caza = (e.caza || 0) + dt; else e.caza = Math.max(0, (e.caza || 0) - dt);
+      if (e.caza > .7) {
+        const vx = ox / od * 36, vy = oy / od * 36;
+        if (!isSolid(Math.floor((e.x + e.w / 2 + vx * dt * 4) / TILE), Math.floor((e.y + e.h / 2) / TILE))) e.x += vx * dt;
+        if (!isSolid(Math.floor((e.x + e.w / 2) / TILE), Math.floor((e.y + e.h / 2 + vy * dt * 4) / TILE))) e.y += vy * dt;
+        e.baseY = e.y; e.dir = Math.sign(ox) || e.dir;
+        if (Math.random() < .5) particles.push({ x: e.x + 3 + Math.random() * 4, y: e.y + e.h - 2, vx: -vx * .4, vy: -20, life: .4, max: .4, c: C.oni, s: 1, g: -20, a: 1 });
+        continue;
+      }
+      if (e.caza > 0 && Math.random() < .4) particles.push({ x: e.x + e.w / 2, y: e.y + e.h / 2, vx: (Math.random() - .5) * 40, vy: (Math.random() - .5) * 40, life: .25, max: .25, c: '#fff4d0', s: .8, g: 0, a: 1 });   // titila
       const nx = e.x + e.dir * e.speed * dt;
       const fx = e.dir > 0 ? nx + e.w : nx;
       if (fx < 2 || fx > W - 2 || isSolid(Math.floor(fx / TILE), Math.floor((e.y + e.h / 2) / TILE))) e.dir *= -1; else e.x = nx;

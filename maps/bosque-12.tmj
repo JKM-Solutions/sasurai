@@ -2132,30 +2132,6 @@
      "point": true
     },
     {
-     "id": 3,
-     "name": "avispa",
-     "type": "enemigo",
-     "x": 696,
-     "y": 176,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true
-    },
-    {
-     "id": 4,
-     "name": "avispa",
-     "type": "enemigo",
-     "x": 728,
-     "y": 176,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true
-    },
-    {
      "id": 5,
      "name": "tanuki",
      "type": "enemigo",

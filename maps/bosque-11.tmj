@@ -3164,30 +3164,6 @@
      "point": true
     },
     {
-     "id": 4,
-     "name": "avispa",
-     "type": "enemigo",
-     "x": 1144,
-     "y": 176,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true
-    },
-    {
-     "id": 5,
-     "name": "avispa",
-     "type": "enemigo",
-     "x": 1176,
-     "y": 176,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true
-    },
-    {
      "id": 6,
      "name": "serpiente",
      "type": "enemigo",

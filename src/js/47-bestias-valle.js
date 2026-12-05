@@ -96,7 +96,7 @@ B('saru', { nombre: 'Mono saru', kanji: '猿', zona: 'bosque', w: 11, h: 11, hp:
     g.strokeStyle = '#5a3a24'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(1, -8); g.lineTo(aire ? 6 : 4, aire ? -12 : -5); g.stroke();
   } });
 
-B('serpiente', { nombre: 'Serpiente de bambú', kanji: '竹蛇', zona: 'bosque', w: 16, h: 6, hp: 2, tipo: 'serpiente', vista: 140, vel: 34, persigue: true, embiste: true, alcance: 50, prep: .3, velAtq: 170, atq: .25, cdAtq: 1.3,
+B('serpiente', { nombre: 'Serpiente de bambú', kanji: '竹蛇', zona: 'bosque', w: 16, h: 6, hp: 2, tipo: 'serpiente', oculto: true, despierta: 54, surge: .45, ojosOculto: true, vista: 140, vel: 34, persigue: true, embiste: true, alcance: 50, prep: .3, velAtq: 170, atq: .25, cdAtq: 1.3,
   dibujar(g, e, t) {
     const ph = e.anim * 8, n = 8;
     for (let i = n; i >= 0; i--) {

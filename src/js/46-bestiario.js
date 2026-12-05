@@ -400,13 +400,14 @@ const MOVS = {
     } else if (e.st === 'prepara') {
       andar(e, dt, 0, false); e.stT -= dt;
       if (e.stT <= 0) { humoNinja(e.x + e.w / 2, e.y + e.h / 2); e.st = 'esconde'; e.stT = .65; e.oculto = true; }
-    } else if (e.st === 'esconde') {   // nadie lo ve: aparece arriba tuyo (si hay lugar)
+    } else if (e.st === 'esconde') {   // nadie lo ve: aparece arriba tuyo (si hay lugar). Una sombra en el piso avisa dónde
       e.stT -= dt;
+      if (e.stT < .45) e.sombraX = p.x + p.w / 2 - p.vx * .15;
       if (e.stT <= 0) {
         let y = p.y - 56;
         while (y < p.y - 16 && isSolid(Math.floor((p.x + p.w / 2) / TILE), Math.floor(y / TILE))) y += 8;
-        e.x = Math.max(4, Math.min(W - e.w - 4, p.x + p.w / 2 - e.w / 2 - p.vx * .15)); e.y = y; e.vx = 0; e.vy = 60;
-        e.oculto = false; e.dir = p.face; e.st = 'ataque'; humoNinja(e.x + e.w / 2, e.y + e.h / 2); sfx('slash');
+        e.x = Math.max(4, Math.min(W - e.w - 4, (e.sombraX ?? p.x + p.w / 2) - e.w / 2)); e.y = y; e.vx = 0; e.vy = 60;
+        e.oculto = false; e.dir = p.face; e.st = 'ataque'; e.sombraX = null; humoNinja(e.x + e.w / 2, e.y + e.h / 2); sfx('slash');
       }
     } else if (e.st === 'ataque') {   // cae con el tajo hacia abajo
       andar(e, dt, undefined, false);
@@ -423,13 +424,19 @@ const MOVS = {
     if (e.st === 'base' || e.st === 'retrocede') {
       const cerca = v.d < (d.distMin || 64) && Math.abs(v.dy) < 30, huye = -(Math.sign(v.dx) || 1);
       if (cerca && piso(huye) && respawnT <= 0) { e.st = 'retrocede'; e.dir = -huye; andar(e, dt, huye * d.vel * 2.2, false); }
+      else if (cerca && Math.abs(v.dx) < 26 && e.cd <= .6 && respawnT <= 0) { e.st = 'patada'; e.stT = .5; e.dir = -huye; }   // arrinconado: patada
       else { if (e.st === 'retrocede') e.st = 'base'; andar(e, dt, v.d < d.vista ? 0 : e.dir * d.vel); }
       if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
       if (e.cd <= 0 && v.d < d.vista && respawnT <= 0 && !cerca) {
         e.andanada = Math.random() < .34 && v.d > 60; e.st = e.andanada ? 'alto' : 'prepara'; e.stT = e.andanada ? .85 : (d.prep || .6);
       }
+    } else if (e.st === 'patada') {   // se agacha (aviso) y patea fuerte hacia adelante; te aleja, no te sigue
+      andar(e, dt, 0, false); e.stT -= dt;
+      if (e.stT < .18 && e.stT > .02) e.golpe = { x: e.dir > 0 ? e.x + e.w - 2 : e.x - 10, y: e.y + 6, w: 12, h: 7 };
+      if (e.stT <= 0) { e.st = 'base'; e.cd = .9; }
     } else if (e.st === 'prepara' || e.st === 'alto') {
       andar(e, dt, 0, false); e.dir = Math.sign(v.dx) || e.dir; e.stT -= dt;
+      if (e.st === 'prepara') e.mira = { x: p.x + p.w / 2, y: p.y + p.h / 2 };
       if (e.stT <= 0) {
         if (e.andanada) {   // tres flechas al cielo, que caen cerca tuyo
           const T = 1.5;
@@ -458,7 +465,10 @@ const MOVS = {
     } else if (e.st === 'ataque') {   // en el aire: la mordida va adelante
       andar(e, dt, undefined, false);
       e.golpe = { x: e.dir > 0 ? e.x + e.w - 2 : e.x - 8, y: e.y + 1, w: 10, h: 7 };
-      if (e.onGround && e.vy >= 0 && e.aire) { e.aire = false; e.st = 'retrocede'; e.stT = .3; e.vy = -150; e.vx = -e.dir * 110; }
+      if (e.onGround && e.vy >= 0 && e.aire) { e.aire = false; e.st = 'derrapa'; e.stT = .6; dust(e.x + e.w / 2, e.y + e.h, 5); }
+    } else if (e.st === 'derrapa') {   // patina al caer, de espaldas a vos: si saltaste por encima, es tu momento
+      e.vx = approach(e.vx, 0, 320 * dt); andar(e, dt, e.vx, false); e.stT -= dt;
+      if (e.stT <= 0) { e.st = 'retrocede'; e.stT = .3; e.vy = -150; e.dir = Math.sign(v.dx) || e.dir; e.vx = -e.dir * 90; }
     } else if (e.st === 'retrocede') {
       andar(e, dt, undefined, false); e.stT -= dt;
       if (e.stT <= 0 && e.onGround) { e.vx = 0; e.st = 'acecha'; e.cd = (d.cdAtq || .9) / k; }
@@ -806,13 +816,13 @@ const MOVS = {
     if (e.st === 'base') {
       e.vx += ((v.d < d.vista ? Math.sign(v.dx) * 30 : e.dir * d.vel) - e.vx) * Math.min(1, dt * 2);
       e.vy = (e.y0 + Math.sin(e.anim * 3) * 4 - e.y) * 3; if (Math.abs(e.vx) > 3) e.dir = Math.sign(e.vx); volar(e, dt);
-      if (e.cd <= 0 && v.d < d.vista && respawnT <= 0) { e.st = 'prepara'; e.stT = .45; e.tandas = 3; }
+      if (e.cd <= 0 && v.d < d.vista && respawnT <= 0) { e.st = 'prepara'; e.stT = .55; e.tandas = 2; }
     } else if (e.st === 'prepara') {   // se frena y apunta
       e.vx *= .85; e.vy *= .85; volar(e, dt); e.dir = Math.sign(v.dx) || e.dir; e.stT -= dt;
-      if (e.stT <= 0) { const [vx, vy] = apuntar(e, 300); e.vx = vx; e.vy = vy; e.st = 'ataque'; e.stT = .32; sfx('dash'); }
+      if (e.stT <= 0) { const [vx, vy] = apuntar(e, 210); e.vx = vx; e.vy = vy; e.st = 'ataque'; e.stT = .36; sfx('dash'); }
     } else if (e.st === 'ataque') {
       volar(e, dt); e.golpe = { x: e.x, y: e.y, w: e.w, h: e.h }; e.stT -= dt;
-      if (e.stT <= 0) { e.tandas--; if (e.tandas > 0) { e.st = 'prepara'; e.stT = .28; } else { e.st = 'base'; e.y0 = e.y; e.cd = 1.6; } }
+      if (e.stT <= 0) { e.tandas--; if (e.tandas > 0) { e.st = 'prepara'; e.stT = .45; } else { e.st = 'base'; e.y0 = e.y; e.cd = 2.2; } }
     }
   },
   // langosta: salta en arcos largos para caerte encima; en el aire te lastima, al caer levanta polvo
@@ -960,7 +970,10 @@ const MOVS = {
       const nx = U.x + (U.tx - U.x) * 2 * k, ny = U.y + (U.ty - U.y) * Math.sin(Math.PI * k);
       if (!isSolid(Math.floor((nx + e.w / 2) / TILE), Math.floor((ny + e.h / 2) / TILE))) { e.x = Math.max(0, Math.min(W - e.w, nx)); e.y = ny; } else e.stT = 1;
       e.golpe = { x: e.x, y: e.y, w: e.w, h: e.h };
-      if (e.stT >= 1) { e.st = 'base'; e.x0 = e.x; e.y0 = e.y; e.cd = d.cdAtq || 1.8; e.dir = -e.dir; }
+      if (e.stT >= 1) { e.st = 'remonta'; e.stT = .8; e.vx = e.dir * 20; e.dir = -e.dir; }
+    } else if (e.st === 'remonta') {   // aletea pesado antes de volver a subir: ahí se lo alcanza con un tajo
+      e.vx *= .95; e.vy = -14; volar(e, dt); e.stT -= dt;
+      if (e.stT <= 0) { e.st = 'base'; e.x0 = e.x; e.y0 = e.y - 10; e.cd = d.cdAtq || 1.8; }
     }
   },
   // halcón de cetrería: sobrevuela alto siguiéndote; cuando estás debajo pliega las alas y cae en vertical; queda clavado
@@ -1111,7 +1124,18 @@ function bestiaRecibe(e, dir, aim) {
 
 // ---------------- dibujo ----------------
 function drawBestia(g, e, t, mono) {
+  if (e.st === 'esconde' && e.sombraX != null && !mono) {   // sombra en el piso: ahí cae el shinobi
+    let fy = p.y + p.h; for (let k = 0; k < 6 && !isSolid(Math.floor(e.sombraX / TILE), Math.floor((fy + 1) / TILE)); k++) fy += 16;
+    const k = Math.max(0, Math.min(1, (.45 - e.stT) / .45)), py = Math.floor((fy + 1) / TILE) * TILE;
+    g.fillStyle = `rgba(0,0,0,${.3 + .4 * k})`; ellipse(g, e.sombraX, py, 7, 1.6);
+    g.strokeStyle = `rgba(255,90,60,${.4 + .5 * k})`; g.lineWidth = .7; g.beginPath(); g.ellipse(e.sombraX, py - .5, 12 - 6 * k, 2.6 - 1 * k, 0, 0, TAU); g.stroke();   // se cierra hasta que cae
+  }
   if (e.st === 'esconde' && !mono) return;   // el shinobi dentro del humo
+  if (e.st === 'oculto' && e.def.ojosOculto && !mono) {   // escondida en el pasto: sólo dos ojitos que brillan
+    const ox = e.x + e.w / 2 + (e.dir || 1) * 3, oy = e.y + e.h - 3, k = .5 + .5 * Math.max(0, Math.sin(t * 2.3 + e.anim));
+    g.fillStyle = `rgba(255,220,90,${.35 + .5 * k})`; g.fillRect(ox - 1.6, oy, .9, .7); g.fillRect(ox + .7, oy, .9, .7);
+    return;
+  }
   const d = e.def, flash = !mono && e.hurt > 0 && Math.floor(t * 30) % 2 === 0;
   if (d.luz && !mono && e.st !== 'oculto') { g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, e.x + e.w / 2, e.y + e.h / 2, d.luz * .45, d.luzRgb || '255,170,90', .35); g.restore(); }
   g.save();
@@ -1128,6 +1152,10 @@ function drawBestia(g, e, t, mono) {
   } else d.dibujar(g, e, t);
   g.restore();
   if (flash) { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,250,240,.6)'; ellipse(g, e.x + e.w / 2, e.y + e.h * .55, e.w * .7, e.h * .6); g.restore(); }
+  if (e.st === 'prepara' && e.mira && d.tipo === 'arquero' && !mono) {   // línea de tiro: se ve a quién apunta
+    g.save(); g.strokeStyle = `rgba(255,110,70,${.35 + .3 * Math.abs(Math.sin(t * 10))})`; g.lineWidth = .8; g.setLineDash([4, 3]);
+    g.beginPath(); g.moveTo(e.x + e.w / 2, e.y + e.h * .4); g.lineTo(e.mira.x, e.mira.y); g.stroke(); g.restore();
+  }
   if (e.st === 'prepara' && !mono) {   // el aviso: un destello en el frente que crece hasta el ataque (como el brillo de los ojos en HK)
     const fx = e.x + e.w / 2 + (e.dir || 1) * e.w * .45, fy = e.y + e.h * .35, k = .55 + .45 * Math.abs(Math.sin(t * 9));
     g.save(); g.globalCompositeOperation = 'lighter';
@@ -1146,6 +1174,10 @@ function spriteBestia(e, t) {
   if (st === 'colgado' && S.colgado) return pickFrame(S.colgado, 2, t + e.anim);
   if (e.aire && S.aire) return pickFrame(S.aire, 6, e.anim);
   if (S[st] && !['base', 'prepara', 'ataque'].includes(st)) return pickFrame(S[st], st === 'retrocede' ? 12 : 6, st === 'retrocede' ? e.anim : t);   // estados propios (retrocede, alto…)
+  const ult = L => L[L.length - 1];
+  if (st === 'patada') return e.stT > .18 && S.prepara ? S.prepara[0] : ult(S.ataque || S.base);   // se agacha y patea
+  if (st === 'derrapa') return ult(S.ataque || S.base);   // queda estirado, patinando
+  if (st === 'remonta') return pickFrame(S.base, 16, t);   // aletea rápido y pesado
   if ((st === 'prepara' || st === 'acecha') && S.prepara) return pickFrame(S.prepara, st === 'acecha' ? 4 : 12, t);
   if (st === 'retrocede') return pickFrame(S.base, 14, e.anim);
   if ((st === 'ataque' || st === 'lanza') && S.ataque) return pickByProgress(S.ataque, 1 - Math.max(0, e.stT) / .3);

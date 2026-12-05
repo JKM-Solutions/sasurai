@@ -2142,30 +2142,6 @@
      "rotation": 0,
      "visible": true,
      "point": true
-    },
-    {
-     "id": 4,
-     "name": "avispa",
-     "type": "enemigo",
-     "x": 392,
-     "y": 144,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true
-    },
-    {
-     "id": 5,
-     "name": "avispa",
-     "type": "enemigo",
-     "x": 424,
-     "y": 144,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true
     }
    ],
    "opacity": 1,
