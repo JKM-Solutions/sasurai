@@ -6,6 +6,7 @@
    queda el dibujo procedural de siempre. */
 const FONDOS_IA = {};   // `${tema}-${capa}` → { img, ok, col: { [paleta]: canvas coloreado } }
 function fondoImg(tema, capa) {
+  if (capa !== 'far') return null;   // por ahora sólo hay capa lejana (fondos/*-far.png): no se piden las que no existen
   const k = tema + '-' + capa;
   let f = FONDOS_IA[k];
   if (!f) {

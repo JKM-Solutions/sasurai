@@ -73,7 +73,7 @@ class Manejador(SimpleHTTPRequestHandler):
         return self._json(200, {"ok": True, "n": len(notas)})
 
     def log_message(self, fmt, *args):
-        if "/api/" in (args[0] if args else ""):
+        if "/api/" in str(args[0] if args else ""):
             super().log_message(fmt, *args)
 
 

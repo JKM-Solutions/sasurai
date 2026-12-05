@@ -99,7 +99,7 @@ function reproductor(pista) {
   a.onerror = () => { mus.falta[pista] = true; };
   return { a, g, pista, sale: false };
 }
-function soltar(r, rapido) {
+function soltarPista(r, rapido) {
   r.sale = true; const t = actx.currentTime;
   r.g.gain.cancelScheduledValues(t); r.g.gain.setValueAtTime(r.g.gain.value, t); r.g.gain.linearRampToValueAtTime(0, t + (rapido ? .4 : FUNDIDO));
   setTimeout(() => { r.a.onerror = null; r.a.pause(); r.a.removeAttribute('src'); r.a.load(); }, (rapido ? .5 : FUNDIDO + .2) * 1000);
@@ -113,7 +113,7 @@ function entrar(pista, desde = 0) {
 function ponerMusica(pista, rapido) {
   if (mus.pista === pista) return;
   mus.pista = pista;
-  for (const r of mus.jug) if (!r.sale) soltar(r, rapido);
+  for (const r of mus.jug) if (!r.sale) soltarPista(r, rapido);
   if (pista && !mus.falta[pista]) entrar(pista);
 }
 function tickMusica() {
@@ -122,7 +122,7 @@ function tickMusica() {
   // si el navegador no la dejó arrancar (antes del primer gesto), reintentar cada tanto
   for (const r of vivo) if (r.a.paused && !r.a.ended && actx.state === 'running' && (r.reintento = (r.reintento || 0) + 1) % 30 === 0) r.a.play().catch(() => {});
   // repetición sin corte: cuando falta poco para el final, entra otra copia desde el principio
-  if (vivo.length === 1) { const r = vivo[0]; if (r.a.duration && r.a.currentTime > r.a.duration - FUNDIDO - .2) { soltar(r); entrar(r.pista); } }
+  if (vivo.length === 1) { const r = vivo[0]; if (r.a.duration && r.a.currentTime > r.a.duration - FUNDIDO - .2) { soltarPista(r); entrar(r.pista); } }
 }
 function pistaDeseada() {
   if (state === 'title') return 'titulo';
