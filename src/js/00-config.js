@@ -2,7 +2,10 @@
 const TILE = 16;
 let COLS = 30, ROWS = 17, W = COLS * TILE, H = ROWS * TILE;   // tamaño de la sala actual: cambia al entrar a cada sala
 const STEP = 1 / 60;
-const RUN = 118, GRAV = 1400, JUMP_V = 385, MAX_FALL = 390, DASH_V = 480, DASH_T = 0.22;
+// Ritmo «medido» (como Hollow Knight): el ronin un poco más lento y flotado que antes, pero con el mismo alcance
+// (alto de salto ≈ 54 px y hueco con carrera ≈ 65 px, para que todas las salas sigan pasando)
+const RUN = 108, GRAV = 1200, JUMP_V = 360, MAX_FALL = 360, DASH_V = 480, DASH_T = 0.22;
+const GRAV_E = 1400;   // gravedad de enemigos, jefes y monedas (sus saltos ya están medidos con esta)
 const SAVE_KEY = 'sasurai-save-v2', OLD_SAVE_KEY = 'sasurai-save-v1', PREF_KEY = 'sasurai-prefs', SLOTS = 3;
 const SERIF = '"Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif';
 const SANS = '"Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", system-ui, sans-serif';

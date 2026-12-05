@@ -70,7 +70,7 @@ window.__bot = (() => {
     empezar() {   // pone al jugador en el piso de la arena, a distancia del jefe
       R = nuevo();
       const e = D.jefe.e, gd = D.JEFES[e.id].g, suelo = !gd || gd.mueve === 'suelo';
-      for (let k = 0; k < 240 && suelo && !e.onGround; k++) D.step(1 / 60);
+      for (let k = 0, quieto = 0; k < 400 && suelo && quieto < 20; k++) { D.step(1 / 60); quieto = e.onGround && Math.abs(e.vy) < 1 ? quieto + 1 : 0; }   // que el jefe esté apoyado de verdad
       const g = D.cur.grid, sol = (x, y) => !g[y] || g[y][x] === undefined || /[#G]/.test(g[y][x]);
       const ecol = Math.floor((e.x + e.w / 2) / 16), nc = g[0].length;
       let mejor = null;

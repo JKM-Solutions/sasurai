@@ -73,7 +73,7 @@ JEFES.capitan = {
       case 'pausa': e.vx = approach(e.vx, 0, 900 * dt); if (e.stT <= 0) { ir('guardia', 0); e.cd = (.45 + Math.random() * .5) / f; } break;
     }
     e.anim += dt * (Math.abs(e.vx) > 5 ? 1 : .3);
-    e.vy = Math.min(e.vy + GRAV * dt, MAX_FALL * 1.4);
+    e.vy = Math.min(e.vy + GRAV_E * dt, MAX_FALL * 1.4);
     if ((e.st === 'garrocha' || e.st === 'salto') && e.vy < 0) { e.x += e.vx * dt; e.y += e.vy * dt; }   // sube por encima de las tarimas sin chocar
     else { moveX(e, e.vx * dt, false); moveY(e, e.vy * dt); }
     e.x = Math.max(16 * TILE, Math.min(W - TILE - e.w, e.x));

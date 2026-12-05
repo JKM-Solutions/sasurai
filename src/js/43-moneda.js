@@ -69,7 +69,7 @@ function updateMoneda(dt) {
       if (d < 7) { m.fin = true; ganarMon(m.v); sfx('mon'); particles.push({ x: m.x + 2, y: m.y + 2, vx: 0, vy: -30, life: .25, max: .25, c: C.kin, s: 1.2, g: 0 }); }
       continue;
     }
-    m.vy = Math.min(m.vy + GRAV * dt, MAX_FALL);
+    m.vy = Math.min(m.vy + GRAV_E * dt, MAX_FALL);
     if (moveX(m, m.vx * dt, false)) m.vx *= -.4;
     const vy = m.vy;
     if (moveY(m, m.vy * dt) && vy > 0) { if (vy > 90) { m.vy = -vy * .42; sfx('mon'); } m.vx *= .6; }

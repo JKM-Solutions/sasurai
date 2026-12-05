@@ -88,7 +88,8 @@ function ashigaruSprite(e, t) {
   const S = ENT_SPRITES.ashigaru; if (!S) return null;
   if (e.kbT > 0 || !e.alive) return pickFrame(S.hurt, 1, 0);
   if (e.st === 'wind') return pickFrame(S.wind, 20, t);
-  if (e.st === 'lunge') return pickByProgress(S.lunge, 1 - Math.max(0, e.stT) / 0.32);
+  if (e.st === 'lunge') return pickByProgress(S.lunge, 1 - Math.max(0, e.stT) / 0.26);
+  if (e.st === 'recover') return S.lunge[S.lunge.length - 1];   // queda con la lanza estirada
   return pickFrame(S.walk, 8, e.anim);
 }
 

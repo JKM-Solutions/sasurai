@@ -133,7 +133,7 @@ function actualizarJefeG(e, d, dt, activo) {
       break;
   }
   if (!vuela) {
-    e.vy = Math.min(e.vy + GRAV * dt, MAX_FALL * 1.4);
+    e.vy = Math.min(e.vy + GRAV_E * dt, MAX_FALL * 1.4);
     moveX(e, e.vx * dt, false); moveY(e, e.vy * dt);
   } else { e.x += e.vx * dt; e.y += e.vy * dt; }
   e.x = Math.max(TILE, Math.min(W - TILE - e.w, e.x));

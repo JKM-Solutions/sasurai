@@ -45,7 +45,7 @@ function updateJefe(dt) {
   if (!jefe) return;
   const e = jefe.e;
   jefe.rastro = Math.max(e.hp, jefe.rastro - dt * 3);
-  if (e.alive) jefe.def.update(e, dt, jefe.activo && !escena);
+  if (e.alive) jefe.def.update(e, dt * RITMO.jefe, jefe.activo && !escena);   // 66-ritmo.js
   else if (!jefe.fin) { jefe.fin = true; e.golpe = null; e.ondas = []; correrEscena(victoriaJefe); }
 }
 function* victoriaJefe(E) {

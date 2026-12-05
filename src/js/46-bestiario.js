@@ -57,7 +57,7 @@ function verJugador(e) {
 }
 function andar(e, dt, vel, girar = true) {
   if (e.kbT > 0) { e.kbT -= dt; e.vx = e.kb; } else if (vel !== undefined) e.vx = vel;
-  e.vy = Math.min(e.vy + GRAV * dt, MAX_FALL);
+  e.vy = Math.min(e.vy + GRAV_E * dt, MAX_FALL);
   const pared = moveX(e, e.vx * dt, false);
   moveY(e, e.vy * dt);
   e.x = Math.max(0, Math.min(W - e.w, e.x));
@@ -1043,7 +1043,7 @@ function actualizarBestia(e, dt) {
   const d = e.def, v = verJugador(e);
   e.golpe = null; e.cd -= dt * (e.alerta ? 1.5 : 1);
   if (e.st === 'oculto') {
-    e.vy = Math.min(e.vy + GRAV * dt, MAX_FALL); moveY(e, e.vy * dt);
+    e.vy = Math.min(e.vy + GRAV_E * dt, MAX_FALL); moveY(e, e.vy * dt);
     if (Math.abs(v.dx) < (d.despierta || 48) && Math.abs(v.dy) < 36 && respawnT <= 0) { e.st = 'surge'; e.stT = d.surge || .6; e.dir = Math.sign(v.dx) || 1; }
     return;
   }
@@ -1118,7 +1118,7 @@ function drawBestia(g, e, t, mono) {
   if (mono) g.globalAlpha *= .55;   // cadáver: se desvanece (sin ctx.filter: es carísimo)
   g.translate(e.x + e.w / 2, e.y + e.h);
   if (!d.vuelaDibujo && d.tipo !== 'vuela' && !d.vuela && d.tipo !== 'nada' && e.st !== 'colgado') { g.fillStyle = 'rgba(0,0,0,.32)'; ellipse(g, 0, 0, e.w * .55, 1.2); }
-  if (e.st === 'prepara' && !mono) g.translate(Math.sin(t * 60) * .5, 0);   // tiembla antes de atacar
+  if (e.st === 'prepara' && !mono) g.translate(Math.sin(t * 55) * .9, 0);   // tiembla antes de atacar
   g.scale(e.dir || 1, 1);
   const spr = prefs.sprite !== false ? spriteBestia(e, t) : null;   // títere (art-lab/pixelforge/scripts/bestias_puppet.py)
   if (spr) {
@@ -1128,6 +1128,14 @@ function drawBestia(g, e, t, mono) {
   } else d.dibujar(g, e, t);
   g.restore();
   if (flash) { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,250,240,.6)'; ellipse(g, e.x + e.w / 2, e.y + e.h * .55, e.w * .7, e.h * .6); g.restore(); }
+  if (e.st === 'prepara' && !mono) {   // el aviso: un destello en el frente que crece hasta el ataque (como el brillo de los ojos en HK)
+    const fx = e.x + e.w / 2 + (e.dir || 1) * e.w * .45, fy = e.y + e.h * .35, k = .55 + .45 * Math.abs(Math.sin(t * 9));
+    g.save(); g.globalCompositeOperation = 'lighter';
+    softGlow(g, fx, fy, 7 + e.w * .25, '255,120,70', .55 * k);
+    g.fillStyle = `rgba(255,240,215,${.8 * k})`; g.beginPath(); g.moveTo(fx - 3, fy); g.lineTo(fx, fy - .8); g.lineTo(fx + 3, fy); g.lineTo(fx, fy + .8); g.fill();
+    g.beginPath(); g.moveTo(fx, fy - 3); g.lineTo(fx + .8, fy); g.lineTo(fx, fy + 3); g.lineTo(fx - .8, fy); g.fill();
+    g.restore();
+  }
   if (e.alerta && !mono && e.def.tipo !== 'alarma') { g.fillStyle = C.shu; g.font = `700 7px ${SERIF}`; g.textAlign = 'center'; g.fillText('!', e.x + e.w / 2, e.y - 3 + Math.sin(t * 8)); }
 }
 // el cuadro del títere según el estado (si la bestia no tiene títere, null → dibujo por código)

@@ -104,7 +104,7 @@ function updateEnemies(dt) {
   for (const e of enemies) {
     if (!e.alive || e.kind === 'jefe') continue;   // los jefes se mueven en 42-jefes.js
     e.hurt -= dt; e.anim += dt;
-    if (e.kind === 'bestia') { actualizarBestia(e, dt); if (e.alive) pinchosEnemigo(e, dt); continue; }   // 46-bestiario.js
+    if (e.kind === 'bestia') { actualizarBestia(e, dt * ritmoBestia(e)); if (e.alive) pinchosEnemigo(e, dt); continue; }   // 46-bestiario.js · ritmo: 66-ritmo.js
     if (e.kind === 'oni') {
       const nx = e.x + e.dir * e.speed * dt;
       const fx = e.dir > 0 ? nx + e.w : nx;
@@ -119,18 +119,20 @@ function updateEnemies(dt) {
     if (e.kbT > 0) { e.kbT -= dt; e.vx = e.kb; }
     else if (e.st === 'walk') {
       e.vx = e.dir * e.speed;
-      if (e.cd <= 0 && respawnT <= 0 && Math.sign(dx) === e.dir && Math.abs(dx) < 76 && Math.abs(dy) < 18) { e.st = 'wind'; e.stT = 0.42; }
-    } else if (e.st === 'wind') {
-      e.vx = 0; e.stT -= dt; if (e.stT <= 0) { e.st = 'lunge'; e.stT = 0.32; sfx('lunge'); }
-    } else if (e.st === 'lunge') {
-      e.vx = e.dir * 150; e.stT -= dt; if (e.stT <= 0) { e.st = 'walk'; e.cd = 1.1; }
+      if (e.cd <= 0 && respawnT <= 0 && Math.sign(dx) === e.dir && Math.abs(dx) < 56 && Math.abs(dy) < 18) { e.st = 'wind'; e.stT = 0.65; }
+    } else if (e.st === 'wind') {   // echa la lanza atrás: el aviso (largo, para leerlo)
+      e.vx = 0; e.stT -= dt; if (e.stT <= 0) { e.st = 'lunge'; e.stT = 0.26; sfx('lunge'); }
+    } else if (e.st === 'lunge') {   // estocada corta (≈ 1,5 tiles), no una carrera
+      e.vx = e.dir * 95; e.stT -= dt; if (e.stT <= 0) { e.st = 'recover'; e.stT = 0.6; }
+    } else if (e.st === 'recover') {   // queda clavado con la lanza estirada: la ventana para castigarlo
+      e.vx = approach(e.vx, 0, 600 * dt); e.stT -= dt; if (e.stT <= 0) { e.st = 'walk'; e.cd = 1.2; }
     }
-    e.vy = Math.min(e.vy + GRAV * dt, MAX_FALL);
+    e.vy = Math.min(e.vy + GRAV_E * dt, MAX_FALL);
     const hitWall = moveX(e, e.vx * dt, false);
     moveY(e, e.vy * dt);
     e.x = Math.max(0, Math.min(W - e.w, e.x));
     pinchosEnemigo(e, dt); if (!e.alive) continue;
-    if (e.kbT <= 0 && e.onGround && e.st !== 'wind') {
+    if (e.kbT <= 0 && e.onGround && e.st !== 'wind' && e.st !== 'recover') {
       const fx = e.dir > 0 ? e.x + e.w + 1 : e.x - 1;
       if (hitWall || fx < 0 || fx > W || !isSolid(Math.floor(fx / TILE), Math.floor((e.y + e.h + 2) / TILE))) {
         if (e.st === 'lunge') { e.st = 'walk'; e.cd = 1.1; }
@@ -138,7 +140,7 @@ function updateEnemies(dt) {
       }
     }
   }
-  actualizarBalas(dt);
+  actualizarBalas(dt * RITMO.balas);
 }
 
 function combat() {
@@ -151,7 +153,10 @@ function combat() {
       if (!e.alive || p.hitSet.has(e) || !overlap(hb, e)) continue;
       p.hitSet.add(e); damageEnemy(e, p.face, p.atkDir);
       if (p.atkDir === 'down') { if (!p.pogoDone) pogo(); }
-      else if (!p.onGround && p.atkDir === 'side') p.vy = Math.min(p.vy, -120);
+      else if (p.atkDir === 'side') {   // retroceso al pegar (como HK): cada golpe te separa un poco, hay que volver a entrar
+        if (!p.recoil) { p.recoil = true; p.vx = -p.face * (p.onGround ? 150 : 110); p.recoilT = .09; }
+        if (!p.onGround) p.vy = Math.min(p.vy, -90);
+      }
     }
     if (p.atkDir === 'down' && !p.pogoDone) {   // rebote sobre estacas
       for (let ty = Math.floor(hb.y / TILE); ty <= Math.floor((hb.y + hb.h) / TILE) && !p.pogoDone; ty++)
@@ -171,10 +176,8 @@ function combat() {
     }
     for (const hg of deco.hangs) if (overlap(hb, { x: hg.x - 3, y: hg.y + hg.len - 4, w: 6, h: 8 }) && !p.hitSet.has(hg)) { p.hitSet.add(hg); hg.angV += p.face * 3.2; }
   }
-  if (p.dashT > 0) {
-    for (const e of enemies) if (e.alive && !p.dashHit.has(e) && overlap(p, e)) { p.dashHit.add(e); damageEnemy(e, p.face); }
-  }
-  if (p.inv <= 0 && p.dashT <= 0) {
+  // el impulso ya no corta enemigos ni te hace invulnerable: es para moverse (y cortar barricadas de bambú)
+  if (p.inv <= 0) {
     for (const e of enemies) {
       if (!e.alive || e.oculto) continue;
       if (overlap(p, e) || (e.kind === 'ashi' && e.kbT <= 0 && overlap(p, spearBox(e))) || (e.golpe && overlap(p, e.golpe)) || (e.ondas && e.ondas.some(o => overlap(p, o)))) { hurtPlayer(e.x + e.w / 2); break; }
@@ -236,7 +239,7 @@ function interactions() {
       showBanner('鶴', 'Salto de grulla', touch ? 'Tocá Saltar otra vez en el aire.' : 'Pulsá saltar otra vez en el aire.', 4);
     } else if (k.t === 'H') {
       save.abilities.dash = true; sfx('pick'); updatePadLocks();
-      showBanner('居', 'Impulso iai', (touch ? 'Tocá Impulso para desenvainar y lanzarte.' : 'Pulsá ' + tecla('dash') + ' para desenvainar y lanzarte.') + ' Corta enemigos y barricadas de bambú.', 4.8);
+      showBanner('居', 'Impulso iai', (touch ? 'Tocá Impulso para desenvainar y lanzarte.' : 'Pulsá ' + tecla('dash') + ' para desenvainar y lanzarte.') + ' Corta barricadas de bambú (a los enemigos no les hace nada: es para moverse y esquivar).', 4.8);
     } else if (k.t === 'M') {
       if (darFragmento()) correrEscena(escenaRecuerdo, save.frags / 4 - 1);
     } else if (k.t === 'R') { sfx('pick'); win(); }

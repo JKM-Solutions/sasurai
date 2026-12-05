@@ -12,6 +12,7 @@ function updatePlayer(dt) {
     if (p.dashT <= 0) p.vx = p.face * RUN;
   } else {
     if (p.knockT > 0) p.knockT -= dt;
+    else if (p.recoilT > 0) p.recoilT -= dt;   // retroceso al pegar (09-enemies.js → combat)
     else { p.vx = approach(p.vx, dir * RUN, (p.onGround ? 1600 : 1000) * dt); if (dir && dir !== p.face) { p.face = dir; p.turnT = 0.1; } }
 
     if (p.jumpBuf > 0) {
@@ -29,10 +30,10 @@ function updatePlayer(dt) {
 
     if (pressed.dash && ab.dash && p.canDash && p.dashCD <= 0) {
       if (dir) p.face = dir;
-      p.dashT = DASH_T; p.canDash = false; p.dashCD = 0.4; p.vy = 0; p.atkT = 0; p.dashHit = new Set(); sfx('dash');
+      p.dashT = DASH_T; p.canDash = false; p.dashCD = 0.55; p.vy = 0; p.atkT = 0; p.dashHit = new Set(); sfx('dash');
     }
     if (pressed.attack && p.atkCD <= 0 && p.dashT <= 0) {
-      p.atkT = 0.16; p.atkCD = 0.3; p.hitSet = new Set(); sfx('slash'); p.pogoDone = false; p.atkLight = 0.14;
+      p.atkT = 0.17; p.atkCD = 0.42; p.hitSet = new Set(); sfx('slash'); p.pogoDone = false; p.atkLight = 0.14; p.recoil = false;   // como el aguijón de HK: ~0,4 s entre tajos
       p.atkDir = keys.up ? 'up' : (keys.down && !p.onGround ? 'down' : 'side');
     }
   }

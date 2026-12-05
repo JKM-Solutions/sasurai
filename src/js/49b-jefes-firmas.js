@@ -21,7 +21,7 @@ const FIRMAS = {
   'gran-tanuki': { n: 'estatua', prep: .45, dur: 2.2, pausa: .9, peso: 1.5,
     inicio(e) { humoNinja(e.x + e.w / 2, e.y + e.h / 2); e.x = clampJ(p.x + p.w / 2 - e.w / 2, TILE, W - TILE - e.w); e.y = Math.max(TILE, p.y - 70); e.vx = 0; e.vy = 0; e.flota = .45; e.enAire = true; e.onGround = false; humoNinja(e.x + e.w / 2, e.y + e.h / 2); },
     tick(e, d, dt) {
-      if (e.flota > 0) { e.flota -= dt; e.vy = -GRAV * dt; return; }
+      if (e.flota > 0) { e.flota -= dt; e.vy = -GRAV_E * dt; return; }
       e.vy = Math.max(e.vy, 300); e.golpe = { x: e.x, y: e.y + e.h - 8, w: e.w, h: 10 };
       if (e.onGround) { e.enAire = false; aterrizar(e, { velOnda: 230 }); shake = .6; e.stT = 0; }
     } },
