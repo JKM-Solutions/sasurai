@@ -1106,7 +1106,7 @@ const RECETAS = {
   slash: (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 3200, f1: 1400, dur: .09, vol: .26 }); metal(o, t + .01, { f: azar(2300, 2700), dur: .14, vol: .035, indice: 2 }); },
   hit: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 1400, f1: 200, dur: .09, vol: .5 }); tono(o, t, { f0: 160, f1: 55, dur: .12, tipo: 'square', vol: .12 }); metal(o, t, { f: azar(800, 1000), dur: .12, vol: .06 }); },
   kill: (o, t) => { RECETAS.hit(o, t); ruido(o, t + .04, { filtro: 'lowpass', f0: 900, f1: 150, dur: .4, vol: .3 }); tono(o, t + .03, { f0: 90, f1: 40, dur: .3, vol: .2 }); },
-  hurt: (o, t) => { tono(o, t, { f0: 240, f1: 70, dur: .26, tipo: 'sawtooth', vol: .14 }); ruido(o, t, { filtro: 'lowpass', f0: 900, f1: 120, dur: .22, vol: .45 }); tono(o, t, { f0: 70, f1: 40, dur: .2, vol: .3 }); },
+  hurt: (o, t) => { metal(o, t, { f: 1800, dur: .25, vol: .1, indice: 5, razon: 2.31 }); ruido(o, t, { filtro: 'highpass', f0: 2000, f1: 1200, dur: .16, vol: .35 }); for (let i = 0; i < 3; i++) ruido(o, t + .01 + i * .018, { f0: azar(3000, 5000), dur: .025, vol: .22, q: 8 }); tono(o, t, { f0: 90, f1: 45, dur: .16, vol: .18 }); },   // máscara que se quiebra: agudo, cerámico
   pogo: (o, t) => { metal(o, t, { f: 1500, dur: .2, vol: .08, indice: 1.5 }); tono(o, t, { f0: 300, f1: 720, dur: .1, tipo: 'triangle', vol: .08 }); },
   lunge: (o, t) => { ruido(o, t, { f0: 600, f1: 1900, dur: .22, vol: .28, q: 1.2 }); },
   tiro: (o, t) => { tono(o, t, { f0: azar(650, 800), f1: 260, dur: .13, tipo: 'sine', vol: .1 }); ruido(o, t, { f0: 2000, f1: 800, dur: .06, vol: .1 }); },
@@ -1865,7 +1865,7 @@ function step(dt) {
   if (banner) { banner.t -= dt; if (banner.t <= 0) banner = null; }
   if (roomLabel) { roomLabel.t -= dt; if (roomLabel.t <= 0) roomLabel = null; }
   fade = Math.max(0, fade - dt * 3); shake = Math.max(0, shake - dt);
-  updateParticles(dt); updateAmb(dt); updateWorld(dt);
+  updateParticles(dt); updateAmb(dt); updateWorld(dt); pasoMascaraRota(dt);
   if (respawnT > 0) {
     respawnT -= dt;
     if (respawnT <= 0) {
@@ -1891,6 +1891,8 @@ function step(dt) {
   let soltar = null;   // después de reaparecer junto a un peligro, la dirección hacia él no cuenta hasta soltarla
   if (p.esperaSoltar) { if (!keys[p.esperaSoltar]) p.esperaSoltar = null; else { soltar = p.esperaSoltar; keys[soltar] = false; } }
   updatePlayer(dt);
+  if ((p.danoT || 0) > (p._danoAntes || 0)) golpeRecibido();
+  p._danoAntes = p.danoT || 0;
   if (soltar) keys[soltar] = true;
   if (teclasReales) { keys.left = teclasReales.left; keys.right = teclasReales.right; }
   if (kiReal) Object.assign(keys, kiReal);
@@ -1977,6 +1979,15 @@ function frame(now) {
   if (state === 'play' && prevSnap) renderInterp(now / 1000, Math.min(1, acc / STEP)); else render(now / 1000);
   requestAnimationFrame(frame);
 }
+
+// golpe recibido (hurtPlayer sube p.danoT): salpicadura de tinta desde el PJ y la máscara perdida que estalla en el HUD
+let mascaraRota = [];
+function golpeRecibido() {
+  const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+  for (let i = 0; i < 18; i++) { const a = Math.random() * TAU, v = 60 + Math.random() * 160; particles.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: .5 + Math.random() * .3, max: .8, c: i % 4 ? '#08060c' : C.washi, s: 1 + Math.random() * 1.2, g: 260, a: 1 }); }
+  mascaraRota.push({ i: p.hp, t: .7, trozos: Array.from({ length: 5 }, () => ({ vx: Math.random() * 2 - 1, vy: -Math.random() * 1.2, r: Math.random() - .5, s: 2 + Math.random() * 2.5 })) });
+}
+function pasoMascaraRota(dt) { for (const q of mascaraRota) q.t -= dt; mascaraRota = mascaraRota.filter(q => q.t > 0); }
 
 // ===== 20-camera.js =====
 /* ---------- Cámara y escala ---------- */
@@ -4528,6 +4539,16 @@ function drawHUD(t) {
   g.fillStyle = kf > .55 ? '#16182b' : '#efe6d2'; g.font = `700 22px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('浪', ex, ey + 1);
   // máscaras de vida
   for (let i = 0; i < p.maxHp; i++) drawMask(g, 74 + i * 21, 26, i < p.hp, t, i);
+  // la máscara que se acaba de perder estalla en pedazos (golpeRecibido, 10-loop.js)
+  for (const q of mascaraRota) {
+    const k = 1 - q.t / .7; g.save(); g.globalAlpha = Math.max(0, 1 - k * 1.1);
+    for (const f of q.trozos) {
+      g.save(); g.translate(74 + q.i * 21 + f.vx * k * 22, 26 + f.vy * k * 22 + 40 * k * k); g.rotate(f.r * k * 4);
+      g.fillStyle = '#f2ead8'; g.beginPath(); g.moveTo(0, -f.s); g.lineTo(f.s * .9, f.s * .6); g.lineTo(-f.s * .8, f.s * .7); g.closePath(); g.fill();
+      g.restore();
+    }
+    g.restore();
+  }
   const fr = (save.frags || 0) % 4;   // fragmentos juntados hacia la próxima máscara
   if (fr) {
     const fx = 74 + p.maxHp * 21 + 2, fy = 26;
@@ -4711,10 +4732,13 @@ function render(t) {
   if (quality) { bloom(); if (cur.theme === 'aldea' && !REDUCED) heatShimmer(t); }
   ctx.drawImage(vignette, 0, 0);
   if (washiPat) { ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .55; ctx.fillStyle = washiPat; ctx.fillRect(0, 0, pw, ph); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
-  if (p.danoT > 0) {   // golpe recibido: viñeta de tinta roja que se cierra (y la música se tapa: 07b)
-    const k = p.danoT / .45, gr = ctx.createRadialGradient(pw / 2, ph / 2, Math.min(pw, ph) * (.2 + .2 * (1 - k)), pw / 2, ph / 2, Math.max(pw, ph) * .7);
-    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.7, `rgba(60,4,4,${.35 * k})`); gr.addColorStop(1, `rgba(10,0,0,${.75 * k})`);
+  if (p.danoT > 0) {   // golpe recibido: la escena pierde el color un instante y la tinta negra se cierra (la música se tapa: 07b)
+    const k = p.danoT / .45;
+    if (k > .82 && !REDUCED) { ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.globalAlpha = .9; ctx.fillRect(0, 0, pw, ph); ctx.globalCompositeOperation = 'difference'; ctx.fillStyle = '#ffffff'; ctx.globalAlpha = .22; ctx.fillRect(0, 0, pw, ph); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+    const gr = ctx.createRadialGradient(pw / 2, ph / 2, Math.min(pw, ph) * (.18 + .22 * (1 - k)), pw / 2, ph / 2, Math.max(pw, ph) * .68);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.6, `rgba(4,2,8,${.4 * k})`); gr.addColorStop(1, `rgba(0,0,0,${.85 * k})`);
     ctx.fillStyle = gr; ctx.fillRect(0, 0, pw, ph);
+    ctx.fillStyle = `rgba(200,56,42,${.5 * k})`; ctx.fillRect(0, 0, pw, ph * .012); ctx.fillRect(0, ph * .988, pw, ph * .012);   // filo rojo arriba y abajo
   }
   if (flashT > 0 && !REDUCED) { ctx.fillStyle = `rgba(255,248,230,${flashT * 1.6})`; ctx.fillRect(0, 0, pw, ph); }
 

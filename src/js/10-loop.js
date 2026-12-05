@@ -7,7 +7,7 @@ function step(dt) {
   if (banner) { banner.t -= dt; if (banner.t <= 0) banner = null; }
   if (roomLabel) { roomLabel.t -= dt; if (roomLabel.t <= 0) roomLabel = null; }
   fade = Math.max(0, fade - dt * 3); shake = Math.max(0, shake - dt);
-  updateParticles(dt); updateAmb(dt); updateWorld(dt);
+  updateParticles(dt); updateAmb(dt); updateWorld(dt); pasoMascaraRota(dt);
   if (respawnT > 0) {
     respawnT -= dt;
     if (respawnT <= 0) {
@@ -33,6 +33,8 @@ function step(dt) {
   let soltar = null;   // después de reaparecer junto a un peligro, la dirección hacia él no cuenta hasta soltarla
   if (p.esperaSoltar) { if (!keys[p.esperaSoltar]) p.esperaSoltar = null; else { soltar = p.esperaSoltar; keys[soltar] = false; } }
   updatePlayer(dt);
+  if ((p.danoT || 0) > (p._danoAntes || 0)) golpeRecibido();
+  p._danoAntes = p.danoT || 0;
   if (soltar) keys[soltar] = true;
   if (teclasReales) { keys.left = teclasReales.left; keys.right = teclasReales.right; }
   if (kiReal) Object.assign(keys, kiReal);
@@ -119,3 +121,12 @@ function frame(now) {
   if (state === 'play' && prevSnap) renderInterp(now / 1000, Math.min(1, acc / STEP)); else render(now / 1000);
   requestAnimationFrame(frame);
 }
+
+// golpe recibido (hurtPlayer sube p.danoT): salpicadura de tinta desde el PJ y la máscara perdida que estalla en el HUD
+let mascaraRota = [];
+function golpeRecibido() {
+  const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+  for (let i = 0; i < 18; i++) { const a = Math.random() * TAU, v = 60 + Math.random() * 160; particles.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: .5 + Math.random() * .3, max: .8, c: i % 4 ? '#08060c' : C.washi, s: 1 + Math.random() * 1.2, g: 260, a: 1 }); }
+  mascaraRota.push({ i: p.hp, t: .7, trozos: Array.from({ length: 5 }, () => ({ vx: Math.random() * 2 - 1, vy: -Math.random() * 1.2, r: Math.random() - .5, s: 2 + Math.random() * 2.5 })) });
+}
+function pasoMascaraRota(dt) { for (const q of mascaraRota) q.t -= dt; mascaraRota = mascaraRota.filter(q => q.t > 0); }

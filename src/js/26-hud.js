@@ -41,6 +41,16 @@ function drawHUD(t) {
   g.fillStyle = kf > .55 ? '#16182b' : '#efe6d2'; g.font = `700 22px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('浪', ex, ey + 1);
   // máscaras de vida
   for (let i = 0; i < p.maxHp; i++) drawMask(g, 74 + i * 21, 26, i < p.hp, t, i);
+  // la máscara que se acaba de perder estalla en pedazos (golpeRecibido, 10-loop.js)
+  for (const q of mascaraRota) {
+    const k = 1 - q.t / .7; g.save(); g.globalAlpha = Math.max(0, 1 - k * 1.1);
+    for (const f of q.trozos) {
+      g.save(); g.translate(74 + q.i * 21 + f.vx * k * 22, 26 + f.vy * k * 22 + 40 * k * k); g.rotate(f.r * k * 4);
+      g.fillStyle = '#f2ead8'; g.beginPath(); g.moveTo(0, -f.s); g.lineTo(f.s * .9, f.s * .6); g.lineTo(-f.s * .8, f.s * .7); g.closePath(); g.fill();
+      g.restore();
+    }
+    g.restore();
+  }
   const fr = (save.frags || 0) % 4;   // fragmentos juntados hacia la próxima máscara
   if (fr) {
     const fx = 74 + p.maxHp * 21 + 2, fy = 26;
