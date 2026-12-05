@@ -33,6 +33,13 @@ function jefeG(id, d) {
 }
 
 // ---------------- arena y portones ----------------
+// el piso más bajo de la sala bajo x (los pies), con aire libre encima para caer 2 tiles a la vista (no sobre una isla)
+function pisoBajo(x, w = 16) {
+  const c0 = Math.floor((x - w / 2) / TILE), c1 = Math.floor((x + w / 2 - 1) / TILE);
+  const libre = ty => { for (let c = c0; c <= c1; c++) if (isSolid(c, ty)) return false; return true; };
+  for (let ty = ROWS - 2; ty > 2; ty--) if (libre(ty) && !libre(ty + 1) && libre(ty - 1) && libre(ty - 2)) return (ty + 1) * TILE;
+  return H - TILE;
+}
 function arenaDeSala() {
   const out = [];
   for (let y = 0; y < ROWS; y++) for (const x of [0, COLS - 1]) if (/[.W]/.test(cur.grid[y][x])) out.push([x, y, y]);
@@ -59,7 +66,7 @@ function prepararSalaJefe(room) {
 function* escenaJefeG(E, id, d) {
   if (save.flags['jefe:' + id]) return;
   JEFES[id].arena = arenaDeSala();
-  const x = p.x < W / 2 ? W * .7 : W * .3, y = d.mueve === 'suelo' ? TILE * 3 + d.h : d.mueve === 'fijo' ? H - TILE * 2 : H * .4;
+  const x = p.x < W / 2 ? W * .7 : W * .3, y = d.mueve === 'suelo' ? pisoBajo(x, d.w) - TILE * 2 : d.mueve === 'fijo' ? H - TILE * 2 : H * .4;
   const e = empezarJefe(id, x, y);
   if (d.mueve !== 'suelo') e.y = Math.min(e.y, H - 5 * TILE - e.h);
   e.dir = p.x < e.x ? -1 : 1;

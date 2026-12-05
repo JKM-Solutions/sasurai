@@ -15,7 +15,8 @@ function step(dt) {
       else {
         p.x = p.lastSafe.x; p.y = p.lastSafe.y; p.vx = p.vy = 0; p.inv = 0.8; p.dashT = 0;
         const pie = p.y + p.h, lado = [-1, 1].find(s => peligroCerca(p.x + p.w / 2 + s * 20, pie, 0) || peligroCerca(p.x + p.w / 2 + s * 36, pie, 0));
-        if (lado) { p.face = -lado; for (let k = 0; k < 8 && !isSolid(Math.floor((p.x + p.w / 2 - lado * 10) / TILE), Math.floor((p.y + p.h / 2) / TILE)); k++) p.x -= lado; }
+        // mantener hacia el foso no vuelve a tirarte: hay que soltar esa dirección
+        if (lado) { p.face = -lado; p.esperaSoltar = lado > 0 ? 'right' : 'left'; for (let k = 0; k < 8 && !isSolid(Math.floor((p.x + p.w / 2 - lado * 10) / TILE), Math.floor((p.y + p.h / 2) / TILE)); k++) p.x -= lado; }
         p.recoilT = .3;   // un instante sin control: soltar la dirección antes de seguir
         snapScarf(); snapCam();
       }
@@ -29,7 +30,10 @@ function step(dt) {
   pasoDios();   // 65-dios.js
   const kiReal = pasoKi(dt);   // 08c-ki.js: concentrarse deja quieto
   const salaAntes = cur, teclasReales = pasoSubida(dt);   // 08b-subida.js
+  let soltar = null;   // después de reaparecer junto a un peligro, la dirección hacia él no cuenta hasta soltarla
+  if (p.esperaSoltar) { if (!keys[p.esperaSoltar]) p.esperaSoltar = null; else { soltar = p.esperaSoltar; keys[soltar] = false; } }
   updatePlayer(dt);
+  if (soltar) keys[soltar] = true;
   if (teclasReales) { keys.left = teclasReales.left; keys.right = teclasReales.right; }
   if (kiReal) Object.assign(keys, kiReal);
   updateNPCs(dt);

@@ -3,7 +3,7 @@ function updatePlayer(dt) {
   const ab = save.abilities;
   p.inv = Math.max(0, p.inv - dt); p.justPogo = Math.max(0, (p.justPogo || 0) - dt); p.atkCD -= dt; p.atkT -= dt; p.dashCD -= dt; p.coyote -= dt; p.jumpBuf -= dt;
   if (pressed.jump) p.jumpBuf = 0.12;
-  if (pressed.attack) p.atkBuf = 0.16; else p.atkBuf = (p.atkBuf || 0) - dt;   // apretar un poco antes no se pierde
+  if (pressed.attack) p.atkBuf = Math.max(0.16, p.atkCD < .2 ? p.atkCD + .02 : 0); else p.atkBuf = (p.atkBuf || 0) - dt;   // apretar un poco antes no se pierde
   if (pressed.dash) p.dashBuf = 0.12; else p.dashBuf = (p.dashBuf || 0) - dt;
   const dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
 

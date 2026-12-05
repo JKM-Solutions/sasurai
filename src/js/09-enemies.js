@@ -59,6 +59,9 @@ function pullLever(lv) {
 }
 // estados en los que el enemigo está expuesto: su cuerpo no lastima (es tu momento)
 const CASTIGO = ['caido', 'derrapa', 'clavado', 'recover', 'aturdido', 'remonta', 'retrae'];
+// estados quietos o de aviso: el cuerpo sólo lastima si viene hacia vos o si te quedás adentro más de 0,15 s
+// (en el aviso, saltarle por encima es una esquiva válida; los jefes no te pisan en su pausa ni al gritar)
+const PASIVO = ['walk', 'base', 'retrocede', 'acecho', 'gira', 'wind', 'prepara', 'pausa', 'grito', 'prep', 'guardia', 'alto', 'esconde', 'idle', 'patrulla'];
 function damageEnemy(e, dir, aim) {
   if (e.kind === 'bestia' && !bestiaRecibe(e, dir, aim)) return;   // guardia o trampa (46-bestiario.js)
   if (e.kind === 'jefe' && e.parada && e.parada(e, dir, aim) === false) return;   // golpe firma que para (49b-jefes-firmas.js)
@@ -66,7 +69,7 @@ function damageEnemy(e, dir, aim) {
   e.hp -= (om('hoja') ? 2 : 1) + (save.flags['espada:estrella'] ? 1 : 0); e.hurt = 0.2;   // hoja pesada: doble (45-omamori.js)
   hitstop = Math.max(hitstop, e.hp <= 0 ? .07 : .03); sfx('hit');   // pegar fluye; el golpe que mata pesa
   if (e.kind === 'ashi') {
-    if (e.st === 'wind' || e.st === 'barre') { e.kbT = .05; e.kb = dir * 60; }   // en el aviso aguanta: no se le corta el ataque
+    if (e.st === 'wind' || e.st === 'barre') { }   // en el aviso aguanta clavado: pegarle ahí es animarse, y no se lo saca de tu alcance
     else if (e.st === 'recover' || e.st === 'lunge') { }   // clavado: recibe sin moverse (la ventana de castigo)
     else { e.kbT = 0.1; e.kb = dir * 100; e.vy = aim === 'up' ? -200 : aim === 'down' ? 60 : -90; if (e.st !== 'gira') { e.st = 'walk'; e.cd = Math.max(e.cd, .5); } }
   }
@@ -213,7 +216,14 @@ function combat() {
     for (const e of enemies) {
       if (!e.alive || e.oculto) continue;
       const castigo = CASTIGO.includes(e.st);
-      if ((overlap(p, e) && !castigo) || (e.kind === 'ashi' && (e.st === 'lunge' || (e.st === 'recover' && e.stT > .5)) && overlap(p, spearBox(e))) || (e.golpe && overlap(p, e.golpe)) || (e.ondas && e.ondas.some(o => overlap(p, o)))) { hurtPlayer(e.x + e.w / 2); break; }
+      let cuerpo = false;
+      if (!castigo && overlap(p, e)) {
+        const lado = Math.sign((p.x + p.w / 2) - (e.x + e.w / 2)) || 1, viene = (e.vx || 0) * lado > 15;
+        e.solape = (e.solape || 0) + 1 / 60;
+        if (!PASIVO.includes(e.st) || viene || e.solape > .15) cuerpo = true;
+        else p.x += lado * 40 / 60;   // te corre sin lastimar
+      } else e.solape = 0;
+      if (cuerpo || (e.kind === 'ashi' && (e.st === 'lunge' || (e.st === 'recover' && e.stT > .5)) && overlap(p, spearBox(e))) || (e.golpe && overlap(p, e.golpe)) || (e.ondas && e.ondas.some(o => overlap(p, o)))) { hurtPlayer(e.x + e.w / 2); break; }
     }
   }
 }

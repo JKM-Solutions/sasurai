@@ -228,13 +228,16 @@ const HITOS = {
       const { x, y, w, h } = o, b = y + h;
       // brocal de piedra (los tiles del borde)
       for (const cx of [x, x + w - TILE]) {
-        g.fillStyle = '#34304a'; g.fillRect(cx + 1, b - TILE, TILE - 2, TILE);
-        g.fillStyle = '#46415e'; for (let k = 0; k < 3; k++) g.fillRect(cx + 1, b - TILE + k * 5.3, TILE - 2, .6);
-        g.fillStyle = `rgba(${HUESO_A},.55)`; g.fillRect(cx + 1, b - TILE, TILE - 2, .8);
+        let alto = 0; while (isSolidEn(o, cx + 8, b - alto - TILE / 2)) alto += TILE;   // tantos tiles como tenga el brocal
+        alto = alto || TILE;
+        g.fillStyle = '#34304a'; g.fillRect(cx + 1, b - alto, TILE - 2, alto);
+        g.fillStyle = '#46415e'; for (let k = 0; k < alto / 5.3; k++) g.fillRect(cx + 1, b - alto + k * 5.3, TILE - 2, .6);
+        for (let k = 0; k < alto / 5.3; k++) { g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(cx + 1 + ((k % 2) ? 5 : 10), b - alto + k * 5.3, .6, 5.3); }
+        g.fillStyle = `rgba(${HUESO_A},.55)`; g.fillRect(cx + 1, b - alto, TILE - 2, .8);
         musgo(g, cx + 1, b - 4, TILE - 2, r);
       }
       // postes y techito
-      g.fillStyle = '#1c1622'; g.fillRect(x + 6, y + 8, 2.4, h - TILE - 8); g.fillRect(x + w - 8.4, y + 8, 2.4, h - TILE - 8);
+      g.fillStyle = '#1c1622'; g.fillRect(x + 6, y + 8, 2.4, h - TILE * 2 - 8); g.fillRect(x + w - 8.4, y + 8, 2.4, h - TILE * 2 - 8);
       tejado(g, x - 2, y, w + 4, 10, '#130f1d', .1);
       g.fillStyle = `rgba(${HUESO_A},.2)`; g.fillRect(x + w * .1, y + 1, w * .8, .6);
       g.fillStyle = '#1c1622'; g.fillRect(x + 6, y + 13, w - 12, 2);   // travesaño
@@ -451,7 +454,7 @@ function isSolidEn(o, x, y) { const r = _salaHitos, tx = Math.floor(x / TILE), t
 // tocar la campana con un tajo (la hace sonar y mecerse)
 function tocarHito(caja) {
   for (const o of hitosDe(cur)) {
-    if (o.id !== 'campana' || (o.toque || 0) > .3) continue;
-    if (caja.x < o.x + o.w && caja.x + caja.w > o.x && caja.y < o.y + o.h && caja.y + caja.h > o.y) { o.toque = 1.4; sfx('campana'); shake = Math.max(shake, .15); }
+    if (o.id !== 'campana' || (o.toque || 0) > 0) continue;   // suena de nuevo recién cuando dejó de mecerse
+    if (caja.x < o.x + o.w && caja.x + caja.w > o.x && caja.y < o.y + o.h && caja.y + caja.h > o.y) { o.toque = 2.2; sfx('campana'); shake = Math.max(shake, .15); }
   }
 }

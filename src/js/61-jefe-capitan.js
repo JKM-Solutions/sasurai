@@ -41,6 +41,7 @@ JEFES.capitan = {
       case 'estocada-carga': e.vx = 0; if (e.stT <= 0) { ir('estocada', .42); sfx('lunge'); } break;
       case 'estocada':
         e.vx = e.dir * 170 * f;   // ≈ 60 px: termina a tu alcance
+        if (Math.abs(p.x + p.w / 2 - (e.x + e.w / 2)) < e.w / 2 + 12) e.vx = 0;   // frena antes de pisarte: la punta llega, el cuerpo no
         e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 30, y: e.y + 8, w: 30, h: 5 };
         if (e.stT <= 0) ir('pausa', 1.1 / f);   // clavado: la ventana para castigarlo
         break;
@@ -153,7 +154,7 @@ function spriteCapitan(e, t) {
 
 ESCENAS.capitan = function* (E) {
   if (save.flags['jefe:capitan']) return;
-  const e = empezarJefe('capitan', 24 * TILE, 2 * TILE);
+  const e = empezarJefe('capitan', 24 * TILE, pisoBajo(24 * TILE + 9, 18) - TILE * 3);
   yield E.franjas(true);
   yield E.camara({ x: 22 * TILE, y: 10 * TILE }, 1.2);
   yield E.esperar(1.1);   // cae al puente
