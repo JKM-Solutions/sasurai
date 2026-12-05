@@ -60,7 +60,7 @@ function drawLever(g, lv, t) {
   if (!lv.on) { g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, x, y - 14, 10, '230,90,60', .25 + Math.sin(t * 3) * .1); g.restore(); }
 }
 function drawAshigaru(g, e, t, mono) {
-  const flash = !!mono || (e.hurt > 0 && Math.floor(t * 30) % 2 === 0), FL = mono || '#fff';
+  const flash = !!mono || e.hurt > HURT_FLASH, FL = mono || '#fff';
   const spr = prefs.sprite !== false ? ashigaruSprite(e, t) : null;
   if (spr) {   // títere: art-lab/pixelforge/scripts/ashigaru_puppet.py
     const A = ASHI_SPR, x = e.x + e.w / 2, y = e.y + e.h;

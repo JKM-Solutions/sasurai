@@ -668,6 +668,15 @@ function updateParticles(dt) {
   for (const sp of splats) sp.t -= dt; splats = splats.filter(sp => sp.t > 0);
   for (const c of corpses) {
     c.t -= dt;
+    if (c.max > 1 && c.e.kind !== 'jefe') {   // el cuerpo cae y se arrastra hasta quedarse
+      const e = c.e; c.vx = approach(c.vx, 0, 260 * dt);
+      if (!c.piso) { c.vy = Math.min(c.vy + 900 * dt, 300); const ny = e.y + c.vy * dt;
+        if (isSolid(Math.floor((e.x + e.w / 2) / TILE), Math.floor((ny + e.h) / TILE))) { e.y = Math.floor((ny + e.h) / TILE) * TILE - e.h; c.piso = true; c.vy = 0; } else e.y = ny; }
+      const nx = e.x + c.vx * dt; if (!isSolid(Math.floor((nx + (c.vx > 0 ? e.w : 0)) / TILE), Math.floor((e.y + e.h / 2) / TILE))) e.x = nx;
+      const k = c.t / c.max;   // tinta: poca mientras está arrodillado, mucha al disolverse (el último 30 %)
+      if (Math.random() < (k < .3 ? .8 : .08)) particles.push({ x: e.x + Math.random() * e.w, y: e.y + Math.random() * e.h, vx: (Math.random() - .5) * 14, vy: -18 - Math.random() * 30, life: .7, max: .7, c: '#07060c', s: .6 + Math.random() * .6, g: -10, a: 1 });
+      continue;
+    }
     if (Math.random() < .5) particles.push({ x: c.e.x + Math.random() * c.e.w, y: c.e.y + Math.random() * c.e.h, vx: (Math.random() - .5) * 20, vy: -15 - Math.random() * 25, life: .5, max: .5, c: '#07060c', s: .5 + Math.random() * .6, g: -30 });
   }
   corpses = corpses.filter(c => c.t > 0);
@@ -1125,6 +1134,7 @@ const RECETAS = {
   muerte: (o, t) => { metal(o, t, { f: 900, dur: .5, vol: .12, indice: 6, razon: 2.31 }); ruido(o, t, { filtro: 'highpass', f0: 1800, f1: 600, dur: .3, vol: .3 }); tono(o, t + .05, { f0: 220, f1: 50, dur: 1.4, tipo: 'sine', vol: .2 }); ruido(o, t + .1, { filtro: 'lowpass', f0: 600, f1: 80, dur: 1.6, vol: .25 }); },
   renace: (o, t) => { tono(o, t, { f0: 110, f1: 220, dur: 1.2, tipo: 'sine', vol: .08, ataque: .4 }); [4, 2, 0].forEach((k, i) => metal(o, t + .35 + i * .22, { f: MIYAKO[k] * 2, dur: 1.2, vol: .035, indice: .5, razon: 2 })); ruido(o, t, { filtro: 'bandpass', f0: 400, f1: 1600, dur: .9, vol: .06, q: 2, ataque: .3 }); },
   cura: (o, t) => { metal(o, t, { f: MIYAKO[2] * 2, dur: 1.1, vol: .06, indice: .6, razon: 2 }); metal(o, t + .09, { f: MIYAKO[4] * 2, dur: 1.2, vol: .05, indice: .6, razon: 2 }); tono(o, t, { f0: 165, f1: 330, dur: .5, tipo: 'sine', vol: .1, ataque: .02 }); ruido(o, t, { filtro: 'highpass', f0: 4000, dur: .4, vol: .04 }); },
+  remate: (o, t) => { metal(o, t, { f: 1500, dur: .35, vol: .07, indice: 3, razon: 2.4 }); ruido(o, t, { f0: 3000, f1: 500, dur: .2, vol: .3, q: 1.3 }); tono(o, t, { f0: 120, f1: 50, dur: .25, vol: .2 }); },
   'aviso:oni': (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 300, f1: 1400, dur: .5, vol: .09, q: 3 }); tono(o, t, { f0: 330, f1: 520, dur: .5, tipo: 'sine', vol: .035 }); },
   'oni:lanza': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 1800, f1: 400, dur: .35, vol: .12 }); tono(o, t, { f0: 520, f1: 260, dur: .3, tipo: 'triangle', vol: .04 }); },
   'aviso:cuervo': (o, t) => { tono(o, t, { f0: 760, f1: 520, dur: .11, tipo: 'square', vol: .05 }); tono(o, t + .15, { f0: 720, f1: 480, dur: .13, tipo: 'square', vol: .05 }); },
@@ -1704,6 +1714,8 @@ const CASTIGO = ['caido', 'derrapa', 'clavado', 'recover', 'aturdido', 'remonta'
 // estados quietos o de aviso: el cuerpo sólo lastima si viene hacia vos o si te quedás adentro más de 0,15 s
 // (en el aviso, saltarle por encima es una esquiva válida; los jefes no te pisan en su pausa ni al gritar)
 const PASIVO = ['walk', 'base', 'retrocede', 'acecho', 'gira', 'wind', 'prepara', 'pausa', 'grito', 'prep', 'guardia', 'alto', 'esconde', 'idle', 'patrulla'];
+const HURT_FLASH = .2 - 2 / 60;   // el golpe se ve como 2 cuadros de blanco sólido (e.hurt arranca en 0,2)
+const REMATE_T = 1, REMATE_N = 3;   // el 3.er tajo seguido al mismo enemigo en menos de 1 s: remate
 function damageEnemy(e, dir, aim) {
   const kiai = aim === 'kiai'; if (kiai) aim = 'side';
   // ashigaru: caminando o avisando, la lanza de frente para los tajos (se le entra por la espalda, desde arriba,
@@ -1724,22 +1736,32 @@ function damageEnemy(e, dir, aim) {
   // hoja pesada (45-omamori.js) y espada de hierro de estrella (63-personajes-zonas.js)
   e.hp -= (om('hoja') ? 2 : 1) + (save.flags['espada:estrella'] ? 1 : 0); e.hurt = 0.2;   // hoja pesada: doble (45-omamori.js)
   hitstop = Math.max(hitstop, e.hp <= 0 ? .07 : .03); sfx('hit');   // pegar fluye; el golpe que mata pesa
+  e.racha = clock - (e.ultGolpe ?? -9) < REMATE_T ? (e.racha || 0) + 1 : 1; e.ultGolpe = clock;
+  const remate = e.racha >= REMATE_N && !kiai;
+  if (remate) {   // un cuadro más de congelado, empujón largo y un trazo grande: cierra la combinación
+    e.racha = 0; hitstop = Math.max(hitstop, (e.hp <= 0 ? .07 : .03) + 1 / 60); shake = Math.max(shake, .14); sfx('remate');
+    strokes.push({ x: e.x + e.w / 2, y: e.y + e.h / 2, ang: dir > 0 ? -.2 : Math.PI + .2, len: 40, t: .3, max: .3, w: 2.6 });
+  }
   if (e.kind === 'ashi') {
     if (e.st === 'wind' || e.st === 'barre') { }   // en el aviso aguanta clavado: pegarle ahí es animarse, y no se lo saca de tu alcance
     else if (e.st === 'recover' || e.st === 'lunge') { }   // clavado: recibe sin moverse (la ventana de castigo)
-    else { e.kbT = 0.1; e.kb = dir * 100; e.vy = aim === 'up' ? -200 : aim === 'down' ? 60 : -90; if (e.st !== 'gira') { e.st = 'walk'; e.cd = Math.max(e.cd, .5); } }
+    else { e.kbT = remate ? .16 : 0.1; e.kb = dir * (remate ? 140 : 100); e.vy = aim === 'up' ? -200 : aim === 'down' ? 60 : -90; if (e.st !== 'gira') { e.st = 'walk'; e.cd = Math.max(e.cd, .5); } }
   }
   const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
   burst(cx, cy, 5, [C.washi, e.kind === 'oni' ? C.oni : C.ashiHi], 120);
   inkSpray(cx, cy, 9, aim === 'side' || !aim ? dir : 0, 170, e.kind === 'ashi');
   strokes.push({ x: cx, y: cy, ang: aim === 'up' ? -1.4 : aim === 'down' ? 1.4 : (dir > 0 ? -.35 : Math.PI + .35), len: 26, t: .22, max: .22, w: 1.6 });
+  if (remate && e.kind === 'bestia' && !e.def.firme) { e.kbT = .16; e.kb = dir * 140; }
   if (e.hp <= 0) matarEnemigo(e, dir);
 }
+const CADAVER_T = 3.2;
 function matarEnemigo(e, dir) {
   const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
   {
     e.alive = false; sfx('kill'); if (e.kind === 'jefe' || (e.def && e.def.firme)) flashT = 0.1; shake = Math.max(shake, 0.16);   // el destello de pantalla, sólo para los grandes
-    corpses.push({ e: Object.assign({}, e), t: .6, max: .6 });
+    const vuela = e.kind === 'oni';
+    const dura = vuela ? .6 : e.kind === 'jefe' ? 1.2 : CADAVER_T;   // cae, queda arrodillado y se disuelve en tinta
+    corpses.push({ e: Object.assign({}, e), t: dura, max: dura, vx: dir * 70, vy: e.kind === 'jefe' ? 0 : -60, dir, piso: false });
     inkSpray(cx, cy, 26, 0, 230, e.kind === 'ashi');
     strokes.push({ x: cx, y: cy, ang: (dir > 0 ? -.55 : Math.PI + .55), len: 48, t: .5, max: .5, w: 3.2, kill: 1 });
     burst(cx, cy, 10, e.kind === 'oni' ? [C.oni, C.oniHi, C.washi] : [C.shu, C.washi], 170);
@@ -4357,7 +4379,7 @@ function drawLever(g, lv, t) {
   if (!lv.on) { g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, x, y - 14, 10, '230,90,60', .25 + Math.sin(t * 3) * .1); g.restore(); }
 }
 function drawAshigaru(g, e, t, mono) {
-  const flash = !!mono || (e.hurt > 0 && Math.floor(t * 30) % 2 === 0), FL = mono || '#fff';
+  const flash = !!mono || e.hurt > HURT_FLASH, FL = mono || '#fff';
   const spr = prefs.sprite !== false ? ashigaruSprite(e, t) : null;
   if (spr) {   // títere: art-lab/pixelforge/scripts/ashigaru_puppet.py
     const A = ASHI_SPR, x = e.x + e.w / 2, y = e.y + e.h;
@@ -4707,6 +4729,15 @@ function drawFlies(g, t) {
 function drawCorpses(g, t) {
   for (const c of corpses) {
     const k = c.t / c.max, e = c.e;
+    if (c.max > 1 && e.kind !== 'jefe') {   // cadáver que queda: se arrodilla en 0,3 s y al final se deshace en tinta
+      const vivo = c.max - c.t, q = Math.min(1, vivo / .3), arrod = q * q * (3 - 2 * q), fin = Math.min(1, k / .3);
+      g.save(); g.globalAlpha = .92 * fin;
+      g.translate(e.x + e.w / 2, e.y + e.h); g.transform(1 + .1 * arrod, 0, .28 * arrod * (c.dir || 1), 1 - .32 * arrod - (1 - fin) * .3, 0, 0); g.translate(-(e.x + e.w / 2), -(e.y + e.h));
+      if (e.kind === 'ashi') drawAshigaru(g, e, t, '#07060c'); else if (e.kind === 'bestia') drawBestia(g, e, t, '#07060c');
+      g.restore();
+      if (vivo < .12) { g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, e.x + e.w / 2, e.y + e.h / 2, 14, '255,250,240', .6 * (1 - vivo / .12)); g.restore(); }   // el golpe final, blanco
+      continue;
+    }
     g.save(); g.globalAlpha = k;
     if (e.kind === 'ashi') { g.translate(e.x + e.w / 2, e.y + e.h); g.scale(1 + (1 - k) * .25, 1 - (1 - k) * .45); g.translate(-(e.x + e.w / 2), -(e.y + e.h)); drawAshigaru(g, e, t, '#07060c'); }
     else if (e.kind === 'jefe') { g.translate(e.x + e.w / 2, e.y + e.h); g.scale(1 + (1 - k) * .15, 1 - (1 - k) * .3); g.translate(-(e.x + e.w / 2), -(e.y + e.h)); JEFES[e.id].draw(g, e, t, '#07060c'); }
@@ -7369,7 +7400,7 @@ function drawBestia(g, e, t, mono) {
     g.fillStyle = `rgba(255,220,90,${.35 + .5 * k})`; g.fillRect(ox - 1.6, oy, .9, .7); g.fillRect(ox + .7, oy, .9, .7);
     return;
   }
-  const d = e.def, flash = !mono && e.hurt > 0 && Math.floor(t * 30) % 2 === 0;
+  const d = e.def, flash = !mono && e.hurt > HURT_FLASH;
   if (d.luz && !mono && e.st !== 'oculto') { g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, e.x + e.w / 2, e.y + e.h / 2, d.luz * .45, d.luzRgb || '255,170,90', .35); g.restore(); }
   g.save();
   if (mono) g.globalAlpha *= .55;   // cadáver: se desvanece (sin ctx.filter: es carísimo)
@@ -8327,7 +8358,7 @@ const M = {
 // ---------------- dibujo ----------------
 function poseJ(e) { return e.st === 'prep' ? 'prep:' + e.mov.n : e.st === 'golpe' ? e.mov.n : e.st; }
 function dibujarJefeG(g, e, d, t, mono) {
-  const flash = !mono && e.hurt > 0 && Math.floor(t * 30) % 2 === 0;
+  const flash = !mono && e.hurt > HURT_FLASH;
   if (!mono) for (const o of e.ondas) {
     const a = Math.min(1, o.t * 2);
     g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, o.x + 4, o.y + 6, 14, d.ondaRgb, .5 * a); g.restore();
@@ -9351,7 +9382,7 @@ JEFES.capitan = {
   },
   draw(g, e, t, mono) {
     const K = 1.6, x = e.x + e.w / 2, y = e.y + e.h;
-    const flash = !!mono || (e.hurt > 0 && Math.floor(t * 30) % 2 === 0);
+    const flash = !!mono || e.hurt > HURT_FLASH;
     const carga = /carga/.test(e.st), ataque = e.st === 'estocada' || e.st === 'barrido';
     // ondas de brasas por el piso
     if (!mono) for (const o of e.ondas) {

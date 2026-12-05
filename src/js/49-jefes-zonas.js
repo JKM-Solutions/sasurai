@@ -258,7 +258,7 @@ const M = {
 // ---------------- dibujo ----------------
 function poseJ(e) { return e.st === 'prep' ? 'prep:' + e.mov.n : e.st === 'golpe' ? e.mov.n : e.st; }
 function dibujarJefeG(g, e, d, t, mono) {
-  const flash = !mono && e.hurt > 0 && Math.floor(t * 30) % 2 === 0;
+  const flash = !mono && e.hurt > HURT_FLASH;
   if (!mono) for (const o of e.ondas) {
     const a = Math.min(1, o.t * 2);
     g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, o.x + 4, o.y + 6, 14, d.ondaRgb, .5 * a); g.restore();

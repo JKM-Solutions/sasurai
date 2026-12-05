@@ -19,6 +19,15 @@ function updateParticles(dt) {
   for (const sp of splats) sp.t -= dt; splats = splats.filter(sp => sp.t > 0);
   for (const c of corpses) {
     c.t -= dt;
+    if (c.max > 1 && c.e.kind !== 'jefe') {   // el cuerpo cae y se arrastra hasta quedarse
+      const e = c.e; c.vx = approach(c.vx, 0, 260 * dt);
+      if (!c.piso) { c.vy = Math.min(c.vy + 900 * dt, 300); const ny = e.y + c.vy * dt;
+        if (isSolid(Math.floor((e.x + e.w / 2) / TILE), Math.floor((ny + e.h) / TILE))) { e.y = Math.floor((ny + e.h) / TILE) * TILE - e.h; c.piso = true; c.vy = 0; } else e.y = ny; }
+      const nx = e.x + c.vx * dt; if (!isSolid(Math.floor((nx + (c.vx > 0 ? e.w : 0)) / TILE), Math.floor((e.y + e.h / 2) / TILE))) e.x = nx;
+      const k = c.t / c.max;   // tinta: poca mientras está arrodillado, mucha al disolverse (el último 30 %)
+      if (Math.random() < (k < .3 ? .8 : .08)) particles.push({ x: e.x + Math.random() * e.w, y: e.y + Math.random() * e.h, vx: (Math.random() - .5) * 14, vy: -18 - Math.random() * 30, life: .7, max: .7, c: '#07060c', s: .6 + Math.random() * .6, g: -10, a: 1 });
+      continue;
+    }
     if (Math.random() < .5) particles.push({ x: c.e.x + Math.random() * c.e.w, y: c.e.y + Math.random() * c.e.h, vx: (Math.random() - .5) * 20, vy: -15 - Math.random() * 25, life: .5, max: .5, c: '#07060c', s: .5 + Math.random() * .6, g: -30 });
   }
   corpses = corpses.filter(c => c.t > 0);

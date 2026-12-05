@@ -107,7 +107,7 @@ JEFES.capitan = {
   },
   draw(g, e, t, mono) {
     const K = 1.6, x = e.x + e.w / 2, y = e.y + e.h;
-    const flash = !!mono || (e.hurt > 0 && Math.floor(t * 30) % 2 === 0);
+    const flash = !!mono || e.hurt > HURT_FLASH;
     const carga = /carga/.test(e.st), ataque = e.st === 'estocada' || e.st === 'barrido';
     // ondas de brasas por el piso
     if (!mono) for (const o of e.ondas) {

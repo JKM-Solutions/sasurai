@@ -81,6 +81,15 @@ function drawFlies(g, t) {
 function drawCorpses(g, t) {
   for (const c of corpses) {
     const k = c.t / c.max, e = c.e;
+    if (c.max > 1 && e.kind !== 'jefe') {   // cadáver que queda: se arrodilla en 0,3 s y al final se deshace en tinta
+      const vivo = c.max - c.t, q = Math.min(1, vivo / .3), arrod = q * q * (3 - 2 * q), fin = Math.min(1, k / .3);
+      g.save(); g.globalAlpha = .92 * fin;
+      g.translate(e.x + e.w / 2, e.y + e.h); g.transform(1 + .1 * arrod, 0, .28 * arrod * (c.dir || 1), 1 - .32 * arrod - (1 - fin) * .3, 0, 0); g.translate(-(e.x + e.w / 2), -(e.y + e.h));
+      if (e.kind === 'ashi') drawAshigaru(g, e, t, '#07060c'); else if (e.kind === 'bestia') drawBestia(g, e, t, '#07060c');
+      g.restore();
+      if (vivo < .12) { g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, e.x + e.w / 2, e.y + e.h / 2, 14, '255,250,240', .6 * (1 - vivo / .12)); g.restore(); }   // el golpe final, blanco
+      continue;
+    }
     g.save(); g.globalAlpha = k;
     if (e.kind === 'ashi') { g.translate(e.x + e.w / 2, e.y + e.h); g.scale(1 + (1 - k) * .25, 1 - (1 - k) * .45); g.translate(-(e.x + e.w / 2), -(e.y + e.h)); drawAshigaru(g, e, t, '#07060c'); }
     else if (e.kind === 'jefe') { g.translate(e.x + e.w / 2, e.y + e.h); g.scale(1 + (1 - k) * .15, 1 - (1 - k) * .3); g.translate(-(e.x + e.w / 2), -(e.y + e.h)); JEFES[e.id].draw(g, e, t, '#07060c'); }

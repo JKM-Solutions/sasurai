@@ -62,6 +62,8 @@ const CASTIGO = ['caido', 'derrapa', 'clavado', 'recover', 'aturdido', 'remonta'
 // estados quietos o de aviso: el cuerpo sólo lastima si viene hacia vos o si te quedás adentro más de 0,15 s
 // (en el aviso, saltarle por encima es una esquiva válida; los jefes no te pisan en su pausa ni al gritar)
 const PASIVO = ['walk', 'base', 'retrocede', 'acecho', 'gira', 'wind', 'prepara', 'pausa', 'grito', 'prep', 'guardia', 'alto', 'esconde', 'idle', 'patrulla'];
+const HURT_FLASH = .2 - 2 / 60;   // el golpe se ve como 2 cuadros de blanco sólido (e.hurt arranca en 0,2)
+const REMATE_T = 1, REMATE_N = 3;   // el 3.er tajo seguido al mismo enemigo en menos de 1 s: remate
 function damageEnemy(e, dir, aim) {
   const kiai = aim === 'kiai'; if (kiai) aim = 'side';
   // ashigaru: caminando o avisando, la lanza de frente para los tajos (se le entra por la espalda, desde arriba,
@@ -82,22 +84,32 @@ function damageEnemy(e, dir, aim) {
   // hoja pesada (45-omamori.js) y espada de hierro de estrella (63-personajes-zonas.js)
   e.hp -= (om('hoja') ? 2 : 1) + (save.flags['espada:estrella'] ? 1 : 0); e.hurt = 0.2;   // hoja pesada: doble (45-omamori.js)
   hitstop = Math.max(hitstop, e.hp <= 0 ? .07 : .03); sfx('hit');   // pegar fluye; el golpe que mata pesa
+  e.racha = clock - (e.ultGolpe ?? -9) < REMATE_T ? (e.racha || 0) + 1 : 1; e.ultGolpe = clock;
+  const remate = e.racha >= REMATE_N && !kiai;
+  if (remate) {   // un cuadro más de congelado, empujón largo y un trazo grande: cierra la combinación
+    e.racha = 0; hitstop = Math.max(hitstop, (e.hp <= 0 ? .07 : .03) + 1 / 60); shake = Math.max(shake, .14); sfx('remate');
+    strokes.push({ x: e.x + e.w / 2, y: e.y + e.h / 2, ang: dir > 0 ? -.2 : Math.PI + .2, len: 40, t: .3, max: .3, w: 2.6 });
+  }
   if (e.kind === 'ashi') {
     if (e.st === 'wind' || e.st === 'barre') { }   // en el aviso aguanta clavado: pegarle ahí es animarse, y no se lo saca de tu alcance
     else if (e.st === 'recover' || e.st === 'lunge') { }   // clavado: recibe sin moverse (la ventana de castigo)
-    else { e.kbT = 0.1; e.kb = dir * 100; e.vy = aim === 'up' ? -200 : aim === 'down' ? 60 : -90; if (e.st !== 'gira') { e.st = 'walk'; e.cd = Math.max(e.cd, .5); } }
+    else { e.kbT = remate ? .16 : 0.1; e.kb = dir * (remate ? 140 : 100); e.vy = aim === 'up' ? -200 : aim === 'down' ? 60 : -90; if (e.st !== 'gira') { e.st = 'walk'; e.cd = Math.max(e.cd, .5); } }
   }
   const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
   burst(cx, cy, 5, [C.washi, e.kind === 'oni' ? C.oni : C.ashiHi], 120);
   inkSpray(cx, cy, 9, aim === 'side' || !aim ? dir : 0, 170, e.kind === 'ashi');
   strokes.push({ x: cx, y: cy, ang: aim === 'up' ? -1.4 : aim === 'down' ? 1.4 : (dir > 0 ? -.35 : Math.PI + .35), len: 26, t: .22, max: .22, w: 1.6 });
+  if (remate && e.kind === 'bestia' && !e.def.firme) { e.kbT = .16; e.kb = dir * 140; }
   if (e.hp <= 0) matarEnemigo(e, dir);
 }
+const CADAVER_T = 3.2;
 function matarEnemigo(e, dir) {
   const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
   {
     e.alive = false; sfx('kill'); if (e.kind === 'jefe' || (e.def && e.def.firme)) flashT = 0.1; shake = Math.max(shake, 0.16);   // el destello de pantalla, sólo para los grandes
-    corpses.push({ e: Object.assign({}, e), t: .6, max: .6 });
+    const vuela = e.kind === 'oni';
+    const dura = vuela ? .6 : e.kind === 'jefe' ? 1.2 : CADAVER_T;   // cae, queda arrodillado y se disuelve en tinta
+    corpses.push({ e: Object.assign({}, e), t: dura, max: dura, vx: dir * 70, vy: e.kind === 'jefe' ? 0 : -60, dir, piso: false });
     inkSpray(cx, cy, 26, 0, 230, e.kind === 'ashi');
     strokes.push({ x: cx, y: cy, ang: (dir > 0 ? -.55 : Math.PI + .55), len: 48, t: .5, max: .5, w: 3.2, kill: 1 });
     burst(cx, cy, 10, e.kind === 'oni' ? [C.oni, C.oniHi, C.washi] : [C.shu, C.washi], 170);

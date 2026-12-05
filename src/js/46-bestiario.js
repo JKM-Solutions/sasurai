@@ -1136,7 +1136,7 @@ function drawBestia(g, e, t, mono) {
     g.fillStyle = `rgba(255,220,90,${.35 + .5 * k})`; g.fillRect(ox - 1.6, oy, .9, .7); g.fillRect(ox + .7, oy, .9, .7);
     return;
   }
-  const d = e.def, flash = !mono && e.hurt > 0 && Math.floor(t * 30) % 2 === 0;
+  const d = e.def, flash = !mono && e.hurt > HURT_FLASH;
   if (d.luz && !mono && e.st !== 'oculto') { g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, e.x + e.w / 2, e.y + e.h / 2, d.luz * .45, d.luzRgb || '255,170,90', .35); g.restore(); }
   g.save();
   if (mono) g.globalAlpha *= .55;   // cadáver: se desvanece (sin ctx.filter: es carísimo)
