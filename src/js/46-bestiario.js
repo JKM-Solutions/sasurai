@@ -1114,7 +1114,7 @@ function bestiaRecibe(e, dir, aim) {
     return false;
   }
   if (!d.firme) {
-    e.kbT = .14; e.kb = dir * 130;
+    e.kbT = .1; e.kb = dir * 90;
     if (d.tipo === 'vuela' || d.vuela || d.tipo === 'nada' || (d.tipo === 'techo' && d.luego === 'vuela')) { e.vx = dir * 140; e.vy = aim === 'up' ? -120 : aim === 'down' ? 120 : e.vy; }
     else e.vy = aim === 'up' ? -200 : aim === 'down' ? 40 : (e.onGround ? -90 : e.vy);
   }

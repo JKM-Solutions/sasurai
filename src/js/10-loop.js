@@ -1,6 +1,7 @@
 /* ---------- Bucle ---------- */
 function step(dt) {
   clock += dt;
+  p.danoT = Math.max(0, (p.danoT || 0) - dt);
   if (hitstop > 0) { hitstop -= dt; return; }
   save.time += dt;
   if (banner) { banner.t -= dt; if (banner.t <= 0) banner = null; }
@@ -11,7 +12,13 @@ function step(dt) {
     respawnT -= dt;
     if (respawnT <= 0) {
       if (respawnKind === 'shrine') { perderBolsa(); perderKi(); spawnAtShrine(); }   // 43-moneda.js · 08c-ki.js
-      else { p.x = p.lastSafe.x; p.y = p.lastSafe.y; p.vx = p.vy = 0; p.inv = 0.8; p.dashT = 0; p.knockT = 0; snapScarf(); snapCam(); }
+      else {
+        p.x = p.lastSafe.x; p.y = p.lastSafe.y; p.vx = p.vy = 0; p.inv = 0.8; p.dashT = 0;
+        const pie = p.y + p.h, lado = [-1, 1].find(s => peligroCerca(p.x + p.w / 2 + s * 20, pie, 0) || peligroCerca(p.x + p.w / 2 + s * 36, pie, 0));
+        if (lado) { p.face = -lado; for (let k = 0; k < 8 && !isSolid(Math.floor((p.x + p.w / 2 - lado * 10) / TILE), Math.floor((p.y + p.h / 2) / TILE)); k++) p.x -= lado; }
+        p.recoilT = .3;   // un instante sin control: soltar la dirección antes de seguir
+        snapScarf(); snapCam();
+      }
       fade = 1;
     }
     clearPressed(); return;
@@ -101,7 +108,8 @@ function frame(now) {
   ajusteCalidad(now);
   if (fpsBox) medirFps(now, dt);
   try { updateAudio(dt); } catch (e) {}   // 07b-ambiente-musica.js
-  if (state === 'play') { acc += dt; while (acc >= STEP && state === 'play') { prevSnap = snapState(); step(STEP); acc -= STEP; } }
+  // __congelado: tools/jugar avanza el juego a mano (cuadro por cuadro)
+  if (state === 'play' && !window.__congelado) { acc += dt; while (acc >= STEP && state === 'play') { prevSnap = snapState(); step(STEP); acc -= STEP; } }
   else { acc = 0; prevSnap = null; clock += dt; if (cur) { updateAmb(dt); updateWorld(dt); updateScarf(); updateCam(dt); } }
   if (pixCola.length) pixTick(4);
   if (state === 'play' && prevSnap) renderInterp(now / 1000, Math.min(1, acc / STEP)); else render(now / 1000);

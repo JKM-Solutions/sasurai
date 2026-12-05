@@ -77,6 +77,15 @@ const MIYAKO = [329.6, 349.2, 440, 493.9, 523.3, 659.3, 698.5, 880];
 
 // ---------- recetas ----------
 const RECETAS = {
+  // avisos de ataque enemigo (como en HK: el ataque se oye antes de verse). 09-enemies.js los dispara al entrar en «prepara»
+  aviso: (o, t) => { ruido(o, t, { f0: 500, f1: 1600, dur: .22, vol: .14, q: 2 }); metal(o, t + .12, { f: 2100, dur: .18, vol: .025, indice: 1 }); },
+  'aviso:ashi': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2600, f1: 5200, dur: .28, vol: .12 }); metal(o, t, { f: 640, dur: .35, vol: .05, indice: 4, razon: 2.7 }); },
+  'aviso:cazador': (o, t) => { tono(o, t, { f0: 95, f1: 72, dur: .34, tipo: 'sawtooth', vol: .1 }); ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 300, dur: .3, vol: .2 }); },
+  'aviso:cuervo': (o, t) => { tono(o, t, { f0: 760, f1: 520, dur: .11, tipo: 'square', vol: .05 }); tono(o, t + .15, { f0: 720, f1: 480, dur: .13, tipo: 'square', vol: .05 }); },
+  'aviso:arquero': (o, t) => { tono(o, t, { f0: 190, f1: 270, dur: .45, tipo: 'triangle', vol: .07 }); ruido(o, t, { f0: 1800, f1: 2600, dur: .4, vol: .05, q: 6 }); },
+  'aviso:ceniza': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 3000, f1: 1800, dur: .35, vol: .1 }); tono(o, t, { f0: 150, f1: 110, dur: .3, tipo: 'sawtooth', vol: .05 }); },
+  kiai: (o, t) => { tono(o, t, { f0: 230, f1: 170, dur: .2, tipo: 'sawtooth', vol: .12 }); ruido(o, t, { f0: 900, f1: 700, dur: .18, vol: .2, q: 3 }); ruido(o, t + .03, { f0: 2400, f1: 600, dur: .3, vol: .22, q: 1 }); },
+  concentra: (o, t) => { tono(o, t, { f0: 110, f1: 220, dur: .9, tipo: 'sine', vol: .07, ataque: .2 }); metal(o, t + .3, { f: 1320, dur: .7, vol: .02, indice: .6 }); },
   jump: (o, t) => { ruido(o, t, { f0: 700, f1: 1800, dur: .1, vol: .16, q: .8 }); tono(o, t, { f0: 260, f1: 380, dur: .07, tipo: 'triangle', vol: .06 }); },
   dbl: (o, t) => { ruido(o, t, { f0: 1200, f1: 3000, dur: .14, vol: .16, q: .8 }); metal(o, t + .02, { f: 1760, dur: .25, vol: .05, indice: 1 }); },
   dash: (o, t) => { ruido(o, t, { f0: 2600, f1: 420, dur: .18, vol: .34, q: 1.4 }); tono(o, t, { f0: 140, f1: 70, dur: .12, tipo: 'sine', vol: .12 }); },
@@ -117,7 +126,7 @@ RECETAS.break = RECETAS.rompe;
 const ultimoSfx = {};
 function sfx(name) {
   if (prefs.sound === false || !actx || !bus) return;
-  const r = RECETAS[name]; if (!r) return;
+  const r = RECETAS[name] || (name.startsWith('aviso:') ? RECETAS.aviso : null); if (!r) return;
   const t = actx.currentTime;
   if (ultimoSfx[name] && t - ultimoSfx[name] < .035) return;   // una lluvia de balas no satura
   ultimoSfx[name] = t;

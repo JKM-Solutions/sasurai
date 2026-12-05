@@ -69,7 +69,7 @@ function drawAshigaru(g, e, t, mono) {
     g.imageSmoothingEnabled = false;
     g.drawImage(flash ? tinted(spr, FL) : spr, -A.cx * A.px, -A.foot * A.px, spr.naturalWidth * A.px, spr.naturalHeight * A.px);
     g.imageSmoothingEnabled = true;
-    if (e.st === 'wind' && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, A.tip.x, A.tip.y, 7, '255,90,60', .9); }
+    if ((e.st === 'wind' || e.st === 'barre') && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, A.tip.x, A.tip.y, 7, '255,90,60', .9); }
     g.restore();
     return;
   }

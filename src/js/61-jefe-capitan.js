@@ -34,20 +34,21 @@ JEFES.capitan = {
           if (Math.abs(dx) < 40 && Math.random() < .7) ir('barrido-carga', .42 / f);
           else if (Math.abs(dx) > 90 && Math.random() < .45) ir('garrocha-carga', .45 / f);
           else if (e.fase === 2 && Math.random() < .45) ir('salto-carga', .38 / f);
-          else ir('estocada-carga', .6 / f);
+          else if ((e.seguidas || 0) >= 2) { e.seguidas = 0; ir(Math.abs(dx) > 60 ? 'garrocha-carga' : 'barrido-carga', .45 / f); }   // no más de dos estocadas seguidas
+          else { e.seguidas = (e.seguidas || 0) + 1; ir('estocada-carga', .6 / f); }
         }
         break;
       case 'estocada-carga': e.vx = 0; if (e.stT <= 0) { ir('estocada', .42); sfx('lunge'); } break;
       case 'estocada':
-        e.vx = e.dir * 270 * f;
+        e.vx = e.dir * 170 * f;   // ≈ 60 px: termina a tu alcance
         e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 30, y: e.y + 8, w: 30, h: 5 };
-        if (e.stT <= 0) ir('pausa', .75 / f);
+        if (e.stT <= 0) ir('pausa', 1.1 / f);   // clavado: la ventana para castigarlo
         break;
       case 'barrido-carga': e.vx = 0; if (e.stT <= 0) { ir('barrido', .24); sfx('dash'); } break;
       case 'barrido':
         e.vx = 0; e.golpe = { x: e.x - 14, y: e.y + 2, w: e.w + 14 + 30, h: 16 };
         if (e.dir < 0) e.golpe.x = e.x - 30;
-        if (e.stT <= 0) ir('pausa', .55 / f);
+        if (e.stT <= 0) { e.seguidas = 0; ir('pausa', .55 / f); }
         break;
       case 'salto-carga': e.vx = 0; if (e.stT <= 0) { ir('salto', 2); e.vy = -440; e.vx = Math.max(-230, Math.min(230, dx / .62)); e.onGround = false; sfx('jump'); } break;
       case 'salto':
@@ -161,5 +162,5 @@ ESCENAS.capitan = function* (E) {
   yield E.cartel('槍', 'El Capitán de lanceros', 'Guardián del puente');
   yield E.camara(null, .6);
   yield E.franjas(false);
-  jefe.activo = true; e.cd = .8;
+  jefe.activo = true; e.st = 'grito'; e.stT = 1; e.cd = .8; e.seguidas = 0;   // arranca gritando: tiempo para ubicarse
 };

@@ -87,7 +87,8 @@ const ASHI_SPR = { px: 0.375, cx: 38, foot: 62.5, tip: { x: 17.25, y: -11.8 } };
 function ashigaruSprite(e, t) {
   const S = ENT_SPRITES.ashigaru; if (!S) return null;
   if (e.kbT > 0 || !e.alive) return pickFrame(S.hurt, 1, 0);
-  if (e.st === 'wind') return pickFrame(S.wind, 20, t);
+  if (e.st === 'wind' || e.st === 'barre') return pickFrame(S.wind, 20, t);
+  if (e.st === 'gira') return S.wind[0];   // lanza en alto mientras se da vuelta
   if (e.st === 'lunge') return pickByProgress(S.lunge, 1 - Math.max(0, e.stT) / 0.26);
   if (e.st === 'recover') return S.lunge[S.lunge.length - 1];   // queda con la lanza estirada
   return pickFrame(S.walk, 8, e.anim);

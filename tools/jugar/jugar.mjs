@@ -37,6 +37,7 @@ const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.se
 const ev = async e => { const m = await send('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true }); if (m.result?.exceptionDetails) throw new Error(m.result.exceptionDetails.exception?.description?.slice(0, 400)); return m.result?.result?.value; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 await send('Runtime.enable'); await send('Page.enable');
+const congelar = () => ev(`window.__congelado = true`).catch(() => {});   // el juego sólo avanza con los pasos de esta herramienta
 
 const ESTADO = `(() => { const p = dev.p, r = dev.cur; if (!r) return { sala: null };
   const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
@@ -50,7 +51,7 @@ async function foto(nombre) {
   const s = await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 1600, height: 900, scale: .8 } });
   const f = `${DIR}/${TAB}-${nombre || Date.now()}.png`; fs.writeFileSync(f, Buffer.from(s.result.data, 'base64')); return f;
 }
-async function paso(spec, n, fotos) {
+async function paso(spec, n, fotos, soltar = true) {
   const acc = spec.split(',').map(s => s.trim()).filter(Boolean);
   const mant = acc.filter(a => !a.startsWith('!')), una = acc.filter(a => a.startsWith('!')).map(a => a.slice(1));
   const rutas = [];
@@ -60,25 +61,27 @@ async function paso(spec, n, fotos) {
       ${JSON.stringify(mant)}.forEach(a => K[a] = true);
       if (${k === 0}) ${JSON.stringify(una)}.forEach(a => { P[a] = true; K[a] = true; });
       for (let i = 0; i < ${m}; i++) { dev.step(1 / 60); if (i === 0) ${JSON.stringify(una)}.forEach(a => K[a] = ${JSON.stringify(mant)}.includes(a)); }
-      for (const a in K) K[a] = false; })()`);
+      ${soltar ? 'for (const a in K) K[a] = false;' : ''} })()`);
     if (fotos) rutas.push(await foto(`${Date.now()}`));
   }
   return rutas;
 }
 try {
   let out;
+  if (cmd !== 'nuevo') await congelar();
   if (cmd === 'nuevo') {
     const sala = resto[0] ? `&sala=${encodeURIComponent(resto[0])}` : '';
     await send('Page.navigate', { url: 'http://127.0.0.1:8788/index.html' }); await sleep(700);
     await ev(`localStorage.clear()`);
     await send('Page.navigate', { url: `http://127.0.0.1:8788/index.html?dev${sala}` }); await sleep(2500);
-    await ev(`document.querySelector('#slots .slot-main').click()`); await sleep(800);
+    await ev(`document.querySelector('#slots .slot-main').click()`); await sleep(800); await congelar();
     await ev(`(() => { for (let i = 0; i < 30; i++) dev.step(1 / 60); })()`);
     out = await ev(ESTADO);
   } else if (cmd === 'paso') { const r = await paso(resto[0] || '', +(resto[1] || 30), CADA); out = { ...(await ev(ESTADO)), fotos: r.length ? r : undefined }; }
   else if (cmd === 'tira') {
     const fotos = [];
-    for (const t of (resto[0] || '').split('|')) { const [s, n] = t.trim().split(':'); fotos.push(...await paso(s || '', +(n || 30), CADA)); }
+    const tramos = (resto[0] || '').split('|');
+    for (const [i, t] of tramos.entries()) { const [s, n] = t.trim().split(':'); fotos.push(...await paso(s || '', +(n || 30), CADA, i === tramos.length - 1)); }
     out = { ...(await ev(ESTADO)), fotos: fotos.length ? fotos : undefined };
   }
   else if (cmd === 'foto') out = await foto(resto[0]);

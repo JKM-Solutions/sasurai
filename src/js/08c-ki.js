@@ -20,7 +20,7 @@ function pasoKi(dt) {
     if (p.cura) cortarCura(false);
   }
   if (!p.cura && keys.ki && p.kiT >= TOQUE_T && p.onGround && p.ki >= KI_COSTO && p.hp < p.maxHp && p.atkT <= 0 && p.dashT <= 0) {
-    p.cura = .001; p.curaHp = p.hp; sfx('ui');
+    p.cura = .001; p.curaHp = p.hp; sfx('concentra');
   }
   if (p.cura) {
     if (p.hp < p.curaHp || !p.onGround) { cortarCura(true); return null; }   // te pegaron: se corta
@@ -49,7 +49,7 @@ function cortarCura(golpe) {
 }
 function lanzarKiai() {
   if (p.ki < KI_COSTO || p.dashT > 0) { if (p.ki < KI_COSTO) sfx('nop'); return; }
-  p.ki -= KI_COSTO; sfx('gong'); shake = Math.max(shake, .12);
+  p.ki -= KI_COSTO; sfx('kiai'); shake = Math.max(shake, .12);
   const dir = p.face || 1;
   kiais.push({ x: p.x + p.w / 2 + dir * 8, y: p.y + p.h / 2 - 2, vx: dir * 290, dir, vida: .9, golpeados: new Set(), t: 0 });
   p.vx = -dir * 70; p.recoilT = .12;   // el grito empuja un poco hacia atrás

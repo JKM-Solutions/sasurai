@@ -25,9 +25,9 @@ const out = {};
 for (const [sala, esc] of salas) {
   const jid = esc.replace(/^jefe-/, ''); if (soloIds.length && !soloIds.includes(jid)) continue;
   err = [];
-  await ev(`(() => { const r = dev.rooms['${sala}']; const z = r.objs.find(o => o.id === '${esc}'); dev.ir('${sala}', z.x - 40, 40); Object.assign(dev.save.abilities, { dash: true, double: true, kappa: true }); })()`);
+  await ev(`(() => { const r = dev.rooms['${sala}']; const z = r.objs.find(o => o.id === '${esc}'); dev.ir('${sala}', Math.max(24, z.x - 40), 40); Object.assign(dev.save.abilities, { dash: true, double: true, kappa: true }); })()`);
   await sleep(400);
-  await ev(`(() => { const z = dev.rooms['${sala}'].objs.find(o => o.id === '${esc}'); dev.p.x = z.x + 20; })()`);
+  await ev(`(() => { const z = dev.rooms['${sala}'].objs.find(o => o.id === '${esc}'); dev.p.x = Math.max(32, z.x + 20); })()`);
   let ok = false;
   for (let k = 0; k < 50; k++) { await sleep(250); ok = await ev(`!!(dev.jefe && dev.jefe.activo && !dev.escena)`); if (ok) break; await tecla('z', 'KeyZ', 90); }
   if (!ok) { console.log(jid.padEnd(18), 'NO ARRANCÓ', await ev(`dev.jefe ? 'jefe sin activar' : 'sin jefe'`), err.slice(0, 1).join('')); continue; }

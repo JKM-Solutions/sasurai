@@ -23,8 +23,8 @@ addEventListener('keydown', e => {
   e.preventDefault(); ensureAudio(); press(k);
 });
 addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; if (state === 'play') togglePause(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
+addEventListener('blur', () => { if (window.__congelado) return; for (const k in keys) keys[k] = false; if (state === 'play') togglePause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play' && !window.__congelado) togglePause(); });
 const clearPressed = () => { for (const k in pressed) pressed[k] = false; };
 
 const pad = document.getElementById('pad');

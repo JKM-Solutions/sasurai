@@ -1,11 +1,8 @@
-/* ---------- Ritmo del combate (pedido 2026-12-05: «todo muy rápido; más lento y medido, como Hollow Knight») ----------
-   En vez de retocar cada bestia, el tiempo de los enemigos corre más lento acá:
-     · el aviso (estado «prepara»: tiemblan, brillan) dura ~1,7 veces más → se lee y se reacciona
-     · el resto (caminar, atacar, recuperarse) va al 85 % → las ventanas para castigar quedan más largas
-     · proyectiles al 85 % (las trayectorias son las mismas: sólo más lentas)
-     · jefes al 90 %
-   Además, las bestias medianas y grandes aguantan 1,5 veces más golpes (las chiquitas de un golpe siguen igual),
-   así una pelea es leer el aviso, esquivar y castigar, no saltar y pegar. */
-const RITMO = { prepara: .6, resto: .85, balas: .85, jefe: .9, vida: 1.5 };
+/* ---------- Ritmo del combate ----------
+   Primera versión (2026-12-05): todo el tiempo de los enemigos al 85 % y vida ×1,5. El equipo de prueba lo marcó como
+   «cámara lenta» (la gravedad también se frenaba) y vidas parejas. Ahora: tiempo real para todo, y sólo el AVISO
+   (estado «prepara») dura más, para leerlo. Las vidas van a mano en cada bestia (47/48-bestias-*.js). */
+const RITMO = { prepara: .7, resto: 1, balas: .9, jefe: 1 };
 const ritmoBestia = e => e.st === 'prepara' ? RITMO.prepara : RITMO.resto;
-for (const d of Object.values(BESTIAS)) if (d.hp >= 2 && !d.invulnerable) d.hp = Math.round(d.hp * RITMO.vida);
+// vidas de la primera área, a mano (el resto queda como está definido)
+for (const [id, hp] of Object.entries({ aldeano: 2, arquero: 2, cuervo: 2, perro: 3 })) if (BESTIAS[id]) BESTIAS[id].hp = hp;

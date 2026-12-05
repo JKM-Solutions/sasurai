@@ -45,7 +45,7 @@ function updatePlayer(dt) {
   if (moveX(p, p.vx * dt, p.dashT > 0) && p.dashT > 0) p.dashT = 0;
   const preVy = p.vy;
   moveY(p, p.vy * dt);
-  if (p.onGround) { p.coyote = 0.1; p.airJumps = 1; p.canDash = true; }
+  if (p.onGround) { p.coyote = 0.1; p.airJumps = 1; p.canDash = true; p.saltoTajo = false; }
   if (p.onGround && !p.wasGround && preVy > 100) { p.squash = Math.min(1.4, preVy / 260); dust(p.x + 5, p.y + p.h, preVy > 260 ? 10 : 6); }
   p.wasGround = p.onGround;
   if (p.onGround && Math.abs(p.vx) > 90 && (p.dustT -= dt) <= 0) { p.dustT = 0.16; dust(p.x + 5 - p.face * 3, p.y + p.h, 1); }
@@ -81,9 +81,9 @@ function pogo() {
 
 function hurtPlayer(fromX) {
   inkSpray(p.x + 5, p.y + 7, 10, 0, 150, true);
-  p.hp--; p.inv = 1.0; p.knockT = 0.18; p.dashT = 0; hitstop = 0.08;
+  p.hp--; p.inv = 1.3; p.knockT = 0.18; p.dashT = 0; hitstop = 0.18; p.danoT = .45;   // recibir daño es un evento: pausa, viñeta y música tapada
   const d = Math.sign(p.x + p.w / 2 - fromX) || -p.face;
-  p.vx = d * 170; p.vy = -220; shake = 0.2; sfx('hurt');
+  p.vx = d * 170; p.vy = -220; shake = 0.3; sfx('hurt');
   burst(p.x + 5, p.y + 7, 8, [C.shu, C.washi], 120);
   if (p.hp <= 0) die();
 }

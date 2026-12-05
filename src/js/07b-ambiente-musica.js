@@ -90,7 +90,8 @@ function tickPasos(dt) {
 // tema de zona → pista; jefes: «minijefe», «jefe», «final»
 const PISTA_TEMA = { aldea: 'aldea', arrozal: 'arrozal', bambu: 'bambu', ciudad: 'ciudad', castillo: 'castillo', dojo: 'dojo', templo: 'templo', torii: 'torii',
   nieve: 'nieve', cueva: 'cueva', minas: 'minas', sumergida: 'sumergida', tinta: 'tinta', casa: null };
-const FUNDIDO = 2.5;
+const FUNDIDO = 2.5, LAZO = 5;   // LAZO: fundido largo entre una vuelta y la siguiente (sin hueco)
+const curva = (sube, n = 64) => Float32Array.from({ length: n }, (_, i) => { const x = i / (n - 1); return sube ? Math.sin(x * Math.PI / 2) : Math.cos(x * Math.PI / 2); });   // potencia constante
 let mus = { pista: undefined, jug: [], falta: {} };
 function reproductor(pista) {
   const a = new Audio('audio/musica/' + pista + '.mp3'); a.preload = 'auto'; a.crossOrigin = 'anonymous';
@@ -99,22 +100,23 @@ function reproductor(pista) {
   a.onerror = () => { mus.falta[pista] = true; };
   return { a, g, pista, sale: false };
 }
-function soltarPista(r, rapido) {
-  r.sale = true; const t = actx.currentTime;
-  r.g.gain.cancelScheduledValues(t); r.g.gain.setValueAtTime(r.g.gain.value, t); r.g.gain.linearRampToValueAtTime(0, t + (rapido ? .4 : FUNDIDO));
-  setTimeout(() => { r.a.onerror = null; r.a.pause(); r.a.removeAttribute('src'); r.a.load(); }, (rapido ? .5 : FUNDIDO + .2) * 1000);
+function soltarPista(r, rapido, dur) {
+  r.sale = true; const t = actx.currentTime, d = dur || (rapido ? .4 : FUNDIDO), v = r.g.gain.value;
+  try { if (r.g.gain.cancelAndHoldAtTime) r.g.gain.cancelAndHoldAtTime(t); else r.g.gain.cancelScheduledValues(t); r.g.gain.setValueCurveAtTime(curva(false).map(x => x * v), t + .005, d); }
+  catch (e) { r.g.gain.cancelScheduledValues(t); r.g.gain.setValueAtTime(v, t); r.g.gain.linearRampToValueAtTime(0, t + d); }
+  setTimeout(() => { r.a.onerror = null; r.a.pause(); r.a.removeAttribute('src'); r.a.load(); }, (d + .2) * 1000);
 }
-function entrar(pista, desde = 0) {
+function entrar(pista, desde = 0, dur = FUNDIDO) {
   const r = reproductor(pista), t = actx.currentTime;
   r.a.currentTime = desde; r.a.play().catch(() => {});
-  r.g.gain.setValueAtTime(0, t); r.g.gain.linearRampToValueAtTime(1, t + FUNDIDO);
+  try { r.g.gain.setValueCurveAtTime(curva(true), t, dur); } catch (e) { r.g.gain.setValueAtTime(0, t); r.g.gain.linearRampToValueAtTime(1, t + dur); }
   mus.jug.push(r); return r;
 }
 function ponerMusica(pista, rapido) {
   if (mus.pista === pista) return;
   mus.pista = pista;
   for (const r of mus.jug) if (!r.sale) soltarPista(r, rapido);
-  if (pista && !mus.falta[pista]) entrar(pista);
+  if (pista && !mus.falta[pista]) entrar(pista, 0, /jefe|final/.test(pista) ? .25 : FUNDIDO);   // la pelea entra de golpe
 }
 function tickMusica() {
   mus.jug = mus.jug.filter(r => !(r.sale && r.a.paused));
@@ -122,7 +124,7 @@ function tickMusica() {
   // si el navegador no la dejó arrancar (antes del primer gesto), reintentar cada tanto
   for (const r of vivo) if (r.a.paused && !r.a.ended && actx.state === 'running' && (r.reintento = (r.reintento || 0) + 1) % 30 === 0) r.a.play().catch(() => {});
   // repetición sin corte: cuando falta poco para el final, entra otra copia desde el principio
-  if (vivo.length === 1) { const r = vivo[0]; if (r.a.duration && r.a.currentTime > r.a.duration - FUNDIDO - .2) { soltarPista(r); entrar(r.pista); } }
+  if (vivo.length === 1) { const r = vivo[0]; if (r.a.duration && r.a.currentTime > r.a.duration - LAZO - .2) { soltarPista(r, false, LAZO); entrar(r.pista, 0, LAZO); } }
 }
 function pistaDeseada() {
   if (state === 'title') return 'titulo';
@@ -143,7 +145,7 @@ function updateAudio(dt) {
   if (prefs.sound === false) { bus.master.gain.setTargetAtTime(0, actx.currentTime, .1); return; }
   bus.master.gain.setTargetAtTime(.9, actx.currentTime, .1);
   const t = actx.currentTime;
-  bus.musFiltro.frequency.setTargetAtTime(state === 'pause' || state === 'map' ? 700 : 20000, t, .15);
+  bus.musFiltro.frequency.setTargetAtTime(state === 'pause' || state === 'map' ? 700 : (typeof p !== 'undefined' && p.danoT > 0) ? 900 : 20000, t, p && p.danoT > 0 ? .03 : .15);
   bus.musEntrada.gain.setTargetAtTime(escena ? .55 : 1, t, .3);
   ponerMusica(pistaDeseada(), jefe && jefe.fin);
   tickMusica();

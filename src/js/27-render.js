@@ -110,6 +110,11 @@ function render(t) {
   if (quality) { bloom(); if (cur.theme === 'aldea' && !REDUCED) heatShimmer(t); }
   ctx.drawImage(vignette, 0, 0);
   if (washiPat) { ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .55; ctx.fillStyle = washiPat; ctx.fillRect(0, 0, pw, ph); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+  if (p.danoT > 0) {   // golpe recibido: viñeta de tinta roja que se cierra (y la música se tapa: 07b)
+    const k = p.danoT / .45, gr = ctx.createRadialGradient(pw / 2, ph / 2, Math.min(pw, ph) * (.2 + .2 * (1 - k)), pw / 2, ph / 2, Math.max(pw, ph) * .7);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.7, `rgba(60,4,4,${.35 * k})`); gr.addColorStop(1, `rgba(10,0,0,${.75 * k})`);
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, pw, ph);
+  }
   if (flashT > 0 && !REDUCED) { ctx.fillStyle = `rgba(255,248,230,${flashT * 1.6})`; ctx.fillRect(0, 0, pw, ph); }
 
   if ((state === 'play' || state === 'pause') && ESC.franjas < .02 && !ESC.recuerdo) drawHUD(t);
