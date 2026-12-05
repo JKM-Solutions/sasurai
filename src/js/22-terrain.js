@@ -104,7 +104,7 @@ function buildTerrain(room) {
     if (ch === 'B') barricade(g, x * TILE, y * TILE, at(x, y - 1) !== 'B', at(x, y + 1) !== 'B', rnd);
     else if (ch === 'X') cracks(g, x * TILE, y * TILE, rnd, open(x - 1, y) || open(x + 1, y) || open(x, y - 1) || open(x, y + 1));
     else if (ch === 'G') gate(g, x * TILE, y * TILE, at(x - 1, y) === 'G' || at(x + 1, y) === 'G');
-    else if (ch === '^') stakes(g, x * TILE, y * TILE, rnd);
+    else if (ch === '^') stakes(g, x * TILE, y * TILE, rnd, room.theme);
     else if (ch === 'W') agua(g, x * TILE, y * TILE, at(x, y - 1) !== 'W');
     else if (ch === 'K') tinta(g, x * TILE, y * TILE, rnd, at(x, y - 1) !== 'K', at(x, y + 1) !== 'K');
     else if (ch === 'A') argolla(g, x * TILE, y * TILE);
@@ -312,12 +312,15 @@ function corriente(g, X, Y, rnd) {
   g.strokeStyle = 'rgba(210,235,245,.22)'; g.lineWidth = 1;
   for (let i = 0; i < 2; i++) { const x = X + 3 + rnd() * 10; g.beginPath(); g.moveTo(x, Y + TILE); g.quadraticCurveTo(x + (rnd() - .5) * 6, Y + 8, x, Y); g.stroke(); }
 }
-function stakes(g, X, Y, rnd) {
-  if (drawTileSpr(g, 'estacas', X, Y)) return;
+function stakes(g, X, Y, rnd, tema) {
+  // en la aldea, estacas de madera quemada con punta de hueso y manchadas de rojo: que no se confundan con el pasto
+  const quemadas = tema === 'aldea';
+  if (!quemadas && drawTileSpr(g, 'estacas', X, Y)) return;
   for (let k = 0; k < 4; k++) {
-    const bx = X + 2 + k * 3.8, tipY = Y + 4 + rnd() * 4, lean = (rnd() - .5) * 3, w = 1.6;
+    const bx = X + 2 + k * 3.8, tipY = Y + (quemadas ? 2 : 4) + rnd() * 4, lean = (rnd() - .5) * 3, w = 1.6;
     const gr = g.createLinearGradient(0, tipY, 0, Y + TILE);
-    gr.addColorStop(0, '#e8e2c4'); gr.addColorStop(.18, '#9cbd6a'); gr.addColorStop(1, '#2c4220');
+    if (quemadas) { gr.addColorStop(0, '#efe6d2'); gr.addColorStop(.14, '#cfc3a6'); gr.addColorStop(.2, '#7a2018'); gr.addColorStop(.42, '#2a1c20'); gr.addColorStop(1, '#0c0810'); }
+    else { gr.addColorStop(0, '#e8e2c4'); gr.addColorStop(.18, '#9cbd6a'); gr.addColorStop(1, '#2c4220'); }
     g.fillStyle = gr; g.beginPath(); g.moveTo(bx - w, Y + TILE); g.lineTo(bx + lean, tipY); g.lineTo(bx + w, Y + TILE); g.closePath(); g.fill();
   }
   g.fillStyle = '#1a120c'; g.fillRect(X, Y + TILE - 2, TILE, 2);

@@ -27,7 +27,7 @@ function tapado(room) {
 
 let _hitoBuf = null;
 function hitosEnTerreno(g, room) {
-  const m = g.getTransform();
+  const m = g.getTransform(); _salaHitos = room;
   for (const o of hitosDe(room)) {
     const H = HITOS[o.id]; if (!H.fijo) continue;
     const r = seeded(room.seed + o.x * 7 + o.y * 13);
@@ -414,6 +414,23 @@ const HITOS = {
       g.fillStyle = `rgba(${HUESO_A},.3)`; g.fillRect(x + sw - 3.5, y + h + 1.2, 7, .5);
     },
   },
+  /* Tablado: piso de madera en altura (altillos, escalones de obra) con sus pies derechos hasta el suelo */
+  tablado: {
+    capa: 'encima', tapa: true,
+    fijo(g, o, r) {
+      const { x, y, w, h } = o, suelo = Math.min(H, y + h + 96);
+      // pies derechos: bajan hasta el primer sólido debajo (o 6 tiles)
+      for (const px of [x + 4, x + w - 7].concat(w > 96 ? [x + w / 2 - 1.5] : [])) {
+        let fy = y + h; while (fy < suelo && !isSolidEn(o, px + 1.5, fy)) fy += 2;
+        g.fillStyle = '#1e161e'; g.fillRect(px, y + h, 3, fy - y - h); g.fillStyle = 'rgba(255,190,140,.06)'; g.fillRect(px, y + h, .8, fy - y - h);
+      }
+      g.fillStyle = '#3a2c28'; g.fillRect(x, y, w, h * .55);
+      for (let k = 0; k < w; k += 7 + Math.floor(r() * 4)) { g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x + k, y, .5, h * .55); }
+      g.fillStyle = '#1e161e'; g.fillRect(x, y + h * .55, w, h * .45);   // viga
+      for (let k = 6; k < w; k += 16) { g.fillStyle = '#2a2026'; g.fillRect(x + k, y + h * .55, 3, h * .45); }   // cabezas de las vigas
+      g.fillStyle = `rgba(${HUESO_A},.55)`; g.fillRect(x, y, w, .7);
+    },
+  },
   /* Baranda del mirador, sobre el borde */
   baranda: {
     capa: 'detras',
@@ -426,6 +443,10 @@ const HITOS = {
     },
   },
 };
+
+// ¿hay sólido en este punto del mundo? (para que los pies derechos lleguen al piso) — usa la sala del hito
+let _salaHitos = null;
+function isSolidEn(o, x, y) { const r = _salaHitos, tx = Math.floor(x / TILE), ty = Math.floor(y / TILE); return !!(r && r.grid[ty] && '#X'.includes(r.grid[ty][tx])); }
 
 // tocar la campana con un tajo (la hace sonar y mecerse)
 function tocarHito(caja) {
