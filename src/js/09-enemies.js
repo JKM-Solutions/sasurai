@@ -176,7 +176,20 @@ function hazards() {
     if (p.hp <= 0) die(); else { respawnT = 0.45; respawnKind = 'safe'; }
     return;
   }
-  if (p.onGround && p.knockT <= 0) p.lastSafe = { x: p.x, y: p.y };
+  if (p.onGround && p.knockT <= 0 && !peligroCerca(p.x + p.w / 2, p.y + p.h)) p.lastSafe = { x: p.x, y: p.y };   // no reaparecer al borde de pinchos
+}
+// ¿hay pinchos o agua honda a menos de un tile y medio de este punto de los pies? (para lastSafe y los empujones)
+function peligroCerca(x, piesY, margen = 22) {
+  const ty = Math.floor((piesY + 2) / TILE);
+  for (const dx of [-margen, 0, margen]) { const c = tileAt(Math.floor((x + dx) / TILE), ty); if (c === '^' || (c === 'W' && !save.abilities.kappa)) return true; }
+  return false;
+}
+// empujón de viento o succión: respeta paredes y no te tira a los pinchos
+function empujarJugador(dx) {
+  if (p.inv > 0 || respawnT > 0) return;
+  const nx = p.x + p.w / 2 + dx + Math.sign(dx) * 8;
+  if (p.onGround && peligroCerca(nx, p.y + p.h, 0)) return;
+  moveX(p, dx, false);
 }
 
 function interactions() {

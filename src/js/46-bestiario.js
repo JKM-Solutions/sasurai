@@ -937,7 +937,7 @@ const MOVS = {
     } else if (e.st === 'prepara') {   // abre la boca y chupa el agua: te arrastra hacia él
       e.vx *= .9; e.vy *= .9; volar(e, dt); e.stT -= dt;
       const bx = e.x + e.w / 2 + e.dir * 8, by = e.y + e.h / 2, dx = bx - (p.x + p.w / 2), dy = by - (p.y + p.h / 2), n = Math.hypot(dx, dy) || 1;
-      if (n < 90) { p.x += dx / n * 55 * dt; if (!p.onGround) p.vy += dy / n * 200 * dt; }
+      if (n < 90) { empujarJugador(dx / n * 55 * dt); if (!p.onGround) p.vy += dy / n * 200 * dt; }
       if (e.stT <= 0) { e.st = 'ataque'; e.stT = .3; sfx('slash'); }
     } else if (e.st === 'ataque') {   // mordisco
       e.vx = e.dir * 80; volar(e, dt);

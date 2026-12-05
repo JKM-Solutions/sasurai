@@ -20,7 +20,8 @@ function empezarJefe(id, x, y) {
   enemies.push(e);
   jefe = { id, def, e, activo: false, celdas: [], fin: false, ganado: false, rastro: e.hp, sala: cur.key };
   for (const [cx, y0, y1] of def.arena || []) for (let ty = y0; ty <= y1; ty++) {
-    if (cur.grid[ty] && cur.grid[ty][cx] === '.') { cur.grid[ty][cx] = 'G'; jefe.celdas.push([cx, ty]); }
+    const c0 = cur.grid[ty] && cur.grid[ty][cx];   // también el agua del borde: si no, te ibas nadando
+    if (c0 === '.' || c0 === 'W') { cur.grid[ty][cx] = 'G'; jefe.celdas.push([cx, ty, c0]); }
   }
   if (cur.art) cur.art.terrain = null;
   shake = Math.max(shake, .3); sfx('lever');
@@ -28,7 +29,7 @@ function empezarJefe(id, x, y) {
 }
 function abrirArena() {
   if (!jefe) return;
-  for (const [x, y] of jefe.celdas) if (cur.grid[y][x] === 'G') cur.grid[y][x] = '.';
+  for (const [x, y, c0] of jefe.celdas) if (cur.grid[y][x] === 'G') cur.grid[y][x] = c0 || '.';
   jefe.celdas = [];
   if (cur.art) cur.art.terrain = null;
 }
@@ -36,7 +37,7 @@ function abrirArena() {
 function jefeReset() {
   if (!jefe) return;
   const j = jefe;
-  for (const [x, y] of j.celdas) { const r = rooms[j.sala || cur.key]; if (r && r.grid[y] && r.grid[y][x] === 'G') r.grid[y][x] = '.'; }   // la sala del jefe, no a la que entrás
+  for (const [x, y, c0] of j.celdas) { const r = rooms[j.sala || cur.key]; if (r && r.grid[y] && r.grid[y][x] === 'G') r.grid[y][x] = c0 || '.'; }   // la sala del jefe, no a la que entrás
   if (!j.ganado && j.def.disparador) delete save.flags['vista:' + j.def.disparador];
   jefe = null;
 }

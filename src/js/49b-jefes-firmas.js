@@ -121,7 +121,7 @@ const FIRMAS = {
   'yuki-onna': { n: 'ventisca', prep: .7, dur: 2.2, pausa: .7, peso: 1.5, magia: true,
     inicio(e) { e.tT = 0; },
     tick(e, d, dt) {
-      const dir = Math.sign(p.x - e.x) || 1; p.x += dir * 55 * dt; e.tT -= dt;
+      const dir = Math.sign(p.x - e.x) || 1; empujarJugador(dir * 55 * dt); e.tT -= dt;
       for (let i = 0; i < 2; i++) particles.push({ x: dir > 0 ? TILE : W - TILE, y: TILE * 2 + Math.random() * (H - TILE * 4), vx: dir * (220 + Math.random() * 80), vy: 10, life: 1.2, max: 1.2, c: '#e8f4ff', s: .7, g: 0, a: 1 });
       if (e.tT <= 0) { e.tT = .22; const y = p.y + p.h / 2 + (Math.random() - .5) * 50; balas.push({ x: dir > 0 ? TILE + 2 : W - TILE - 2, y, vx: dir * 180, vy: 0, g: 0, r: 2.4, vida: 3, tipo: 'nieve', guiada: 0 }); }
     } },
@@ -144,7 +144,7 @@ const FIRMAS = {
   umibozu: { n: 'tragar', prep: .6, dur: 2.0, pausa: .7, peso: 1.6, magia: true,
     tick(e, d, dt) {
       const bx = e.x + e.w / 2, by = e.y + e.h * .55, dx = bx - (p.x + p.w / 2), n = Math.abs(dx) || 1;
-      p.x += dx / n * 70 * dt;
+      empujarJugador(dx / n * 70 * dt);
       e.golpe = { x: bx - 10, y: by - 8, w: 20, h: 16 };
       if (Math.random() < dt * 30) particles.push({ x: bx + (Math.random() - .5) * 120, y: by + (Math.random() - .5) * 60, vx: 0, vy: 0, life: .4, max: .4, c: '#9ad8e8', s: .7, g: 0, a: 1 });
     },

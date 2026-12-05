@@ -35,14 +35,17 @@ function jefeG(id, d) {
 // ---------------- arena y portones ----------------
 function arenaDeSala() {
   const out = [];
-  for (let y = 0; y < ROWS; y++) for (const x of [0, COLS - 1]) if (cur.grid[y][x] === '.') out.push([x, y, y]);
-  for (let x = 1; x < COLS - 1; x++) for (const y of [0, ROWS - 1]) if (cur.grid[y][x] === '.') out.push([x, y, y]);
+  for (let y = 0; y < ROWS; y++) for (const x of [0, COLS - 1]) if (/[.W]/.test(cur.grid[y][x])) out.push([x, y, y]);
+  for (let x = 1; x < COLS - 1; x++) for (const y of [0, ROWS - 1]) if (/[.W]/.test(cur.grid[y][x])) out.push([x, y, y]);
   return out;
 }
 function abrirBordeG(room) {
   let n = 0;
   for (let y = 0; y < room.nr; y++) for (let x = 0; x < room.nc; x++) {
-    if ((x === 0 || y === 0 || x === room.nc - 1 || y === room.nr - 1) && room.grid[y][x] === 'G') { room.grid[y][x] = '.'; n++; }
+    if ((x === 0 || y === 0 || x === room.nc - 1 || y === room.nr - 1) && room.grid[y][x] === 'G') {
+      const c = jefe && jefe.celdas.find(q => q[0] === x && q[1] === y);   // devolver el agua donde había agua
+      room.grid[y][x] = c && c[2] || '.'; n++;
+    }
   }
   if (n && room.art) room.art.terrain = null;
   return n;
@@ -338,8 +341,8 @@ jefeG('sargento', { nombre: 'Sargento del tambor', kanji: '太鼓', sub: 'Puesto
 // ================= Bosque de bambú =================
 jefeG('gran-tanuki', { nombre: 'Gran tanuki', kanji: '大狸', sub: 'El que guarda el impulso', minijefe: true, hp: 20, w: 26, h: 24, vel: 40, dist: 40, saltoV: 500,
   frase: '…¿Una estatua que respira? No: una estatua no se ríe.', adiosQuien: null, adios: 'El tanuki se hace humo y deja una hoja seca. Detrás había un pergamino.',
-  golpes: [M.salto({ velOnda: 170 }), M.embestida({ vel: 240, prep: .5 }), M.lluvia({ tipo: 'semilla', cada: .16, dur: 1.4 })],
-  golpes2: [M.teleporte({ w: 34, h: 20 }), M.salto({ velOnda: 200, peso: 2 })],
+  golpes: [M.salto({ velOnda: 170, prep: .6 }), M.embestida({ vel: 240, prep: .5 }), M.lluvia({ tipo: 'semilla', cada: .16, dur: 1.4 })],
+  golpes2: [M.teleporte({ w: 34, h: 20 }), M.salto({ velOnda: 200, peso: 2, prep: .55 })],
   dibujar(g, e, t, pose) {
     if (pose === 'embestida') { g.translate(0, -12); g.rotate(e.anim * 14); g.fillStyle = '#6a4a30'; circle(g, 0, 0, 12); g.fillStyle = '#c8b08a'; circle(g, 3, 2, 6); g.fillStyle = '#4a3020'; g.fillRect(-12, -1, 24, 2); return; }
     conBestia(g, 'tanuki', 2.2, e, t, { st: pose.startsWith('prep') ? 'base' : 'base', aire: e.enAire });
@@ -368,7 +371,7 @@ jefeG('tetsu2', { nombre: 'Tetsu', kanji: '鉄', sub: 'El otro discípulo · due
 // ================= Cuevas del pozo =================
 jefeG('tsuchigumo', { nombre: 'Tsuchigumo', kanji: '土蜘蛛', sub: 'La araña de la tierra', minijefe: true, hp: 22, w: 30, h: 16, mueve: 'vuela', vel: 60, dist: 10, altura: 70,
   adios: 'La araña se enrosca y se queda quieta. En su nido brilla algo.',
-  golpes: [M.picada({ vel: 300, ondas: true, velOnda: 150 }), M.disparo({ tipo: 'ofuda', vel: 90, guiada: 1.2, n: 3, abanico: .5, r: 3, vida: 4 }), M.invocar({ ids: ['arana'], n: 2, max: 3 })],
+  golpes: [M.picada({ vel: 240, prep: .75, ondas: true, velOnda: 150 }), M.disparo({ tipo: 'ofuda', vel: 90, guiada: 1.2, n: 3, abanico: .5, r: 3, vida: 4 }), M.invocar({ ids: ['arana'], n: 2, max: 3 })],
   golpes2: [M.lluvia({ tipo: 'semilla', cada: .12, dur: 1.4, r: 3 }), M.picada({ vel: 340, ondas: true, peso: 2 })],
   dibujar(g, e, t, pose) {
     g.strokeStyle = 'rgba(220,220,230,.5)'; g.lineWidth = .4; g.beginPath(); g.moveTo(0, -16); g.lineTo(0, -120); g.stroke();   // el hilo
@@ -394,7 +397,7 @@ jefeG('madre-onibi', { nombre: 'La Madre de los onibi', kanji: '鬼火母', sub:
   } });
 
 // ================= Arrozales =================
-jefeG('kappa-dique', { nombre: 'El Kappa del dique', kanji: '河童', sub: 'Dueño del agua', minijefe: true, hp: 22, w: 20, h: 26, vel: 45, dist: 40, saltoV: 520, ondaRgb: '120,200,230',
+jefeG('kappa-dique', { nombre: 'El Kappa del dique', kanji: '河童', sub: 'Dueño del agua', minijefe: true, hp: 26, w: 20, h: 26, vel: 45, dist: 40, saltoV: 520, ondaRgb: '120,200,230',
   frase: '¿Me desafiás a una reverencia? …No. A golpes, entonces.', adios: ['El kappa se inclina. El agua del plato se derrama.', 'Sin agua en la cabeza, un kappa no puede pelear. Te enseña a respirar como él.'], adiosQuien: null,
   golpes: [M.salto({ velOnda: 180 }), M.embestida({ vel: 220 }), M.disparo({ tipo: 'nieve', n: 3, abanico: .3, vel: 160, arco: 60, g: 220, r: 3 })],
   golpes2: [M.salto({ velOnda: 210, peso: 2 }), M.chorro({ color: '#a8e0f0', w: 90 })],
@@ -517,9 +520,9 @@ jefeG('maestro', { nombre: 'El maestro', kanji: '師', sub: 'Lo que queda de él
   } });
 
 // ================= Aldea sumergida =================
-jefeG('umibozu', { nombre: 'Umibōzu', kanji: '海坊主', sub: 'El monje del fondo', hp: 36, w: 40, h: 44, mueve: 'fijo', luz: 90, luzRgb: '120,220,230', ondaRgb: '120,200,230',
+jefeG('umibozu', { nombre: 'Umibōzu', kanji: '海坊主', sub: 'El monje del fondo', hp: 32, w: 34, h: 30, mueve: 'fijo', luz: 90, luzRgb: '120,220,230', ondaRgb: '120,200,230',
   frase: null, adios: 'El monje gigante se hunde sin ruido. Del fondo sube una sombra que se te pega a los pies.', adiosQuien: null,
-  golpes: [M.lluvia({ tipo: 'nieve', vel: 60, g: 300, cada: .1, r: 2.6 }), M.circulo({ n: 12, tipo: 'semilla', vel: 100 }), M.invocar({ ids: ['anguila', 'ahogado'], n: 2, max: 3 })],
+  golpes: [M.lluvia({ tipo: 'nieve', vel: 60, g: 300, cada: .15, r: 2.6 }), M.circulo({ n: 12, tipo: 'semilla', vel: 100 }), M.invocar({ ids: ['anguila', 'ahogado'], n: 2, max: 3 })],
   golpes2: [M.onda({ velOnda: 200 }), M.circulo({ n: 16, tipo: 'semilla', vel: 120, anillos: 2 }), M.disparo({ tipo: 'nieve', n: 5, abanico: .3, vel: 160, r: 3 })],
   dibujar(g, e, t, pose) {
     const sube = pose.startsWith('prep') ? 2 : 0;

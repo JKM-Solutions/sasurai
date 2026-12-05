@@ -1027,7 +1027,20 @@ function hazards() {
     if (p.hp <= 0) die(); else { respawnT = 0.45; respawnKind = 'safe'; }
     return;
   }
-  if (p.onGround && p.knockT <= 0) p.lastSafe = { x: p.x, y: p.y };
+  if (p.onGround && p.knockT <= 0 && !peligroCerca(p.x + p.w / 2, p.y + p.h)) p.lastSafe = { x: p.x, y: p.y };   // no reaparecer al borde de pinchos
+}
+// ¿hay pinchos o agua honda a menos de un tile y medio de este punto de los pies? (para lastSafe y los empujones)
+function peligroCerca(x, piesY, margen = 22) {
+  const ty = Math.floor((piesY + 2) / TILE);
+  for (const dx of [-margen, 0, margen]) { const c = tileAt(Math.floor((x + dx) / TILE), ty); if (c === '^' || (c === 'W' && !save.abilities.kappa)) return true; }
+  return false;
+}
+// empujón de viento o succión: respeta paredes y no te tira a los pinchos
+function empujarJugador(dx) {
+  if (p.inv > 0 || respawnT > 0) return;
+  const nx = p.x + p.w / 2 + dx + Math.sign(dx) * 8;
+  if (p.onGround && peligroCerca(nx, p.y + p.h, 0)) return;
+  moveX(p, dx, false);
 }
 
 function interactions() {
@@ -3953,7 +3966,8 @@ function empezarJefe(id, x, y) {
   enemies.push(e);
   jefe = { id, def, e, activo: false, celdas: [], fin: false, ganado: false, rastro: e.hp, sala: cur.key };
   for (const [cx, y0, y1] of def.arena || []) for (let ty = y0; ty <= y1; ty++) {
-    if (cur.grid[ty] && cur.grid[ty][cx] === '.') { cur.grid[ty][cx] = 'G'; jefe.celdas.push([cx, ty]); }
+    const c0 = cur.grid[ty] && cur.grid[ty][cx];   // también el agua del borde: si no, te ibas nadando
+    if (c0 === '.' || c0 === 'W') { cur.grid[ty][cx] = 'G'; jefe.celdas.push([cx, ty, c0]); }
   }
   if (cur.art) cur.art.terrain = null;
   shake = Math.max(shake, .3); sfx('lever');
@@ -3961,7 +3975,7 @@ function empezarJefe(id, x, y) {
 }
 function abrirArena() {
   if (!jefe) return;
-  for (const [x, y] of jefe.celdas) if (cur.grid[y][x] === 'G') cur.grid[y][x] = '.';
+  for (const [x, y, c0] of jefe.celdas) if (cur.grid[y][x] === 'G') cur.grid[y][x] = c0 || '.';
   jefe.celdas = [];
   if (cur.art) cur.art.terrain = null;
 }
@@ -3969,7 +3983,7 @@ function abrirArena() {
 function jefeReset() {
   if (!jefe) return;
   const j = jefe;
-  for (const [x, y] of j.celdas) { const r = rooms[j.sala || cur.key]; if (r && r.grid[y] && r.grid[y][x] === 'G') r.grid[y][x] = '.'; }   // la sala del jefe, no a la que entrás
+  for (const [x, y, c0] of j.celdas) { const r = rooms[j.sala || cur.key]; if (r && r.grid[y] && r.grid[y][x] === 'G') r.grid[y][x] = c0 || '.'; }   // la sala del jefe, no a la que entrás
   if (!j.ganado && j.def.disparador) delete save.flags['vista:' + j.def.disparador];
   jefe = null;
 }
@@ -5353,7 +5367,7 @@ const MOVS = {
     } else if (e.st === 'prepara') {   // abre la boca y chupa el agua: te arrastra hacia él
       e.vx *= .9; e.vy *= .9; volar(e, dt); e.stT -= dt;
       const bx = e.x + e.w / 2 + e.dir * 8, by = e.y + e.h / 2, dx = bx - (p.x + p.w / 2), dy = by - (p.y + p.h / 2), n = Math.hypot(dx, dy) || 1;
-      if (n < 90) { p.x += dx / n * 55 * dt; if (!p.onGround) p.vy += dy / n * 200 * dt; }
+      if (n < 90) { empujarJugador(dx / n * 55 * dt); if (!p.onGround) p.vy += dy / n * 200 * dt; }
       if (e.stT <= 0) { e.st = 'ataque'; e.stT = .3; sfx('slash'); }
     } else if (e.st === 'ataque') {   // mordisco
       e.vx = e.dir * 80; volar(e, dt);
@@ -6242,14 +6256,17 @@ function jefeG(id, d) {
 // ---------------- arena y portones ----------------
 function arenaDeSala() {
   const out = [];
-  for (let y = 0; y < ROWS; y++) for (const x of [0, COLS - 1]) if (cur.grid[y][x] === '.') out.push([x, y, y]);
-  for (let x = 1; x < COLS - 1; x++) for (const y of [0, ROWS - 1]) if (cur.grid[y][x] === '.') out.push([x, y, y]);
+  for (let y = 0; y < ROWS; y++) for (const x of [0, COLS - 1]) if (/[.W]/.test(cur.grid[y][x])) out.push([x, y, y]);
+  for (let x = 1; x < COLS - 1; x++) for (const y of [0, ROWS - 1]) if (/[.W]/.test(cur.grid[y][x])) out.push([x, y, y]);
   return out;
 }
 function abrirBordeG(room) {
   let n = 0;
   for (let y = 0; y < room.nr; y++) for (let x = 0; x < room.nc; x++) {
-    if ((x === 0 || y === 0 || x === room.nc - 1 || y === room.nr - 1) && room.grid[y][x] === 'G') { room.grid[y][x] = '.'; n++; }
+    if ((x === 0 || y === 0 || x === room.nc - 1 || y === room.nr - 1) && room.grid[y][x] === 'G') {
+      const c = jefe && jefe.celdas.find(q => q[0] === x && q[1] === y);   // devolver el agua donde había agua
+      room.grid[y][x] = c && c[2] || '.'; n++;
+    }
   }
   if (n && room.art) room.art.terrain = null;
   return n;
@@ -6545,8 +6562,8 @@ jefeG('sargento', { nombre: 'Sargento del tambor', kanji: '太鼓', sub: 'Puesto
 // ================= Bosque de bambú =================
 jefeG('gran-tanuki', { nombre: 'Gran tanuki', kanji: '大狸', sub: 'El que guarda el impulso', minijefe: true, hp: 20, w: 26, h: 24, vel: 40, dist: 40, saltoV: 500,
   frase: '…¿Una estatua que respira? No: una estatua no se ríe.', adiosQuien: null, adios: 'El tanuki se hace humo y deja una hoja seca. Detrás había un pergamino.',
-  golpes: [M.salto({ velOnda: 170 }), M.embestida({ vel: 240, prep: .5 }), M.lluvia({ tipo: 'semilla', cada: .16, dur: 1.4 })],
-  golpes2: [M.teleporte({ w: 34, h: 20 }), M.salto({ velOnda: 200, peso: 2 })],
+  golpes: [M.salto({ velOnda: 170, prep: .6 }), M.embestida({ vel: 240, prep: .5 }), M.lluvia({ tipo: 'semilla', cada: .16, dur: 1.4 })],
+  golpes2: [M.teleporte({ w: 34, h: 20 }), M.salto({ velOnda: 200, peso: 2, prep: .55 })],
   dibujar(g, e, t, pose) {
     if (pose === 'embestida') { g.translate(0, -12); g.rotate(e.anim * 14); g.fillStyle = '#6a4a30'; circle(g, 0, 0, 12); g.fillStyle = '#c8b08a'; circle(g, 3, 2, 6); g.fillStyle = '#4a3020'; g.fillRect(-12, -1, 24, 2); return; }
     conBestia(g, 'tanuki', 2.2, e, t, { st: pose.startsWith('prep') ? 'base' : 'base', aire: e.enAire });
@@ -6575,7 +6592,7 @@ jefeG('tetsu2', { nombre: 'Tetsu', kanji: '鉄', sub: 'El otro discípulo · due
 // ================= Cuevas del pozo =================
 jefeG('tsuchigumo', { nombre: 'Tsuchigumo', kanji: '土蜘蛛', sub: 'La araña de la tierra', minijefe: true, hp: 22, w: 30, h: 16, mueve: 'vuela', vel: 60, dist: 10, altura: 70,
   adios: 'La araña se enrosca y se queda quieta. En su nido brilla algo.',
-  golpes: [M.picada({ vel: 300, ondas: true, velOnda: 150 }), M.disparo({ tipo: 'ofuda', vel: 90, guiada: 1.2, n: 3, abanico: .5, r: 3, vida: 4 }), M.invocar({ ids: ['arana'], n: 2, max: 3 })],
+  golpes: [M.picada({ vel: 240, prep: .75, ondas: true, velOnda: 150 }), M.disparo({ tipo: 'ofuda', vel: 90, guiada: 1.2, n: 3, abanico: .5, r: 3, vida: 4 }), M.invocar({ ids: ['arana'], n: 2, max: 3 })],
   golpes2: [M.lluvia({ tipo: 'semilla', cada: .12, dur: 1.4, r: 3 }), M.picada({ vel: 340, ondas: true, peso: 2 })],
   dibujar(g, e, t, pose) {
     g.strokeStyle = 'rgba(220,220,230,.5)'; g.lineWidth = .4; g.beginPath(); g.moveTo(0, -16); g.lineTo(0, -120); g.stroke();   // el hilo
@@ -6601,7 +6618,7 @@ jefeG('madre-onibi', { nombre: 'La Madre de los onibi', kanji: '鬼火母', sub:
   } });
 
 // ================= Arrozales =================
-jefeG('kappa-dique', { nombre: 'El Kappa del dique', kanji: '河童', sub: 'Dueño del agua', minijefe: true, hp: 22, w: 20, h: 26, vel: 45, dist: 40, saltoV: 520, ondaRgb: '120,200,230',
+jefeG('kappa-dique', { nombre: 'El Kappa del dique', kanji: '河童', sub: 'Dueño del agua', minijefe: true, hp: 26, w: 20, h: 26, vel: 45, dist: 40, saltoV: 520, ondaRgb: '120,200,230',
   frase: '¿Me desafiás a una reverencia? …No. A golpes, entonces.', adios: ['El kappa se inclina. El agua del plato se derrama.', 'Sin agua en la cabeza, un kappa no puede pelear. Te enseña a respirar como él.'], adiosQuien: null,
   golpes: [M.salto({ velOnda: 180 }), M.embestida({ vel: 220 }), M.disparo({ tipo: 'nieve', n: 3, abanico: .3, vel: 160, arco: 60, g: 220, r: 3 })],
   golpes2: [M.salto({ velOnda: 210, peso: 2 }), M.chorro({ color: '#a8e0f0', w: 90 })],
@@ -6724,9 +6741,9 @@ jefeG('maestro', { nombre: 'El maestro', kanji: '師', sub: 'Lo que queda de él
   } });
 
 // ================= Aldea sumergida =================
-jefeG('umibozu', { nombre: 'Umibōzu', kanji: '海坊主', sub: 'El monje del fondo', hp: 36, w: 40, h: 44, mueve: 'fijo', luz: 90, luzRgb: '120,220,230', ondaRgb: '120,200,230',
+jefeG('umibozu', { nombre: 'Umibōzu', kanji: '海坊主', sub: 'El monje del fondo', hp: 32, w: 34, h: 30, mueve: 'fijo', luz: 90, luzRgb: '120,220,230', ondaRgb: '120,200,230',
   frase: null, adios: 'El monje gigante se hunde sin ruido. Del fondo sube una sombra que se te pega a los pies.', adiosQuien: null,
-  golpes: [M.lluvia({ tipo: 'nieve', vel: 60, g: 300, cada: .1, r: 2.6 }), M.circulo({ n: 12, tipo: 'semilla', vel: 100 }), M.invocar({ ids: ['anguila', 'ahogado'], n: 2, max: 3 })],
+  golpes: [M.lluvia({ tipo: 'nieve', vel: 60, g: 300, cada: .15, r: 2.6 }), M.circulo({ n: 12, tipo: 'semilla', vel: 100 }), M.invocar({ ids: ['anguila', 'ahogado'], n: 2, max: 3 })],
   golpes2: [M.onda({ velOnda: 200 }), M.circulo({ n: 16, tipo: 'semilla', vel: 120, anillos: 2 }), M.disparo({ tipo: 'nieve', n: 5, abanico: .3, vel: 160, r: 3 })],
   dibujar(g, e, t, pose) {
     const sube = pose.startsWith('prep') ? 2 : 0;
@@ -6896,7 +6913,7 @@ const FIRMAS = {
   'yuki-onna': { n: 'ventisca', prep: .7, dur: 2.2, pausa: .7, peso: 1.5, magia: true,
     inicio(e) { e.tT = 0; },
     tick(e, d, dt) {
-      const dir = Math.sign(p.x - e.x) || 1; p.x += dir * 55 * dt; e.tT -= dt;
+      const dir = Math.sign(p.x - e.x) || 1; empujarJugador(dir * 55 * dt); e.tT -= dt;
       for (let i = 0; i < 2; i++) particles.push({ x: dir > 0 ? TILE : W - TILE, y: TILE * 2 + Math.random() * (H - TILE * 4), vx: dir * (220 + Math.random() * 80), vy: 10, life: 1.2, max: 1.2, c: '#e8f4ff', s: .7, g: 0, a: 1 });
       if (e.tT <= 0) { e.tT = .22; const y = p.y + p.h / 2 + (Math.random() - .5) * 50; balas.push({ x: dir > 0 ? TILE + 2 : W - TILE - 2, y, vx: dir * 180, vy: 0, g: 0, r: 2.4, vida: 3, tipo: 'nieve', guiada: 0 }); }
     } },
@@ -6919,7 +6936,7 @@ const FIRMAS = {
   umibozu: { n: 'tragar', prep: .6, dur: 2.0, pausa: .7, peso: 1.6, magia: true,
     tick(e, d, dt) {
       const bx = e.x + e.w / 2, by = e.y + e.h * .55, dx = bx - (p.x + p.w / 2), n = Math.abs(dx) || 1;
-      p.x += dx / n * 70 * dt;
+      empujarJugador(dx / n * 70 * dt);
       e.golpe = { x: bx - 10, y: by - 8, w: 20, h: 16 };
       if (Math.random() < dt * 30) particles.push({ x: bx + (Math.random() - .5) * 120, y: by + (Math.random() - .5) * 60, vx: 0, vy: 0, life: .4, max: .4, c: '#9ad8e8', s: .7, g: 0, a: 1 });
     },
