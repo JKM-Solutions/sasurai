@@ -131,7 +131,10 @@ function updateEnemies(dt) {
     if (e.kind === 'oni') {
       // onibi: flota tranquilo; si te ve de cerca titila (aviso) y se te tira encima, lento. Se lo baja en el aire o con un rebote
       const ox = p.x + p.w / 2 - (e.x + e.w / 2), oy = p.y + p.h / 2 - (e.y + e.h / 2), od = Math.hypot(ox, oy) || 1;
+      const caza0 = e.caza || 0;
       if (respawnT <= 0 && od < 96) e.caza = (e.caza || 0) + dt; else e.caza = Math.max(0, (e.caza || 0) - dt);
+      if (caza0 === 0 && e.caza > 0) sfx('aviso:oni');   // te vio: la llama se aviva
+      if (caza0 <= .7 && e.caza > .7) sfx('oni:lanza');
       if (e.caza > .7) {
         const vx = ox / od * 36, vy = oy / od * 36;
         if (!isSolid(Math.floor((e.x + e.w / 2 + vx * dt * 4) / TILE), Math.floor((e.y + e.h / 2) / TILE))) e.x += vx * dt;

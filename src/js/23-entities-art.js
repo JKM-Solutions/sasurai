@@ -67,9 +67,16 @@ function drawAshigaru(g, e, t, mono) {
     g.save(); g.translate(x, y); g.scale(e.dir, 1);
     g.fillStyle = 'rgba(0,0,0,.35)'; ellipse(g, 0, 0, 7, 1.2);
     g.imageSmoothingEnabled = false;
+    if (e.st === 'lunge' && !flash) {   // estela de tinta de la estocada: dos fantasmas atrás
+      const tn = tinted(spr, '#140e16');
+      for (const [dx, a] of [[-14, .18], [-7, .38]]) { g.globalAlpha = a; g.drawImage(tn, -A.cx * A.px + dx, -A.foot * A.px, spr.naturalWidth * A.px, spr.naturalHeight * A.px); }
+      g.globalAlpha = 1;
+    }
     g.drawImage(flash ? tinted(spr, FL) : spr, -A.cx * A.px, -A.foot * A.px, spr.naturalWidth * A.px, spr.naturalHeight * A.px);
     g.imageSmoothingEnabled = true;
-    if ((e.st === 'wind' || e.st === 'barre') && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, A.tip.x, A.tip.y, 7, '255,90,60', .9); }
+    if (e.st === 'wind' && !flash && e.stT < .52) {   // el filo de la lanza tirada atrás brilla en hueso mientras retiene
+      g.globalCompositeOperation = 'lighter'; softGlow(g, 13.9, -13.3, 6 + Math.sin(t * 40) * .8, '239,230,210', .85);
+    }
     g.restore();
     return;
   }

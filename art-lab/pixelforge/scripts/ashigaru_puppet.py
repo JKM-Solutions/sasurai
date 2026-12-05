@@ -22,12 +22,13 @@ CX, GROUND = 38.0, 62.5
 ESCALA = 1.45   # mismo tamaño en el mundo que el lancero dibujado por código
 
 P.update({
-    "a_armor": hx("#6a3426"),     # C.ashi
-    "a_armor_hi": hx("#a65a3e"),  # C.ashiHi (placas)
-    "a_armor_lo": hx("#3e1d15"),  # coraza en sombra
-    "a_lace": hx("#c8382a"),      # cordones (C.shu)
-    "a_cloth": hx("#2a1610"),     # pantalón y mangas
-    "a_cloth_lo": hx("#170c08"),  # lado lejano
+    # negro laqueado con el filo de las placas en hueso: contraste interno contra los fondos granate
+    "a_armor": hx("#1d1517"),     # coraza laqueada
+    "a_armor_hi": hx("#d6c9aa"),  # filo hueso de las placas
+    "a_armor_lo": hx("#0d090a"),  # coraza en sombra
+    "a_lace": hx("#d23c2c"),      # cordones (C.shu)
+    "a_cloth": hx("#2b1d1c"),     # pantalón y mangas
+    "a_cloth_lo": hx("#130c0b"),  # lado lejano
     "a_sandal": hx("#0e0b0a"),
     "a_hat": hx("#1c1d2b"),       # jingasa laqueada
     "a_hat_hi": hx("#34364d"),
@@ -96,7 +97,7 @@ def draw_ashigaru(pose):
     for k in range(4):
         y = 2.2 + k * 2.4
         a = add(neck, rot((-4.4, y), lean)); b = add(neck, rot((4.6, y), lean))
-        cv.poly(limb_quad(a, b, 0.9, 0.9), "a_armor_hi")
+        cv.poly(limb_quad(a, b, 1.3, 1.3), "a_armor_hi")
     for k in range(3):
         x = -1.5 + k * 2.6
         cv.poly(limb_quad(add(neck, rot((x, 1.5), lean)), add(neck, rot((x, 10.5), lean)), 0.7, 0.7), "a_lace")
@@ -161,15 +162,28 @@ def walk():
 
 
 def wind():
-    """Carga: se agacha y tira la lanza atrás; tiembla (los frames alternan)."""
+    """Carga en dos tiempos: recoge (cadera atrás, rodillas flexionadas, lanza tirada 9 px atrás y en alto)
+    y retiene clavado con un temblor de 1 px (los 3 últimos cuadros alternan)."""
     out = []
-    for i in range(3):
-        j = (-0.5, 0.5, 0.0)[i]
-        out.append(draw_ashigaru(base(
-            t=0.2, bob=2.2 + j * 0.3, lean=-6, hip_dx=-1.5,
-            near_thigh=28, near_knee=50, far_thigh=-25, far_knee=35,
-            spear_ang=-6 + j, spear_dx=-4.5 + j, sway=-0.8, hat_tilt=-3)))
+    keys = [dict(bob=1.8, lean=-5, hip_dx=-1.5, near_thigh=24, near_knee=36, far_thigh=-22, far_knee=26,
+                 spear_ang=-7, spear_dx=-4, sway=-0.5, hat_tilt=-3),
+            dict(bob=3.8, lean=-13, hip_dx=-3.5, near_thigh=38, near_knee=66, far_thigh=-30, far_knee=44,
+                 spear_ang=-13, spear_dx=-7, sway=-1.2, hat_tilt=-7)]
+    for k in keys:
+        out.append(draw_ashigaru(base(t=0.2, **k)))
+    for j in (-0.5, 0.5, 0.0):
+        k = dict(keys[1]); k["bob"] += j * 0.5; k["spear_dx"] += j * 0.6; k["spear_ang"] += j
+        out.append(draw_ashigaru(base(t=0.2, **k)))
     return out
+
+
+def barre():
+    """Barrido bajo: se agacha a ras del piso y la lanza apunta al suelo (se esquiva saltando)."""
+    keys = [dict(bob=4.5, lean=12, hip_dx=-1, near_thigh=55, near_knee=85, far_thigh=-40, far_knee=70,
+                 spear_ang=16, spear_dx=-5, sway=1.0, hat_tilt=5),
+            dict(bob=5.2, lean=18, hip_dx=1, near_thigh=62, near_knee=92, far_thigh=-46, far_knee=76,
+                 spear_ang=10, spear_dx=4, sway=2.0, hat_tilt=7)]
+    return [draw_ashigaru(base(t=0.4, **k)) for k in keys]
 
 
 def lunge():
@@ -185,7 +199,7 @@ def hurt():
                                far_thigh=-10, far_knee=35, spear_ang=-25, spear_dx=-3, sway=1.5, hat_tilt=-10))]
 
 
-SETS = {"walk": walk, "wind": wind, "lunge": lunge, "hurt": hurt}
+SETS = {"walk": walk, "wind": wind, "barre": barre, "lunge": lunge, "hurt": hurt}
 
 
 def main():

@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 5,
+ "nextobjectid": 7,
  "properties": [
   {
    "name": "nombre",
@@ -2153,6 +2153,30 @@
      "height": 48,
      "rotation": 0,
      "visible": true
+    },
+    {
+     "id": 5,
+     "name": "perro",
+     "type": "enemigo",
+     "x": 72,
+     "y": 512,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 6,
+     "name": "cuervo",
+     "type": "enemigo",
+     "x": 232,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
     }
    ],
    "opacity": 1,

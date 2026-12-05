@@ -1144,6 +1144,11 @@ function drawBestia(g, e, t, mono) {
   if (!d.vuelaDibujo && d.tipo !== 'vuela' && !d.vuela && d.tipo !== 'nada' && e.st !== 'colgado') { g.fillStyle = 'rgba(0,0,0,.32)'; ellipse(g, 0, 0, e.w * .55, 1.2); }
   if (e.st === 'prepara' && !mono) g.translate(Math.sin(t * 55) * .9, 0);   // tiembla antes de atacar
   g.scale(e.dir || 1, 1);
+  if (e.st === 'prepara' && !mono) {   // anticipación por silueta: se encoge y se echa atrás en 0,18 s, y aguanta así
+    if (e.prepDesde == null || e.prepDesde > t) e.prepDesde = t;
+    const k = Math.min(1, (t - e.prepDesde) / .18), q = k * k * (3 - 2 * k);
+    g.transform(1 + .14 * q, 0, .22 * q, 1 - .16 * q, 0, 0);
+  } else e.prepDesde = null;
   const spr = prefs.sprite !== false ? spriteBestia(e, t) : null;   // títere (art-lab/pixelforge/scripts/bestias_puppet.py)
   if (spr) {
     g.imageSmoothingEnabled = false;
