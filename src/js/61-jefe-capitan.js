@@ -8,13 +8,29 @@
    Dibujo: títere fino art-lab/pixelforge/scripts/finas/capitan.py → src/sprites/j-capitan/<estado>. */
 NPCS.capitan = { nombre: 'Capitán de lanceros', kanji: '槍', color: '#d0503a', alto: 22, soloDialogo: true };   // para la caja de diálogo
 
+/* Defensa: en guardia, la lanza de frente para los tajos (chispa y rebote). Entran la espalda, el rebote desde arriba,
+   y todo lo que le pegues mientras carga, ataca o queda clavado. Al 3.er rebote seguido contesta con un pinchazo
+   rápido (con aviso corto). Cada 8 golpes recibidos queda aturdido 1,2 s: la ventana grande. */
+function paradaCapitan(e, dir, aim) {
+  if (e.st === 'guardia' && aim !== 'down' && dir === -e.dir) {
+    sfx('bloqueo'); hitstop = Math.max(hitstop, .06); p.vx = dir * -170; p.recoilT = Math.max(p.recoilT || 0, .12);
+    for (let i = 0; i < 8; i++) particles.push({ x: e.x + e.w / 2 + e.dir * 10, y: e.y + e.h * .4, vx: -dir * (40 + Math.random() * 140), vy: (Math.random() - .6) * 160, life: .25, max: .25, c: i % 2 ? '#fff4d0' : C.kin, s: .8, g: 260, a: 1 });
+    if (++e.rebotes >= 3) { e.rebotes = 0; e.st = 'replica-carga'; e.stT = .25; e.vx = 0; sfx('aviso:ashi'); }
+    return false;
+  }
+  e.rebotes = 0;
+  if (++e.recibidos >= 8 && e.st !== 'aturdido') { e.recibidos = 0; e.st = 'aturdido'; e.stT = 1.2; e.vx = 0; e.golpe = null; sfx('gong'); shake = Math.max(shake, .3); }
+  return true;
+}
+
 JEFES.capitan = {
   nombre: 'El Capitán de lanceros', kanji: '槍', sub: 'Guardián del puente',
   disparador: 'capitan',
   arena: [[15, 1, 14], [29, 12, 14]],
   crear(x, y) {
     return { kind: 'jefe', id: 'capitan', x, y, w: 18, h: 22, vx: 0, vy: 0, dir: -1, hp: 18, max: 18, hurt: 0, alive: true,
-      anim: 0, st: 'cae', stT: 0, cd: 1.2, fase: 1, onGround: false, golpe: null, ondas: [] };
+      anim: 0, st: 'cae', stT: 0, cd: 1.2, fase: 1, onGround: false, golpe: null, ondas: [], rebotes: 0, recibidos: 0,
+      parada: paradaCapitan };
   },
   update(e, dt, activo) {
     const f = e.fase === 2 ? 1.35 : 1, cx = e.x + e.w / 2, px = p.x + p.w / 2, dx = px - cx;
@@ -72,6 +88,15 @@ JEFES.capitan = {
         if (e.stT <= 0) ir('pausa', .8 / f);
         break;
       case 'grito': e.vx = 0; if (e.stT <= 0) { ir('guardia', 0); e.cd = .4; } break;
+      case 'replica-carga': e.vx = 0; if (e.stT <= 0) { ir('replica', .2); sfx('lunge'); } break;   // contesta los rebotes
+      case 'replica':
+        e.vx = 0; e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 34, y: e.y + 6, w: 34, h: 7 };
+        if (e.stT <= 0) ir('pausa', .5 / f);
+        break;
+      case 'aturdido':   // ocho golpes: se tambalea con la lanza baja
+        e.vx = 0; if (Math.random() < .3) particles.push({ x: cx + (Math.random() - .5) * 10, y: e.y - 2, vx: 0, vy: -30, life: .4, max: .4, c: C.washi, s: .7, g: -10, a: 1 });
+        if (e.stT <= 0) { ir('guardia', 0); e.cd = .3; }
+        break;
       case 'pausa': e.vx = approach(e.vx, 0, 900 * dt); if (e.stT <= 0) { ir('guardia', 0); e.cd = (.45 + Math.random() * .5) / f; } break;
     }
     e.anim += dt * (Math.abs(e.vx) > 5 ? 1 : .3);
@@ -140,8 +165,9 @@ JEFES.capitan = {
 
 // estado del jefe → grupo del títere; los golpes avanzan según cuánto falta para terminar
 const CAP_POSE = { cae: 'salto', guardia: 'base', 'estocada-carga': 'carga', estocada: 'estocada', 'barrido-carga': 'alza', barrido: 'barrido',
-  'salto-carga': 'agacha', salto: 'salto', 'garrocha-carga': 'agacha', garrocha: 'garrocha', contra: 'estocada', grito: 'grito', pausa: 'pausa' };
-const CAP_DUR = { estocada: .42, barrido: .24, contra: .26 };
+  'salto-carga': 'agacha', salto: 'salto', 'garrocha-carga': 'agacha', garrocha: 'garrocha', contra: 'estocada', grito: 'grito', pausa: 'pausa',
+  'replica-carga': 'carga', replica: 'estocada', aturdido: 'pausa' };
+const CAP_DUR = { estocada: .42, barrido: .24, contra: .26, replica: .2 };
 function spriteCapitan(e, t) {
   const S = ENT_SPRITES['j-capitan']; if (!S || !S.base) return null;
   const set = S[CAP_POSE[e.st]] || S.base;

@@ -177,3 +177,22 @@ for (const [id, m] of Object.entries(FIRMAS)) {
   JEFES[id].g.golpes.push(m);
   if (m.magia) MAGIA.add(m.n);
 }
+
+/* Sargento: si le encadenás 4 tajos en menos de 2 s, golpea el tambor y la onda corta te despide (aviso 0,35 s:
+   el tambor brilla y suena el redoble). Hay que leerlo: alejarse o saltar, no seguir pegando. */
+const EMPUJE_TAMBOR = { n: 'empuje', prep: .35, dur: .16, pausa: .55, peso: 0,
+  inicio(e) { sfx('taiko'); shake = Math.max(shake, .25); inkSpray(e.x + e.w / 2, e.y + e.h * .5, 16, 0, 200, false); },
+  tick(e) {
+    e.vx = 0; e.golpe = { x: e.x - 30, y: e.y - 4, w: e.w + 60, h: e.h + 4 };
+    if (overlap(p, e.golpe)) { const s = Math.sign(p.x + p.w / 2 - (e.x + e.w / 2)) || 1; p.vx = s * 260; p.vy = Math.min(p.vy, -150); p.recoilT = Math.max(p.recoilT || 0, .25); }
+  } };
+function paradaSargento(e) {
+  e.racha = (e.rachaT > 0 ? e.racha || 0 : 0) + 1; e.rachaT = 2;
+  if (e.racha >= 4 && (e.st === 'base' || e.st === 'pausa')) { e.racha = 0; e.mov = EMPUJE_TAMBOR; e.st = 'prep'; e.stT = EMPUJE_TAMBOR.prep; e.vx = 0; sfx('aviso'); }
+  return true;
+}
+{
+  const crear0 = JEFES.sargento.crear, upd0 = JEFES.sargento.update;
+  JEFES.sargento.crear = (x, y) => Object.assign(crear0(x, y), { parada: paradaSargento });
+  JEFES.sargento.update = (e, dt, activo) => { e.rachaT = (e.rachaT || 0) - dt; upd0(e, dt, activo); };
+}

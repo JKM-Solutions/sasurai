@@ -1113,6 +1113,7 @@ const RECETAS = {
   voz: (o, t) => { tono(o, t, { f0: azar(330, 480), f1: azar(300, 420), dur: .05, tipo: 'triangle', vol: .07, ataque: .006 }); },
   pick: (o, t) => { [0, 2, 4].forEach((k, i) => metal(o, t + i * .07, { f: MIYAKO[k + 2] * 2, dur: .5, vol: .06, indice: .8, razon: 2 })); },
   campana: (o, t) => { metal(o, t, { f: 196, dur: 4, vol: .22, indice: 2.5, razon: 1.41 }); metal(o, t, { f: 392.4, dur: 2.5, vol: .06, indice: 1, razon: 2.76 }); tono(o, t, { f0: 98, dur: 3.5, vol: .14, ataque: .01 }); },
+  taiko: (o, t) => { tono(o, t, { f0: 92, f1: 48, dur: .35, vol: .32 }); ruido(o, t, { filtro: 'lowpass', f0: 520, f1: 120, dur: .22, vol: .4 }); ruido(o, t, { filtro: 'highpass', f0: 2500, dur: .03, vol: .12 }); },
   gong: (o, t) => { metal(o, t, { f: 110, dur: 3, vol: .3, indice: 4, razon: 1.37 }); tono(o, t, { f0: 55, dur: 2.5, vol: .2, ataque: .01 }); ruido(o, t, { filtro: 'lowpass', f0: 400, dur: .3, vol: .2 }); },
   brinco: (o, t) => { tono(o, t, { f0: 220, f1: 380, dur: .08, tipo: 'triangle', vol: .05 }); },
   bloqueo: (o, t) => { metal(o, t, { f: azar(1700, 2000), dur: .35, vol: .14, indice: 2.5, razon: 1.53 }); ruido(o, t, { filtro: 'highpass', f0: 4000, dur: .04, vol: .25 }); },
@@ -8554,6 +8555,25 @@ for (const [id, m] of Object.entries(FIRMAS)) {
   if (m.magia) MAGIA.add(m.n);
 }
 
+/* Sargento: si le encadenás 4 tajos en menos de 2 s, golpea el tambor y la onda corta te despide (aviso 0,35 s:
+   el tambor brilla y suena el redoble). Hay que leerlo: alejarse o saltar, no seguir pegando. */
+const EMPUJE_TAMBOR = { n: 'empuje', prep: .35, dur: .16, pausa: .55, peso: 0,
+  inicio(e) { sfx('taiko'); shake = Math.max(shake, .25); inkSpray(e.x + e.w / 2, e.y + e.h * .5, 16, 0, 200, false); },
+  tick(e) {
+    e.vx = 0; e.golpe = { x: e.x - 30, y: e.y - 4, w: e.w + 60, h: e.h + 4 };
+    if (overlap(p, e.golpe)) { const s = Math.sign(p.x + p.w / 2 - (e.x + e.w / 2)) || 1; p.vx = s * 260; p.vy = Math.min(p.vy, -150); p.recoilT = Math.max(p.recoilT || 0, .25); }
+  } };
+function paradaSargento(e) {
+  e.racha = (e.rachaT > 0 ? e.racha || 0 : 0) + 1; e.rachaT = 2;
+  if (e.racha >= 4 && (e.st === 'base' || e.st === 'pausa')) { e.racha = 0; e.mov = EMPUJE_TAMBOR; e.st = 'prep'; e.stT = EMPUJE_TAMBOR.prep; e.vx = 0; sfx('aviso'); }
+  return true;
+}
+{
+  const crear0 = JEFES.sargento.crear, upd0 = JEFES.sargento.update;
+  JEFES.sargento.crear = (x, y) => Object.assign(crear0(x, y), { parada: paradaSargento });
+  JEFES.sargento.update = (e, dt, activo) => { e.rachaT = (e.rachaT || 0) - dt; upd0(e, dt, activo); };
+}
+
 // ===== 50-objetos.js =====
 /* ---------- Objetos de las zonas: omamori nuevos, hierro de estrella, vasijas por bioma, lecturas ----------
    - OMAMORI nuevos (uno por zona, en sus vueltas o secretos; el de la kitsune lo da ella al perder):
@@ -8962,13 +8982,29 @@ Object.assign(LECTURAS, {
    Dibujo: títere fino art-lab/pixelforge/scripts/finas/capitan.py → src/sprites/j-capitan/<estado>. */
 NPCS.capitan = { nombre: 'Capitán de lanceros', kanji: '槍', color: '#d0503a', alto: 22, soloDialogo: true };   // para la caja de diálogo
 
+/* Defensa: en guardia, la lanza de frente para los tajos (chispa y rebote). Entran la espalda, el rebote desde arriba,
+   y todo lo que le pegues mientras carga, ataca o queda clavado. Al 3.er rebote seguido contesta con un pinchazo
+   rápido (con aviso corto). Cada 8 golpes recibidos queda aturdido 1,2 s: la ventana grande. */
+function paradaCapitan(e, dir, aim) {
+  if (e.st === 'guardia' && aim !== 'down' && dir === -e.dir) {
+    sfx('bloqueo'); hitstop = Math.max(hitstop, .06); p.vx = dir * -170; p.recoilT = Math.max(p.recoilT || 0, .12);
+    for (let i = 0; i < 8; i++) particles.push({ x: e.x + e.w / 2 + e.dir * 10, y: e.y + e.h * .4, vx: -dir * (40 + Math.random() * 140), vy: (Math.random() - .6) * 160, life: .25, max: .25, c: i % 2 ? '#fff4d0' : C.kin, s: .8, g: 260, a: 1 });
+    if (++e.rebotes >= 3) { e.rebotes = 0; e.st = 'replica-carga'; e.stT = .25; e.vx = 0; sfx('aviso:ashi'); }
+    return false;
+  }
+  e.rebotes = 0;
+  if (++e.recibidos >= 8 && e.st !== 'aturdido') { e.recibidos = 0; e.st = 'aturdido'; e.stT = 1.2; e.vx = 0; e.golpe = null; sfx('gong'); shake = Math.max(shake, .3); }
+  return true;
+}
+
 JEFES.capitan = {
   nombre: 'El Capitán de lanceros', kanji: '槍', sub: 'Guardián del puente',
   disparador: 'capitan',
   arena: [[15, 1, 14], [29, 12, 14]],
   crear(x, y) {
     return { kind: 'jefe', id: 'capitan', x, y, w: 18, h: 22, vx: 0, vy: 0, dir: -1, hp: 18, max: 18, hurt: 0, alive: true,
-      anim: 0, st: 'cae', stT: 0, cd: 1.2, fase: 1, onGround: false, golpe: null, ondas: [] };
+      anim: 0, st: 'cae', stT: 0, cd: 1.2, fase: 1, onGround: false, golpe: null, ondas: [], rebotes: 0, recibidos: 0,
+      parada: paradaCapitan };
   },
   update(e, dt, activo) {
     const f = e.fase === 2 ? 1.35 : 1, cx = e.x + e.w / 2, px = p.x + p.w / 2, dx = px - cx;
@@ -9026,6 +9062,15 @@ JEFES.capitan = {
         if (e.stT <= 0) ir('pausa', .8 / f);
         break;
       case 'grito': e.vx = 0; if (e.stT <= 0) { ir('guardia', 0); e.cd = .4; } break;
+      case 'replica-carga': e.vx = 0; if (e.stT <= 0) { ir('replica', .2); sfx('lunge'); } break;   // contesta los rebotes
+      case 'replica':
+        e.vx = 0; e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 34, y: e.y + 6, w: 34, h: 7 };
+        if (e.stT <= 0) ir('pausa', .5 / f);
+        break;
+      case 'aturdido':   // ocho golpes: se tambalea con la lanza baja
+        e.vx = 0; if (Math.random() < .3) particles.push({ x: cx + (Math.random() - .5) * 10, y: e.y - 2, vx: 0, vy: -30, life: .4, max: .4, c: C.washi, s: .7, g: -10, a: 1 });
+        if (e.stT <= 0) { ir('guardia', 0); e.cd = .3; }
+        break;
       case 'pausa': e.vx = approach(e.vx, 0, 900 * dt); if (e.stT <= 0) { ir('guardia', 0); e.cd = (.45 + Math.random() * .5) / f; } break;
     }
     e.anim += dt * (Math.abs(e.vx) > 5 ? 1 : .3);
@@ -9094,8 +9139,9 @@ JEFES.capitan = {
 
 // estado del jefe → grupo del títere; los golpes avanzan según cuánto falta para terminar
 const CAP_POSE = { cae: 'salto', guardia: 'base', 'estocada-carga': 'carga', estocada: 'estocada', 'barrido-carga': 'alza', barrido: 'barrido',
-  'salto-carga': 'agacha', salto: 'salto', 'garrocha-carga': 'agacha', garrocha: 'garrocha', contra: 'estocada', grito: 'grito', pausa: 'pausa' };
-const CAP_DUR = { estocada: .42, barrido: .24, contra: .26 };
+  'salto-carga': 'agacha', salto: 'salto', 'garrocha-carga': 'agacha', garrocha: 'garrocha', contra: 'estocada', grito: 'grito', pausa: 'pausa',
+  'replica-carga': 'carga', replica: 'estocada', aturdido: 'pausa' };
+const CAP_DUR = { estocada: .42, barrido: .24, contra: .26, replica: .2 };
 function spriteCapitan(e, t) {
   const S = ENT_SPRITES['j-capitan']; if (!S || !S.base) return null;
   const set = S[CAP_POSE[e.st]] || S.base;
