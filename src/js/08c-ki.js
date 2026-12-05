@@ -62,7 +62,7 @@ function actualizarKiai(dt) {
     for (const e of enemies) {
       if (!e.alive || k.golpeados.has(e) || !overlap(caja, e)) continue;
       k.golpeados.add(e);
-      for (let n = 0; n < KIAI_DANO && e.alive; n++) { const hp = e.hp; damageEnemy(e, k.dir, 'side'); if (e.hp === hp) break; }   // la guardia lo frena como a un tajo
+      for (let n = 0; n < KIAI_DANO && e.alive; n++) { const hp = e.hp; damageEnemy(e, k.dir, 'kiai'); if (e.hp === hp) break; }   // la guardia de las bestias lo frena como a un tajo; al ashigaru se la rompe
     }
     if (Math.random() < .8) particles.push({ x: k.x - k.dir * 6, y: k.y + (Math.random() - .5) * 16, vx: -k.dir * 30, vy: (Math.random() - .5) * 20, life: .35, max: .35, c: Math.random() < .25 ? C.shu : '#1a1420', s: 1.1, g: 0, a: 1 });
   }

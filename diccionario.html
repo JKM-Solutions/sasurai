@@ -1523,7 +1523,7 @@ function actualizarKiai(dt) {
     for (const e of enemies) {
       if (!e.alive || k.golpeados.has(e) || !overlap(caja, e)) continue;
       k.golpeados.add(e);
-      for (let n = 0; n < KIAI_DANO && e.alive; n++) { const hp = e.hp; damageEnemy(e, k.dir, 'side'); if (e.hp === hp) break; }   // la guardia lo frena como a un tajo
+      for (let n = 0; n < KIAI_DANO && e.alive; n++) { const hp = e.hp; damageEnemy(e, k.dir, 'kiai'); if (e.hp === hp) break; }   // la guardia de las bestias lo frena como a un tajo; al ashigaru se la rompe
     }
     if (Math.random() < .8) particles.push({ x: k.x - k.dir * 6, y: k.y + (Math.random() - .5) * 16, vx: -k.dir * 30, vy: (Math.random() - .5) * 20, life: .35, max: .35, c: Math.random() < .25 ? C.shu : '#1a1420', s: 1.1, g: 0, a: 1 });
   }
@@ -1615,6 +1615,20 @@ const CASTIGO = ['caido', 'derrapa', 'clavado', 'recover', 'aturdido', 'remonta'
 // (en el aviso, saltarle por encima es una esquiva válida; los jefes no te pisan en su pausa ni al gritar)
 const PASIVO = ['walk', 'base', 'retrocede', 'acecho', 'gira', 'wind', 'prepara', 'pausa', 'grito', 'prep', 'guardia', 'alto', 'esconde', 'idle', 'patrulla'];
 function damageEnemy(e, dir, aim) {
+  const kiai = aim === 'kiai'; if (kiai) aim = 'side';
+  // ashigaru: caminando o avisando, la lanza de frente para los tajos (se le entra por la espalda, desde arriba,
+  // cuando queda clavado, o con el kiai, que además le rompe la guardia)
+  if (e.kind === 'ashi' && (e.st === 'walk' || e.st === 'wind') && aim === 'side' && dir === -e.dir) {
+    if (kiai) { e.st = 'aturdido'; e.stT = .6; e.vx = 0; e.golpe = null; }
+    else {
+      const sx = e.dir > 0 ? e.x + e.w + 4 : e.x - 4, sy = e.y + e.h * .45;
+      for (let i = 0; i < 7; i++) particles.push({ x: sx, y: sy, vx: -dir * (40 + Math.random() * 120), vy: (Math.random() - .7) * 140, life: .25, max: .25, c: i % 2 ? C.steel : C.kin, s: .7, g: 300, a: 1 });
+      sfx('bloqueo'); p.vx = -dir * 150; p.recoilT = Math.max(p.recoilT || 0, .1); hitstop = Math.max(hitstop, .04);
+      if (e.st === 'walk') e.cd = Math.min(e.cd, .2);   // te tiene encima: ataca enseguida
+      e.bloqueo = true; return;
+    }
+  }
+  e.bloqueo = false;
   if (e.kind === 'bestia' && !bestiaRecibe(e, dir, aim)) return;   // guardia o trampa (46-bestiario.js)
   if (e.kind === 'jefe' && e.parada && e.parada(e, dir, aim) === false) return;   // golpe firma que para (49b-jefes-firmas.js)
   // hoja pesada (45-omamori.js) y espada de hierro de estrella (63-personajes-zonas.js)
@@ -1707,7 +1721,9 @@ function updateEnemies(dt) {
     } else if (e.st === 'wind') {   // echa la lanza atrás: el aviso (largo, para leerlo); no se lo interrumpe
       e.vx = 0; e.stT -= dt; if (e.stT <= 0) { e.st = 'lunge'; e.stT = 0.26; sfx('lunge'); }
     } else if (e.st === 'lunge') {   // estocada que llega (≈ 2,7 tiles)
-      e.vx = e.dir * 170; e.stT -= dt; if (e.stT <= 0) { e.st = 'recover'; e.stT = 0.6; }
+      e.vx = e.dir * 170; e.stT -= dt; if (e.stT <= 0) { e.st = 'recover'; e.stT = 0.9; }
+    } else if (e.st === 'aturdido') {   // el kiai le rompió la guardia
+      e.vx = 0; e.stT -= dt; if (e.stT <= 0) { e.st = 'walk'; e.cd = .6; }
     } else if (e.st === 'recover') {   // queda clavado con la lanza estirada: la ventana para castigarlo
       e.vx = approach(e.vx, 0, 600 * dt); e.stT -= dt; if (e.stT <= 0) { e.st = 'walk'; e.cd = 1.2; }
     }
@@ -1737,7 +1753,7 @@ function combat() {
     for (const e of enemies) {
       if (!e.alive || p.hitSet.has(e) || !overlap(hb, e)) continue;
       p.hitSet.add(e); const hpAntes = e.hp; damageEnemy(e, p.face, p.atkDir);
-      if (e.hp < hpAntes && !e.invocado || e.hp < hpAntes && e.kind === 'jefe') ganarKi(KI_GOLPE);   // 08c-ki.js (las criaturas invocadas no dan ki)
+      if (e.hp < hpAntes && !e.invocado || e.hp < hpAntes && e.kind === 'jefe') ganarKi(KI_GOLPE + (CASTIGO.includes(e.st) || e.st === 'pausa' ? 5 : 0));   // castigar en la ventana paga más ki   // 08c-ki.js (las criaturas invocadas no dan ki)
       if (p.atkDir === 'down') { if (!p.pogoDone) pogo(); }
       else if (p.atkDir === 'side') {   // retroceso al pegar (como HK): chico, para poder encadenar 2-3 tajos
         if (!p.recoil) { p.recoil = true; p.vx = -p.face * (p.onGround ? 110 : 90); p.recoilT = .07; }
@@ -1775,7 +1791,7 @@ function combat() {
         if (!PASIVO.includes(e.st) || viene || e.solape > .15) cuerpo = true;
         else p.x += lado * 40 / 60;   // te corre sin lastimar
       } else e.solape = 0;
-      if (cuerpo || (e.kind === 'ashi' && (e.st === 'lunge' || (e.st === 'recover' && e.stT > .5)) && overlap(p, spearBox(e))) || (e.golpe && overlap(p, e.golpe)) || (e.ondas && e.ondas.some(o => overlap(p, o)))) { hurtPlayer(e.x + e.w / 2); break; }
+      if (cuerpo || (e.kind === 'ashi' && (e.st === 'lunge' || (e.st === 'recover' && e.stT > .8)) && overlap(p, spearBox(e))) || (e.golpe && overlap(p, e.golpe)) || (e.ondas && e.ondas.some(o => overlap(p, o)))) { hurtPlayer(e.x + e.w / 2); break; }
     }
   }
 }
