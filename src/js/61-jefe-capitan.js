@@ -57,7 +57,7 @@ JEFES.capitan = {
       case 'estocada-carga': e.vx = 0; if (e.stT <= 0) { ir('estocada', .42); sfx('lunge'); } break;
       case 'estocada':
         e.vx = e.dir * 170 * f;   // ≈ 60 px: termina a tu alcance
-        if (Math.abs(p.x + p.w / 2 - (e.x + e.w / 2)) < e.w / 2 + 12) e.vx = 0;   // frena antes de pisarte: la punta llega, el cuerpo no
+        if (Math.abs(p.x + p.w / 2 - (e.x + e.w / 2)) < e.w / 2 + 12 && p.y + p.h > e.y + 8) e.vx = 0;   // frena antes de pisarte (si lo saltaste, sigue de largo y te pasa por debajo)
         e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 30, y: e.y + 8, w: 30, h: 5 };
         if (e.stT <= 0) ir('pausa', 1.1 / f);   // clavado: la ventana para castigarlo
         break;
@@ -180,9 +180,16 @@ function spriteCapitan(e, t) {
 
 ESCENAS.capitan = function* (E) {
   if (save.flags['jefe:capitan']) return;
-  const e = empezarJefe('capitan', 24 * TILE, pisoBajo(24 * TILE + 9, 18) - TILE * 3);
+  const piso = pisoBajo(24 * TILE + 9, 18), e = empezarJefe('capitan', 24 * TILE, piso - TILE * 3);
+  if (save.flags['intento:capitan']) {   // reintento: sólo el nombre, sin cortar el control
+    e.y = piso - e.h; e.dir = p.x < e.x ? -1 : 1;
+    showBanner('槍', 'El Capitán de lanceros', 'Guardián del puente', 1.4);
+    jefe.activo = true; e.st = 'grito'; e.stT = .6; e.cd = .8; e.seguidas = 0;
+    return;
+  }
+  save.flags['intento:capitan'] = true;
   yield E.franjas(true);
-  yield E.camara({ x: 22 * TILE, y: 10 * TILE }, 1.2);
+  yield E.camara({ x: 22 * TILE, y: piso - 20 }, 1.2);   // el puente a media pantalla: cuerpo entero y piso a la vista
   yield E.esperar(1.1);   // cae al puente
   e.dir = p.x < e.x ? -1 : 1;
   yield E.decir('capitan', ['Alto. Nadie cruza el puente.', 'Orden del señor Kuroda: nadie sube a la montaña. Ni vivo ni muerto.']);

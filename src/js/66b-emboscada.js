@@ -7,10 +7,10 @@ const EMBOSCADAS = {
   // el último tramo del mercado antes del puesto del Sargento
   'aldea-mercado': {
     zona: [45, 56],
-    cierre: [[38, 1, 14], [42, 0, 0], [43, 0, 0], [44, 0, 0], [59, 11, 14]],
+    cierre: [[38, 1, 14], [42, 0, 0], [43, 0, 0], [44, 0, 0], [59, 11, 14], [40, 15, 15], [41, 15, 15], [42, 15, 15]],   // fila 15: el hueco al molino
     oleadas: [
       [{ t: 'ashi', x: 55, y: 15 }, { t: 'perro', x: 48, y: 15 }],
-      [{ t: 'aldeano', x: 50, y: 15 }, { t: 'aldeano', x: 56, y: 15 }, { t: 'cuervo', x: 52, y: 6 }, { t: 'arquero', x: 47, y: 14 }],
+      [{ t: 'aldeano', x: 50, y: 15 }, { t: 'aldeano', x: 56, y: 15 }, { t: 'cuervo', x: 52, y: 10 }, { t: 'arquero', x: 47, y: 14 }],
     ],
   },
 };
@@ -31,15 +31,29 @@ function abrirEmbo(e) {
   e.celdas = [];
   if (cur && cur.key === e.key && cur.art) cur.art.terrain = null;
 }
+// nadie aparece encima tuyo: si el lugar de la oleada te queda a menos de 4 tiles, se busca otro piso libre de la arena
+function lejosDe(s, fy) {
+  const pcx = (p.x + p.w / 2) / TILE, ty = s.y - 1;
+  if (Math.abs(s.x + .5 - pcx) >= 4 || s.y < 12) return s.x;
+  const [x0, x1] = embo ? [Math.min(...embo.def.cierre.map(c => c[0])) + 1, Math.max(...embo.def.cierre.map(c => c[0])) - 1] : [s.x, s.x];
+  let mejor = s.x, md = Math.abs(s.x + .5 - pcx);
+  const xs = []; for (let x = x0; x <= x1; x++) xs.push(x);
+  xs.sort((a, b) => Math.abs(a - s.x) - Math.abs(b - s.x));   // el más cercano al lugar original que quede lejos tuyo
+  for (const x of xs) {
+    if (isSolid(x, ty) || !isSolid(x, s.y)) continue;
+    const d = Math.abs(x + .5 - pcx); if (d >= 4) return x; if (d > md) { md = d; mejor = x; }
+  }
+  return mejor;
+}
 function soltarOla(o) {
   const vivos = [];
   for (const s of o) {
-    const fx = s.x * TILE + 8, fy = s.y * TILE;
+    const fy = s.y * TILE, fx = lejosDe(s, fy) * TILE + 8;
     let e;
     if (s.t === 'ashi') {
       e = { kind: 'ashi', x: fx - 6, y: fy - 14, w: 12, h: 14, vx: 0, vy: 0, dir: fx < p.x ? 1 : -1, speed: 22, hp: 4, hurt: 0, kbT: 0, kb: 0, alive: true, onGround: false, anim: Math.random() * 3, st: 'walk', stT: 0, cd: .8 };
       enemies.push(e);
-    } else if (BESTIAS[s.t]) { e = crearBestia(s.t, fx, fy, true); e.dir = fx < p.x ? 1 : -1; e.cd = Math.max(e.cd || 0, .8); }
+    } else if (BESTIAS[s.t]) { e = crearBestia(s.t, fx, fy, true); e.invocado = false; e.dir = fx < p.x ? 1 : -1; e.cd = Math.max(e.cd || 0, .8); }
     if (!e) continue;
     vivos.push(e);
     inkSpray(e.x + e.w / 2, e.y + e.h / 2, 14, 0, 140, true); burst(e.x + e.w / 2, e.y + e.h, 8, [C.washi, C.shu], 90, -40);

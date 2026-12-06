@@ -195,7 +195,7 @@ function drawCaja(g, sw, sh, t) {
   const bw = Math.min(sw - 24, 540), x0 = (sw - bw) / 2;
   const nOp = c.opciones ? c.opciones.length : 0;
   const bh = c.opciones ? 30 + nOp * 19 + (c.lista[0] ? 18 : 0) : 84;
-  const y0 = sh - bh - Math.max(14, sh * .11 * ESC.franjas + 8);
+  const y0 = ESC.franjas > .5 && !c.opciones ? 10 : sh - bh - Math.max(14, sh * .11 * ESC.franjas + 8);   // con franjas (presentaciones), arriba: no tapa a los que hablan
   g.fillStyle = 'rgba(5,5,10,.86)'; g.fillRect(x0, y0, bw, bh);
   g.strokeStyle = 'rgba(239,230,210,.45)'; g.lineWidth = 1; g.strokeRect(x0 + 3.5, y0 + 3.5, bw - 7, bh - 7);
   g.fillStyle = C.shu; g.fillRect(x0 + 3, y0 + 3, 2, bh - 6);

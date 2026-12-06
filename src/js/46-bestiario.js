@@ -64,7 +64,8 @@ function andar(e, dt, vel, girar = true) {
   let borde = false;
   if (e.onGround && e.kbT <= 0 && Math.abs(e.vx) > 1) {
     const fx = e.vx > 0 ? e.x + e.w + 1 : e.x - 1;
-    borde = fx < 0 || fx > W || !isSolid(Math.floor(fx / TILE), Math.floor((e.y + e.h + 2) / TILE));
+    borde = fx < 0 || fx > W || !isSolid(Math.floor(fx / TILE), Math.floor((e.y + e.h + 2) / TILE))
+      || (girar && tileAt(Math.floor((fx + Math.sign(e.vx) * 4) / TILE), Math.floor((e.y + e.h - 2) / TILE)) === '^');   // patrullando no se mete en los pinchos
   }
   if (girar && e.kbT <= 0 && (pared || borde)) e.dir *= -1;
   return pared || borde;
@@ -958,6 +959,7 @@ const MOVS = {
   // cuervo de ceniza: planea y se tira en una U que pasa por donde estás y lo deja del otro lado
   cuervo(e, d, dt, v) {
     if (e.st === 'base') {
+      if (e.yAlto == null) e.yAlto = e.y0;   // la altura de vuelo de siempre: cada picada vuelve a ella
       e.vx += (e.dir * d.vel - e.vx) * Math.min(1, dt * 3); e.vy = (e.y0 + Math.sin(e.anim * 1.8) * 6 - e.y) * 3;
       if (e.x < e.x0 - 60 && e.dir < 0 || e.x > e.x0 + 60 && e.dir > 0) e.dir *= -1;
       volar(e, dt);
@@ -973,7 +975,7 @@ const MOVS = {
       if (e.stT >= 1) { e.st = 'remonta'; e.stT = .8; e.vx = e.dir * 20; e.dir = -e.dir; }
     } else if (e.st === 'remonta') {   // aletea pesado antes de volver a subir: ahí se lo alcanza con un tajo
       e.vx *= .95; e.vy = -14; volar(e, dt); e.stT -= dt;
-      if (e.stT <= 0) { e.st = 'base'; e.x0 = e.x; e.y0 = e.y - 10; e.cd = d.cdAtq || 1.8; }
+      if (e.stT <= 0) { e.st = 'base'; e.x0 = e.x; e.y0 = e.yAlto ?? e.y0; e.cd = d.cdAtq || 1.8; }
     }
   },
   // halcón de cetrería: sobrevuela alto siguiéndote; cuando estás debajo pliega las alas y cae en vertical; queda clavado

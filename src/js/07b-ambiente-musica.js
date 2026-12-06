@@ -64,7 +64,7 @@ const SALA_AMB = {
   'camino-del-exilio': 'camino', 'aldea-torii-caido': 'camino', 'aldea-cementerio': 'cementerio', 'aldea-cem-templo': 'cementerio',
   'aldea-templo': 'templo', 'pozo-seco': 'pozo', 'bodegas-de-sake': 'bodega', 'molino-de-agua': 'molino', 'aldea-rueda': 'molino',
   campanario: 'campanario', tejados: 'tejados', 'plaza-del-mercado': 'mercado', 'aldea-mercado': 'mercado', 'calle-de-los-artesanos': 'mercado',
-  'aldea-armeria': 'armeria', 'aldea-barracas': 'armeria', 'aldea-guardia': 'armeria', 'aldea-huerto': 'arrozal', 'aldea-arrozal': 'arrozal',
+  'aldea-armeria': 'armeria', 'aldea-barracas': 'armeria', 'aldea-guardia': 'armeria', 'desvan-oculto': 'bodega', 'aldea-huerto': 'arrozal', 'aldea-arrozal': 'arrozal',
 };
 const ambienteDeSala = r => r.interior ? 'casa' : SALA_AMB[r.key] || (r.fondo === 'cueva' ? 'cueva' : r.theme);
 
@@ -145,7 +145,7 @@ const PISTA_TEMA = { aldea: 'aldea', arrozal: 'arrozal', bambu: 'bambu', ciudad:
   nieve: 'nieve', cueva: 'cueva', minas: 'minas', sumergida: 'sumergida', tinta: 'tinta', casa: null };
 const FUNDIDO = 2.5, LAZO = 5;   // LAZO: fundido largo entre una vuelta y la siguiente (sin hueco)
 const curva = (sube, n = 64) => Float32Array.from({ length: n }, (_, i) => { const x = i / (n - 1); return sube ? Math.sin(x * Math.PI / 2) : Math.cos(x * Math.PI / 2); });   // potencia constante
-let mus = { pista: undefined, jug: [], falta: {} };
+let mus = { pista: undefined, jug: [], falta: {}, pos: {} };
 function reproductor(pista) {
   const a = new Audio('audio/musica/' + pista + '.mp3'); a.preload = 'auto'; a.crossOrigin = 'anonymous';
   const g = actx.createGain(); g.gain.value = 0;
@@ -168,8 +168,11 @@ function entrar(pista, desde = 0, dur = FUNDIDO) {
 function ponerMusica(pista, rapido) {
   if (mus.pista === pista) return;
   mus.pista = pista;
-  for (const r of mus.jug) if (!r.sale) soltarPista(r, rapido);
-  if (pista && !mus.falta[pista]) entrar(pista, 0, /jefe|final|capitan/.test(pista) ? .25 : FUNDIDO);   // la pelea entra de golpe
+  for (const r of mus.jug) if (!r.sale) { mus.pos[r.pista] = { t: r.a.currentTime, en: actx.currentTime }; soltarPista(r, rapido); }
+  const pelea = /jefe|final|capitan/.test(pista || '');
+  // la música de zona sigue donde iba (salir de una casa o reaparecer no la vuelve a empezar), si pasaron menos de 2 min
+  const q = mus.pos[pista], desde = !pelea && q && actx.currentTime - q.en < 120 ? q.t : 0;
+  if (pista && !mus.falta[pista]) entrar(pista, desde, pelea ? .25 : FUNDIDO);   // la pelea entra de golpe
 }
 function tickMusica() {
   mus.jug = mus.jug.filter(r => !(r.sale && r.a.paused));

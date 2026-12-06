@@ -70,8 +70,15 @@ function* escenaJefeG(E, id, d) {
   const e = empezarJefe(id, x, y);
   if (d.mueve !== 'suelo') e.y = Math.min(e.y, H - 5 * TILE - e.h);
   e.dir = p.x < e.x ? -1 : 1;
+  if (save.flags['intento:' + id]) {   // reintento: sólo el nombre, sin cortar el control
+    showBanner(d.kanji, d.nombre, d.sub || '', 1.4);
+    jefe.activo = true; e.cd = 1; e.st = 'base';
+    if (d.alEmpezar) d.alEmpezar(e);
+    return;
+  }
+  save.flags['intento:' + id] = true;
   yield E.franjas(true);
-  yield E.camara({ x: e.x + e.w / 2, y: Math.min(H - 6 * TILE, Math.max(6 * TILE, e.y + e.h)) }, 1.1);
+  yield E.camara({ x: e.x + e.w / 2, y: Math.min(H - 6 * TILE, Math.max(6 * TILE, e.y + e.h / 2 - 12)) }, 1.1);   // el torso, no los pies: con las franjas el jefe queda entero
   yield E.esperar(d.mueve === 'suelo' ? 1.1 : .6);
   e.dir = p.x < e.x ? -1 : 1;
   if (d.frase) yield E.decir(d.quien, d.frase);

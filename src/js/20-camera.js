@@ -3,7 +3,12 @@ let S = 4, VW = W, VH = VIEW_H, artGen = 0, vignette = null, ui = 1;
 const cam = { x: 0, y: 0, look: 0 };
 function camTarget() {
   if (camGuion) return { x: camGuion.x - VW / 2, y: camGuion.y - VH / 2 };   // la escena manda la cámara
-  return { x: p.x + p.w / 2 - VW / 2 + cam.look, y: p.y + p.h / 2 - VH * 0.56 };
+  const px = p.x + p.w / 2;
+  if (typeof jefe !== 'undefined' && jefe && jefe.activo && jefe.e.alive && jefe.sala === cur.key) {   // pelea: el punto medio entre los dos, con vos entre el 20 y el 80 % de la pantalla
+    const mx = Math.max(px - VW * .3, Math.min(px + VW * .3, (px + jefe.e.x + jefe.e.w / 2) / 2));
+    return { x: mx - VW / 2, y: p.y + p.h / 2 - VH * 0.56 };
+  }
+  return { x: px - VW / 2 + cam.look, y: p.y + p.h / 2 - VH * 0.56 };
 }
 function clampCam() { cam.x = Math.max(0, Math.min(W - VW, cam.x)); cam.y = Math.max(0, Math.min(H - VH, cam.y)); }
 function snapCam() { cam.look = p.face * Math.min(26, VW * 0.08); const t = camTarget(); cam.x = t.x; cam.y = t.y; clampCam(); }

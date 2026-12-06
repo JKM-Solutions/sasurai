@@ -63,7 +63,9 @@ const CASTIGO = ['caido', 'derrapa', 'clavado', 'recover', 'aturdido', 'remonta'
 // (en el aviso, saltarle por encima es una esquiva válida; los jefes no te pisan en su pausa ni al gritar)
 const PASIVO = ['walk', 'base', 'retrocede', 'acecho', 'gira', 'wind', 'prepara', 'pausa', 'grito', 'prep', 'guardia', 'alto', 'esconde', 'idle', 'patrulla'];
 const HURT_FLASH = .2 - 2 / 60;   // el golpe se ve como 2 cuadros de blanco sólido (e.hurt arranca en 0,2)
-const REMATE_T = 1, REMATE_N = 3;   // el 3.er tajo seguido al mismo enemigo en menos de 1 s: remate
+// remate: el primer tajo que entra en la ventana de castigo (el enemigo expuesto, o el jefe en su pausa)
+// pesa más. Premia leer el error, no pegar rápido; uno por ventana (e.remateHecho se limpia al salir de ella)
+const enVentana = e => CASTIGO.includes(e.st) || (e.kind === 'jefe' && e.st === 'pausa');
 function damageEnemy(e, dir, aim) {
   const kiai = aim === 'kiai'; if (kiai) aim = 'side';
   // ashigaru: caminando o avisando, la lanza de frente para los tajos (se le entra por la espalda, desde arriba,
@@ -84,15 +86,14 @@ function damageEnemy(e, dir, aim) {
   // hoja pesada (45-omamori.js) y espada de hierro de estrella (63-personajes-zonas.js)
   e.hp -= (om('hoja') ? 2 : 1) + (save.flags['espada:estrella'] ? 1 : 0); e.hurt = 0.2;   // hoja pesada: doble (45-omamori.js)
   hitstop = Math.max(hitstop, e.hp <= 0 ? .07 : .03); sfx('hit');   // pegar fluye; el golpe que mata pesa
-  e.racha = clock - (e.ultGolpe ?? -9) < REMATE_T ? (e.racha || 0) + 1 : 1; e.ultGolpe = clock;
-  const remate = e.racha >= REMATE_N && !kiai;
-  if (remate) {   // un cuadro más de congelado, empujón largo y un trazo grande: cierra la combinación
-    e.racha = 0; hitstop = Math.max(hitstop, (e.hp <= 0 ? .07 : .03) + 1 / 60); shake = Math.max(shake, .14); sfx('remate');
+  const remate = !kiai && !e.remateHecho && enVentana(e);
+  if (remate) {   // un cuadro más de congelado, empujón largo y un trazo grande: castigaste el error
+    e.remateHecho = true; hitstop = Math.max(hitstop, (e.hp <= 0 ? .07 : .03) + 1 / 60); shake = Math.max(shake, .14); sfx('remate');
     strokes.push({ x: e.x + e.w / 2, y: e.y + e.h / 2, ang: dir > 0 ? -.2 : Math.PI + .2, len: 40, t: .3, max: .3, w: 2.6 });
   }
   if (e.kind === 'ashi') {
     if (e.st === 'wind' || e.st === 'barre') { }   // en el aviso aguanta clavado: pegarle ahí es animarse, y no se lo saca de tu alcance
-    else if (e.st === 'recover' || e.st === 'lunge') { }   // clavado: recibe sin moverse (la ventana de castigo)
+    else if (e.st === 'recover' || e.st === 'lunge' || e.st === 'aturdido') { }   // clavado o aturdido por el kiai: recibe sin moverse (la ventana de castigo)
     else { e.kbT = remate ? .16 : 0.1; e.kb = dir * (remate ? 140 : 100); e.vy = aim === 'up' ? -200 : aim === 'down' ? 60 : -90; if (e.st !== 'gira') { e.st = 'walk'; e.cd = Math.max(e.cd, .5); } }
   }
   const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
@@ -137,7 +138,9 @@ const spearBox = e => ({ x: e.dir > 0 ? e.x + e.w : e.x - 9, y: e.y + 6, w: 9, h
 
 function updateEnemies(dt) {
   for (const e of enemies) {
-    if (!e.alive || e.kind === 'jefe') continue;   // los jefes se mueven en 42-jefes.js
+    if (!e.alive) continue;
+    if (e.remateHecho && !enVentana(e)) e.remateHecho = false;
+    if (e.kind === 'jefe') continue;   // los jefes se mueven en 42-jefes.js
     e.hurt -= dt; e.anim += dt;
     if (e.kind === 'bestia') { const st0 = e.st; actualizarBestia(e, dt * ritmoBestia(e)); if (e.st === 'prepara' && st0 !== 'prepara') sfx('aviso:' + e.def.tipo); if (e.alive) pinchosEnemigo(e, dt); continue; }   // 46-bestiario.js · ritmo: 66-ritmo.js
     if (e.kind === 'oni') {
@@ -251,8 +254,10 @@ function combat() {
       if (!castigo && overlap(p, e)) {
         const lado = Math.sign((p.x + p.w / 2) - (e.x + e.w / 2)) || 1, viene = (e.vx || 0) * lado > 15;
         e.solape = (e.solape || 0) + 1 / 60;
-        if (!PASIVO.includes(e.st) || viene || e.solape > .15) cuerpo = true;
-        else p.x += lado * 40 / 60;   // te corre sin lastimar
+        const quieto = PASIVO.includes(e.st) || (e.kind === 'jefe' && e.mov && (e.mov.magia || ['invocar', 'disparo', 'lluvia', 'circulo'].includes(e.mov.n)))   // invocar o tirar magia no es atacar con el cuerpo
+          || (e.st === 'estocada' && p.y + p.h < e.y + 10);   // le saltaste la estocada: pasa por debajo
+        if (!quieto || viene || e.solape > .15) cuerpo = true;
+        else empujarJugador(lado * 180 / 60);   // te corre sin lastimar: en 0,15 s te saca de encima (los anchos suman ~22 px)
       } else e.solape = 0;
       if (cuerpo || (e.kind === 'ashi' && (e.st === 'lunge' || (e.st === 'recover' && e.stT > .8)) && overlap(p, spearBox(e))) || (e.golpe && overlap(p, e.golpe)) || (e.ondas && e.ondas.some(o => overlap(p, o)))) { hurtPlayer(e.x + e.w / 2); break; }
     }
