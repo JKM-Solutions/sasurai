@@ -255,6 +255,16 @@ const STEP = 1 / 60;
 // Ritmo «medido» (como Hollow Knight): el ronin un poco más lento y flotado que antes, pero con el mismo alcance
 // (alto de salto ≈ 54 px y hueco con carrera ≈ 65 px, para que todas las salas sigan pasando)
 const RUN = 108, GRAV = 1200, JUMP_V = 360, MAX_FALL = 360, DASH_V = 480, DASH_T = 0.22;
+// salto del ronin (ítem 13 de la ronda 3): sube flotando un poco mientras se mantiene, baja firme (caída en 15 cuadros).
+// Mismo ápice (~60 px) y casi el mismo alcance (38 cuadros en el aire contra 39). ?caida=vieja vuelve a la parábola simétrica.
+// JUMP_V sigue siendo el de los otros impulsos (pogo, gancho, pared) para no cambiarles el alcance.
+const CAIDA_FIRME = !/[?&]caida=vieja\b/.test(location.search);
+const SALTO = CAIDA_FIRME ? { v: 250, sube: .35, subeT: .3, medio: 1, baja: 1.7, corte: .65, maxCaida: 440 }
+                          : { v: JUMP_V, sube: .7, subeT: .1, medio: 1, baja: 1, corte: .45, maxCaida: MAX_FALL };
+function gravSalto() {
+  if (p.vy >= 0) return SALTO.baja;   // pasado el ápice: firme
+  return p.jumpHeld && p.jumpT < SALTO.subeT ? SALTO.sube : SALTO.medio;
+}
 const GRAV_E = 1400;   // gravedad de enemigos, jefes y monedas (sus saltos ya están medidos con esta)
 const SAVE_KEY = 'sasurai-save-v2', OLD_SAVE_KEY = 'sasurai-save-v1', PREF_KEY = 'sasurai-prefs', SLOTS = 3;
 const SERIF = '"Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif';
@@ -1391,18 +1401,18 @@ function updatePlayer(dt) {
 
     if (p.jumpBuf > 0) {
       if (p.onGround || p.coyote > 0) {
-        p.vy = -JUMP_V; p.jumpBuf = 0; p.coyote = 0; p.jumpHeld = true; p.jumpT = 0; sfx('jump'); p.squash = -1.2;
+        p.vy = -SALTO.v; p.jumpBuf = 0; p.coyote = 0; p.jumpHeld = true; p.jumpT = 0; sfx('jump'); p.squash = -1.2;
         dust(p.x + 5, p.y + p.h, 7);
       } else if (ab.double && p.airJumps > 0) {
-        p.airJumps--; p.vy = -JUMP_V * 0.95; p.jumpBuf = 0; p.jumpHeld = true; p.jumpT = 0; sfx('dbl'); p.squash = -1.35; p.flip = 1;
+        p.airJumps--; p.vy = -SALTO.v * 0.95; p.jumpBuf = 0; p.jumpHeld = true; p.jumpT = 0; sfx('dbl'); p.squash = -1.35; p.flip = 1;
         for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; particles.push({ x: p.x + 5, y: p.y + p.h, vx: Math.cos(a) * 80, vy: Math.sin(a) * 22, life: 0.36, max: 0.36, c: i % 3 ? C.washi : C.sakura, s: 1.2, g: 0, a: 1 }); }
       }
     }
-    if (!keys.jump && p.jumpHeld && p.vy < 0) { p.vy *= 0.45; p.jumpHeld = false; }
+    if (!keys.jump && p.jumpHeld && p.vy < 0) { p.vy *= SALTO.corte; p.jumpHeld = false; }
     if (p.vy >= 0) p.jumpHeld = false;
     // ascenso sostenido (como HK): los primeros 0,1 s con el salto apretado la gravedad pesa el 70 % → ápice ≈ 60 px medido (antes 51)
     p.jumpT = (p.jumpT ?? 9) + dt;
-    p.vy = Math.min(p.vy + GRAV * (p.jumpHeld && p.vy < 0 && p.jumpT < .1 ? .7 : 1) * dt, MAX_FALL);
+    p.vy = Math.min(p.vy + GRAV * gravSalto() * dt, SALTO.maxCaida);
 
     if (p.dashBuf > 0 && ab.dash && p.canDash && p.dashCD <= 0 && !p.cura) {
       p.dashBuf = 0;

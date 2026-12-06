@@ -5,6 +5,16 @@ const STEP = 1 / 60;
 // Ritmo «medido» (como Hollow Knight): el ronin un poco más lento y flotado que antes, pero con el mismo alcance
 // (alto de salto ≈ 54 px y hueco con carrera ≈ 65 px, para que todas las salas sigan pasando)
 const RUN = 108, GRAV = 1200, JUMP_V = 360, MAX_FALL = 360, DASH_V = 480, DASH_T = 0.22;
+// salto del ronin (ítem 13 de la ronda 3): sube flotando un poco mientras se mantiene, baja firme (caída en 15 cuadros).
+// Mismo ápice (~60 px) y casi el mismo alcance (38 cuadros en el aire contra 39). ?caida=vieja vuelve a la parábola simétrica.
+// JUMP_V sigue siendo el de los otros impulsos (pogo, gancho, pared) para no cambiarles el alcance.
+const CAIDA_FIRME = !/[?&]caida=vieja\b/.test(location.search);
+const SALTO = CAIDA_FIRME ? { v: 250, sube: .35, subeT: .3, medio: 1, baja: 1.7, corte: .65, maxCaida: 440 }
+                          : { v: JUMP_V, sube: .7, subeT: .1, medio: 1, baja: 1, corte: .45, maxCaida: MAX_FALL };
+function gravSalto() {
+  if (p.vy >= 0) return SALTO.baja;   // pasado el ápice: firme
+  return p.jumpHeld && p.jumpT < SALTO.subeT ? SALTO.sube : SALTO.medio;
+}
 const GRAV_E = 1400;   // gravedad de enemigos, jefes y monedas (sus saltos ya están medidos con esta)
 const SAVE_KEY = 'sasurai-save-v2', OLD_SAVE_KEY = 'sasurai-save-v1', PREF_KEY = 'sasurai-prefs', SLOTS = 3;
 const SERIF = '"Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif';
