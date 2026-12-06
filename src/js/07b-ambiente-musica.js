@@ -218,6 +218,7 @@ function updateAudio(dt) {
   if (adentro && !(state === 'pause' || state === 'map')) bus.musFiltro.frequency.setTargetAtTime(600, t, .3);
   bus.musEntrada.gain.setTargetAtTime((escena ? .55 : 1) * (adentro ? .5 : 1), t, .3);
   bus.ambMezcla && bus.ambMezcla.gain.setTargetAtTime(enCombate() ? .4 : 1, t, .4);   // en pelea el ambiente se corre
+  if (bus.musGraves) { const gb = enCombate() ? -6 : 0; if (gb !== bus.gravesBase) { bus.gravesBase = gb; bus.musGraves.gain.setTargetAtTime(gb, t, .4); } }   // y la música, sus graves
   ponerMusica(pistaDeseada(), (jefe && jefe.fin) || (respawnT > 0 && respawnKind === 'shrine'));
   tickMusica();
   if (cur && (state === 'play' || state === 'pause' || state === 'map')) {

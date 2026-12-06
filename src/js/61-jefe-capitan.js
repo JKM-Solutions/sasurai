@@ -27,12 +27,12 @@ function paradaCapitan(e, dir, aim) {
   if (e.st === 'grito') { chispaCapitan(e, dir, aim === 'down'); if (aim !== 'down') { p.vx = dir * -170; p.recoilT = Math.max(p.recoilT || 0, .12); } return false; }   // grita con la armadura cerrada
   if (aim === 'down') {   // rebotes desde arriba: al 2.º contesta con la lanza para arriba; al 3.º seguido en guardia, la para
     e.pogos = (e.pogoT > 0 ? e.pogos || 0 : 0) + 1; e.pogoT = 1.5;
-    if (e.pogos >= 3 && e.st === 'guardia') { chispaCapitan(e, dir, true); e.pogos = 0; e.st = 'alzada-carga'; e.stT = .22; e.vx = 0; sfx('aviso:ashi'); return false; }
-    if (e.pogos >= 2 && (e.st === 'guardia' || e.st === 'pausa')) { e.st = 'alzada-carga'; e.stT = .3; e.vx = 0; sfx('aviso:ashi'); }
+    if (e.pogos >= 3 && e.st === 'guardia') { chispaCapitan(e, dir, true); e.pogos = 0; e.st = 'alzada-carga'; e.stT = .22; e.vx = 0; sfx('cap:alzada-carga'); return false; }
+    if (e.pogos >= 2 && (e.st === 'guardia' || e.st === 'pausa')) { e.st = 'alzada-carga'; e.stT = .3; e.vx = 0; sfx('cap:alzada-carga'); }
   }
   if (e.st === 'guardia' && aim !== 'down' && dir === -e.dir) {
     chispaCapitan(e, dir); p.vx = dir * -170; p.recoilT = Math.max(p.recoilT || 0, .12);
-    if (++e.rebotes >= 3) { e.rebotes = 0; e.st = 'replica-carga'; e.stT = .25; e.vx = 0; sfx('aviso:ashi'); }
+    if (++e.rebotes >= 3) { e.rebotes = 0; e.st = 'replica-carga'; e.stT = .25; e.vx = 0; sfx('cap:replica-carga'); }
     return false;
   }
   e.rebotes = 0;
@@ -57,7 +57,7 @@ JEFES.capitan = {
     for (const o of e.ondas) { o.x += o.vx * dt; o.t -= dt; }
     e.ondas = e.ondas.filter(o => o.t > 0 && o.x > 15 * TILE && o.x < 40 * TILE);
     const ir = (st, t) => { if (/^(estocada|barrido|garrocha|salto)-carga$/.test(st)) e.hist = [st.split('-')[0], ...(e.hist || [])].slice(0, 2); e.st = st; e.stT = t; if (RECETAS['cap:' + st]) sfx('cap:' + st); };   // cada ataque avisa con su sonido (07-audio.js)
-    if (activo && e.fase === 1 && e.hp <= e.max / 2) { e.fase = 2; ir('grito', 1.1); sfx('gong'); shake = .5; flashT = .15; inkSpray(cx, e.y + 6, 30, 0, 220, true); }
+    if (activo && e.fase === 1 && e.hp <= e.max / 2) { e.fase = 2; ir('grito', 1.1); shake = .5; flashT = .15; inkSpray(cx, e.y + 6, 30, 0, 220, true); }
     switch (e.st) {
       case 'cae': if (e.onGround) { ir('guardia', 0); shake = .45; sfx('lunge'); inkSpray(cx, e.y + e.h, 20, 0, 180, false); } break;
       case 'guardia':
@@ -107,7 +107,7 @@ JEFES.capitan = {
       case 'salto-carga': e.vx = 0; if (e.stT <= 0) { ir('salto', 2); e.vy = -440; e.vx = Math.max(-230, Math.min(230, dx / .62)); e.onGround = false; sfx('jump'); } break;
       case 'salto':
         if (e.onGround && e.vy >= 0) {
-          shake = .5; sfx('hit'); inkSpray(cx, e.y + e.h, 24, 0, 200, true);
+          shake = .5; sfx('e:pisa'); inkSpray(cx, e.y + e.h, 24, 0, 200, true);
           for (const s of [-1, 1]) e.ondas.push({ x: cx - 4, y: e.y + e.h - 9, w: 8, h: 9, vx: s * 165, t: 1.6 });
           ir('pausa', .7 / f);
         }

@@ -24,7 +24,7 @@ function empezarJefe(id, x, y) {
     if (c0 === '.' || c0 === 'W') { cur.grid[ty][cx] = 'G'; jefe.celdas.push([cx, ty, c0]); }
   }
   if (cur.art) cur.art.terrain = null;
-  shake = Math.max(shake, .3); sfx('lever');
+  shake = Math.max(shake, .3); sfx('porton');
   return e;
 }
 function abrirArena() {

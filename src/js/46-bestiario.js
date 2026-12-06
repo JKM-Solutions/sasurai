@@ -429,7 +429,7 @@ const MOVS = {
       const alcanzado = Math.abs(v.dx) < 34 && e.cd <= .6 && !e.rincon;   // lo alcanzaste huyendo: paso atrás y tiro a quemarropa
       if (cerca && !e.rincon && !alcanzado && respawnT <= 0) { e.st = 'retrocede'; e.dir = -huye; andar(e, dt, huye * d.vel * 2.2, false); }
       else if (alcanzado && respawnT <= 0) { e.st = 'prepara'; e.stT = .4; e.quema = true; e.andanada = false; e.dir = -huye; }
-      else if (e.rincon && Math.abs(v.dx) < 34 && e.cd <= .6 && respawnT <= 0) { e.st = 'patada'; e.stT = .5; e.dir = -huye; }   // arrinconado (pared o borde): patada
+      else if (e.rincon && Math.abs(v.dx) < 34 && e.cd <= .6 && respawnT <= 0) { e.st = 'patada'; e.stT = .5; e.dir = -huye; sfx('aviso:arquero:patada', v.dx / -160); }   // arrinconado (pared o borde): patada
       else { if (e.st === 'retrocede') e.st = 'base'; andar(e, dt, v.d < d.vista ? 0 : e.dir * d.vel); }
       if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
       if (e.cd <= 0 && v.d < d.vista && respawnT <= 0 && (!cerca || e.rincon) && e.st !== 'patada') {   // arrinconado más lejos que la patada: tira igual
@@ -474,7 +474,7 @@ const MOVS = {
       andar(e, dt, 0, false); e.stT -= dt;
       if (e.stT <= 0 && e.onGround && e.tarasca) { e.tarasca = false; e.st = 'tarasca'; e.stT = .12; e.vx = e.dir * 90; sfx('lunge'); }
       else if (e.stT <= 0 && e.onGround) {
-        if (!e.amago && Math.random() < .3) { e.amago = true; e.st = 'amague'; e.stT = .3; e.vy = -110; e.vx = 0; }   // amaga: brinco corto sin morder, y enseguida el de verdad
+        if (!e.amago && Math.random() < .3) { e.amago = true; e.st = 'amague'; e.stT = .3; e.vy = -110; e.vx = 0; sfx('amague'); }   // amaga: brinco corto sin morder, y enseguida el de verdad
         else { e.amago = false; e.st = 'ataque'; e.vy = -(d.saltoV || 300); e.vx = e.dir * (d.velAtq || 200) * k; e.aire = true; sfx('lunge'); }
       }
     } else if (e.st === 'tarasca') {   // tarascón a ras del piso: mordida corta adelante y derrapa (la ventana)
@@ -1081,7 +1081,7 @@ function actualizarBestia(e, dt) {
   e.golpe = null; e.cd -= dt * (e.alerta ? 1.5 : 1);
   if (e.st === 'oculto') {
     e.vy = Math.min(e.vy + GRAV_E * dt, MAX_FALL); moveY(e, e.vy * dt);
-    if (Math.abs(v.dx) < (d.despierta || 48) && Math.abs(v.dy) < 36 && respawnT <= 0) { e.st = 'surge'; e.stT = d.surge || .6; e.dir = Math.sign(v.dx) || 1; }
+    if (Math.abs(v.dx) < (d.despierta || 48) && Math.abs(v.dy) < 36 && respawnT <= 0) { e.st = 'surge'; e.stT = d.surge || .6; e.dir = Math.sign(v.dx) || 1; sfx('surge', v.dx / -160); }
     return;
   }
   if (e.st === 'surge') {

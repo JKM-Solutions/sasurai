@@ -63,7 +63,7 @@ const FIRMAS = {
     inicio(e) {
       const desde = e.x + e.w / 2 < W / 2 ? W - TILE * 2 : TILE * 2, vx = desde < W / 2 ? 210 : -210, y = suelo(desde) - 9;
       for (let k = 0; k < 2; k++) e.ondas.push({ x: desde, y: y - k * 9, w: 8, h: 9, vx, t: 3 });
-      shake = .3; sfx('gong');
+      shake = .3; sfx('e:ola');
     } },
   // Hermanos ninja: desaparece y cruza la arena de punta a punta, ida y vuelta
   'hermanos-ninja': { n: 'cruce', prep: .45, dur: 2.2, pausa: .6, peso: 1.6,

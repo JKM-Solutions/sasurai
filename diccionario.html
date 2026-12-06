@@ -1076,7 +1076,9 @@ function ensureAudio() {
     bus.ambiente.disconnect(); bus.ambiente.connect(bus.ambMezcla); bus.ambMezcla.connect(bus.envio);   // la reverb del ambiente también baja en pelea
     // la música pasa por un pasabajos (se cierra en la pausa)
     bus.musFiltro = actx.createBiquadFilter(); bus.musFiltro.type = 'lowpass'; bus.musFiltro.frequency.value = 20000;
-    bus.musEntrada = actx.createGain(); bus.musEntrada.connect(bus.musFiltro); bus.musFiltro.connect(bus.musica);
+    // graves de la música (lowshelf 160 Hz): bajan en pelea y en los avisos graves, para que el tambor y las cargas se oigan encima
+    bus.musGraves = actx.createBiquadFilter(); bus.musGraves.type = 'lowshelf'; bus.musGraves.frequency.value = 160; bus.musGraves.gain.value = 0;
+    bus.musEntrada = actx.createGain(); bus.musEntrada.connect(bus.musFiltro); bus.musFiltro.connect(bus.musGraves); bus.musGraves.connect(bus.musica);
     bus.ruido = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
     const d = bus.ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     bus.salaRev = null; ponerReverb('afuera');
@@ -1158,6 +1160,16 @@ const RECETAS = {
   'e:pisa': (o, t) => { tono(o, t, { f0: 80, f1: 40, dur: .3, vol: .3 }); ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 120, dur: .2, vol: .4 }); },
   'aviso:sargento:empuje': (o, t) => { tono(o, t, { f0: 190, f1: 130, dur: .28, tipo: 'sawtooth', vol: .08, ataque: .02 }); ruido(o, t, { f0: 800, f1: 400, dur: .25, vol: .16, q: 2 }); },
   chapuzon: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 1800, f1: 300, dur: .35, vol: .35 }); ruido(o, t + .05, { filtro: 'bandpass', f0: 900, f1: 500, dur: .3, vol: .2, q: 3 }); tono(o, t + .02, { f0: 220, f1: 90, dur: .25, vol: .08 }); },
+  'hit:coraza': (o, t) => { metal(o, t, { f: azar(760, 880), dur: .16, vol: .09, indice: 1.5, razon: 2.4 }); ruido(o, t, { filtro: 'highpass', f0: 3500, dur: .03, vol: .14 }); },   // tink: la coraza, sin el grave del golpe limpio
+  'aviso:ashi:alza': (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 600, f1: 2400, dur: .26, vol: .2, q: 3 }); tono(o, t, { f0: 260, f1: 620, dur: .26, tipo: 'triangle', vol: .07 }); },   // sube: la lanza va al cielo
+  'cap:alzada-carga': (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 500, f1: 2600, dur: .28, vol: .24, q: 3 }); tono(o, t, { f0: 200, f1: 560, dur: .28, tipo: 'sawtooth', vol: .06 }); },
+  'cap:replica-carga': (o, t) => { metal(o, t, { f: 1250, dur: .25, vol: .08, indice: 2, razon: 1.5 }); ruido(o, t, { filtro: 'highpass', f0: 3000, f1: 5000, dur: .18, vol: .12 }); },
+  'cap:empujon-carga': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 700, f1: 300, dur: .18, vol: .3 }); tono(o, t, { f0: 140, f1: 95, dur: .16, vol: .12 }); },
+  'aviso:arquero:patada': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 900, dur: .2, vol: .2 }); tono(o, t, { f0: 160, f1: 120, dur: .18, tipo: 'square', vol: .05 }); },
+  surge: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 180, f1: 700, dur: .7, vol: .28, ataque: .2 }); ruido(o, t + .3, { filtro: 'highpass', f0: 2500, dur: .4, vol: .05 }); },   // la ceniza que se levanta
+  amague: (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 400, dur: .08, vol: .2, q: 4 }); },
+  'e:lluvia': (o, t) => { metal(o, t, { f: 330, dur: .8, vol: .1, indice: 2, razon: 1.41 }); ruido(o, t, { filtro: 'highpass', f0: 2000, dur: .6, vol: .06, ataque: .2 }); },
+  'e:ola': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 300, f1: 1400, dur: .8, vol: .4, ataque: .25 }); tono(o, t, { f0: 60, f1: 45, dur: .8, vol: .15 }); },
   porton: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 260, f1: 70, dur: .42, vol: .5 }); tono(o, t, { f0: 62, f1: 38, dur: .45, vol: .26 }); ruido(o, t + .3, { f0: 900, dur: .05, vol: .3, q: 4 }); ruido(o, t + .38, { f0: 700, dur: .05, vol: .2, q: 4 }); },
   'aviso:ashi': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2600, f1: 5200, dur: .28, vol: .12 }); metal(o, t, { f: 640, dur: .35, vol: .05, indice: 4, razon: 2.7 }); },
   'aviso:cazador': (o, t) => { tono(o, t, { f0: 95, f1: 72, dur: .34, tipo: 'sawtooth', vol: .1 }); ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 300, dur: .3, vol: .2 }); },
@@ -1226,6 +1238,9 @@ function sfx(name, pan) {   // pan opcional (-1 izquierda … 1 derecha): de qu�
   const t = actx.currentTime;
   if (ultimoSfx[name] && t - ultimoSfx[name] < .035) return;   // una lluvia de balas no satura
   ultimoSfx[name] = t;
+  if (/^(tambor|aviso:sargento|cap:barrido|aviso:cazador|aviso:ashi:barre)/.test(name) && bus.musGraves) {   // aviso grave: la música cede sus graves (-9 dB) 0,4 s
+    bus.musGraves.gain.cancelScheduledValues(t); bus.musGraves.gain.setTargetAtTime(-9, t, .02); bus.musGraves.gain.setTargetAtTime(bus.gravesBase || 0, t + .4, .15);
+  }
   if (/^(aviso:|cap:)/.test(name) && bus.duck) {   // el aviso se oye: música y ambiente se corren 3 dB por 0,3 s
     bus.duck.gain.cancelScheduledValues(t); bus.duck.gain.setTargetAtTime(.708, t, .02); bus.duck.gain.setTargetAtTime(1, t + .3, .12);
   }
@@ -1455,6 +1470,7 @@ function updateAudio(dt) {
   if (adentro && !(state === 'pause' || state === 'map')) bus.musFiltro.frequency.setTargetAtTime(600, t, .3);
   bus.musEntrada.gain.setTargetAtTime((escena ? .55 : 1) * (adentro ? .5 : 1), t, .3);
   bus.ambMezcla && bus.ambMezcla.gain.setTargetAtTime(enCombate() ? .4 : 1, t, .4);   // en pelea el ambiente se corre
+  if (bus.musGraves) { const gb = enCombate() ? -6 : 0; if (gb !== bus.gravesBase) { bus.gravesBase = gb; bus.musGraves.gain.setTargetAtTime(gb, t, .4); } }   // y la música, sus graves
   ponerMusica(pistaDeseada(), (jefe && jefe.fin) || (respawnT > 0 && respawnKind === 'shrine'));
   tickMusica();
   if (cur && (state === 'play' || state === 'pause' || state === 'map')) {
@@ -1817,8 +1833,11 @@ function damageEnemy(e, dir, aim) {
   if (e.kind === 'jefe' && e.parada && (!kiai || e.parada.kiai) && e.parada(e, dir, kiai ? 'kiai' : aim) === false) return;   // golpe firma que para (49b-jefes-firmas.js)
   // hoja pesada (45-omamori.js) y espada de hierro de estrella (63-personajes-zonas.js)
   e.hp -= (om('hoja') ? 2 : 1) + (save.flags['espada:estrella'] ? 1 : 0); e.hurt = 0.2;   // hoja pesada: doble (45-omamori.js)
-  hitstop = Math.max(hitstop, e.hp <= 0 ? .07 : .03); sfx('hit');   // pegar fluye; el golpe que mata pesa
   const remate = !kiai && !e.remateHecho && enVentana(e);
+  const coraza = e.sinKi && e.sinKi(e);
+  hitstop = Math.max(hitstop, e.hp <= 0 ? .07 : coraza ? .02 : .03);   // pegar fluye; el golpe que mata pesa
+  // la coraza suena a metal (tink, sin grave); el remate y el que mata tienen su propio sonido (no se apilan con 'hit')
+  if (coraza) sfx('hit:coraza'); else if (!remate && e.hp > 0) sfx('hit');
   if (remate) {   // un cuadro más de congelado, empujón largo y un trazo grande: castigaste el error
     e.remateHecho = true; hitstop = Math.max(hitstop, (e.hp <= 0 ? .07 : .03) + 1 / 60); shake = Math.max(shake, .14); sfx('remate');
     strokes.push({ x: e.x + e.w / 2, y: e.y + e.h / 2, ang: dir > 0 ? -.2 : Math.PI + .2, len: 40, t: .3, max: .3, w: 2.6 });
@@ -1918,18 +1937,18 @@ function updateEnemies(dt) {
     // contra el que rebota encima (caminando, clavado o estirado): si estás sobre él 0,2 s, se agacha y alza la lanza
     if (e.kbT <= 0) e.encima = (e.st === 'walk' || e.st === 'recover' || e.st === 'lunge') && Math.abs(dx) < 16 && dy < -14 && dy > -70 ? (e.encima || 0) + dt : 0;
     if (e.kbT > 0) { e.kbT -= dt; e.vx = e.kb; }
-    else if (e.st === 'recover' && e.encima > .2 && respawnT <= 0) { e.encima = 0; e.st = 'alza'; e.stT = .2 + ASHI_ALZA_GOLPE; e.vx = 0; e.cortada = false; sfx('aviso:ashi'); }   // desde la ventana, aviso más corto
+    else if (e.st === 'recover' && e.encima > .2 && respawnT <= 0) { e.encima = 0; e.st = 'alza'; e.stT = .2 + ASHI_ALZA_GOLPE; e.vx = 0; e.cortada = false; sfx('aviso:ashi:alza', dx / -160); }   // desde la ventana, aviso más corto
     else if (e.st === 'walk') {
       e.vx = e.dir * e.speed;
-      if (e.encima > .2 && respawnT <= 0) { e.encima = 0; e.st = 'alza'; e.stT = ASHI_ALZA_AVISO + ASHI_ALZA_GOLPE; e.vx = 0; sfx('aviso:ashi'); }
+      if (e.encima > .2 && respawnT <= 0) { e.encima = 0; e.st = 'alza'; e.stT = ASHI_ALZA_AVISO + ASHI_ALZA_GOLPE; e.vx = 0; sfx('aviso:ashi:alza', dx / -160); }
       const atras = Math.sign(dx) === -e.dir && Math.abs(dx) < 24 && Math.abs(dy) < 18 && e.cd < .8;   // (no gira dos veces seguidas)
       // te quedaste atrás suyo más lejos: lo nota a los 0,7 s y se da vuelta igual (no se va caminando para siempre)
       e.detras = Math.sign(dx) === -e.dir && Math.abs(dx) < 110 && Math.abs(dy) < 40 ? (e.detras || 0) + dt : 0;
       if ((atras || e.detras > .7) && respawnT <= 0) { e.detras = 0; e.st = 'gira'; e.stT = .22; e.vx = 0; }   // te siente atrás: se da vuelta con la lanza en alto
       else if (e.cd <= 0 && respawnT <= 0 && Math.sign(dx) === e.dir && Math.abs(dy) < 18) {
-        if (Math.abs(dx) < 20) { e.st = 'barre'; e.stT = .45; sfx('aviso:ashi:barre'); }   // pegado: barrido bajo (se esquiva saltando)
+        if (Math.abs(dx) < 20) { e.st = 'barre'; e.stT = .45; sfx('aviso:ashi:barre', dx / -160); }   // pegado: barrido bajo (se esquiva saltando)
         else if (Math.abs(dx) < 50 || e.lejos > 1.2) { e.largo = Math.abs(dx) >= 50; e.lejos = 0; e.st = 'wind'; e.stT = Math.abs(dx) > 40 ? .75 : .6;   // de lejos, aviso más largo: saltarlo llega a cortarlo
-        e.objX = p.x + p.w / 2; e.ladoW = Math.sign(dx); sfx('aviso:ashi'); }
+        e.objX = p.x + p.w / 2; e.ladoW = Math.sign(dx); sfx('aviso:ashi', dx / -160); }
       }
       // te quedás a media distancia mirándolo: después de 1,2 s ataca igual (estocada larga)
       e.lejos = Math.sign(dx) === e.dir && Math.abs(dx) >= 40 && Math.abs(dx) < 90 && Math.abs(dy) < 18 ? (e.lejos || 0) + dt : 0;
@@ -6035,7 +6054,7 @@ function empezarJefe(id, x, y) {
     if (c0 === '.' || c0 === 'W') { cur.grid[ty][cx] = 'G'; jefe.celdas.push([cx, ty, c0]); }
   }
   if (cur.art) cur.art.terrain = null;
-  shake = Math.max(shake, .3); sfx('lever');
+  shake = Math.max(shake, .3); sfx('porton');
   return e;
 }
 function abrirArena() {
@@ -6935,7 +6954,7 @@ const MOVS = {
       const alcanzado = Math.abs(v.dx) < 34 && e.cd <= .6 && !e.rincon;   // lo alcanzaste huyendo: paso atrás y tiro a quemarropa
       if (cerca && !e.rincon && !alcanzado && respawnT <= 0) { e.st = 'retrocede'; e.dir = -huye; andar(e, dt, huye * d.vel * 2.2, false); }
       else if (alcanzado && respawnT <= 0) { e.st = 'prepara'; e.stT = .4; e.quema = true; e.andanada = false; e.dir = -huye; }
-      else if (e.rincon && Math.abs(v.dx) < 34 && e.cd <= .6 && respawnT <= 0) { e.st = 'patada'; e.stT = .5; e.dir = -huye; }   // arrinconado (pared o borde): patada
+      else if (e.rincon && Math.abs(v.dx) < 34 && e.cd <= .6 && respawnT <= 0) { e.st = 'patada'; e.stT = .5; e.dir = -huye; sfx('aviso:arquero:patada', v.dx / -160); }   // arrinconado (pared o borde): patada
       else { if (e.st === 'retrocede') e.st = 'base'; andar(e, dt, v.d < d.vista ? 0 : e.dir * d.vel); }
       if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
       if (e.cd <= 0 && v.d < d.vista && respawnT <= 0 && (!cerca || e.rincon) && e.st !== 'patada') {   // arrinconado más lejos que la patada: tira igual
@@ -6980,7 +6999,7 @@ const MOVS = {
       andar(e, dt, 0, false); e.stT -= dt;
       if (e.stT <= 0 && e.onGround && e.tarasca) { e.tarasca = false; e.st = 'tarasca'; e.stT = .12; e.vx = e.dir * 90; sfx('lunge'); }
       else if (e.stT <= 0 && e.onGround) {
-        if (!e.amago && Math.random() < .3) { e.amago = true; e.st = 'amague'; e.stT = .3; e.vy = -110; e.vx = 0; }   // amaga: brinco corto sin morder, y enseguida el de verdad
+        if (!e.amago && Math.random() < .3) { e.amago = true; e.st = 'amague'; e.stT = .3; e.vy = -110; e.vx = 0; sfx('amague'); }   // amaga: brinco corto sin morder, y enseguida el de verdad
         else { e.amago = false; e.st = 'ataque'; e.vy = -(d.saltoV || 300); e.vx = e.dir * (d.velAtq || 200) * k; e.aire = true; sfx('lunge'); }
       }
     } else if (e.st === 'tarasca') {   // tarascón a ras del piso: mordida corta adelante y derrapa (la ventana)
@@ -7587,7 +7606,7 @@ function actualizarBestia(e, dt) {
   e.golpe = null; e.cd -= dt * (e.alerta ? 1.5 : 1);
   if (e.st === 'oculto') {
     e.vy = Math.min(e.vy + GRAV_E * dt, MAX_FALL); moveY(e, e.vy * dt);
-    if (Math.abs(v.dx) < (d.despierta || 48) && Math.abs(v.dy) < 36 && respawnT <= 0) { e.st = 'surge'; e.stT = d.surge || .6; e.dir = Math.sign(v.dx) || 1; }
+    if (Math.abs(v.dx) < (d.despierta || 48) && Math.abs(v.dy) < 36 && respawnT <= 0) { e.st = 'surge'; e.stT = d.surge || .6; e.dir = Math.sign(v.dx) || 1; sfx('surge', v.dx / -160); }
     return;
   }
   if (e.st === 'surge') {
@@ -8524,7 +8543,7 @@ function actualizarJefeG(e, d, dt, activo) {
   e.ondas = e.ondas.filter(o => o.t > 0 && o.x > 0 && o.x < W && !isSolid(Math.floor((o.x + o.w / 2) / TILE), Math.floor((o.y + o.h / 2) / TILE)));
   const v = verJugador(e);
   if (activo && e.fase === 1 && e.hp <= e.max / 2) {
-    e.fase = 2; e.st = 'grito'; e.stT = 1; e.mov = null; sfx('gong'); shake = .5; flashT = .15;
+    e.fase = 2; e.st = 'grito'; e.stT = 1; e.mov = null; sfx('cap:grito'); shake = .5; flashT = .15;
     inkSpray(e.x + e.w / 2, e.y + e.h / 2, 30, 0, 220, true);
     if (d.alFase2) d.alFase2(e);
   }
@@ -8642,7 +8661,7 @@ const M = {
     inicio(e) { e.tiros = 0; e.tT = 0; },
     tick(e, d, dt) { e.tT -= dt; if (e.tT <= 0 && e.tiros < (o.rafagas || 1)) { e.tT = o.cada || .25; e.tiros++; e.dir = Math.sign(p.x - e.x) || e.dir; tirarJ(e, o); } } }),
   lluvia: (o = {}) => ({ n: 'lluvia', prep: o.prep || .75, dur: o.dur || 1.6, pausa: .6, peso: o.peso || 1,
-    inicio(e) { e.tT = 0; sfx('gong'); },
+    inicio(e) { e.tT = 0; sfx('e:lluvia'); },
     tick(e, d, dt) {
       e.tT -= dt;
       if (e.tT <= 0) {
@@ -9086,7 +9105,7 @@ const FIRMAS = {
     inicio(e) {
       const desde = e.x + e.w / 2 < W / 2 ? W - TILE * 2 : TILE * 2, vx = desde < W / 2 ? 210 : -210, y = suelo(desde) - 9;
       for (let k = 0; k < 2; k++) e.ondas.push({ x: desde, y: y - k * 9, w: 8, h: 9, vx, t: 3 });
-      shake = .3; sfx('gong');
+      shake = .3; sfx('e:ola');
     } },
   // Hermanos ninja: desaparece y cruza la arena de punta a punta, ida y vuelta
   'hermanos-ninja': { n: 'cruce', prep: .45, dur: 2.2, pausa: .6, peso: 1.6,
@@ -9654,12 +9673,12 @@ function paradaCapitan(e, dir, aim) {
   if (e.st === 'grito') { chispaCapitan(e, dir, aim === 'down'); if (aim !== 'down') { p.vx = dir * -170; p.recoilT = Math.max(p.recoilT || 0, .12); } return false; }   // grita con la armadura cerrada
   if (aim === 'down') {   // rebotes desde arriba: al 2.º contesta con la lanza para arriba; al 3.º seguido en guardia, la para
     e.pogos = (e.pogoT > 0 ? e.pogos || 0 : 0) + 1; e.pogoT = 1.5;
-    if (e.pogos >= 3 && e.st === 'guardia') { chispaCapitan(e, dir, true); e.pogos = 0; e.st = 'alzada-carga'; e.stT = .22; e.vx = 0; sfx('aviso:ashi'); return false; }
-    if (e.pogos >= 2 && (e.st === 'guardia' || e.st === 'pausa')) { e.st = 'alzada-carga'; e.stT = .3; e.vx = 0; sfx('aviso:ashi'); }
+    if (e.pogos >= 3 && e.st === 'guardia') { chispaCapitan(e, dir, true); e.pogos = 0; e.st = 'alzada-carga'; e.stT = .22; e.vx = 0; sfx('cap:alzada-carga'); return false; }
+    if (e.pogos >= 2 && (e.st === 'guardia' || e.st === 'pausa')) { e.st = 'alzada-carga'; e.stT = .3; e.vx = 0; sfx('cap:alzada-carga'); }
   }
   if (e.st === 'guardia' && aim !== 'down' && dir === -e.dir) {
     chispaCapitan(e, dir); p.vx = dir * -170; p.recoilT = Math.max(p.recoilT || 0, .12);
-    if (++e.rebotes >= 3) { e.rebotes = 0; e.st = 'replica-carga'; e.stT = .25; e.vx = 0; sfx('aviso:ashi'); }
+    if (++e.rebotes >= 3) { e.rebotes = 0; e.st = 'replica-carga'; e.stT = .25; e.vx = 0; sfx('cap:replica-carga'); }
     return false;
   }
   e.rebotes = 0;
@@ -9684,7 +9703,7 @@ JEFES.capitan = {
     for (const o of e.ondas) { o.x += o.vx * dt; o.t -= dt; }
     e.ondas = e.ondas.filter(o => o.t > 0 && o.x > 15 * TILE && o.x < 40 * TILE);
     const ir = (st, t) => { if (/^(estocada|barrido|garrocha|salto)-carga$/.test(st)) e.hist = [st.split('-')[0], ...(e.hist || [])].slice(0, 2); e.st = st; e.stT = t; if (RECETAS['cap:' + st]) sfx('cap:' + st); };   // cada ataque avisa con su sonido (07-audio.js)
-    if (activo && e.fase === 1 && e.hp <= e.max / 2) { e.fase = 2; ir('grito', 1.1); sfx('gong'); shake = .5; flashT = .15; inkSpray(cx, e.y + 6, 30, 0, 220, true); }
+    if (activo && e.fase === 1 && e.hp <= e.max / 2) { e.fase = 2; ir('grito', 1.1); shake = .5; flashT = .15; inkSpray(cx, e.y + 6, 30, 0, 220, true); }
     switch (e.st) {
       case 'cae': if (e.onGround) { ir('guardia', 0); shake = .45; sfx('lunge'); inkSpray(cx, e.y + e.h, 20, 0, 180, false); } break;
       case 'guardia':
@@ -9734,7 +9753,7 @@ JEFES.capitan = {
       case 'salto-carga': e.vx = 0; if (e.stT <= 0) { ir('salto', 2); e.vy = -440; e.vx = Math.max(-230, Math.min(230, dx / .62)); e.onGround = false; sfx('jump'); } break;
       case 'salto':
         if (e.onGround && e.vy >= 0) {
-          shake = .5; sfx('hit'); inkSpray(cx, e.y + e.h, 24, 0, 200, true);
+          shake = .5; sfx('e:pisa'); inkSpray(cx, e.y + e.h, 24, 0, 200, true);
           for (const s of [-1, 1]) e.ondas.push({ x: cx - 4, y: e.y + e.h - 9, w: 8, h: 9, vx: s * 165, t: 1.6 });
           ir('pausa', .7 / f);
         }

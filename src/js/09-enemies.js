@@ -101,8 +101,11 @@ function damageEnemy(e, dir, aim) {
   if (e.kind === 'jefe' && e.parada && (!kiai || e.parada.kiai) && e.parada(e, dir, kiai ? 'kiai' : aim) === false) return;   // golpe firma que para (49b-jefes-firmas.js)
   // hoja pesada (45-omamori.js) y espada de hierro de estrella (63-personajes-zonas.js)
   e.hp -= (om('hoja') ? 2 : 1) + (save.flags['espada:estrella'] ? 1 : 0); e.hurt = 0.2;   // hoja pesada: doble (45-omamori.js)
-  hitstop = Math.max(hitstop, e.hp <= 0 ? .07 : .03); sfx('hit');   // pegar fluye; el golpe que mata pesa
   const remate = !kiai && !e.remateHecho && enVentana(e);
+  const coraza = e.sinKi && e.sinKi(e);
+  hitstop = Math.max(hitstop, e.hp <= 0 ? .07 : coraza ? .02 : .03);   // pegar fluye; el golpe que mata pesa
+  // la coraza suena a metal (tink, sin grave); el remate y el que mata tienen su propio sonido (no se apilan con 'hit')
+  if (coraza) sfx('hit:coraza'); else if (!remate && e.hp > 0) sfx('hit');
   if (remate) {   // un cuadro más de congelado, empujón largo y un trazo grande: castigaste el error
     e.remateHecho = true; hitstop = Math.max(hitstop, (e.hp <= 0 ? .07 : .03) + 1 / 60); shake = Math.max(shake, .14); sfx('remate');
     strokes.push({ x: e.x + e.w / 2, y: e.y + e.h / 2, ang: dir > 0 ? -.2 : Math.PI + .2, len: 40, t: .3, max: .3, w: 2.6 });
@@ -202,18 +205,18 @@ function updateEnemies(dt) {
     // contra el que rebota encima (caminando, clavado o estirado): si estás sobre él 0,2 s, se agacha y alza la lanza
     if (e.kbT <= 0) e.encima = (e.st === 'walk' || e.st === 'recover' || e.st === 'lunge') && Math.abs(dx) < 16 && dy < -14 && dy > -70 ? (e.encima || 0) + dt : 0;
     if (e.kbT > 0) { e.kbT -= dt; e.vx = e.kb; }
-    else if (e.st === 'recover' && e.encima > .2 && respawnT <= 0) { e.encima = 0; e.st = 'alza'; e.stT = .2 + ASHI_ALZA_GOLPE; e.vx = 0; e.cortada = false; sfx('aviso:ashi'); }   // desde la ventana, aviso más corto
+    else if (e.st === 'recover' && e.encima > .2 && respawnT <= 0) { e.encima = 0; e.st = 'alza'; e.stT = .2 + ASHI_ALZA_GOLPE; e.vx = 0; e.cortada = false; sfx('aviso:ashi:alza', dx / -160); }   // desde la ventana, aviso más corto
     else if (e.st === 'walk') {
       e.vx = e.dir * e.speed;
-      if (e.encima > .2 && respawnT <= 0) { e.encima = 0; e.st = 'alza'; e.stT = ASHI_ALZA_AVISO + ASHI_ALZA_GOLPE; e.vx = 0; sfx('aviso:ashi'); }
+      if (e.encima > .2 && respawnT <= 0) { e.encima = 0; e.st = 'alza'; e.stT = ASHI_ALZA_AVISO + ASHI_ALZA_GOLPE; e.vx = 0; sfx('aviso:ashi:alza', dx / -160); }
       const atras = Math.sign(dx) === -e.dir && Math.abs(dx) < 24 && Math.abs(dy) < 18 && e.cd < .8;   // (no gira dos veces seguidas)
       // te quedaste atrás suyo más lejos: lo nota a los 0,7 s y se da vuelta igual (no se va caminando para siempre)
       e.detras = Math.sign(dx) === -e.dir && Math.abs(dx) < 110 && Math.abs(dy) < 40 ? (e.detras || 0) + dt : 0;
       if ((atras || e.detras > .7) && respawnT <= 0) { e.detras = 0; e.st = 'gira'; e.stT = .22; e.vx = 0; }   // te siente atrás: se da vuelta con la lanza en alto
       else if (e.cd <= 0 && respawnT <= 0 && Math.sign(dx) === e.dir && Math.abs(dy) < 18) {
-        if (Math.abs(dx) < 20) { e.st = 'barre'; e.stT = .45; sfx('aviso:ashi:barre'); }   // pegado: barrido bajo (se esquiva saltando)
+        if (Math.abs(dx) < 20) { e.st = 'barre'; e.stT = .45; sfx('aviso:ashi:barre', dx / -160); }   // pegado: barrido bajo (se esquiva saltando)
         else if (Math.abs(dx) < 50 || e.lejos > 1.2) { e.largo = Math.abs(dx) >= 50; e.lejos = 0; e.st = 'wind'; e.stT = Math.abs(dx) > 40 ? .75 : .6;   // de lejos, aviso más largo: saltarlo llega a cortarlo
-        e.objX = p.x + p.w / 2; e.ladoW = Math.sign(dx); sfx('aviso:ashi'); }
+        e.objX = p.x + p.w / 2; e.ladoW = Math.sign(dx); sfx('aviso:ashi', dx / -160); }
       }
       // te quedás a media distancia mirándolo: después de 1,2 s ataca igual (estocada larga)
       e.lejos = Math.sign(dx) === e.dir && Math.abs(dx) >= 40 && Math.abs(dx) < 90 && Math.abs(dy) < 18 ? (e.lejos || 0) + dt : 0;

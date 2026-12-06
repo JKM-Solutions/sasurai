@@ -24,7 +24,9 @@ function ensureAudio() {
     bus.ambiente.disconnect(); bus.ambiente.connect(bus.ambMezcla); bus.ambMezcla.connect(bus.envio);   // la reverb del ambiente también baja en pelea
     // la música pasa por un pasabajos (se cierra en la pausa)
     bus.musFiltro = actx.createBiquadFilter(); bus.musFiltro.type = 'lowpass'; bus.musFiltro.frequency.value = 20000;
-    bus.musEntrada = actx.createGain(); bus.musEntrada.connect(bus.musFiltro); bus.musFiltro.connect(bus.musica);
+    // graves de la música (lowshelf 160 Hz): bajan en pelea y en los avisos graves, para que el tambor y las cargas se oigan encima
+    bus.musGraves = actx.createBiquadFilter(); bus.musGraves.type = 'lowshelf'; bus.musGraves.frequency.value = 160; bus.musGraves.gain.value = 0;
+    bus.musEntrada = actx.createGain(); bus.musEntrada.connect(bus.musFiltro); bus.musFiltro.connect(bus.musGraves); bus.musGraves.connect(bus.musica);
     bus.ruido = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
     const d = bus.ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     bus.salaRev = null; ponerReverb('afuera');
@@ -106,6 +108,16 @@ const RECETAS = {
   'e:pisa': (o, t) => { tono(o, t, { f0: 80, f1: 40, dur: .3, vol: .3 }); ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 120, dur: .2, vol: .4 }); },
   'aviso:sargento:empuje': (o, t) => { tono(o, t, { f0: 190, f1: 130, dur: .28, tipo: 'sawtooth', vol: .08, ataque: .02 }); ruido(o, t, { f0: 800, f1: 400, dur: .25, vol: .16, q: 2 }); },
   chapuzon: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 1800, f1: 300, dur: .35, vol: .35 }); ruido(o, t + .05, { filtro: 'bandpass', f0: 900, f1: 500, dur: .3, vol: .2, q: 3 }); tono(o, t + .02, { f0: 220, f1: 90, dur: .25, vol: .08 }); },
+  'hit:coraza': (o, t) => { metal(o, t, { f: azar(760, 880), dur: .16, vol: .09, indice: 1.5, razon: 2.4 }); ruido(o, t, { filtro: 'highpass', f0: 3500, dur: .03, vol: .14 }); },   // tink: la coraza, sin el grave del golpe limpio
+  'aviso:ashi:alza': (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 600, f1: 2400, dur: .26, vol: .2, q: 3 }); tono(o, t, { f0: 260, f1: 620, dur: .26, tipo: 'triangle', vol: .07 }); },   // sube: la lanza va al cielo
+  'cap:alzada-carga': (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 500, f1: 2600, dur: .28, vol: .24, q: 3 }); tono(o, t, { f0: 200, f1: 560, dur: .28, tipo: 'sawtooth', vol: .06 }); },
+  'cap:replica-carga': (o, t) => { metal(o, t, { f: 1250, dur: .25, vol: .08, indice: 2, razon: 1.5 }); ruido(o, t, { filtro: 'highpass', f0: 3000, f1: 5000, dur: .18, vol: .12 }); },
+  'cap:empujon-carga': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 700, f1: 300, dur: .18, vol: .3 }); tono(o, t, { f0: 140, f1: 95, dur: .16, vol: .12 }); },
+  'aviso:arquero:patada': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 900, dur: .2, vol: .2 }); tono(o, t, { f0: 160, f1: 120, dur: .18, tipo: 'square', vol: .05 }); },
+  surge: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 180, f1: 700, dur: .7, vol: .28, ataque: .2 }); ruido(o, t + .3, { filtro: 'highpass', f0: 2500, dur: .4, vol: .05 }); },   // la ceniza que se levanta
+  amague: (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 400, dur: .08, vol: .2, q: 4 }); },
+  'e:lluvia': (o, t) => { metal(o, t, { f: 330, dur: .8, vol: .1, indice: 2, razon: 1.41 }); ruido(o, t, { filtro: 'highpass', f0: 2000, dur: .6, vol: .06, ataque: .2 }); },
+  'e:ola': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 300, f1: 1400, dur: .8, vol: .4, ataque: .25 }); tono(o, t, { f0: 60, f1: 45, dur: .8, vol: .15 }); },
   porton: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 260, f1: 70, dur: .42, vol: .5 }); tono(o, t, { f0: 62, f1: 38, dur: .45, vol: .26 }); ruido(o, t + .3, { f0: 900, dur: .05, vol: .3, q: 4 }); ruido(o, t + .38, { f0: 700, dur: .05, vol: .2, q: 4 }); },
   'aviso:ashi': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2600, f1: 5200, dur: .28, vol: .12 }); metal(o, t, { f: 640, dur: .35, vol: .05, indice: 4, razon: 2.7 }); },
   'aviso:cazador': (o, t) => { tono(o, t, { f0: 95, f1: 72, dur: .34, tipo: 'sawtooth', vol: .1 }); ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 300, dur: .3, vol: .2 }); },
@@ -174,6 +186,9 @@ function sfx(name, pan) {   // pan opcional (-1 izquierda … 1 derecha): de qu�
   const t = actx.currentTime;
   if (ultimoSfx[name] && t - ultimoSfx[name] < .035) return;   // una lluvia de balas no satura
   ultimoSfx[name] = t;
+  if (/^(tambor|aviso:sargento|cap:barrido|aviso:cazador|aviso:ashi:barre)/.test(name) && bus.musGraves) {   // aviso grave: la música cede sus graves (-9 dB) 0,4 s
+    bus.musGraves.gain.cancelScheduledValues(t); bus.musGraves.gain.setTargetAtTime(-9, t, .02); bus.musGraves.gain.setTargetAtTime(bus.gravesBase || 0, t + .4, .15);
+  }
   if (/^(aviso:|cap:)/.test(name) && bus.duck) {   // el aviso se oye: música y ambiente se corren 3 dB por 0,3 s
     bus.duck.gain.cancelScheduledValues(t); bus.duck.gain.setTargetAtTime(.708, t, .02); bus.duck.gain.setTargetAtTime(1, t + .3, .12);
   }

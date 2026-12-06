@@ -112,7 +112,7 @@ function actualizarJefeG(e, d, dt, activo) {
   e.ondas = e.ondas.filter(o => o.t > 0 && o.x > 0 && o.x < W && !isSolid(Math.floor((o.x + o.w / 2) / TILE), Math.floor((o.y + o.h / 2) / TILE)));
   const v = verJugador(e);
   if (activo && e.fase === 1 && e.hp <= e.max / 2) {
-    e.fase = 2; e.st = 'grito'; e.stT = 1; e.mov = null; sfx('gong'); shake = .5; flashT = .15;
+    e.fase = 2; e.st = 'grito'; e.stT = 1; e.mov = null; sfx('cap:grito'); shake = .5; flashT = .15;
     inkSpray(e.x + e.w / 2, e.y + e.h / 2, 30, 0, 220, true);
     if (d.alFase2) d.alFase2(e);
   }
@@ -230,7 +230,7 @@ const M = {
     inicio(e) { e.tiros = 0; e.tT = 0; },
     tick(e, d, dt) { e.tT -= dt; if (e.tT <= 0 && e.tiros < (o.rafagas || 1)) { e.tT = o.cada || .25; e.tiros++; e.dir = Math.sign(p.x - e.x) || e.dir; tirarJ(e, o); } } }),
   lluvia: (o = {}) => ({ n: 'lluvia', prep: o.prep || .75, dur: o.dur || 1.6, pausa: .6, peso: o.peso || 1,
-    inicio(e) { e.tT = 0; sfx('gong'); },
+    inicio(e) { e.tT = 0; sfx('e:lluvia'); },
     tick(e, d, dt) {
       e.tT -= dt;
       if (e.tT <= 0) {
