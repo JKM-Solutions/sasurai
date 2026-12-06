@@ -126,7 +126,7 @@ def kitsune(L, s, est, f):
 
 
 FICHAS = {
-    "sargento": (humanoide, dict(ropa="#6a3426", placas="#a65a3e", tocado=jingasa(), arma=lanza(), espalda=tambor_espalda), 1.45),
+    # "sargento": tiene títere propio (sargento_puppet.py), a ×1,7 del ronin con el ō-daiko en la espalda
     "gran-tanuki": (tanuki_disfraz, dict(tam=1), 2.2),
     "tetsu2": (humanoide, dict(ropa="#2c3448", piel="#d6bf9c", piernas="#161a24", tocado=vincha(), arma=katana(13, "#c8d8f0"), ojo="#16121a", arma_prep=-140, arma_atq=8), 1.4),
     "tsuchigumo": (arana, dict(color="#2a1e24", marca="#c8a050"), 2.6),

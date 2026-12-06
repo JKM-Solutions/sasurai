@@ -135,6 +135,11 @@ function actualizarJefeG(e, d, dt, activo) {
     }
     case 'prep':
       e.vx *= .8; if (vuela) e.vy *= .85;
+      e.tamborFlash = Math.max(0, (e.tamborFlash || 0) - dt);
+      if (e.tambores > 0 && (e.tamborT -= dt) <= 0) {
+        e.tambores--; e.tamborT = TAMBOR_PASO; e.tamborFlash = .12; shake = Math.max(shake, .08);
+        sfx('tambor' + Math.min(2, e.tamborN++), (e.x + e.w / 2 - p.x - p.w / 2) / 160);
+      }
       if (e.stT <= 0) { e.st = 'golpe'; e.stT = e.mov.dur; if (e.mov.inicio) e.mov.inicio(e, d, f, v); }
       break;
     case 'golpe':
@@ -165,9 +170,13 @@ function elegirGolpe(e, d, f, v) {
     if (m.n !== e.ultimo || lista.length === 1) break;
   }
   e.mov = m; e.ultimo = m.n; e.st = 'prep'; e.stT = (m.prep || .5) / f; e.dir = Math.sign(v.dx) || e.dir;
+  if (d.tamborAviso) {   // cada combinación arranca con 1-3 golpes de tambor (cuántos dice qué viene); la carga empieza después
+    e.tambores = d.tamborAviso[m.n] || 1; e.tamborN = 0; e.tamborT = 0; e.stT += e.tambores * TAMBOR_PASO; return;
+  }
   { const voz = 'aviso:' + e.id + ':' + m.n; if (RECETAS[voz]) sfx(voz, (e.x + e.w / 2 - p.x - p.w / 2) / 160); }   // la preparación con voz propia (07-audio.js)
 }
 const clampJ = (x, a, b) => Math.max(a, Math.min(b, x));
+const TAMBOR_PASO = .16;
 function aterrizar(e, o = {}) {
   const cx = e.x + e.w / 2;
   shake = Math.max(shake, .45); sfx('hit'); inkSpray(cx, e.y + e.h, 24, 0, 200, true);
@@ -289,12 +298,18 @@ function dibujarJefeG(g, e, d, t, mono) {
   } else d.dibujar(g, e, t, pose);
   g.restore();
   if (flash) { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,250,240,.5)'; ellipse(g, e.x + e.w / 2, e.y + e.h * .55, e.w * .75, e.h * .6); g.restore(); }
+  if (e.tamborFlash > 0 && !mono) {   // el golpe de tambor se ve: el parche se enciende y sale un anillo
+    const k = e.tamborFlash / .12, tx = e.x + e.w / 2 - (e.dir || 1) * 9, ty = e.y + e.h - 27;
+    g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, tx, ty, 16, '255,200,150', .7 * k);
+    g.strokeStyle = `rgba(255,230,200,${.8 * k})`; g.lineWidth = 1; g.beginPath(); g.arc(tx, ty, 6 + (1 - k) * 14, 0, TAU); g.stroke(); g.restore();
+  }
   if (pose === 'prep:teleporte' && !mono) { g.save(); g.globalAlpha = .5; humoDibujo(g, e, t); g.restore(); }
 }
 const MAGIA = new Set(['disparo', 'lluvia', 'circulo', 'invocar']);
 function spriteJefe(e, pose, t) {
   const S = ENT_SPRITES['j-' + e.id]; if (!S || !S.base) return null;
   if (pose === 'grito' && S.grito) return pickFrame(S.grito, 14, t);
+  if (pose.startsWith('prep') && e.tambores > 0 && S.magia) return S.magia[e.tamborFlash > .06 ? 1 : 0];   // toca el tambor de la espalda
   if (pose.startsWith('prep') && S.prepara) return pickFrame(S.prepara, 10, t);
   if (e.mov && pose === e.mov.n && S[pose]) return pickFrame(S[pose], 10, t);   // golpe firma (49b-jefes-firmas.js)
   if (e.mov && pose === e.mov.n) { const set = MAGIA.has(pose) ? S.magia : S.golpe; if (set) return pickByProgress(set, 1 - Math.max(0, e.stT) / Math.max(.2, e.mov.dur || .3)); }
@@ -339,7 +354,8 @@ const ASP = {
 };
 
 // ================= Aldea: Sargento del tambor (Puesto de guardia) =================
-jefeG('sargento', { nombre: 'Sargento del tambor', kanji: '太鼓', sub: 'Puesto de guardia', minijefe: true, hp: 22, w: 16, h: 22, vel: 34, dist: 46,
+jefeG('sargento', { nombre: 'Sargento del tambor', kanji: '太鼓', sub: 'Puesto de guardia', minijefe: true, hp: 22, w: 20, h: 30, vel: 34, dist: 50,
+  tamborAviso: { tajo: 1, embestida: 2, salto: 2, invocar: 3 },   // golpes de tambor antes de cada combinación (títere: sargento_puppet.py)
   frase: ['¡Un ronin! ¡A las armas!', 'El tambor llama, y la aldea entera contesta.'], adios: 'El tambor se rompe con el último golpe. Nadie más viene.',
   golpes: [M.tajo({ w: 28, cerca: 58 }), M.embestida({ vel: 200, lejos: 60 }), M.invocar({ ids: ['arquero', 'perro'], n: 2, max: 2, peso: 1.2 })],
   golpes2: [M.salto({ velOnda: 160 }), M.invocar({ ids: ['arquero', 'perro', 'aldeano'], n: 2, max: 3, peso: 1.4 })],
