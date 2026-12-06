@@ -92,7 +92,7 @@ function damageEnemy(e, dir, aim) {
     strokes.push({ x: e.x + e.w / 2, y: e.y + e.h / 2, ang: dir > 0 ? -.2 : Math.PI + .2, len: 40, t: .3, max: .3, w: 2.6 });
   }
   if (e.kind === 'ashi') {
-    if (e.st === 'wind' || e.st === 'barre') { }   // en el aviso aguanta clavado: pegarle ahí es animarse, y no se lo saca de tu alcance
+    if (e.st === 'wind' || e.st === 'barre' || e.st === 'alza') { }   // en el aviso aguanta clavado: pegarle ahí es animarse, y no se lo saca de tu alcance
     else if (e.st === 'recover' || e.st === 'lunge' || e.st === 'aturdido') { }   // clavado o aturdido por el kiai: recibe sin moverse (la ventana de castigo)
     else { e.kbT = remate ? .16 : 0.1; e.kb = dir * (remate ? 140 : 100); e.vy = aim === 'up' ? -200 : aim === 'down' ? 60 : -90; if (e.st !== 'gira') { e.st = 'walk'; e.cd = Math.max(e.cd, .5); } }
   }
@@ -134,6 +134,7 @@ function pinchosEnemigo(e, dt) {
     return;
   }
 }
+const ASHI_ALZA_AVISO = .3, ASHI_ALZA_GOLPE = .12;
 const spearBox = e => ({ x: e.dir > 0 ? e.x + e.w : e.x - 9, y: e.y + 6, w: 9, h: 3 });
 
 function updateEnemies(dt) {
@@ -172,6 +173,9 @@ function updateEnemies(dt) {
     if (e.kbT > 0) { e.kbT -= dt; e.vx = e.kb; }
     else if (e.st === 'walk') {
       e.vx = e.dir * e.speed;
+      // contra el que rebota encima: si estás sobre él 0,2 s, se agacha (aviso) y alza la lanza
+      e.encima = Math.abs(dx) < 16 && dy < -14 && dy > -70 ? (e.encima || 0) + dt : 0;
+      if (e.encima > .2 && respawnT <= 0) { e.encima = 0; e.st = 'alza'; e.stT = ASHI_ALZA_AVISO + ASHI_ALZA_GOLPE; e.vx = 0; sfx('aviso:ashi'); }
       const atras = Math.sign(dx) === -e.dir && Math.abs(dx) < 40 && Math.abs(dy) < 18 && e.cd < .8;   // (no gira dos veces seguidas)
       if (atras && respawnT <= 0) { e.st = 'gira'; e.stT = .22; e.vx = 0; }   // te siente atrás: se da vuelta con la lanza en alto
       else if (e.cd <= 0 && respawnT <= 0 && Math.sign(dx) === e.dir && Math.abs(dy) < 18) {
@@ -188,6 +192,10 @@ function updateEnemies(dt) {
       e.vx = 0; e.stT -= dt; if (e.stT <= 0) { e.st = 'lunge'; e.stT = 0.26; sfx('lunge'); }
     } else if (e.st === 'lunge') {   // estocada que llega (≈ 2,7 tiles)
       e.vx = e.dir * 170; e.stT -= dt; if (e.stT <= 0) { e.st = 'recover'; e.stT = 0.9; }
+    } else if (e.st === 'alza') {
+      e.vx = 0; e.stT -= dt;
+      if (e.stT <= ASHI_ALZA_GOLPE && e.stT > 0) { if (!e.alzo) { e.alzo = true; sfx('lunge'); } e.golpe = { x: e.x - 2, y: e.y - 28, w: e.w + 4, h: 28 }; }
+      if (e.stT <= 0) { e.golpe = null; e.alzo = false; e.st = 'recover'; e.stT = .6; }   // queda estirado: la ventana
     } else if (e.st === 'aturdido') {   // el kiai le rompió la guardia
       e.vx = 0; e.stT -= dt; if (e.stT <= 0) { e.st = 'walk'; e.cd = .6; }
     } else if (e.st === 'recover') {   // queda clavado con la lanza estirada: la ventana para castigarlo
@@ -219,7 +227,7 @@ function combat() {
     for (const e of enemies) {
       if (!e.alive || p.hitSet.has(e) || !overlap(hb, e)) continue;
       p.hitSet.add(e); const hpAntes = e.hp; damageEnemy(e, p.face, p.atkDir);
-      if (e.hp < hpAntes && !e.invocado || e.hp < hpAntes && e.kind === 'jefe') ganarKi(KI_GOLPE + (CASTIGO.includes(e.st) || e.st === 'pausa' ? 5 : 0));   // castigar en la ventana paga más ki   // 08c-ki.js (las criaturas invocadas no dan ki)
+      if (e.hp < hpAntes && !(e.sinKi && e.sinKi(e)) && (!e.invocado || e.kind === 'jefe')) ganarKi(KI_GOLPE + (CASTIGO.includes(e.st) || e.st === 'pausa' ? 5 : 0));   // castigar en la ventana paga más ki   // 08c-ki.js (las criaturas invocadas no dan ki)
       if (p.atkDir === 'down') { if (!p.pogoDone) pogo(); }
       else if (p.atkDir === 'side') {   // retroceso al pegar (como HK): chico, para poder encadenar 2-3 tajos
         if (!p.recoil) { p.recoil = true; p.vx = -p.face * (p.onGround ? 110 : 90); p.recoilT = .07; }

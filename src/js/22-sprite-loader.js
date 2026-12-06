@@ -97,6 +97,7 @@ function ashigaruSprite(e, t) {
   }
   if (e.st === 'barre') return S.barre ? S.barre[e.stT < .15 ? 1 : 0] : pickFrame(S.wind, 20, t);
   if (e.st === 'aturdido') return S.hurt[0];
+  if (e.st === 'alza') return e.stT > ASHI_ALZA_GOLPE ? (S.barre ? S.barre[0] : S.wind[1]) : S.wind[0];   // agachado (aviso) y se estira al alzar
   if (e.st === 'gira') return S.wind[0];   // lanza en alto mientras se da vuelta
   if (e.st === 'lunge') return pickByProgress(S.lunge, 1 - Math.max(0, e.stT) / 0.26);
   if (e.st === 'recover') return S.lunge[S.lunge.length - 1];   // queda con la lanza estirada

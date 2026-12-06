@@ -1651,7 +1651,7 @@ function damageEnemy(e, dir, aim) {
     strokes.push({ x: e.x + e.w / 2, y: e.y + e.h / 2, ang: dir > 0 ? -.2 : Math.PI + .2, len: 40, t: .3, max: .3, w: 2.6 });
   }
   if (e.kind === 'ashi') {
-    if (e.st === 'wind' || e.st === 'barre') { }   // en el aviso aguanta clavado: pegarle ahí es animarse, y no se lo saca de tu alcance
+    if (e.st === 'wind' || e.st === 'barre' || e.st === 'alza') { }   // en el aviso aguanta clavado: pegarle ahí es animarse, y no se lo saca de tu alcance
     else if (e.st === 'recover' || e.st === 'lunge' || e.st === 'aturdido') { }   // clavado o aturdido por el kiai: recibe sin moverse (la ventana de castigo)
     else { e.kbT = remate ? .16 : 0.1; e.kb = dir * (remate ? 140 : 100); e.vy = aim === 'up' ? -200 : aim === 'down' ? 60 : -90; if (e.st !== 'gira') { e.st = 'walk'; e.cd = Math.max(e.cd, .5); } }
   }
@@ -1693,6 +1693,7 @@ function pinchosEnemigo(e, dt) {
     return;
   }
 }
+const ASHI_ALZA_AVISO = .3, ASHI_ALZA_GOLPE = .12;
 const spearBox = e => ({ x: e.dir > 0 ? e.x + e.w : e.x - 9, y: e.y + 6, w: 9, h: 3 });
 
 function updateEnemies(dt) {
@@ -1731,6 +1732,9 @@ function updateEnemies(dt) {
     if (e.kbT > 0) { e.kbT -= dt; e.vx = e.kb; }
     else if (e.st === 'walk') {
       e.vx = e.dir * e.speed;
+      // contra el que rebota encima: si estás sobre él 0,2 s, se agacha (aviso) y alza la lanza
+      e.encima = Math.abs(dx) < 16 && dy < -14 && dy > -70 ? (e.encima || 0) + dt : 0;
+      if (e.encima > .2 && respawnT <= 0) { e.encima = 0; e.st = 'alza'; e.stT = ASHI_ALZA_AVISO + ASHI_ALZA_GOLPE; e.vx = 0; sfx('aviso:ashi'); }
       const atras = Math.sign(dx) === -e.dir && Math.abs(dx) < 40 && Math.abs(dy) < 18 && e.cd < .8;   // (no gira dos veces seguidas)
       if (atras && respawnT <= 0) { e.st = 'gira'; e.stT = .22; e.vx = 0; }   // te siente atrás: se da vuelta con la lanza en alto
       else if (e.cd <= 0 && respawnT <= 0 && Math.sign(dx) === e.dir && Math.abs(dy) < 18) {
@@ -1747,6 +1751,10 @@ function updateEnemies(dt) {
       e.vx = 0; e.stT -= dt; if (e.stT <= 0) { e.st = 'lunge'; e.stT = 0.26; sfx('lunge'); }
     } else if (e.st === 'lunge') {   // estocada que llega (≈ 2,7 tiles)
       e.vx = e.dir * 170; e.stT -= dt; if (e.stT <= 0) { e.st = 'recover'; e.stT = 0.9; }
+    } else if (e.st === 'alza') {
+      e.vx = 0; e.stT -= dt;
+      if (e.stT <= ASHI_ALZA_GOLPE && e.stT > 0) { if (!e.alzo) { e.alzo = true; sfx('lunge'); } e.golpe = { x: e.x - 2, y: e.y - 28, w: e.w + 4, h: 28 }; }
+      if (e.stT <= 0) { e.golpe = null; e.alzo = false; e.st = 'recover'; e.stT = .6; }   // queda estirado: la ventana
     } else if (e.st === 'aturdido') {   // el kiai le rompió la guardia
       e.vx = 0; e.stT -= dt; if (e.stT <= 0) { e.st = 'walk'; e.cd = .6; }
     } else if (e.st === 'recover') {   // queda clavado con la lanza estirada: la ventana para castigarlo
@@ -1778,7 +1786,7 @@ function combat() {
     for (const e of enemies) {
       if (!e.alive || p.hitSet.has(e) || !overlap(hb, e)) continue;
       p.hitSet.add(e); const hpAntes = e.hp; damageEnemy(e, p.face, p.atkDir);
-      if (e.hp < hpAntes && !e.invocado || e.hp < hpAntes && e.kind === 'jefe') ganarKi(KI_GOLPE + (CASTIGO.includes(e.st) || e.st === 'pausa' ? 5 : 0));   // castigar en la ventana paga más ki   // 08c-ki.js (las criaturas invocadas no dan ki)
+      if (e.hp < hpAntes && !(e.sinKi && e.sinKi(e)) && (!e.invocado || e.kind === 'jefe')) ganarKi(KI_GOLPE + (CASTIGO.includes(e.st) || e.st === 'pausa' ? 5 : 0));   // castigar en la ventana paga más ki   // 08c-ki.js (las criaturas invocadas no dan ki)
       if (p.atkDir === 'down') { if (!p.pogoDone) pogo(); }
       else if (p.atkDir === 'side') {   // retroceso al pegar (como HK): chico, para poder encadenar 2-3 tajos
         if (!p.recoil) { p.recoil = true; p.vx = -p.face * (p.onGround ? 110 : 90); p.recoilT = .07; }
@@ -3793,6 +3801,7 @@ function ashigaruSprite(e, t) {
   }
   if (e.st === 'barre') return S.barre ? S.barre[e.stT < .15 ? 1 : 0] : pickFrame(S.wind, 20, t);
   if (e.st === 'aturdido') return S.hurt[0];
+  if (e.st === 'alza') return e.stT > ASHI_ALZA_GOLPE ? (S.barre ? S.barre[0] : S.wind[1]) : S.wind[0];   // agachado (aviso) y se estira al alzar
   if (e.st === 'gira') return S.wind[0];   // lanza en alto mientras se da vuelta
   if (e.st === 'lunge') return pickByProgress(S.lunge, 1 - Math.max(0, e.stT) / 0.26);
   if (e.st === 'recover') return S.lunge[S.lunge.length - 1];   // queda con la lanza estirada
@@ -4312,6 +4321,13 @@ function drawAshigaru(g, e, t, mono) {
     g.imageSmoothingEnabled = true;
     if (e.st === 'wind' && !flash && e.stT < .52) {   // el filo de la lanza tirada atrás brilla en hueso mientras retiene
       g.globalCompositeOperation = 'lighter'; softGlow(g, 13.9, -13.3, 6 + Math.sin(t * 40) * .8, '239,230,210', .85);
+    }
+    if (e.st === 'alza') {   // contra el que salta encima: la punta brilla sobre el sombrero (aviso) y la lanza sube de golpe
+      if (e.stT > ASHI_ALZA_GOLPE) { if (!flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, 3, -24, 6 + Math.sin(t * 40) * .8, '239,230,210', .9); g.globalCompositeOperation = 'source-over'; } }
+      else {
+        g.strokeStyle = flash ? FL : '#3a2a20'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(4, -6); g.lineTo(3, -36); g.stroke();
+        g.fillStyle = flash ? FL : '#d6c9aa'; g.beginPath(); g.moveTo(1.5, -36); g.lineTo(3, -43); g.lineTo(4.5, -36); g.fill();
+      }
     }
     g.restore();
     return;
@@ -8357,7 +8373,7 @@ const ASP = {
 };
 
 // ================= Aldea: Sargento del tambor (Puesto de guardia) =================
-jefeG('sargento', { nombre: 'Sargento del tambor', kanji: '太鼓', sub: 'Puesto de guardia', minijefe: true, hp: 16, w: 16, h: 22, vel: 34, dist: 46,
+jefeG('sargento', { nombre: 'Sargento del tambor', kanji: '太鼓', sub: 'Puesto de guardia', minijefe: true, hp: 22, w: 16, h: 22, vel: 34, dist: 46,
   frase: ['¡Un ronin! ¡A las armas!', 'El tambor llama, y la aldea entera contesta.'], adios: 'El tambor se rompe con el último golpe. Nadie más viene.',
   golpes: [M.tajo({ w: 28, cerca: 58 }), M.embestida({ vel: 200, lejos: 60 }), M.invocar({ ids: ['arquero', 'perro'], n: 2, max: 2, peso: 1.2 })],
   golpes2: [M.salto({ velOnda: 160 }), M.invocar({ ids: ['arquero', 'perro', 'aldeano'], n: 2, max: 3, peso: 1.4 })],
@@ -8784,20 +8800,24 @@ for (const [id, m] of Object.entries(FIRMAS)) {
 
 /* Sargento: si le encadenás 4 tajos en menos de 2 s, golpea el tambor y la onda corta te despide (aviso 0,35 s:
    el tambor brilla y suena el redoble). Hay que leerlo: alejarse o saltar, no seguir pegando. */
-const EMPUJE_TAMBOR = { n: 'empuje', prep: .35, dur: .16, pausa: .55, peso: 0,
+const EMPUJE_TAMBOR = { n: 'empuje', prep: .35, dur: .16, pausa: 1, peso: 0,   // la pausa larga: lo que te despidió te deja volver a castigar
   inicio(e) { sfx('taiko'); shake = Math.max(shake, .25); inkSpray(e.x + e.w / 2, e.y + e.h * .5, 16, 0, 200, false); },
   tick(e) {
     e.vx = 0; e.golpe = { x: e.x - 30, y: e.y - 4, w: e.w + 60, h: e.h + 4 };
     if (overlap(p, e.golpe)) { const s = Math.sign(p.x + p.w / 2 - (e.x + e.w / 2)) || 1; p.vx = s * 260; p.vy = Math.min(p.vy, -150); p.recoilT = Math.max(p.recoilT || 0, .25); }
   } };
+// cargando o pegando con el cuerpo (tajo, embestida, salto) tiene coraza: no se corta ni da ki; los golpes ahí no cuentan para el tambor
+const sinKiSargento = e => (e.st === 'prep' || e.st === 'golpe') && e.mov && !e.mov.magia && e.mov.n !== 'invocar' && e.mov !== EMPUJE_TAMBOR;
 function paradaSargento(e) {
+  if (sinKiSargento(e)) return true;
   e.racha = (e.rachaT > 0 ? e.racha || 0 : 0) + 1; e.rachaT = 2;
-  if (e.racha >= 4 && (e.st === 'base' || e.st === 'pausa')) { e.racha = 0; e.mov = EMPUJE_TAMBOR; e.st = 'prep'; e.stT = EMPUJE_TAMBOR.prep; e.vx = 0; sfx('aviso'); }
+  // pegarle sin parar: el tambor te despide (salvo en su pausa, la ventana)
+  if (e.racha >= 4 && e.st !== 'pausa' && e.mov !== EMPUJE_TAMBOR) { e.racha = 0; e.mov = EMPUJE_TAMBOR; e.st = 'prep'; e.stT = EMPUJE_TAMBOR.prep; e.vx = 0; sfx('aviso'); }
   return true;
 }
 {
   const crear0 = JEFES.sargento.crear, upd0 = JEFES.sargento.update;
-  JEFES.sargento.crear = (x, y) => Object.assign(crear0(x, y), { parada: paradaSargento });
+  JEFES.sargento.crear = (x, y) => Object.assign(crear0(x, y), { parada: paradaSargento, sinKi: sinKiSargento });
   JEFES.sargento.update = (e, dt, activo) => { e.rachaT = (e.rachaT || 0) - dt; upd0(e, dt, activo); };
 }
 
@@ -9212,15 +9232,27 @@ NPCS.capitan = { nombre: 'Capitán de lanceros', kanji: '槍', color: '#d0503a',
 /* Defensa: en guardia, la lanza de frente para los tajos (chispa y rebote). Entran la espalda, el rebote desde arriba,
    y todo lo que le pegues mientras carga, ataca o queda clavado. Al 3.er rebote seguido contesta con un pinchazo
    rápido (con aviso corto). Cada 8 golpes recibidos queda aturdido 1,2 s: la ventana grande. */
+function chispaCapitan(e, dir, arriba) {
+  sfx('bloqueo'); hitstop = Math.max(hitstop, .06);
+  const sx = arriba ? e.x + e.w / 2 : e.x + e.w / 2 + e.dir * 10, sy = arriba ? e.y - 2 : e.y + e.h * .4;
+  for (let i = 0; i < 8; i++) particles.push({ x: sx, y: sy, vx: arriba ? (Math.random() - .5) * 160 : -dir * (40 + Math.random() * 140), vy: arriba ? -40 - Math.random() * 120 : (Math.random() - .6) * 160, life: .25, max: .25, c: i % 2 ? '#fff4d0' : C.kin, s: .8, g: 260, a: 1 });
+}
+// cargando o atacando tiene coraza: el tajo entra pero no lo corta ni te da ki (cambiar golpes no conviene)
+const CAP_CORAZA = /carga|estocada|barrido|salto|garrocha|contra|replica|alzada|empujon/;
 function paradaCapitan(e, dir, aim) {
+  if (e.st === 'grito') { chispaCapitan(e, dir, aim === 'down'); if (aim !== 'down') { p.vx = dir * -170; p.recoilT = Math.max(p.recoilT || 0, .12); } return false; }   // grita con la armadura cerrada
+  if (aim === 'down') {   // rebotes desde arriba: al 2.º contesta con la lanza para arriba; al 3.º seguido en guardia, la para
+    e.pogos = (e.pogoT > 0 ? e.pogos || 0 : 0) + 1; e.pogoT = 1.5;
+    if (e.pogos >= 3 && e.st === 'guardia') { chispaCapitan(e, dir, true); e.pogos = 0; e.st = 'alzada-carga'; e.stT = .22; e.vx = 0; sfx('aviso:ashi'); return false; }
+    if (e.pogos >= 2 && (e.st === 'guardia' || e.st === 'pausa')) { e.st = 'alzada-carga'; e.stT = .3; e.vx = 0; sfx('aviso:ashi'); }
+  }
   if (e.st === 'guardia' && aim !== 'down' && dir === -e.dir) {
-    sfx('bloqueo'); hitstop = Math.max(hitstop, .06); p.vx = dir * -170; p.recoilT = Math.max(p.recoilT || 0, .12);
-    for (let i = 0; i < 8; i++) particles.push({ x: e.x + e.w / 2 + e.dir * 10, y: e.y + e.h * .4, vx: -dir * (40 + Math.random() * 140), vy: (Math.random() - .6) * 160, life: .25, max: .25, c: i % 2 ? '#fff4d0' : C.kin, s: .8, g: 260, a: 1 });
+    chispaCapitan(e, dir); p.vx = dir * -170; p.recoilT = Math.max(p.recoilT || 0, .12);
     if (++e.rebotes >= 3) { e.rebotes = 0; e.st = 'replica-carga'; e.stT = .25; e.vx = 0; sfx('aviso:ashi'); }
     return false;
   }
   e.rebotes = 0;
-  if (++e.recibidos >= 8 && e.st !== 'aturdido') { e.recibidos = 0; e.st = 'aturdido'; e.stT = 1.2; e.vx = 0; e.golpe = null; sfx('gong'); shake = Math.max(shake, .3); }
+  if (!CAP_CORAZA.test(e.st) && ++e.recibidos >= 8 && e.st !== 'aturdido') { e.recibidos = 0; e.st = 'aturdido'; e.stT = 1.2; e.vx = 0; e.golpe = null; sfx('gong'); shake = Math.max(shake, .3); }
   return true;
 }
 
@@ -9229,13 +9261,13 @@ JEFES.capitan = {
   disparador: 'capitan',
   arena: [[15, 1, 14], [29, 12, 14]],
   crear(x, y) {
-    return { kind: 'jefe', id: 'capitan', x, y, w: 18, h: 22, vx: 0, vy: 0, dir: -1, hp: 18, max: 18, hurt: 0, alive: true,
+    return { kind: 'jefe', id: 'capitan', x, y, w: 18, h: 22, vx: 0, vy: 0, dir: -1, hp: 28, max: 28, hurt: 0, alive: true,
       anim: 0, st: 'cae', stT: 0, cd: 1.2, fase: 1, onGround: false, golpe: null, ondas: [], rebotes: 0, recibidos: 0,
-      parada: paradaCapitan };
+      parada: paradaCapitan, sinKi: e => CAP_CORAZA.test(e.st) };
   },
   update(e, dt, activo) {
     const f = e.fase === 2 ? 1.35 : 1, cx = e.x + e.w / 2, px = p.x + p.w / 2, dx = px - cx;
-    e.hurt -= dt; e.stT -= dt; e.golpe = null;
+    e.hurt -= dt; e.stT -= dt; e.golpe = null; e.pogoT = (e.pogoT || 0) - dt;
     for (const o of e.ondas) { o.x += o.vx * dt; o.t -= dt; }
     e.ondas = e.ondas.filter(o => o.t > 0 && o.x > 15 * TILE && o.x < W - TILE);
     const ir = (st, t) => { e.st = st; e.stT = t; if (RECETAS['cap:' + st]) sfx('cap:' + st); };   // cada ataque avisa con su sonido (07-audio.js)
@@ -9245,8 +9277,10 @@ JEFES.capitan = {
       case 'guardia':
         if (!activo) { e.vx = 0; break; }
         e.dir = dx < 0 ? -1 : 1;
-        e.vx = Math.abs(dx) > 64 ? e.dir * 42 * f : Math.abs(dx) < 26 ? -e.dir * 30 : 0;
+        e.vx = Math.abs(dx) > 64 ? e.dir * 42 * f : 0;
         e.cd -= dt;
+        e.cerca = Math.abs(dx) < 26 && Math.abs(p.y + p.h - (e.y + e.h)) < 20 ? (e.cerca || 0) + dt : 0;
+        if (e.cerca > .35) { e.cerca = 0; ir('empujon-carga', .2); break; }   // te le pegaste: empujón de asta (aviso corto)
         if (e.cd <= 0) {
           if (Math.abs(dx) < 40 && Math.random() < .7) ir('barrido-carga', .42 / f);
           else if (Math.abs(dx) > 90 && Math.random() < .45) ir('garrocha-carga', .45 / f);
@@ -9260,7 +9294,10 @@ JEFES.capitan = {
         e.vx = e.dir * 170 * f;   // ≈ 60 px: termina a tu alcance
         if (Math.abs(p.x + p.w / 2 - (e.x + e.w / 2)) < e.w / 2 + 12 && p.y + p.h > e.y + 8) e.vx = 0;   // frena antes de pisarte (si lo saltaste, sigue de largo y te pasa por debajo)
         e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 30, y: e.y + 8, w: 30, h: 5 };
-        if (e.stT <= 0) ir('pausa', 1.1 / f);   // clavado: la ventana para castigarlo
+        if (e.stT <= 0) {
+          if (e.fase === 2 && Math.abs(dx) < 50 && Math.random() < .5) ir('barrido-carga', .26 / f);   // fase 2: encadena el barrido (sin pausa)
+          else ir('pausa', 1.1 / f);   // clavado: la ventana para castigarlo
+        }
         break;
       case 'barrido-carga': e.vx = 0; if (e.stT <= 0) { ir('barrido', .24); } break;
       case 'barrido':
@@ -9289,6 +9326,17 @@ JEFES.capitan = {
         if (e.stT <= 0) ir('pausa', .8 / f);
         break;
       case 'grito': e.vx = 0; if (e.stT <= 0) { ir('guardia', 0); e.cd = .4; } break;
+      case 'empujon-carga': e.vx = 0; e.dir = dx < 0 ? -1 : 1; if (e.stT <= 0) { ir('empujon', .14); sfx('lunge'); } break;
+      case 'empujon':   // el asta de costado: te saca de encima, sin lastimar
+        e.vx = 0; e.golpeSuave = { x: e.dir > 0 ? e.x + e.w - 6 : e.x - 22, y: e.y + 2, w: 28, h: e.h - 2 };
+        if (overlap(p, e.golpeSuave)) { p.vx = e.dir * 300; p.vy = Math.min(p.vy, -120); p.recoilT = Math.max(p.recoilT || 0, .22); }
+        if (e.stT <= 0) { e.golpeSuave = null; ir('guardia', 0); e.cd = .35 / f; }
+        break;
+      case 'alzada-carga': e.vx = 0; if (e.stT <= 0) { ir('alzada', .16); sfx('lunge'); } break;   // agachado, la lanza apunta al cielo
+      case 'alzada':   // estocada vertical: castiga al que rebota encima
+        e.vx = 0; e.golpe = { x: e.x - 4, y: e.y - 40, w: e.w + 8, h: 42 };
+        if (e.stT <= 0) { e.pogos = 0; ir('pausa', .6 / f); }
+        break;
       case 'replica-carga': e.vx = 0; if (e.stT <= 0) { ir('replica', .2); sfx('lunge'); } break;   // contesta los rebotes
       case 'replica':
         e.vx = 0; e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 34, y: e.y + 6, w: 34, h: 7 };
@@ -9325,6 +9373,7 @@ JEFES.capitan = {
       g.drawImage(flash ? tinted(spr, '#ffffff') : spr, -spr.naturalWidth / 2 * .375, -(spr.naturalHeight - 1.5) * .375, spr.naturalWidth * .375, spr.naturalHeight * .375);
       g.imageSmoothingEnabled = true;
       if (e.st === 'estocada-carga' && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, 19.5, -11.8, 9, '255,90,60', .8 + Math.sin(t * 40) * .2); }
+      if ((e.st === 'alzada-carga' || e.st === 'empujon-carga') && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, e.st === 'alzada-carga' ? 1 : 12, e.st === 'alzada-carga' ? -30 : -12, 9, '255,90,60', .8 + Math.sin(t * 40) * .2); }   // aviso: la punta brilla donde va a pegar
       g.restore();
     } else {
       g.save(); g.translate(x, y); g.scale(e.dir * K, K);
@@ -9367,8 +9416,8 @@ JEFES.capitan = {
 // estado del jefe → grupo del títere; los golpes avanzan según cuánto falta para terminar
 const CAP_POSE = { cae: 'salto', guardia: 'base', 'estocada-carga': 'carga', estocada: 'estocada', 'barrido-carga': 'alza', barrido: 'barrido',
   'salto-carga': 'agacha', salto: 'salto', 'garrocha-carga': 'agacha', garrocha: 'garrocha', contra: 'estocada', grito: 'grito', pausa: 'pausa',
-  'replica-carga': 'carga', replica: 'estocada', aturdido: 'pausa' };
-const CAP_DUR = { estocada: .42, barrido: .24, contra: .26, replica: .2 };
+  'replica-carga': 'carga', replica: 'estocada', aturdido: 'pausa', 'alzada-carga': 'agacha', alzada: 'alza', 'empujon-carga': 'carga', empujon: 'estocada' };
+const CAP_DUR = { estocada: .42, barrido: .24, contra: .26, replica: .2, empujon: .14, alzada: .16 };
 function spriteCapitan(e, t) {
   const S = ENT_SPRITES['j-capitan']; if (!S || !S.base) return null;
   const set = S[CAP_POSE[e.st]] || S.base;

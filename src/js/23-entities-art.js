@@ -77,6 +77,13 @@ function drawAshigaru(g, e, t, mono) {
     if (e.st === 'wind' && !flash && e.stT < .52) {   // el filo de la lanza tirada atrás brilla en hueso mientras retiene
       g.globalCompositeOperation = 'lighter'; softGlow(g, 13.9, -13.3, 6 + Math.sin(t * 40) * .8, '239,230,210', .85);
     }
+    if (e.st === 'alza') {   // contra el que salta encima: la punta brilla sobre el sombrero (aviso) y la lanza sube de golpe
+      if (e.stT > ASHI_ALZA_GOLPE) { if (!flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, 3, -24, 6 + Math.sin(t * 40) * .8, '239,230,210', .9); g.globalCompositeOperation = 'source-over'; } }
+      else {
+        g.strokeStyle = flash ? FL : '#3a2a20'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(4, -6); g.lineTo(3, -36); g.stroke();
+        g.fillStyle = flash ? FL : '#d6c9aa'; g.beginPath(); g.moveTo(1.5, -36); g.lineTo(3, -43); g.lineTo(4.5, -36); g.fill();
+      }
+    }
     g.restore();
     return;
   }

@@ -11,15 +11,27 @@ NPCS.capitan = { nombre: 'Capitán de lanceros', kanji: '槍', color: '#d0503a',
 /* Defensa: en guardia, la lanza de frente para los tajos (chispa y rebote). Entran la espalda, el rebote desde arriba,
    y todo lo que le pegues mientras carga, ataca o queda clavado. Al 3.er rebote seguido contesta con un pinchazo
    rápido (con aviso corto). Cada 8 golpes recibidos queda aturdido 1,2 s: la ventana grande. */
+function chispaCapitan(e, dir, arriba) {
+  sfx('bloqueo'); hitstop = Math.max(hitstop, .06);
+  const sx = arriba ? e.x + e.w / 2 : e.x + e.w / 2 + e.dir * 10, sy = arriba ? e.y - 2 : e.y + e.h * .4;
+  for (let i = 0; i < 8; i++) particles.push({ x: sx, y: sy, vx: arriba ? (Math.random() - .5) * 160 : -dir * (40 + Math.random() * 140), vy: arriba ? -40 - Math.random() * 120 : (Math.random() - .6) * 160, life: .25, max: .25, c: i % 2 ? '#fff4d0' : C.kin, s: .8, g: 260, a: 1 });
+}
+// cargando o atacando tiene coraza: el tajo entra pero no lo corta ni te da ki (cambiar golpes no conviene)
+const CAP_CORAZA = /carga|estocada|barrido|salto|garrocha|contra|replica|alzada|empujon/;
 function paradaCapitan(e, dir, aim) {
+  if (e.st === 'grito') { chispaCapitan(e, dir, aim === 'down'); if (aim !== 'down') { p.vx = dir * -170; p.recoilT = Math.max(p.recoilT || 0, .12); } return false; }   // grita con la armadura cerrada
+  if (aim === 'down') {   // rebotes desde arriba: al 2.º contesta con la lanza para arriba; al 3.º seguido en guardia, la para
+    e.pogos = (e.pogoT > 0 ? e.pogos || 0 : 0) + 1; e.pogoT = 1.5;
+    if (e.pogos >= 3 && e.st === 'guardia') { chispaCapitan(e, dir, true); e.pogos = 0; e.st = 'alzada-carga'; e.stT = .22; e.vx = 0; sfx('aviso:ashi'); return false; }
+    if (e.pogos >= 2 && (e.st === 'guardia' || e.st === 'pausa')) { e.st = 'alzada-carga'; e.stT = .3; e.vx = 0; sfx('aviso:ashi'); }
+  }
   if (e.st === 'guardia' && aim !== 'down' && dir === -e.dir) {
-    sfx('bloqueo'); hitstop = Math.max(hitstop, .06); p.vx = dir * -170; p.recoilT = Math.max(p.recoilT || 0, .12);
-    for (let i = 0; i < 8; i++) particles.push({ x: e.x + e.w / 2 + e.dir * 10, y: e.y + e.h * .4, vx: -dir * (40 + Math.random() * 140), vy: (Math.random() - .6) * 160, life: .25, max: .25, c: i % 2 ? '#fff4d0' : C.kin, s: .8, g: 260, a: 1 });
+    chispaCapitan(e, dir); p.vx = dir * -170; p.recoilT = Math.max(p.recoilT || 0, .12);
     if (++e.rebotes >= 3) { e.rebotes = 0; e.st = 'replica-carga'; e.stT = .25; e.vx = 0; sfx('aviso:ashi'); }
     return false;
   }
   e.rebotes = 0;
-  if (++e.recibidos >= 8 && e.st !== 'aturdido') { e.recibidos = 0; e.st = 'aturdido'; e.stT = 1.2; e.vx = 0; e.golpe = null; sfx('gong'); shake = Math.max(shake, .3); }
+  if (!CAP_CORAZA.test(e.st) && ++e.recibidos >= 8 && e.st !== 'aturdido') { e.recibidos = 0; e.st = 'aturdido'; e.stT = 1.2; e.vx = 0; e.golpe = null; sfx('gong'); shake = Math.max(shake, .3); }
   return true;
 }
 
@@ -28,13 +40,13 @@ JEFES.capitan = {
   disparador: 'capitan',
   arena: [[15, 1, 14], [29, 12, 14]],
   crear(x, y) {
-    return { kind: 'jefe', id: 'capitan', x, y, w: 18, h: 22, vx: 0, vy: 0, dir: -1, hp: 18, max: 18, hurt: 0, alive: true,
+    return { kind: 'jefe', id: 'capitan', x, y, w: 18, h: 22, vx: 0, vy: 0, dir: -1, hp: 28, max: 28, hurt: 0, alive: true,
       anim: 0, st: 'cae', stT: 0, cd: 1.2, fase: 1, onGround: false, golpe: null, ondas: [], rebotes: 0, recibidos: 0,
-      parada: paradaCapitan };
+      parada: paradaCapitan, sinKi: e => CAP_CORAZA.test(e.st) };
   },
   update(e, dt, activo) {
     const f = e.fase === 2 ? 1.35 : 1, cx = e.x + e.w / 2, px = p.x + p.w / 2, dx = px - cx;
-    e.hurt -= dt; e.stT -= dt; e.golpe = null;
+    e.hurt -= dt; e.stT -= dt; e.golpe = null; e.pogoT = (e.pogoT || 0) - dt;
     for (const o of e.ondas) { o.x += o.vx * dt; o.t -= dt; }
     e.ondas = e.ondas.filter(o => o.t > 0 && o.x > 15 * TILE && o.x < W - TILE);
     const ir = (st, t) => { e.st = st; e.stT = t; if (RECETAS['cap:' + st]) sfx('cap:' + st); };   // cada ataque avisa con su sonido (07-audio.js)
@@ -44,8 +56,10 @@ JEFES.capitan = {
       case 'guardia':
         if (!activo) { e.vx = 0; break; }
         e.dir = dx < 0 ? -1 : 1;
-        e.vx = Math.abs(dx) > 64 ? e.dir * 42 * f : Math.abs(dx) < 26 ? -e.dir * 30 : 0;
+        e.vx = Math.abs(dx) > 64 ? e.dir * 42 * f : 0;
         e.cd -= dt;
+        e.cerca = Math.abs(dx) < 26 && Math.abs(p.y + p.h - (e.y + e.h)) < 20 ? (e.cerca || 0) + dt : 0;
+        if (e.cerca > .35) { e.cerca = 0; ir('empujon-carga', .2); break; }   // te le pegaste: empujón de asta (aviso corto)
         if (e.cd <= 0) {
           if (Math.abs(dx) < 40 && Math.random() < .7) ir('barrido-carga', .42 / f);
           else if (Math.abs(dx) > 90 && Math.random() < .45) ir('garrocha-carga', .45 / f);
@@ -59,7 +73,10 @@ JEFES.capitan = {
         e.vx = e.dir * 170 * f;   // ≈ 60 px: termina a tu alcance
         if (Math.abs(p.x + p.w / 2 - (e.x + e.w / 2)) < e.w / 2 + 12 && p.y + p.h > e.y + 8) e.vx = 0;   // frena antes de pisarte (si lo saltaste, sigue de largo y te pasa por debajo)
         e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 30, y: e.y + 8, w: 30, h: 5 };
-        if (e.stT <= 0) ir('pausa', 1.1 / f);   // clavado: la ventana para castigarlo
+        if (e.stT <= 0) {
+          if (e.fase === 2 && Math.abs(dx) < 50 && Math.random() < .5) ir('barrido-carga', .26 / f);   // fase 2: encadena el barrido (sin pausa)
+          else ir('pausa', 1.1 / f);   // clavado: la ventana para castigarlo
+        }
         break;
       case 'barrido-carga': e.vx = 0; if (e.stT <= 0) { ir('barrido', .24); } break;
       case 'barrido':
@@ -88,6 +105,17 @@ JEFES.capitan = {
         if (e.stT <= 0) ir('pausa', .8 / f);
         break;
       case 'grito': e.vx = 0; if (e.stT <= 0) { ir('guardia', 0); e.cd = .4; } break;
+      case 'empujon-carga': e.vx = 0; e.dir = dx < 0 ? -1 : 1; if (e.stT <= 0) { ir('empujon', .14); sfx('lunge'); } break;
+      case 'empujon':   // el asta de costado: te saca de encima, sin lastimar
+        e.vx = 0; e.golpeSuave = { x: e.dir > 0 ? e.x + e.w - 6 : e.x - 22, y: e.y + 2, w: 28, h: e.h - 2 };
+        if (overlap(p, e.golpeSuave)) { p.vx = e.dir * 300; p.vy = Math.min(p.vy, -120); p.recoilT = Math.max(p.recoilT || 0, .22); }
+        if (e.stT <= 0) { e.golpeSuave = null; ir('guardia', 0); e.cd = .35 / f; }
+        break;
+      case 'alzada-carga': e.vx = 0; if (e.stT <= 0) { ir('alzada', .16); sfx('lunge'); } break;   // agachado, la lanza apunta al cielo
+      case 'alzada':   // estocada vertical: castiga al que rebota encima
+        e.vx = 0; e.golpe = { x: e.x - 4, y: e.y - 40, w: e.w + 8, h: 42 };
+        if (e.stT <= 0) { e.pogos = 0; ir('pausa', .6 / f); }
+        break;
       case 'replica-carga': e.vx = 0; if (e.stT <= 0) { ir('replica', .2); sfx('lunge'); } break;   // contesta los rebotes
       case 'replica':
         e.vx = 0; e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 34, y: e.y + 6, w: 34, h: 7 };
@@ -124,6 +152,7 @@ JEFES.capitan = {
       g.drawImage(flash ? tinted(spr, '#ffffff') : spr, -spr.naturalWidth / 2 * .375, -(spr.naturalHeight - 1.5) * .375, spr.naturalWidth * .375, spr.naturalHeight * .375);
       g.imageSmoothingEnabled = true;
       if (e.st === 'estocada-carga' && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, 19.5, -11.8, 9, '255,90,60', .8 + Math.sin(t * 40) * .2); }
+      if ((e.st === 'alzada-carga' || e.st === 'empujon-carga') && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, e.st === 'alzada-carga' ? 1 : 12, e.st === 'alzada-carga' ? -30 : -12, 9, '255,90,60', .8 + Math.sin(t * 40) * .2); }   // aviso: la punta brilla donde va a pegar
       g.restore();
     } else {
       g.save(); g.translate(x, y); g.scale(e.dir * K, K);
@@ -166,8 +195,8 @@ JEFES.capitan = {
 // estado del jefe → grupo del títere; los golpes avanzan según cuánto falta para terminar
 const CAP_POSE = { cae: 'salto', guardia: 'base', 'estocada-carga': 'carga', estocada: 'estocada', 'barrido-carga': 'alza', barrido: 'barrido',
   'salto-carga': 'agacha', salto: 'salto', 'garrocha-carga': 'agacha', garrocha: 'garrocha', contra: 'estocada', grito: 'grito', pausa: 'pausa',
-  'replica-carga': 'carga', replica: 'estocada', aturdido: 'pausa' };
-const CAP_DUR = { estocada: .42, barrido: .24, contra: .26, replica: .2 };
+  'replica-carga': 'carga', replica: 'estocada', aturdido: 'pausa', 'alzada-carga': 'agacha', alzada: 'alza', 'empujon-carga': 'carga', empujon: 'estocada' };
+const CAP_DUR = { estocada: .42, barrido: .24, contra: .26, replica: .2, empujon: .14, alzada: .16 };
 function spriteCapitan(e, t) {
   const S = ENT_SPRITES['j-capitan']; if (!S || !S.base) return null;
   const set = S[CAP_POSE[e.st]] || S.base;
