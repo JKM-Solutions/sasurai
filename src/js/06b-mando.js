@@ -32,8 +32,8 @@ function dispositivo(d) { if (disp === d) return; disp = d; actualizarAyuda(); i
 function actualizarAyuda() {
   const h = document.getElementById('keysHint'); if (!h) return;
   h.textContent = disp === 'mando'
-    ? `Moverse: palanca o cruceta. Saltar: ${tecla('jump')} (mantené para más altura). Tajo: ${tecla('attack')} — con ↑ corta hacia arriba, con ↓ en el aire hacia abajo. Impulso: ${tecla('dash')}. Ki: ${tecla('ki')} (mantené para curarte, tocá para el kiai). Garfio: ${tecla('gancho')}. Mapa: ${nombreBoton(8)}. Pausa: ${nombreBoton(9)}.`
-    : `Moverse: ${tecla('left')} / ${tecla('right')}. Saltar: ${tecla('jump')} (mantené para más altura). Tajo: ${tecla('attack')} — con ${tecla('up')} corta hacia arriba, con ${tecla('down')} en el aire corta hacia abajo y rebota. Impulso: ${tecla('dash')}. Ki: ${tecla('ki')} (mantené para curarte, tocá para el kiai). Garfio (cuando lo tengas): ${tecla('gancho')}. Mapa: M o Tab. Pausa: Esc.`;
+    ? `Moverse: palanca o cruceta. Saltar: ${tecla('jump')} (mantené para más altura). Tajo: ${tecla('attack')} — con ↑ corta hacia arriba, con ↓ en el aire hacia abajo. Impulso (cuando lo tengas): ${tecla('dash')}. Ki: ${tecla('ki')} (mantené para curarte, tocá para el kiai). Garfio: ${tecla('gancho')}. Mapa: ${nombreBoton(8)}. Pausa: ${nombreBoton(9)}.`
+    : `Moverse: ${tecla('left')} / ${tecla('right')}. Saltar: ${tecla('jump')} (mantené para más altura). Tajo: ${tecla('attack')} — con ${tecla('up')} corta hacia arriba, con ${tecla('down')} en el aire corta hacia abajo y rebota. Impulso (cuando lo tengas): ${tecla('dash')}. Ki: ${tecla('ki')} (mantené para curarte, tocá para el kiai). Garfio (cuando lo tengas): ${tecla('gancho')}. Mapa: M o Tab. Pausa: Esc.`;
 }
 
 /* ----- lectura del mando ----- */

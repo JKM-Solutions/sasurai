@@ -68,10 +68,10 @@ function pullLever(lv) {
   writeSave();
 }
 // estados en los que el enemigo está expuesto: su cuerpo no lastima (es tu momento)
-const CASTIGO = ['caido', 'derrapa', 'clavado', 'recover', 'aturdido', 'remonta', 'retrae', 'chispa'];
+const CASTIGO = ['caido', 'derrapa', 'derrape', 'clavado', 'recover', 'aturdido', 'remonta', 'retrae', 'chispa'];
 // estados quietos o de aviso: el cuerpo sólo lastima si viene hacia vos o si te quedás adentro más de 0,15 s
 // (en el aviso, saltarle por encima es una esquiva válida; los jefes no te pisan en su pausa ni al gritar)
-const PASIVO = ['walk', 'base', 'retrocede', 'acecho', 'acecha', 'amague', 'flota', 'titila', 'gira', 'wind', 'prepara', 'pausa', 'grito', 'prep', 'guardia', 'alto', 'esconde', 'idle', 'patrulla'];
+const PASIVO = ['walk', 'paso', 'base', 'retrocede', 'acecho', 'acecha', 'amague', 'flota', 'titila', 'gira', 'wind', 'prepara', 'pausa', 'grito', 'prep', 'guardia', 'alto', 'esconde', 'idle', 'patrulla'];
 const HURT_FLASH = .2 - 2 / 60;   // el golpe se ve como 2 cuadros de blanco sólido (e.hurt arranca en 0,2)
 // remate: el primer tajo que entra en la ventana de castigo (el enemigo expuesto, o el jefe en su pausa)
 // pesa más. Premia leer el error, no pegar rápido; uno por ventana (e.remateHecho se limpia al salir de ella)
@@ -90,9 +90,14 @@ function damageEnemy(e, dir, aim) {
       e.bloqueo = true; return;
     }
   }
+  if (e.kind === 'ashi' && e.st === 'alza' && aim === 'down' && e.stT > ASHI_ALZA_GOLPE) {   // rebotar sobre la lanza que sube: chispa y sin rebote
+    sfx('bloqueo'); hitstop = Math.max(hitstop, .04); p.pogoDone = true; e.bloqueo = true;
+    for (let i = 0; i < 6; i++) particles.push({ x: e.x + e.w / 2, y: e.y - 2, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 80, life: .25, max: .25, c: i % 2 ? C.steel : C.kin, s: .7, g: 300, a: 1 });
+    return;
+  }
   e.bloqueo = false;
   if (e.kind === 'bestia' && !bestiaRecibe(e, dir, aim)) return;   // guardia o trampa (46-bestiario.js)
-  if (e.kind === 'jefe' && e.parada && e.parada(e, dir, aim) === false) return;   // golpe firma que para (49b-jefes-firmas.js)
+  if (e.kind === 'jefe' && e.parada && !kiai && e.parada(e, dir, aim) === false) return;   // el kiai (33 de ki) atraviesa guardias y corazas   // golpe firma que para (49b-jefes-firmas.js)
   // hoja pesada (45-omamori.js) y espada de hierro de estrella (63-personajes-zonas.js)
   e.hp -= (om('hoja') ? 2 : 1) + (save.flags['espada:estrella'] ? 1 : 0); e.hurt = 0.2;   // hoja pesada: doble (45-omamori.js)
   hitstop = Math.max(hitstop, e.hp <= 0 ? .07 : .03); sfx('hit');   // pegar fluye; el golpe que mata pesa
@@ -111,7 +116,7 @@ function damageEnemy(e, dir, aim) {
   inkSpray(cx, cy, 9, aim === 'side' || !aim ? dir : 0, 170, e.kind === 'ashi', remate);
   strokes.push({ x: cx, y: cy, ang: aim === 'up' ? -1.4 : aim === 'down' ? 1.4 : (dir > 0 ? -.35 : Math.PI + .35), len: 26, t: .22, max: .22, w: 1.6 });
   if (remate && e.kind === 'bestia' && !e.def.firme) { e.kbT = .16; e.kb = dir * 140; }
-  if (e.kind === 'oni') { e.retT = .25; e.rvx = dir * 160; }   // el tajo lo empuja 40 px (el aviso sigue: embiste desde más lejos)
+  if (e.kind === 'oni' && e.st !== 'embiste') { e.retT = .25; e.rvx = dir * 160; }   // embistiendo tiene coraza: no se corta ni retrocede   // el tajo lo empuja 40 px (el aviso sigue: embiste desde más lejos)
   if (e.hp <= 0) matarEnemigo(e, dir);
 }
 const CADAVER_T = 3.2;
@@ -191,13 +196,14 @@ function updateEnemies(dt) {
       }
       continue;
     }
-    e.cd -= dt;
+    e.cd -= dt; e.noViene = Math.max(0, (e.noViene || 0) - dt);
     const dx = (p.x + p.w / 2) - (e.x + e.w / 2), dy = (p.y + p.h / 2) - (e.y + e.h / 2);
+    // contra el que rebota encima (caminando, clavado o estirado): si estás sobre él 0,2 s, se agacha y alza la lanza
+    if (e.kbT <= 0) e.encima = (e.st === 'walk' || e.st === 'recover' || e.st === 'lunge') && Math.abs(dx) < 16 && dy < -14 && dy > -70 ? (e.encima || 0) + dt : 0;
     if (e.kbT > 0) { e.kbT -= dt; e.vx = e.kb; }
+    else if (e.st === 'recover' && e.encima > .2 && respawnT <= 0) { e.encima = 0; e.st = 'alza'; e.stT = .2 + ASHI_ALZA_GOLPE; e.vx = 0; e.cortada = false; sfx('aviso:ashi'); }   // desde la ventana, aviso más corto
     else if (e.st === 'walk') {
       e.vx = e.dir * e.speed;
-      // contra el que rebota encima: si estás sobre él 0,2 s, se agacha (aviso) y alza la lanza
-      e.encima = Math.abs(dx) < 16 && dy < -14 && dy > -70 ? (e.encima || 0) + dt : 0;
       if (e.encima > .2 && respawnT <= 0) { e.encima = 0; e.st = 'alza'; e.stT = ASHI_ALZA_AVISO + ASHI_ALZA_GOLPE; e.vx = 0; sfx('aviso:ashi'); }
       const atras = Math.sign(dx) === -e.dir && Math.abs(dx) < 24 && Math.abs(dy) < 18 && e.cd < .8;   // (no gira dos veces seguidas)
       // te quedaste atrás suyo más lejos: lo nota a los 0,7 s y se da vuelta igual (no se va caminando para siempre)
@@ -205,7 +211,8 @@ function updateEnemies(dt) {
       if ((atras || e.detras > .7) && respawnT <= 0) { e.detras = 0; e.st = 'gira'; e.stT = .22; e.vx = 0; }   // te siente atrás: se da vuelta con la lanza en alto
       else if (e.cd <= 0 && respawnT <= 0 && Math.sign(dx) === e.dir && Math.abs(dy) < 18) {
         if (Math.abs(dx) < 20) { e.st = 'barre'; e.stT = .45; sfx('aviso:ashi:barre'); }   // pegado: barrido bajo (se esquiva saltando)
-        else if (Math.abs(dx) < 50 || e.lejos > 1.2) { e.largo = Math.abs(dx) >= 50; e.lejos = 0; e.st = 'wind'; e.stT = 0.6; e.objX = p.x + p.w / 2; e.ladoW = Math.sign(dx); sfx('aviso:ashi'); }
+        else if (Math.abs(dx) < 50 || e.lejos > 1.2) { e.largo = Math.abs(dx) >= 50; e.lejos = 0; e.st = 'wind'; e.stT = Math.abs(dx) > 40 ? .75 : .6;   // de lejos, aviso más largo: saltarlo llega a cortarlo
+        e.objX = p.x + p.w / 2; e.ladoW = Math.sign(dx); sfx('aviso:ashi'); }
       }
       // te quedás a media distancia mirándolo: después de 1,2 s ataca igual (estocada larga)
       e.lejos = Math.sign(dx) === e.dir && Math.abs(dx) >= 40 && Math.abs(dx) < 90 && Math.abs(dy) < 18 ? (e.lejos || 0) + dt : 0;
@@ -215,23 +222,32 @@ function updateEnemies(dt) {
       e.vx = 0; e.stT -= dt;
       if (e.stT < .15 && e.stT > 0) e.golpe = { x: e.dir > 0 ? e.x + 4 : e.x - 16, y: e.y + e.h - 5, w: e.w + 12, h: 5 };
       if (e.stT <= 0) { e.golpe = null; e.st = 'recover'; e.stT = .4; }
+    } else if (e.st === 'paso') {   // sale de su ventana con un paso atrás: no te arrolla
+      e.vx = -e.dir * 60; e.stT -= dt; if (e.stT <= 0) { e.st = 'walk'; e.vx = 0; }
     } else if (e.st === 'wind') {   // echa la lanza atrás: el aviso (largo, para leerlo); no se lo interrumpe
       e.vx = 0; e.stT -= dt;
-      if (Math.sign(dx) === -e.ladoW && Math.abs(dx) > 4) { e.dir *= -1; e.st = 'recover'; e.stT = 1.1; e.vx = 0; e.cortada = true; }   // lo saltaste en el aviso: se le corta la estocada, gira y queda expuesto
+      if (Math.sign(dx) === -e.ladoW && Math.abs(dx) > 4) { e.dir *= -1; e.st = 'recover'; e.stT = .85; e.vx = 0; e.cortada = true; }   // lo saltaste en el aviso: se le corta la estocada, gira y queda expuesto
       else if (e.stT <= 0) { e.st = 'lunge'; e.stT = e.largo ? .5 : .26; e.x0 = e.x; sfx('lunge'); }
     } else if (e.st === 'lunge') {   // estocada que llega (≈ 2,7 tiles)
       e.vx = e.dir * 170; e.stT -= dt;
       // estocada con destino: la punta llega a 6 px de donde estabas al avisar (como mucho 44 px; 80 la larga)
       const punta = e.dir > 0 ? e.x + e.w + 9 : e.x - 9, recorrido = Math.abs(e.x - e.x0);
-      if (e.stT <= 0 || (punta - (e.objX + e.dir * 6)) * e.dir >= 0 || recorrido >= (e.largo ? 80 : 44)) { e.st = 'recover'; e.stT = 0.9; e.vx = 0; }
+      if (e.stT <= 0 || (punta - (e.objX + e.dir * 6)) * e.dir >= 0 || recorrido >= (e.largo ? 80 : 44)) {
+        // retrocediste: la punta no te encontró y vas más de 30 px adelante → se pasa de largo derrapando y queda expuesto
+        if (dx * e.dir > 30 && !e.largo) { e.st = 'derrape'; e.vx = e.dir * 170; }
+        else { e.st = 'recover'; e.stT = 0.9; e.vx = 0; }
+      }
+    } else if (e.st === 'derrape') {
+      e.vx = approach(e.vx, 0, 300 * dt);
+      if (Math.abs(e.x - e.x0) >= 70 || Math.abs(e.vx) < 10) { e.st = 'recover'; e.stT = 1.1; e.vx = 0; }
     } else if (e.st === 'alza') {
       e.vx = 0; e.stT -= dt;
-      if (e.stT <= ASHI_ALZA_GOLPE && e.stT > 0) { if (!e.alzo) { e.alzo = true; sfx('lunge'); } e.golpe = { x: e.x - 2, y: e.y - 28, w: e.w + 4, h: 28 }; }
+      if (e.stT <= ASHI_ALZA_GOLPE && e.stT > 0) { if (!e.alzo) { e.alzo = true; sfx('lunge'); } e.golpe = { x: e.x - 2, y: e.y - 40, w: e.w + 4, h: 40 }; }
       if (e.stT <= 0) { e.golpe = null; e.alzo = false; e.st = 'recover'; e.stT = .6; }   // queda estirado: la ventana
     } else if (e.st === 'aturdido') {   // el kiai le rompió la guardia
       e.vx = 0; e.stT -= dt; if (e.stT <= 0) { e.st = 'walk'; e.cd = .6; }
     } else if (e.st === 'recover') {   // queda clavado con la lanza estirada: la ventana para castigarlo
-      e.vx = approach(e.vx, 0, 600 * dt); e.stT -= dt; if (e.stT <= 0) { e.st = 'walk'; e.cd = 1.2; e.cortada = false; }
+      e.vx = approach(e.vx, 0, 600 * dt); e.stT -= dt; if (e.stT <= 0) { e.cd = 1.2; e.cortada = false; e.noViene = .3; if (Math.abs(dx) < 14) { e.st = 'paso'; e.stT = .15; } else e.st = 'walk'; }
     }
     e.vy = Math.min(e.vy + GRAV_E * dt, MAX_FALL);
     const hitWall = moveX(e, e.vx * dt, false);
@@ -241,7 +257,7 @@ function updateEnemies(dt) {
     if (e.kbT <= 0 && e.onGround && e.st !== 'wind' && e.st !== 'recover') {
       const fx = e.dir > 0 ? e.x + e.w + 1 : e.x - 1;
       if (hitWall || fx < 0 || fx > W || !isSolid(Math.floor(fx / TILE), Math.floor((e.y + e.h + 2) / TILE))) {
-        if (e.st === 'lunge') { e.st = 'recover'; e.stT = .6; }   // la estocada termina al borde: queda expuesto, no se da vuelta
+        if (e.st === 'lunge' || e.st === 'derrape') { e.st = 'recover'; e.stT = .6; e.vx = 0; }   // la estocada termina al borde: queda expuesto, no se da vuelta
         else if (Math.sign(dx) === e.dir && Math.abs(dx) < 90 && Math.abs(dy) < 30) e.vx = 0;   // estás adelante: se planta en el borde, en guardia
         else e.dir *= -1;
       }
@@ -293,15 +309,15 @@ function combat() {
       let cuerpo = false;
       if (e.kind === 'oni') { if (e.st === 'embiste' && overlap(p, e)) { hurtPlayer(e.x + e.w / 2); break; } continue; }   // el onibi sólo lastima embistiendo
       if (!castigo && overlap(p, e)) {
-        const lado = Math.sign((p.x + p.w / 2) - (e.x + e.w / 2)) || 1, viene = (e.vx || 0) * lado > 15;
+        const lado = Math.sign((p.x + p.w / 2) - (e.x + e.w / 2)) || 1, viene = (e.vx || 0) * lado > 15 && !(e.noViene > 0);   // recién salido de su ventana no te arrolla
         e.solape = (e.solape || 0) + 1 / 60;
         const quieto = PASIVO.includes(e.st) || (e.kind === 'jefe' && e.mov && (e.mov.magia || ['invocar', 'disparo', 'lluvia', 'circulo'].includes(e.mov.n)))   // invocar o tirar magia no es atacar con el cuerpo
           || (e.st === 'estocada' && p.y + p.h < e.y + 10);   // le saltaste la estocada: pasa por debajo
         const saltada = e.st === 'estocada' && (e.saltada || p.y + p.h < e.y + 10);
         if (!saltada && (!quieto || viene || e.solape > .15)) cuerpo = true;
-        else empujarJugador(lado * 180 / 60);   // te corre sin lastimar: en 0,15 s te saca de encima (los anchos suman ~22 px)
+        else { const x0 = p.x; empujarJugador(lado * 180 / 60); if (Math.abs(p.x - x0) < .05) { moveX(e, -lado * 3, false); e.solape = 0; } }   // encajado contra una pared: se corre el enemigo   // te corre sin lastimar: en 0,15 s te saca de encima (los anchos suman ~22 px)
       } else e.solape = 0;
-      if (cuerpo || (e.kind === 'ashi' && (e.st === 'lunge' || (e.st === 'recover' && e.stT > .8 && !e.cortada)) && overlap(p, spearBox(e))) || (e.golpe && overlap(p, e.golpe)) || (e.ondas && e.ondas.some(o => overlap(p, o)))) { hurtPlayer(e.x + e.w / 2); break; }
+      if (cuerpo || (e.kind === 'ashi' && (e.st === 'lunge' || (e.st === 'recover' && e.stT > .8 && !e.cortada)) && overlap(p, spearBox(e))) || (e.golpe && overlap(p, e.golpe)) || (e.ondas && e.ondas.some(o => overlap(p, o)))) { e.acerto = true; hurtPlayer(e.x + e.w / 2); break; }
     }
   }
 }

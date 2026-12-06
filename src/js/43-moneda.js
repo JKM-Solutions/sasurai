@@ -35,7 +35,12 @@ function prepararMoneda(room) {
     vasijas.push({ id, x: o.x - 6, y: o.y - 14, w: 12, h: 14, mon, resto: mon, golpes: 0, temb: 0 });
   }
   const b = save.bolsa;
-  if (b && b.room === room.key) bolsaAqui = { x: b.x - 5, y: b.y - 12, w: 10, h: 12 };
+  if (b && b.room === room.key) {
+    // si debajo ya no hay piso (un pozo que se abrió con la palanca), la bolsa cae hasta el primer suelo
+    let y = b.y; const tx = Math.floor(b.x / TILE);
+    for (let k = 0; k < 40 && y < room.h && !'#XBG'.includes((room.grid[Math.floor((y + 1) / TILE)] || [])[tx] || '#'); k++) y = (Math.floor((y + 1) / TILE) + 1) * TILE;
+    bolsaAqui = { x: b.x - 5, y: Math.min(y, room.h) - 12, w: 10, h: 12 };
+  }
 }
 // en hitWalls (09-enemies.js): el tajo también rompe vasijas
 function golpearVasijas(hb) {

@@ -21,7 +21,7 @@ function ensureAudio() {
     bus.duck = actx.createGain(); bus.duck.connect(master);
     bus.ambMezcla = actx.createGain(); bus.ambMezcla.connect(bus.duck);
     bus.musica.disconnect(); bus.musica.connect(bus.duck);
-    bus.ambiente.disconnect(); bus.ambiente.connect(bus.ambMezcla); bus.ambiente.connect(bus.envio);
+    bus.ambiente.disconnect(); bus.ambiente.connect(bus.ambMezcla); bus.ambMezcla.connect(bus.envio);   // la reverb del ambiente también baja en pelea
     // la música pasa por un pasabajos (se cierra en la pausa)
     bus.musFiltro = actx.createBiquadFilter(); bus.musFiltro.type = 'lowpass'; bus.musFiltro.frequency.value = 20000;
     bus.musEntrada = actx.createGain(); bus.musEntrada.connect(bus.musFiltro); bus.musFiltro.connect(bus.musica);

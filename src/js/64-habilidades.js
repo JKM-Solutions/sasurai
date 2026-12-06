@@ -32,6 +32,7 @@ function buscarArgolla() {
 const _updatePlayer = updatePlayer;
 updatePlayer = function (dt) {
   const ab = HAB();
+  if (pressed.dash && !ab.dash && state === 'play' && !escena) sfx('nop');   // todavía no tenés el impulso: que se oiga que no
   // ---- kaginawa: mientras el garfio tira, el resto del movimiento espera ----
   if (ab.kaginawa && pressed.gancho && !gancho) {
     const a = buscarArgolla();

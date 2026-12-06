@@ -188,11 +188,12 @@ const EMPUJE_TAMBOR = { n: 'empuje', prep: .35, dur: .16, pausa: 1, peso: 0,   /
   } };
 // cargando o pegando con el cuerpo (tajo, embestida, salto) tiene coraza: no se corta ni da ki; los golpes ahí no cuentan para el tambor
 const sinKiSargento = e => (e.st === 'prep' || e.st === 'golpe') && e.mov && !e.mov.magia && e.mov.n !== 'invocar' && e.mov !== EMPUJE_TAMBOR;
-function paradaSargento(e) {
-  if (sinKiSargento(e)) return true;
+function paradaSargento(e, dir, aim) {
+  // coraza de verdad: cargando, pegando con el cuerpo o gritando, el tajo rebota con chispa (el kiai sí entra)
+  if (sinKiSargento(e) || e.st === 'grito') { chispaCapitan(e, dir, aim === 'down'); if (aim !== 'down') { p.vx = dir * -150; p.recoilT = Math.max(p.recoilT || 0, .1); } return false; }
   e.racha = (e.rachaT > 0 ? e.racha || 0 : 0) + 1; e.rachaT = 2;
   // pegarle sin parar: el tambor te despide (salvo en su pausa, la ventana)
-  if (e.racha >= 4 && e.st !== 'pausa' && e.mov !== EMPUJE_TAMBOR) { e.racha = 0; e.mov = EMPUJE_TAMBOR; e.st = 'prep'; e.stT = EMPUJE_TAMBOR.prep; e.vx = 0; sfx('aviso'); }
+  if (e.racha >= 4 && e.st !== 'pausa' && e.mov !== EMPUJE_TAMBOR) { e.racha = 0; e.mov = EMPUJE_TAMBOR; e.st = 'prep'; e.stT = EMPUJE_TAMBOR.prep + 4 * .07; e.vx = 0; e.tambores = 4; e.tamborN = 0; e.tamborT = 0; e.tamborPaso = .07; }   // redoble: 4 golpes rápidos (no 1 como el tajo)
   return true;
 }
 {

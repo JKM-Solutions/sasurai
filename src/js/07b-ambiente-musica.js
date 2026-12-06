@@ -190,7 +190,7 @@ function pistaDeseada() {
   if (state === 'title') return 'titulo';
   if (state === 'win') return 'final';
   if (!cur) return null;
-  if (respawnT > 0) return null;                     // caíste: silencio (fundido rápido) hasta renacer
+  if (respawnT > 0 && respawnKind === 'shrine') return null;   // moriste: silencio (fundido rápido) hasta renacer (los pinchos no cortan la música)
   if (jefe) {
     if (jefe.fin) return null;                       // cae el jefe: silencio
     if (!jefe.activo) return null;                   // presentación: silencio, sólo el ambiente
@@ -218,7 +218,7 @@ function updateAudio(dt) {
   if (adentro && !(state === 'pause' || state === 'map')) bus.musFiltro.frequency.setTargetAtTime(600, t, .3);
   bus.musEntrada.gain.setTargetAtTime((escena ? .55 : 1) * (adentro ? .5 : 1), t, .3);
   bus.ambMezcla && bus.ambMezcla.gain.setTargetAtTime(enCombate() ? .4 : 1, t, .4);   // en pelea el ambiente se corre
-  ponerMusica(pistaDeseada(), (jefe && jefe.fin) || respawnT > 0);
+  ponerMusica(pistaDeseada(), (jefe && jefe.fin) || (respawnT > 0 && respawnKind === 'shrine'));
   tickMusica();
   if (cur && (state === 'play' || state === 'pause' || state === 'map')) {
     ponerAmbiente(ambienteDeSala(cur)); ponerEmisores();

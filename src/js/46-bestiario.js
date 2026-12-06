@@ -426,9 +426,10 @@ const MOVS = {
       const cerca = v.d < (d.distMin || 64) && Math.abs(v.dy) < 30, huye = -(Math.sign(v.dx) || 1);
       const pared = isSolid(Math.floor((e.x + e.w / 2 + huye * (e.w / 2 + 3)) / TILE), Math.floor((e.y + e.h / 2) / TILE)) || e.x + e.w / 2 + huye * 12 < 0 || e.x + e.w / 2 + huye * 12 > W;
       e.rincon = cerca && (pared || !piso(huye));
-      const alcanzado = Math.abs(v.dx) < 20 && e.cd <= .6;   // lo alcanzaste huyendo: se da vuelta y patea
+      const alcanzado = Math.abs(v.dx) < 34 && e.cd <= .6 && !e.rincon;   // lo alcanzaste huyendo: paso atrás y tiro a quemarropa
       if (cerca && !e.rincon && !alcanzado && respawnT <= 0) { e.st = 'retrocede'; e.dir = -huye; andar(e, dt, huye * d.vel * 2.2, false); }
-      else if ((e.rincon || alcanzado) && Math.abs(v.dx) < 34 && e.cd <= .6 && respawnT <= 0) { e.st = 'patada'; e.stT = .5; e.dir = -huye; }   // arrinconado (pared o borde): patada
+      else if (alcanzado && respawnT <= 0) { e.st = 'prepara'; e.stT = .4; e.quema = true; e.andanada = false; e.dir = -huye; }
+      else if (e.rincon && Math.abs(v.dx) < 34 && e.cd <= .6 && respawnT <= 0) { e.st = 'patada'; e.stT = .5; e.dir = -huye; }   // arrinconado (pared o borde): patada
       else { if (e.st === 'retrocede') e.st = 'base'; andar(e, dt, v.d < d.vista ? 0 : e.dir * d.vel); }
       if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
       if (e.cd <= 0 && v.d < d.vista && respawnT <= 0 && (!cerca || e.rincon) && e.st !== 'patada') {   // arrinconado más lejos que la patada: tira igual
@@ -439,13 +440,14 @@ const MOVS = {
       if (e.stT < .18 && e.stT > .02) e.golpe = { x: e.dir > 0 ? e.x + e.w - 2 : e.x - 16, y: e.y + 6, w: 18, h: 7 };
       if (e.stT <= 0) { e.st = 'base'; e.cd = .9; }
     } else if (e.st === 'prepara' || e.st === 'alto') {
-      andar(e, dt, 0, false); e.dir = Math.sign(v.dx) || e.dir; e.stT -= dt;
+      andar(e, dt, e.quema ? -e.dir * 30 : 0, false); e.dir = Math.sign(v.dx) || e.dir; e.stT -= dt;
       if (e.st === 'prepara') e.mira = { x: p.x + p.w / 2, y: p.y + p.h / 2 };
       if (e.stT <= 0) {
         if (e.andanada) {   // tres flechas al cielo, que caen cerca tuyo
           const T = 1.5;
           for (let k = -1; k <= 1; k++) disparar(e, (v.dx + k * 26) / T, -225, { g: 300, tipo: 'flecha', vida: 4 });
-        } else { const [vx, vy] = apuntar(e, 220); disparar(e, vx, vy - 30, { g: 110, tipo: 'flecha' }); }
+        } else if (e.quema) { disparar(e, e.dir * 260, 0, { g: 0, tipo: 'flecha' }); e.quema = false; }   // a quemarropa: recta al pecho
+        else { const [vx, vy] = apuntar(e, 220); disparar(e, vx, vy - 30, { g: 110, tipo: 'flecha' }); }
         e.st = 'ataque'; e.stT = .3;
       }
     } else if (e.st === 'ataque') {
@@ -463,14 +465,22 @@ const MOVS = {
       e.dir = Math.sign(v.dx) || e.dir;
       andar(e, dt, Math.abs(v.dx) > (d.salta || 58) ? e.dir * d.vel * 1.2 * k : 0, false);
       if (v.d > (d.vista || 150) * 1.3) e.st = 'base';
-      else if (Math.abs(v.dx) < 22 && e.cd > 0 && e.onGround) { e.st = 'retrocede'; e.stT = .3; e.vy = -150; e.vx = -e.dir * 50; }   // pegado y sin poder morder: brinca atrás
+      else if (Math.abs(v.dx) < 22 && e.onGround && (e.cd > 0 || Math.random() < .5)) {   // pegado: la mitad de las veces brinca atrás, la otra muerde a ras del piso
+        if (Math.random() < .5) { e.st = 'retrocede'; e.stT = .3; e.vy = -150; e.vx = -e.dir * 50; }
+        else { e.st = 'prepara'; e.stT = .25; e.tarasca = true; }
+      }
       else if (Math.abs(v.dx) <= (d.salta || 58) + 4 && e.cd <= 0) { e.st = 'prepara'; e.stT = (d.prep || .35) / k; }
     } else if (e.st === 'prepara') {
       andar(e, dt, 0, false); e.stT -= dt;
-      if (e.stT <= 0 && e.onGround) {
+      if (e.stT <= 0 && e.onGround && e.tarasca) { e.tarasca = false; e.st = 'tarasca'; e.stT = .12; e.vx = e.dir * 90; sfx('lunge'); }
+      else if (e.stT <= 0 && e.onGround) {
         if (!e.amago && Math.random() < .3) { e.amago = true; e.st = 'amague'; e.stT = .3; e.vy = -110; e.vx = 0; }   // amaga: brinco corto sin morder, y enseguida el de verdad
         else { e.amago = false; e.st = 'ataque'; e.vy = -(d.saltoV || 300); e.vx = e.dir * (d.velAtq || 200) * k; e.aire = true; sfx('lunge'); }
       }
+    } else if (e.st === 'tarasca') {   // tarascón a ras del piso: mordida corta adelante y derrapa (la ventana)
+      andar(e, dt, undefined, false); e.stT -= dt;
+      e.golpe = { x: e.dir > 0 ? e.x + e.w - 2 : e.x - 8, y: e.y + e.h - 7, w: 10, h: 7 };
+      if (e.stT <= 0) { e.st = 'derrapa'; e.stT = .4; }
     } else if (e.st === 'amague') {
       andar(e, dt, undefined, false); e.stT -= dt;
       if (e.stT <= 0 && e.onGround) { e.vx = 0; e.dir = Math.sign(v.dx) || e.dir; e.st = 'prepara'; e.stT = (d.prep || .35) * .6 / k; }
@@ -483,7 +493,7 @@ const MOVS = {
       if (e.stT <= 0) { e.st = 'retrocede'; e.stT = .3; e.vy = -150; e.dir = Math.sign(v.dx) || e.dir; e.vx = -e.dir * 50; }
     } else if (e.st === 'retrocede') {
       andar(e, dt, undefined, false); e.stT -= dt;
-      if (e.stT <= 0 && e.onGround) { e.vx = 0; e.st = 'acecha'; e.cd = (d.cdAtq || .9) / k; }
+      if (e.stT <= 0 && e.onGround) { e.vx = 0; e.st = 'acecha'; e.cd = Math.min(e.cd, (d.cdAtq || .9) / k); }   // no pisa el cd corto de cuando le pegaron
     }
   },
   salta(e, d, dt, v) {
@@ -983,7 +993,8 @@ const MOVS = {
       const nx = U.x + (U.tx - U.x) * 2 * k, ny = U.y + (U.ty - U.y) * Math.sin(Math.PI * k);
       if (!isSolid(Math.floor((nx + e.w / 2) / TILE), Math.floor((ny + e.h / 2) / TILE))) { e.x = Math.max(0, Math.min(W - e.w, nx)); e.y = ny; } else e.stT = 1;
       e.golpe = { x: e.x, y: e.y, w: e.w, h: e.h };
-      if (e.stT >= 1) { e.st = 'remonta'; e.stT = .8; e.vx = e.dir * 20; e.dir = -e.dir; }
+      // sale de la U 30 px por encima de donde estabas: la remonta queda al alcance de un salto
+      if (e.stT >= 1 || (k > .5 && e.y < U.ty - 30)) { e.st = 'remonta'; e.stT = .8; e.vx = e.dir * 20; e.dir = -e.dir; e.golpe = null; }
     } else if (e.st === 'remonta') {   // aletea pesado antes de volver a subir: ahí se lo alcanza con un tajo
       e.vx *= .95; e.vy = -14; volar(e, dt); e.stT -= dt;
       if (e.stT <= 0) { e.st = 'base'; e.x0 = e.x; e.y0 = e.yAlto ?? e.y0; e.cd = d.cdAtq || 1.8; }
@@ -1139,12 +1150,14 @@ function bestiaRecibe(e, dir, aim) {
     if (d.contra && e.st !== 'contra') { e.st = 'contra'; e.stT = .22; sfx('slash'); }   // el samurái contragolpea
     return false;
   }
-  if (!d.firme) {
+  const comprometido = (d.tipo === 'cazador' && /prepara|tarasca|ataque/.test(e.st)) || (d.tipo === 'arquero' && e.quema);   // ya se jugó: el tajo no lo saca
+  if (!d.firme && !comprometido) {
     e.kbT = .1; e.kb = dir * 90;
     if (d.tipo === 'vuela' || d.vuela || d.tipo === 'nada' || (d.tipo === 'techo' && d.luego === 'vuela')) { e.vx = dir * 140; e.vy = aim === 'up' ? -120 : aim === 'down' ? 120 : e.vy; }
     else e.vy = aim === 'up' ? -200 : aim === 'down' ? 40 : (e.onGround ? -90 : e.vy);
   }
   if (e.st === 'colgado') e.st = 'cae';
+  if (d.tipo === 'cuervo' && e.st === 'picada') { e.st = 'remonta'; e.stT = .8; e.golpe = null; e.vx = dir * 120; e.vy = -40; }   // el tajo lo saca de la picada (como al Vengefly)
   if (d.tipo === 'cazador') e.cd = Math.min(e.cd, .15);   // herido, muerde enseguida
   return true;
 }

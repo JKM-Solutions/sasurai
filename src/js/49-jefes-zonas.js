@@ -79,7 +79,9 @@ function* escenaJefeG(E, id, d) {
   }
   save.flags['intento:' + id] = true;
   yield E.franjas(true);
-  yield E.camara({ x: e.x + e.w / 2, y: Math.min(H - 6 * TILE, Math.max(6 * TILE, e.y + e.h / 2 - 12)) }, 1.1);   // el torso, no los pies: con las franjas el jefe queda entero
+  // entre los dos, con el piso del jefe al ~72 % del alto: las franjas no le tapan los pies ni al ronin
+  { const mx = (e.x + e.w / 2 + p.x + p.w / 2) / 2, pie = d.mueve === 'suelo' ? pisoBajo(e.x + e.w / 2, e.w) : e.y + e.h;
+    yield E.camara({ x: mx, y: Math.min(H - VH / 2, Math.max(VH / 2, pie - VH * .22)) }, 1.1); }
   yield E.esperar(d.mueve === 'suelo' ? 1.1 : .6);
   e.dir = p.x < e.x ? -1 : 1;
   if (d.frase) yield E.decir(d.quien, d.frase);
@@ -138,14 +140,17 @@ function actualizarJefeG(e, d, dt, activo) {
       e.vx *= .8; if (vuela) e.vy *= .85;
       e.tamborFlash = Math.max(0, (e.tamborFlash || 0) - dt);
       if (e.tambores > 0 && (e.tamborT -= dt) <= 0) {
-        e.tambores--; e.tamborT = TAMBOR_PASO; e.tamborFlash = .12; shake = Math.max(shake, .08);
+        e.tambores--; e.tamborT = e.tamborPaso || TAMBOR_PASO; e.tamborFlash = .12; shake = Math.max(shake, .08);
         sfx('tambor' + Math.min(2, e.tamborN++), (e.x + e.w / 2 - p.x - p.w / 2) / 160);
+        if (e.tambores === 0) e.vozPend = true;
+      } else if (e.vozPend && e.tambores <= 0 && e.tamborT <= 0) {   // terminados los golpes, la carga con su voz
+        e.vozPend = false; const voz = 'aviso:' + e.id + ':' + e.mov.n; if (RECETAS[voz]) sfx(voz, (e.x + e.w / 2 - p.x - p.w / 2) / 160);
       }
-      if (e.stT <= 0) { e.st = 'golpe'; e.stT = e.mov.dur; if (e.mov.inicio) e.mov.inicio(e, d, f, v); }
+      if (e.stT <= 0) { e.st = 'golpe'; e.stT = e.mov.dur; e.acerto = false; if (e.mov.inicio) e.mov.inicio(e, d, f, v); }
       break;
     case 'golpe':
       if (e.mov.tick) e.mov.tick(e, d, dt, f, v);
-      if (e.stT <= 0) { e.st = 'pausa'; e.stT = (e.mov.pausa || .6) / f; if (e.mov.fin) e.mov.fin(e, d, f); }
+      if (e.stT <= 0) { e.st = 'pausa'; e.stT = (!e.acerto && d.pausaFallo && d.pausaFallo[e.mov.n] || e.mov.pausa || .6) / f; if (e.mov.fin) e.mov.fin(e, d, f); }   // si falló, más expuesto (d.pausaFallo)
       break;
     case 'pausa':
       e.vx *= .85; if (vuela) e.vy *= .85;
@@ -180,7 +185,7 @@ const clampJ = (x, a, b) => Math.max(a, Math.min(b, x));
 const TAMBOR_PASO = .16;
 function aterrizar(e, o = {}) {
   const cx = e.x + e.w / 2;
-  shake = Math.max(shake, .45); sfx('hit'); inkSpray(cx, e.y + e.h, 24, 0, 200, true);
+  shake = Math.max(shake, .45); sfx('taiko'); inkSpray(cx, e.y + e.h, 24, 0, 200, true);
   for (const s of [-1, 1]) e.ondas.push({ x: cx - 4, y: e.y + e.h - 9, w: 8, h: 9, vx: s * (o.velOnda || 170), t: 1.6 });
 }
 function tirarJ(e, o) {
@@ -356,7 +361,7 @@ const ASP = {
 
 // ================= Aldea: Sargento del tambor (Puesto de guardia) =================
 jefeG('sargento', { nombre: 'Sargento del tambor', kanji: '太鼓', sub: 'Puesto de guardia', minijefe: true, hp: 22, w: 20, h: 30, vel: 34, dist: 50,
-  tamborAviso: { tajo: 1, embestida: 2, salto: 2, invocar: 3 },   // golpes de tambor antes de cada combinación (títere: sargento_puppet.py)
+  tamborAviso: { tajo: 1, embestida: 2, salto: 2, invocar: 3 }, pausaFallo: { tajo: 1.0, embestida: 1.1 },   // golpes de tambor antes de cada combinación (títere: sargento_puppet.py)
   frase: ['¡Un ronin! ¡A las armas!', 'El tambor llama, y la aldea entera contesta.'], adios: 'El tambor se rompe con el último golpe. Nadie más viene.',
   golpes: [M.tajo({ w: 28, cerca: 58 }), M.embestida({ vel: 200, lejos: 60 }), M.invocar({ ids: ['arquero', 'perro'], n: 2, max: 2, peso: 1.2 })],
   golpes2: [M.salto({ velOnda: 160 }), M.invocar({ ids: ['arquero', 'perro', 'aldeano'], n: 2, max: 3, peso: 1.4 })],

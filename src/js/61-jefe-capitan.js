@@ -82,11 +82,11 @@ JEFES.capitan = {
           e.saltada = false;
         }
         break;
-      case 'barrido-carga': e.vx = 0; if (e.stT <= 0) { ir('barrido', .24); } break;
+      case 'barrido-carga': e.acerto = false; e.vx = 0; if (e.stT <= 0) { ir('barrido', .24); } break;
       case 'barrido':
         e.vx = 0; e.golpe = { x: e.x - 14, y: e.y + 2, w: e.w + 14 + 30, h: 16 };
         if (e.dir < 0) e.golpe.x = e.x - 30;
-        if (e.stT <= 0) { e.seguidas = 0; ir('pausa', .55 / f); }
+        if (e.stT <= 0) { e.seguidas = 0; ir('pausa', (e.acerto ? .55 : .9) / f); }   // si no te tocó, queda más expuesto (el espaciado paga)
         break;
       case 'salto-carga': e.vx = 0; if (e.stT <= 0) { ir('salto', 2); e.vy = -440; e.vx = Math.max(-230, Math.min(230, dx / .62)); e.onGround = false; sfx('jump'); } break;
       case 'salto':

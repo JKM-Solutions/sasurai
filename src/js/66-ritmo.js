@@ -5,4 +5,5 @@
 const RITMO = { prepara: .7, resto: 1, balas: .9, jefe: 1 };
 const ritmoBestia = e => e.st === 'prepara' ? RITMO.prepara : RITMO.resto;
 // vidas de la primera área, a mano (el resto queda como está definido)
-for (const [id, hp] of Object.entries({ aldeano: 2, arquero: 2, cuervo: 2, perro: 3 })) if (BESTIAS[id]) BESTIAS[id].hp = hp;
+// vidas a mano: viven lo suficiente para mostrar su patrón (ronda 4)
+for (const [id, hp] of Object.entries({ aldeano: 3, arquero: 3, cuervo: 2, perro: 4 })) if (BESTIAS[id]) BESTIAS[id].hp = hp;

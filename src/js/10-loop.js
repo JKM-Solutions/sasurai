@@ -15,7 +15,7 @@ function step(dt) {
       if (respawnKind === 'shrine') { perderBolsa(); perderKi(); spawnAtShrine(); sfx('renace'); }   // 43-moneda.js · 08c-ki.js
       else {
         p.x = p.lastSafe.x; p.y = p.lastSafe.y; p.vx = p.vy = 0; p.inv = 0.8; p.dashT = 0;
-        const pie = p.y + p.h, lado = [-1, 1].find(s => peligroCerca(p.x + p.w / 2 + s * 20, pie, 0) || peligroCerca(p.x + p.w / 2 + s * 36, pie, 0));
+        const pie = p.y + p.h, lado = [-1, 1].find(s => [8, 20, 36, 52, 64].some(dd => peligroCerca(p.x + p.w / 2 + s * dd, pie, 0)));
         // mantener hacia el foso no vuelve a tirarte: hay que soltar esa dirección
         if (lado) { p.face = -lado; p.esperaSoltar = lado > 0 ? 'right' : 'left'; for (let k = 0; k < 8 && !isSolid(Math.floor((p.x + p.w / 2 - lado * 10) / TILE), Math.floor((p.y + p.h / 2) / TILE)); k++) p.x -= lado; }
         p.recoilT = .3;   // un instante sin control: soltar la dirección antes de seguir
