@@ -315,7 +315,8 @@ function combat() {
         const quieto = PASIVO.includes(e.st) || (e.kind === 'jefe' && e.mov && (e.mov.magia || ['invocar', 'disparo', 'lluvia', 'circulo'].includes(e.mov.n)))   // invocar o tirar magia no es atacar con el cuerpo
           || (e.st === 'estocada' && p.y + p.h < e.y + 10);   // le saltaste la estocada: pasa por debajo
         const saltada = e.st === 'estocada' && (e.saltada || p.y + p.h < e.y + 10);
-        if (!saltada && (!quieto || viene || e.solape > .15)) cuerpo = true;
+        const jefeQuieto = e.kind === 'jefe' && ['grito', 'guardia', 'pausa', 'base', 'amago'].includes(e.st);   // un jefe que grita, guarda o descansa nunca lastima por solape
+        if (!saltada && !jefeQuieto && (!quieto || viene || e.solape > .15)) cuerpo = true;
         else { const x0 = p.x; empujarJugador(lado * 180 / 60); if (Math.abs(p.x - x0) < .05) { moveX(e, -lado * 3, false); e.solape = 0; } }   // encajado contra una pared: se corre el enemigo   // te corre sin lastimar: en 0,15 s te saca de encima (los anchos suman ~22 px)
       } else e.solape = 0;
       if (cuerpo || (e.kind === 'ashi' && (e.st === 'lunge' || (e.st === 'recover' && e.stT > .8 && !e.cortada)) && overlap(p, spearBox(e))) || (e.golpe && overlap(p, e.golpe)) || (e.ondas && e.ondas.some(o => overlap(p, o)))) { e.acerto = true; hurtPlayer(e.x + e.w / 2); break; }
@@ -326,13 +327,19 @@ function combat() {
 function hazards() {
   const x0 = Math.floor(p.x / TILE), x1 = Math.floor((p.x + p.w - 0.01) / TILE);
   const y0 = Math.floor(p.y / TILE), y1 = Math.floor((p.y + p.h - 0.01) / TILE);
-  let touching = false;
+  let touching = false, agua = false;
   for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
     if (tileAt(tx, ty) === '^' && overlap(p, { x: tx * TILE + 2, y: ty * TILE + 8, w: 12, h: 8 })) touching = true;
-    if (tileAt(tx, ty) === 'W' && !save.abilities.kappa && overlap(p, { x: tx * TILE + 3, y: ty * TILE + 5, w: 10, h: 11 })) touching = true;   // agua honda: sin el Aliento de kappa, te arrastra
+    if (tileAt(tx, ty) === 'W' && !save.abilities.kappa && overlap(p, { x: tx * TILE + 3, y: ty * TILE + 5, w: 10, h: 11 })) agua = true;   // agua honda: sin el Aliento de kappa, te arrastra
   }
   if (touching && p.justPogo > 0) touching = false;   // rebote justo a tiempo: no lastima
   if (touching && dios.inv) touching = false;   // modo dios (65-dios.js)
+  if (agua && !touching && respawnT <= 0) {   // el agua no lastima: te hunde y la corriente te devuelve a la orilla (sin perder máscara)
+    sfx('chapuzon'); p.vx *= .2; p.vy = Math.min(p.vy, 60);
+    for (let i = 0; i < 16; i++) particles.push({ x: p.x + p.w / 2 + (Math.random() - .5) * 12, y: p.y + p.h / 2, vx: (Math.random() - .5) * 90, vy: -60 - Math.random() * 110, life: .6, max: .6, c: i % 3 ? 'rgba(200,235,255,.9)' : '#ffffff', s: 1, g: 320, a: 1 });
+    respawnT = 0.45; respawnKind = 'agua';
+    return;
+  }
   if (touching) {
     p.hp--; shake = 0.3; hitstop = 0.18; p.danoT = .45; sfx('hurt'); burst(p.x + 5, p.y + 10, 10, [C.shu, C.washi], 140);
     if (p.hp <= 0) die(); else { respawnT = 0.45; respawnKind = 'safe'; }

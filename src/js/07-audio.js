@@ -105,6 +105,7 @@ const RECETAS = {
   'tambor:onda': (o, t) => { tono(o, t, { f0: 72, f1: 34, dur: .5, vol: .4 }); ruido(o, t, { filtro: 'lowpass', f0: 380, f1: 90, dur: .35, vol: .5 }); },   // el tambor de la firma: más grave que los de aviso
   'e:pisa': (o, t) => { tono(o, t, { f0: 80, f1: 40, dur: .3, vol: .3 }); ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 120, dur: .2, vol: .4 }); },
   'aviso:sargento:empuje': (o, t) => { tono(o, t, { f0: 190, f1: 130, dur: .28, tipo: 'sawtooth', vol: .08, ataque: .02 }); ruido(o, t, { f0: 800, f1: 400, dur: .25, vol: .16, q: 2 }); },
+  chapuzon: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 1800, f1: 300, dur: .35, vol: .35 }); ruido(o, t + .05, { filtro: 'bandpass', f0: 900, f1: 500, dur: .3, vol: .2, q: 3 }); tono(o, t + .02, { f0: 220, f1: 90, dur: .25, vol: .08 }); },
   porton: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 260, f1: 70, dur: .42, vol: .5 }); tono(o, t, { f0: 62, f1: 38, dur: .45, vol: .26 }); ruido(o, t + .3, { f0: 900, dur: .05, vol: .3, q: 4 }); ruido(o, t + .38, { f0: 700, dur: .05, vol: .2, q: 4 }); },
   'aviso:ashi': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2600, f1: 5200, dur: .28, vol: .12 }); metal(o, t, { f: 640, dur: .35, vol: .05, indice: 4, razon: 2.7 }); },
   'aviso:cazador': (o, t) => { tono(o, t, { f0: 95, f1: 72, dur: .34, tipo: 'sawtooth', vol: .1 }); ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 300, dur: .3, vol: .2 }); },
