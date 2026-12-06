@@ -44,7 +44,21 @@ function spawnAmb(anywhere) {
   amb.push({ x, y, vx: A.vx * (0.6 + Math.random() * 0.8), vy: A.vy * (0.6 + Math.random() * 0.8), ph: Math.random() * 6, rot: Math.random() * 6,
     c: A.c[Math.floor(Math.random() * A.c.length)], s: 0.6 + Math.random() * 0.9, z: Math.random() < 0.3 ? 1.6 : 1 });
 }
+// paredes agrietadas: un hilo de polvo se escapa por la cara abierta (así se encuentran los secretos)
+function polvoGrietas(dt) {
+  if (!cur.grietas) {
+    cur.grietas = [];
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (cur.grid[y] && cur.grid[y][x] === 'X')
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1]]) if (!isSolid(x + dx, y + dy)) cur.grietas.push({ x, y, dx, dy });
+  }
+  for (const gq of cur.grietas) {
+    const px = gq.x * TILE + 8 + gq.dx * 8, py = gq.y * TILE + 8 + gq.dy * 8;
+    if (px < cam.x - 20 || px > cam.x + VW + 20 || py < cam.y - 20 || py > cam.y + VH + 20 || Math.random() > dt * .9) continue;
+    particles.push({ x: px + (gq.dy ? (Math.random() - .5) * 14 : 0), y: py + (gq.dx ? (Math.random() - .5) * 14 : 0), vx: gq.dx * (6 + Math.random() * 10), vy: 4 + Math.random() * 8, life: 1.6, max: 1.6, c: '#b8ad94', s: .55, g: 18 });
+  }
+}
 function updateAmb(dt) {
+  polvoGrietas(dt);
   const A = TH[cur.theme].amb;
   if (!ambSeeded) { ambSeeded = true; for (let i = 0; i < 22; i++) spawnAmb(true); }
   if (Math.random() < A.rate * dt * 26 && amb.length < 46) spawnAmb(false);

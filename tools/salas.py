@@ -354,6 +354,17 @@ def analizar_sala(sala: str, g: list[list[str]], objs: list[dict], sin_entrada: 
         vacias = quedan
     if vacias and not agua_libre:
         avisos.append(f"  ⚠ plataformas que no llevan a nada: {' '.join(vacias)}")
+    # enemigos metidos en la roca (aparecen trabados o no aparecen)
+    if not agua_libre:
+        enterrados = []
+        for o in objs:
+            if (o.get("type") or o.get("class")) != "enemigo":
+                continue
+            tx, ty = int(o["x"] // 16), int((o["y"] - 1) // 16)
+            if 0 <= ty < h and 0 <= tx < w and g[ty][tx] in SOLIDO:
+                enterrados.append(f"{o.get('name')}({tx},{ty})")
+        if enterrados:
+            avisos.append(f"  ✗ enemigo dentro de sólido: {', '.join(enterrados)}")
     return avisos
 
 

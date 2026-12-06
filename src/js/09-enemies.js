@@ -25,13 +25,23 @@ function hitWalls(hb) {
       if (cur.cracks[k] >= 2) breakWallGroup(tx, ty);
       return;
     }
+  // pegarle a la roca pegada a una grieta suena hueco (y suelta polvo): hay algo detrás
+  if (p.hitSet.has('hueco')) return;
+  const esX = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS && cur.grid[y][x] === 'X';
+  for (let ty = Math.floor(hb.y / TILE); ty <= Math.floor((hb.y + hb.h) / TILE); ty++)
+    for (let tx = Math.floor(hb.x / TILE); tx <= Math.floor((hb.x + hb.w) / TILE); tx++) {
+      if (!isSolid(tx, ty) || !(esX(tx + 1, ty) || esX(tx - 1, ty) || esX(tx, ty + 1) || esX(tx, ty - 1))) continue;
+      p.hitSet.add('hueco'); sfx('hueco');
+      for (let i = 0; i < 5; i++) particles.push({ x: tx * TILE + 8, y: ty * TILE + 8, vx: (Math.random() - .5) * 60, vy: -20 - Math.random() * 30, life: .7, max: .7, c: '#b8ad94', s: .7, g: 120 });
+      return;
+    }
 }
 function breakWallGroup(sx, sy) {
   const todo = [[sx, sy]];
   while (todo.length) {
     const [x, y] = todo.pop();
     if (x < 0 || y < 0 || x >= COLS || y >= ROWS || cur.grid[y][x] !== 'X') continue;
-    cur.grid[y][x] = '.'; save.broken.push(cur.key + ':' + x + ',' + y);
+    cur.grid[y][x] = '.'; save.broken.push(cur.key + ':' + x + ',' + y); cur.grietas = null;
     for (let i = 0; i < 5; i++) particles.push({ x: x * TILE + Math.random() * 16, y: y * TILE + Math.random() * 16, vx: (Math.random() - .5) * 120, vy: -30 - Math.random() * 80, life: .8, max: .8, c: i % 2 ? TH[cur.theme].rock : TH[cur.theme].edge, s: 1.4, g: 650 });
     todo.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
   }

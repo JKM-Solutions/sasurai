@@ -38,7 +38,7 @@ function paradaCapitan(e, dir, aim) {
 JEFES.capitan = {
   nombre: 'El Capitán de lanceros', kanji: '槍', sub: 'Guardián del puente',
   disparador: 'capitan',
-  arena: [[15, 1, 14], [29, 12, 14]],
+  arena: [[15, 1, 14], [40, 12, 14]],   // 24 tiles (16-39): lugar para la garrocha y para esquivar
   crear(x, y) {
     return { kind: 'jefe', id: 'capitan', x, y, w: 18, h: 22, vx: 0, vy: 0, dir: -1, hp: 28, max: 28, hurt: 0, alive: true,
       anim: 0, st: 'cae', stT: 0, cd: 1.2, fase: 1, onGround: false, golpe: null, ondas: [], rebotes: 0, recibidos: 0,
@@ -48,7 +48,7 @@ JEFES.capitan = {
     const f = e.fase === 2 ? 1.35 : 1, cx = e.x + e.w / 2, px = p.x + p.w / 2, dx = px - cx;
     e.hurt -= dt; e.stT -= dt; e.golpe = null; e.pogoT = (e.pogoT || 0) - dt;
     for (const o of e.ondas) { o.x += o.vx * dt; o.t -= dt; }
-    e.ondas = e.ondas.filter(o => o.t > 0 && o.x > 15 * TILE && o.x < W - TILE);
+    e.ondas = e.ondas.filter(o => o.t > 0 && o.x > 15 * TILE && o.x < 40 * TILE);
     const ir = (st, t) => { e.st = st; e.stT = t; if (RECETAS['cap:' + st]) sfx('cap:' + st); };   // cada ataque avisa con su sonido (07-audio.js)
     if (activo && e.fase === 1 && e.hp <= e.max / 2) { e.fase = 2; ir('grito', 1.1); sfx('gong'); shake = .5; flashT = .15; inkSpray(cx, e.y + 6, 30, 0, 220, true); }
     switch (e.st) {
@@ -97,7 +97,7 @@ JEFES.capitan = {
         }
         break;
       case 'garrocha-carga': e.vx = 0; if (e.stT <= 0) {   // salta por encima y cae detrás tuyo
-        const dest = Math.max(16 * TILE + 4, Math.min(W - TILE - e.w - 4, px + e.dir * 46 - e.w / 2));
+        const dest = Math.max(16 * TILE + 4, Math.min(40 * TILE - e.w - 4, px + e.dir * 46 - e.w / 2));
         ir('garrocha', 2); e.vy = -400; e.vx = (dest - e.x) / .57; e.onGround = false; e.salto0 = .57; sfx('jump');
       } break;
       case 'garrocha':
@@ -135,7 +135,7 @@ JEFES.capitan = {
     e.vy = Math.min(e.vy + GRAV_E * dt, MAX_FALL * 1.4);
     if ((e.st === 'garrocha' || e.st === 'salto') && e.vy < 0) { e.x += e.vx * dt; e.y += e.vy * dt; }   // sube por encima de las tarimas sin chocar
     else { moveX(e, e.vx * dt, false); moveY(e, e.vy * dt); }
-    e.x = Math.max(16 * TILE, Math.min(W - TILE - e.w, e.x));
+    e.x = Math.max(16 * TILE, Math.min(40 * TILE - e.w, e.x));
   },
   draw(g, e, t, mono) {
     const K = 1.6, x = e.x + e.w / 2, y = e.y + e.h;
@@ -213,7 +213,7 @@ function spriteCapitan(e, t) {
 
 ESCENAS.capitan = function* (E) {
   if (save.flags['jefe:capitan']) return;
-  const piso = pisoBajo(24 * TILE + 9, 18), e = empezarJefe('capitan', 24 * TILE, piso - TILE * 3);
+  const piso = pisoBajo(30 * TILE + 9, 18), e = empezarJefe('capitan', 30 * TILE, piso - TILE * 3);
   if (save.flags['intento:capitan']) {   // reintento: sólo el nombre, sin cortar el control
     e.y = piso - e.h; e.dir = p.x < e.x ? -1 : 1;
     showBanner('槍', 'El Capitán de lanceros', 'Guardián del puente', 1.4);
@@ -222,7 +222,7 @@ ESCENAS.capitan = function* (E) {
   }
   save.flags['intento:capitan'] = true;
   yield E.franjas(true);
-  yield E.camara({ x: 22 * TILE, y: piso - 20 }, 1.2);   // el puente a media pantalla: cuerpo entero y piso a la vista
+  yield E.camara({ x: 26 * TILE, y: piso - 20 }, 1.2);   // el puente a media pantalla: cuerpo entero y piso a la vista
   yield E.esperar(1.1);   // cae al puente
   e.dir = p.x < e.x ? -1 : 1;
   yield E.decir('capitan', ['Alto. Nadie cruza el puente.', 'Orden del señor Kuroda: nadie sube a la montaña. Ni vivo ni muerto.']);

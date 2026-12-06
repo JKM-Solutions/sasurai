@@ -101,6 +101,7 @@ const RECETAS = {
   // el tambor del Sargento: golpes cortos (0,35 s) que suben de tono, no tres gongs de 3 s
   tambor0: (o, t) => tamborDe(o, t, 1), tambor1: (o, t) => tamborDe(o, t, 1.12), tambor2: (o, t) => tamborDe(o, t, 1.26),
   // el portón de la emboscada: madera pesada que cae y traba
+  hueco: (o, t) => { tono(o, t, { f0: 190, f1: 150, dur: .2, tipo: 'triangle', vol: .14 }); ruido(o, t, { f0: 420, dur: .16, vol: .22, q: 6 }); ruido(o, t + .05, { filtro: 'lowpass', f0: 300, dur: .2, vol: .12 }); },
   porton: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 260, f1: 70, dur: .42, vol: .5 }); tono(o, t, { f0: 62, f1: 38, dur: .45, vol: .26 }); ruido(o, t + .3, { f0: 900, dur: .05, vol: .3, q: 4 }); ruido(o, t + .38, { f0: 700, dur: .05, vol: .2, q: 4 }); },
   'aviso:ashi': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2600, f1: 5200, dur: .28, vol: .12 }); metal(o, t, { f: 640, dur: .35, vol: .05, indice: 4, razon: 2.7 }); },
   'aviso:cazador': (o, t) => { tono(o, t, { f0: 95, f1: 72, dur: .34, tipo: 'sawtooth', vol: .1 }); ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 300, dur: .3, vol: .2 }); },
