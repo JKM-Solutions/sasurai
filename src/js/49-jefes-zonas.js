@@ -139,7 +139,8 @@ function actualizarJefeG(e, d, dt, activo) {
     case 'prep':
       e.vx *= .8; if (vuela) e.vy *= .85;
       e.tamborFlash = Math.max(0, (e.tamborFlash || 0) - dt);
-      if (e.tambores > 0 && (e.tamborT -= dt) <= 0) {
+      e.tamborT -= dt;
+      if (e.tambores > 0 && e.tamborT <= 0) {
         e.tambores--; e.tamborT = e.tamborPaso || TAMBOR_PASO; e.tamborFlash = .12; shake = Math.max(shake, .08);
         sfx('tambor' + Math.min(2, e.tamborN++), (e.x + e.w / 2 - p.x - p.w / 2) / 160);
         if (e.tambores === 0) e.vozPend = true;
@@ -177,7 +178,8 @@ function elegirGolpe(e, d, f, v) {
   }
   e.mov = m; e.ultimo = m.n; e.st = 'prep'; e.stT = (m.prep || .5) / f; e.dir = Math.sign(v.dx) || e.dir;
   if (d.tamborAviso) {   // cada combinación arranca con 1-3 golpes de tambor (cuántos dice qué viene); la carga empieza después
-    e.tambores = d.tamborAviso[m.n] || 1; e.tamborN = 0; e.tamborT = 0; e.stT += e.tambores * TAMBOR_PASO; return;
+    e.tambores = d.tamborAviso[m.n] ?? 1; e.tamborPaso = (d.tamborRapido && d.tamborRapido[m.n]) || 0; e.tamborN = 0; e.tamborT = 0; e.vozPend = false;
+    e.stT += e.tambores * (e.tamborPaso || TAMBOR_PASO); return;
   }
   { const voz = 'aviso:' + e.id + ':' + m.n; if (RECETAS[voz]) sfx(voz, (e.x + e.w / 2 - p.x - p.w / 2) / 160); }   // la preparación con voz propia (07-audio.js)
 }
@@ -185,7 +187,7 @@ const clampJ = (x, a, b) => Math.max(a, Math.min(b, x));
 const TAMBOR_PASO = .16;
 function aterrizar(e, o = {}) {
   const cx = e.x + e.w / 2;
-  shake = Math.max(shake, .45); sfx('taiko'); inkSpray(cx, e.y + e.h, 24, 0, 200, true);
+  shake = Math.max(shake, .45); sfx(o.sonido || 'e:pisa'); inkSpray(cx, e.y + e.h, 24, 0, 200, true);
   for (const s of [-1, 1]) e.ondas.push({ x: cx - 4, y: e.y + e.h - 9, w: 8, h: 9, vx: s * (o.velOnda || 170), t: 1.6 });
 }
 function tirarJ(e, o) {
@@ -360,8 +362,9 @@ const ASP = {
 };
 
 // ================= Aldea: Sargento del tambor (Puesto de guardia) =================
-jefeG('sargento', { nombre: 'Sargento del tambor', kanji: '太鼓', sub: 'Puesto de guardia', minijefe: true, hp: 22, w: 20, h: 30, vel: 34, dist: 50,
-  tamborAviso: { tajo: 1, embestida: 2, salto: 2, invocar: 3 }, pausaFallo: { tajo: 1.0, embestida: 1.1 },   // golpes de tambor antes de cada combinación (títere: sargento_puppet.py)
+jefeG('sargento', { nombre: 'Sargento del tambor', kanji: '太鼓', sub: 'Puesto de guardia', minijefe: true, hp: 26, w: 20, h: 30, vel: 34, dist: 50,
+  // golpes de tambor antes de cada combinación: tajo 1, embestida 2, salto 3, invocar redoble de 4; el tambor (firma) ninguno
+  tamborAviso: { tajo: 1, embestida: 2, salto: 3, invocar: 4, tambor: 0 }, tamborRapido: { invocar: .08 }, pausaFallo: { tajo: 1.0, embestida: 1.1 },   // golpes de tambor antes de cada combinación (títere: sargento_puppet.py)
   frase: ['¡Un ronin! ¡A las armas!', 'El tambor llama, y la aldea entera contesta.'], adios: 'El tambor se rompe con el último golpe. Nadie más viene.',
   golpes: [M.tajo({ w: 28, cerca: 58 }), M.embestida({ vel: 200, lejos: 60 }), M.invocar({ ids: ['arquero', 'perro'], n: 2, max: 2, peso: 1.2 })],
   golpes2: [M.salto({ velOnda: 160 }), M.invocar({ ids: ['arquero', 'perro', 'aldeano'], n: 2, max: 3, peso: 1.4 })],

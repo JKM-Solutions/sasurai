@@ -11,11 +11,13 @@ const lineaAviso = (y, c) => { for (let i = 0; i < 6; i++) particles.push({ x: T
 
 const FIRMAS = {
   // Sargento: tres golpes de tambor, cada onda más rápida; la tropa invocada se pone alerta
-  sargento: { n: 'tambor', prep: .5, dur: 1.3, pausa: .7, peso: 1.6, magia: true,
-    inicio(e) { e.beat = 0; e.tT = 0; },
+  sargento: { n: 'tambor', prep: .5, dur: 1.3, pausa: 1.0, peso: 1.6, magia: true,
+    inicio(e) { e.beat = 0; e.tT = 0; e.anillo = 0; },
     tick(e, d, dt) {
-      e.vx = 0; e.tT -= dt;
-      if (e.tT <= 0 && e.beat < 3) { e.tT = .45; aterrizar(e, { velOnda: 130 + e.beat * 50 }); sfx('tambor' + e.beat); e.beat++; for (const o of enemies) if (o.invocado) o.alerta = true; }
+      e.vx = 0; e.tT -= dt; e.anillo -= dt;
+      // cada golpe: onda por el piso y un anillo de 26 px alrededor del cuerpo (pegado al tambor no se está a salvo)
+      if (e.tT <= 0 && e.beat < 3) { e.tT = .45; e.anillo = .1; aterrizar(e, { velOnda: 130 + e.beat * 50, sonido: 'tambor:onda' }); e.beat++; for (const o of enemies) if (o.invocado) o.alerta = true; }
+      if (e.anillo > 0) e.golpe = { x: e.x - 26, y: e.y - 6, w: e.w + 52, h: e.h + 6 };
     } },
   // Gran tanuki: se vuelve una tetera gigante sobre tu cabeza y cae
   'gran-tanuki': { n: 'estatua', prep: .45, dur: 2.2, pausa: .9, peso: 1.5,
@@ -187,13 +189,13 @@ const EMPUJE_TAMBOR = { n: 'empuje', prep: .35, dur: .16, pausa: 1, peso: 0,   /
     if (overlap(p, e.golpe)) { const s = Math.sign(p.x + p.w / 2 - (e.x + e.w / 2)) || 1; p.vx = s * 260; p.vy = Math.min(p.vy, -150); p.recoilT = Math.max(p.recoilT || 0, .25); }
   } };
 // cargando o pegando con el cuerpo (tajo, embestida, salto) tiene coraza: no se corta ni da ki; los golpes ahí no cuentan para el tambor
-const sinKiSargento = e => (e.st === 'prep' || e.st === 'golpe') && e.mov && !e.mov.magia && e.mov.n !== 'invocar' && e.mov !== EMPUJE_TAMBOR;
+const sinKiSargento = e => (e.st === 'prep' || e.st === 'golpe') && e.mov && e.mov !== EMPUJE_TAMBOR && ((!e.mov.magia && e.mov.n !== 'invocar') || (e.mov.n === 'tambor' && e.st === 'golpe'));   // también mientras toca el tambor
 function paradaSargento(e, dir, aim) {
   // coraza de verdad: cargando, pegando con el cuerpo o gritando, el tajo rebota con chispa (el kiai sí entra)
   if (sinKiSargento(e) || e.st === 'grito') { chispaCapitan(e, dir, aim === 'down'); if (aim !== 'down') { p.vx = dir * -150; p.recoilT = Math.max(p.recoilT || 0, .1); } return false; }
   e.racha = (e.rachaT > 0 ? e.racha || 0 : 0) + 1; e.rachaT = 2;
   // pegarle sin parar: el tambor te despide (salvo en su pausa, la ventana)
-  if (e.racha >= 4 && e.st !== 'pausa' && e.mov !== EMPUJE_TAMBOR) { e.racha = 0; e.mov = EMPUJE_TAMBOR; e.st = 'prep'; e.stT = EMPUJE_TAMBOR.prep + 4 * .07; e.vx = 0; e.tambores = 4; e.tamborN = 0; e.tamborT = 0; e.tamborPaso = .07; }   // redoble: 4 golpes rápidos (no 1 como el tajo)
+  if (e.racha >= 4 && e.st !== 'pausa' && e.mov !== EMPUJE_TAMBOR) { e.racha = 0; e.mov = EMPUJE_TAMBOR; e.st = 'prep'; e.stT = EMPUJE_TAMBOR.prep; e.vx = 0; e.tambores = 0; e.vozPend = false; sfx('aviso:sargento:empuje'); }   // el empuje no se cuenta con el tambor: un grito corto
   return true;
 }
 {
