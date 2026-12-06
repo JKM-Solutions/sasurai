@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 2,
+ "nextobjectid": 4,
  "properties": [
   {
    "name": "nombre",
@@ -1097,6 +1097,30 @@
      "height": 64,
      "rotation": 0,
      "visible": true
+    },
+    {
+     "id": 2,
+     "name": "aldeano",
+     "type": "enemigo",
+     "x": 368,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 3,
+     "name": "12",
+     "type": "vasija",
+     "x": 144,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
     }
    ],
    "opacity": 1,

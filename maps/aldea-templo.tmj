@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 2,
+ "nextobjectid": 3,
  "properties": [
   {
    "name": "nombre",
@@ -1766,7 +1766,7 @@
     0,
     0,
     0,
-    0,
+    10,
     0,
     0,
     0,
@@ -2111,7 +2111,20 @@
    "name": "objetos",
    "type": "objectgroup",
    "draworder": "topdown",
-   "objects": [],
+   "objects": [
+    {
+     "id": 2,
+     "name": "15",
+     "type": "vasija",
+     "x": 40,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    }
+   ],
    "opacity": 1,
    "visible": true,
    "x": 0,
