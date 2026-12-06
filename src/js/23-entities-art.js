@@ -122,10 +122,18 @@ function drawAshigaru(g, e, t, mono) {
 function drawOnibi(g, e, t) {
   const x = e.x + e.w / 2, y = e.y + e.h / 2, fl = Math.sin(t * 14 + e.anim) * .6;
   const spr = prefs.sprite !== false ? onibiSprite(e, t) : null;
+  // ciclo legible: titila (aviso blanco que late), embiste (estirado y fuerte), chisporrotea (apagado: la ventana)
+  const titila = e.st === 'titila', embiste = e.st === 'embiste', chispa = e.st === 'chispa';
+  g.save(); g.globalCompositeOperation = 'lighter';
+  if (titila) softGlow(g, x, y, 22 + Math.sin(t * 40) * 6, '255,250,220', .7 + Math.sin(t * 40) * .25);
+  if (embiste) softGlow(g, x - (e.ex || 0) * 8, y - (e.ey || 0) * 8, 30, '150,255,220', .6);
+  g.restore();
   if (spr) {   // títere: art-lab/pixelforge/scripts/onibi_puppet.py
     const O = ONI_SPR;
-    g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, x, y, 26, '110,220,190', .45); g.restore();
+    g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, x, y, chispa ? 14 : 26, '110,220,190', chispa ? .2 : .45); g.restore();
     g.save(); g.translate(x, y); g.scale(e.dir || 1, 1); g.imageSmoothingEnabled = false;
+    if (chispa) g.globalAlpha = .45 + Math.random() * .2;
+    if (embiste) g.scale(1.25, .85);
     g.drawImage(e.hurt > 0 ? tinted(spr, '#ffffff') : spr, -O.cx * O.px, -O.cy * O.px, spr.naturalWidth * O.px, spr.naturalHeight * O.px);
     g.imageSmoothingEnabled = true; g.restore();
     return;

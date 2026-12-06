@@ -71,11 +71,15 @@ JEFES.capitan = {
       case 'estocada-carga': e.vx = 0; if (e.stT <= 0) { ir('estocada', .42); sfx('lunge'); } break;
       case 'estocada':
         e.vx = e.dir * 170 * f;   // ≈ 60 px: termina a tu alcance
-        if (Math.abs(p.x + p.w / 2 - (e.x + e.w / 2)) < e.w / 2 + 12 && p.y + p.h > e.y + 8) e.vx = 0;   // frena antes de pisarte (si lo saltaste, sigue de largo y te pasa por debajo)
+        if (p.y + p.h < e.y + 10) e.saltada = true;
+        if (!e.saltada && p.onGround && Math.abs(p.x + p.w / 2 - (e.x + e.w / 2)) < e.w / 2 + 12 && p.y + p.h > e.y + 8) e.vx = 0;   // frena antes de pisarte
+        // si lo saltaste, sigue de largo y termina al menos 24 px del otro lado (hasta 0,3 s más)
+        if (e.saltada && e.stT <= 0 && (e.x + e.w / 2 - (p.x + p.w / 2)) * e.dir < 24 && e.stT > -.3) break;
         e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 30, y: e.y + 8, w: 30, h: 5 };
         if (e.stT <= 0) {
           if (e.fase === 2 && Math.abs(dx) < 50 && Math.random() < .5) ir('barrido-carga', .26 / f);   // fase 2: encadena el barrido (sin pausa)
           else ir('pausa', 1.1 / f);   // clavado: la ventana para castigarlo
+          e.saltada = false;
         }
         break;
       case 'barrido-carga': e.vx = 0; if (e.stT <= 0) { ir('barrido', .24); } break;

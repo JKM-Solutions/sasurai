@@ -58,10 +58,10 @@ function pullLever(lv) {
   writeSave();
 }
 // estados en los que el enemigo está expuesto: su cuerpo no lastima (es tu momento)
-const CASTIGO = ['caido', 'derrapa', 'clavado', 'recover', 'aturdido', 'remonta', 'retrae'];
+const CASTIGO = ['caido', 'derrapa', 'clavado', 'recover', 'aturdido', 'remonta', 'retrae', 'chispa'];
 // estados quietos o de aviso: el cuerpo sólo lastima si viene hacia vos o si te quedás adentro más de 0,15 s
 // (en el aviso, saltarle por encima es una esquiva válida; los jefes no te pisan en su pausa ni al gritar)
-const PASIVO = ['walk', 'base', 'retrocede', 'acecho', 'gira', 'wind', 'prepara', 'pausa', 'grito', 'prep', 'guardia', 'alto', 'esconde', 'idle', 'patrulla'];
+const PASIVO = ['walk', 'base', 'retrocede', 'acecho', 'acecha', 'amague', 'flota', 'titila', 'gira', 'wind', 'prepara', 'pausa', 'grito', 'prep', 'guardia', 'alto', 'esconde', 'idle', 'patrulla'];
 const HURT_FLASH = .2 - 2 / 60;   // el golpe se ve como 2 cuadros de blanco sólido (e.hurt arranca en 0,2)
 // remate: el primer tajo que entra en la ventana de castigo (el enemigo expuesto, o el jefe en su pausa)
 // pesa más. Premia leer el error, no pegar rápido; uno por ventana (e.remateHecho se limpia al salir de ella)
@@ -101,6 +101,7 @@ function damageEnemy(e, dir, aim) {
   inkSpray(cx, cy, 9, aim === 'side' || !aim ? dir : 0, 170, e.kind === 'ashi');
   strokes.push({ x: cx, y: cy, ang: aim === 'up' ? -1.4 : aim === 'down' ? 1.4 : (dir > 0 ? -.35 : Math.PI + .35), len: 26, t: .22, max: .22, w: 1.6 });
   if (remate && e.kind === 'bestia' && !e.def.firme) { e.kbT = .16; e.kb = dir * 140; }
+  if (e.kind === 'oni') { e.retT = .25; e.rvx = dir * 160; }   // el tajo lo empuja 40 px (el aviso sigue: embiste desde más lejos)
   if (e.hp <= 0) matarEnemigo(e, dir);
 }
 const CADAVER_T = 3.2;
@@ -114,6 +115,7 @@ function matarEnemigo(e, dir) {
     inkSpray(cx, cy, 26, 0, 230, e.kind === 'ashi');
     strokes.push({ x: cx, y: cy, ang: (dir > 0 ? -.55 : Math.PI + .55), len: 48, t: .5, max: .5, w: 3.2, kill: 1 });
     burst(cx, cy, 10, e.kind === 'oni' ? [C.oni, C.oniHi, C.washi] : [C.shu, C.washi], 170);
+    if (vuela) for (let i = 0; i < 3; i++) particles.push({ x: cx, y: cy, vx: (i - 1) * 50 + dir * 20, vy: -90 - i * 15, life: 1.1, max: 1.1, c: C.oniHi, s: 1.8, g: 260, a: 1 });   // tres brasas que caen
     const mon = e.def ? e.def.mon : MON_POR[e.kind];
     if (mon && mon[1] > 0) soltarMon(cx, cy, mon, om('gato') ? 1.5 : 1);   // 43-moneda.js
     bajaParaArroz();   // 45-omamori.js
@@ -143,29 +145,40 @@ function updateEnemies(dt) {
     if (e.remateHecho && !enVentana(e)) e.remateHecho = false;
     if (e.kind === 'jefe') continue;   // los jefes se mueven en 42-jefes.js
     e.hurt -= dt; e.anim += dt;
-    if (e.kind === 'bestia') { const st0 = e.st; actualizarBestia(e, dt * ritmoBestia(e)); if (e.st === 'prepara' && st0 !== 'prepara') sfx('aviso:' + e.def.tipo); if (e.alive) pinchosEnemigo(e, dt); continue; }   // 46-bestiario.js · ritmo: 66-ritmo.js
+    if (e.kind === 'bestia') { const st0 = e.st; actualizarBestia(e, dt * ritmoBestia(e)); if (e.st === 'prepara' && st0 !== 'prepara') sfx('aviso:' + e.def.tipo, (e.x + e.w / 2 - p.x - p.w / 2) / 160); if (e.alive) pinchosEnemigo(e, dt); continue; }   // 46-bestiario.js · ritmo: 66-ritmo.js
     if (e.kind === 'oni') {
-      // onibi: flota tranquilo; si te ve de cerca titila (aviso) y se te tira encima, lento. Se lo baja en el aire o con un rebote
+      // onibi: flota → titila 0,5 s (aviso) → embiste recto 60 px (sólo ahí lastima) → chisporrotea 0,6 s (la ventana)
       const ox = p.x + p.w / 2 - (e.x + e.w / 2), oy = p.y + p.h / 2 - (e.y + e.h / 2), od = Math.hypot(ox, oy) || 1;
-      const caza0 = e.caza || 0;
-      if (respawnT <= 0 && od < 96) e.caza = (e.caza || 0) + dt; else e.caza = Math.max(0, (e.caza || 0) - dt);
-      if (caza0 === 0 && e.caza > 0) sfx('aviso:oni');   // te vio: la llama se aviva
-      if (caza0 <= .7 && e.caza > .7) sfx('oni:lanza');
-      if (e.caza > .7) {
-        const vx = ox / od * 36, vy = oy / od * 36;
-        if (!isSolid(Math.floor((e.x + e.w / 2 + vx * dt * 4) / TILE), Math.floor((e.y + e.h / 2) / TILE))) e.x += vx * dt;
-        if (!isSolid(Math.floor((e.x + e.w / 2) / TILE), Math.floor((e.y + e.h / 2 + vy * dt * 4) / TILE))) e.y += vy * dt;
-        e.baseY = e.y; e.dir = Math.sign(ox) || e.dir;
-        if (Math.random() < .5) particles.push({ x: e.x + 3 + Math.random() * 4, y: e.y + e.h - 2, vx: -vx * .4, vy: -20, life: .4, max: .4, c: C.oni, s: 1, g: -20, a: 1 });
-        continue;
+      const libre = (x, y) => !isSolid(Math.floor(x / TILE), Math.floor(y / TILE));
+      e.st = e.st || 'flota'; e.cd = (e.cd || 0) - dt; e.stT = (e.stT || 0) - dt;
+      if (e.retT > 0) {   // le pegaste: retrocede 40 px
+        e.retT -= dt; const nx = e.x + e.rvx * dt;
+        if (libre(nx + e.w / 2 + Math.sign(e.rvx) * 6, e.y + e.h / 2)) e.x = nx;
+        e.baseY = e.y;
+      } else if (e.st === 'titila') {
+        if (Math.random() < .7) particles.push({ x: e.x + e.w / 2, y: e.y + e.h / 2, vx: (Math.random() - .5) * 60, vy: (Math.random() - .5) * 60, life: .2, max: .2, c: '#fff4d0', s: .9, g: 0, a: 1 });
+        if (e.stT <= 0) { e.st = 'embiste'; e.stT = .5; sfx('oni:lanza'); }
+      } else if (e.st === 'embiste') {
+        const vx = e.ex * 120, vy = e.ey * 120, cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+        if (!libre(cx + vx * dt + Math.sign(vx) * 6, cy) || !libre(cx, cy + vy * dt + Math.sign(vy) * 6)) e.stT = 0;
+        else { e.x += vx * dt; e.y += vy * dt; }
+        if (Math.random() < .8) particles.push({ x: e.x + 3 + Math.random() * 4, y: e.y + e.h / 2, vx: -vx * .3, vy: -vy * .3 - 10, life: .35, max: .35, c: C.oni, s: 1.1, g: -10, a: 1 });
+        if (e.stT <= 0) { e.st = 'chispa'; e.stT = .6; e.baseY = e.y; }
+      } else if (e.st === 'chispa') {   // se apagó de golpe: chisporrotea quieto, es tu momento
+        if (Math.random() < .35) particles.push({ x: e.x + e.w / 2 + (Math.random() - .5) * 8, y: e.y + e.h / 2, vx: (Math.random() - .5) * 50, vy: -30 - Math.random() * 40, life: .3, max: .3, c: C.oniHi, s: .7, g: 160, a: 1 });
+        if (e.stT <= 0) { e.st = 'flota'; e.cd = 1; e.baseY = e.y; e.anim = 0; }
+      } else {
+        if (respawnT <= 0 && e.cd <= 0 && od < 96) {   // te vio: se aviva y apunta a donde estás
+          e.st = 'titila'; e.stT = .5; e.ex = ox / od; e.ey = oy / od; e.dir = Math.sign(ox) || e.dir; sfx('aviso:oni');
+        } else {
+          const nx = e.x + e.dir * e.speed * dt;
+          const fx = e.dir > 0 ? nx + e.w : nx;
+          if (fx < 2 || fx > W - 2 || isSolid(Math.floor(fx / TILE), Math.floor((e.y + e.h / 2) / TILE))) e.dir *= -1; else e.x = nx;
+          const ny = e.baseY + Math.sin(e.anim * 2.4) * 12;
+          if (!isSolid(Math.floor((e.x + e.w / 2) / TILE), Math.floor((ny + (ny > e.y ? e.h : 0)) / TILE))) e.y = ny;
+        }
+        if (Math.random() < 0.3) particles.push({ x: e.x + 3 + Math.random() * 4, y: e.y + e.h - 2, vx: 0, vy: -20, life: 0.45, max: 0.45, c: C.oni, s: 0.9, g: -20, a: 1 });
       }
-      if (e.caza > 0 && Math.random() < .4) particles.push({ x: e.x + e.w / 2, y: e.y + e.h / 2, vx: (Math.random() - .5) * 40, vy: (Math.random() - .5) * 40, life: .25, max: .25, c: '#fff4d0', s: .8, g: 0, a: 1 });   // titila
-      const nx = e.x + e.dir * e.speed * dt;
-      const fx = e.dir > 0 ? nx + e.w : nx;
-      if (fx < 2 || fx > W - 2 || isSolid(Math.floor(fx / TILE), Math.floor((e.y + e.h / 2) / TILE))) e.dir *= -1; else e.x = nx;
-      const ny = e.baseY + Math.sin(e.anim * 2.4) * 12;
-      if (!isSolid(Math.floor((e.x + e.w / 2) / TILE), Math.floor((ny + (ny > e.y ? e.h : 0)) / TILE))) e.y = ny;
-      if (Math.random() < 0.3) particles.push({ x: e.x + 3 + Math.random() * 4, y: e.y + e.h - 2, vx: 0, vy: -20, life: 0.45, max: 0.45, c: C.oni, s: 0.9, g: -20, a: 1 });
       continue;
     }
     e.cd -= dt;
@@ -176,12 +189,16 @@ function updateEnemies(dt) {
       // contra el que rebota encima: si estás sobre él 0,2 s, se agacha (aviso) y alza la lanza
       e.encima = Math.abs(dx) < 16 && dy < -14 && dy > -70 ? (e.encima || 0) + dt : 0;
       if (e.encima > .2 && respawnT <= 0) { e.encima = 0; e.st = 'alza'; e.stT = ASHI_ALZA_AVISO + ASHI_ALZA_GOLPE; e.vx = 0; sfx('aviso:ashi'); }
-      const atras = Math.sign(dx) === -e.dir && Math.abs(dx) < 40 && Math.abs(dy) < 18 && e.cd < .8;   // (no gira dos veces seguidas)
-      if (atras && respawnT <= 0) { e.st = 'gira'; e.stT = .22; e.vx = 0; }   // te siente atrás: se da vuelta con la lanza en alto
+      const atras = Math.sign(dx) === -e.dir && Math.abs(dx) < 24 && Math.abs(dy) < 18 && e.cd < .8;   // (no gira dos veces seguidas)
+      // te quedaste atrás suyo más lejos: lo nota a los 0,7 s y se da vuelta igual (no se va caminando para siempre)
+      e.detras = Math.sign(dx) === -e.dir && Math.abs(dx) < 110 && Math.abs(dy) < 40 ? (e.detras || 0) + dt : 0;
+      if ((atras || e.detras > .7) && respawnT <= 0) { e.detras = 0; e.st = 'gira'; e.stT = .22; e.vx = 0; }   // te siente atrás: se da vuelta con la lanza en alto
       else if (e.cd <= 0 && respawnT <= 0 && Math.sign(dx) === e.dir && Math.abs(dy) < 18) {
         if (Math.abs(dx) < 20) { e.st = 'barre'; e.stT = .45; sfx('aviso:ashi'); }   // pegado: barrido bajo (se esquiva saltando)
-        else if (Math.abs(dx) < 50) { e.st = 'wind'; e.stT = 0.6; sfx('aviso:ashi'); }
+        else if (Math.abs(dx) < 50 || e.lejos > 1.2) { e.largo = Math.abs(dx) >= 50; e.lejos = 0; e.st = 'wind'; e.stT = 0.6; e.objX = p.x + p.w / 2; e.ladoW = Math.sign(dx); sfx('aviso:ashi'); }
       }
+      // te quedás a media distancia mirándolo: después de 1,2 s ataca igual (estocada larga)
+      e.lejos = Math.sign(dx) === e.dir && Math.abs(dx) >= 40 && Math.abs(dx) < 90 && Math.abs(dy) < 18 ? (e.lejos || 0) + dt : 0;
     } else if (e.st === 'gira') {
       e.vx = 0; e.stT -= dt; if (e.stT <= 0) { e.dir *= -1; e.st = 'walk'; e.cd = .35; }
     } else if (e.st === 'barre') {   // se agacha (aviso) y barre a ras del piso
@@ -189,9 +206,14 @@ function updateEnemies(dt) {
       if (e.stT < .15 && e.stT > 0) e.golpe = { x: e.dir > 0 ? e.x + 4 : e.x - 16, y: e.y + e.h - 5, w: e.w + 12, h: 5 };
       if (e.stT <= 0) { e.golpe = null; e.st = 'recover'; e.stT = .4; }
     } else if (e.st === 'wind') {   // echa la lanza atrás: el aviso (largo, para leerlo); no se lo interrumpe
-      e.vx = 0; e.stT -= dt; if (e.stT <= 0) { e.st = 'lunge'; e.stT = 0.26; sfx('lunge'); }
+      e.vx = 0; e.stT -= dt;
+      if (Math.sign(dx) === -e.ladoW && Math.abs(dx) > 4) { e.dir *= -1; e.st = 'recover'; e.stT = 1.1; e.vx = 0; e.cortada = true; }   // lo saltaste en el aviso: se le corta la estocada, gira y queda expuesto
+      else if (e.stT <= 0) { e.st = 'lunge'; e.stT = e.largo ? .5 : .26; e.x0 = e.x; sfx('lunge'); }
     } else if (e.st === 'lunge') {   // estocada que llega (≈ 2,7 tiles)
-      e.vx = e.dir * 170; e.stT -= dt; if (e.stT <= 0) { e.st = 'recover'; e.stT = 0.9; }
+      e.vx = e.dir * 170; e.stT -= dt;
+      // estocada con destino: la punta llega a 6 px de donde estabas al avisar (como mucho 44 px; 80 la larga)
+      const punta = e.dir > 0 ? e.x + e.w + 9 : e.x - 9, recorrido = Math.abs(e.x - e.x0);
+      if (e.stT <= 0 || (punta - (e.objX + e.dir * 6)) * e.dir >= 0 || recorrido >= (e.largo ? 80 : 44)) { e.st = 'recover'; e.stT = 0.9; e.vx = 0; }
     } else if (e.st === 'alza') {
       e.vx = 0; e.stT -= dt;
       if (e.stT <= ASHI_ALZA_GOLPE && e.stT > 0) { if (!e.alzo) { e.alzo = true; sfx('lunge'); } e.golpe = { x: e.x - 2, y: e.y - 28, w: e.w + 4, h: 28 }; }
@@ -199,7 +221,7 @@ function updateEnemies(dt) {
     } else if (e.st === 'aturdido') {   // el kiai le rompió la guardia
       e.vx = 0; e.stT -= dt; if (e.stT <= 0) { e.st = 'walk'; e.cd = .6; }
     } else if (e.st === 'recover') {   // queda clavado con la lanza estirada: la ventana para castigarlo
-      e.vx = approach(e.vx, 0, 600 * dt); e.stT -= dt; if (e.stT <= 0) { e.st = 'walk'; e.cd = 1.2; }
+      e.vx = approach(e.vx, 0, 600 * dt); e.stT -= dt; if (e.stT <= 0) { e.st = 'walk'; e.cd = 1.2; e.cortada = false; }
     }
     e.vy = Math.min(e.vy + GRAV_E * dt, MAX_FALL);
     const hitWall = moveX(e, e.vx * dt, false);
@@ -259,15 +281,17 @@ function combat() {
       if (!e.alive || e.oculto) continue;
       const castigo = CASTIGO.includes(e.st);
       let cuerpo = false;
+      if (e.kind === 'oni') { if (e.st === 'embiste' && overlap(p, e)) { hurtPlayer(e.x + e.w / 2); break; } continue; }   // el onibi sólo lastima embistiendo
       if (!castigo && overlap(p, e)) {
         const lado = Math.sign((p.x + p.w / 2) - (e.x + e.w / 2)) || 1, viene = (e.vx || 0) * lado > 15;
         e.solape = (e.solape || 0) + 1 / 60;
         const quieto = PASIVO.includes(e.st) || (e.kind === 'jefe' && e.mov && (e.mov.magia || ['invocar', 'disparo', 'lluvia', 'circulo'].includes(e.mov.n)))   // invocar o tirar magia no es atacar con el cuerpo
           || (e.st === 'estocada' && p.y + p.h < e.y + 10);   // le saltaste la estocada: pasa por debajo
-        if (!quieto || viene || e.solape > .15) cuerpo = true;
+        const saltada = e.st === 'estocada' && (e.saltada || p.y + p.h < e.y + 10);
+        if (!saltada && (!quieto || viene || e.solape > .15)) cuerpo = true;
         else empujarJugador(lado * 180 / 60);   // te corre sin lastimar: en 0,15 s te saca de encima (los anchos suman ~22 px)
       } else e.solape = 0;
-      if (cuerpo || (e.kind === 'ashi' && (e.st === 'lunge' || (e.st === 'recover' && e.stT > .8)) && overlap(p, spearBox(e))) || (e.golpe && overlap(p, e.golpe)) || (e.ondas && e.ondas.some(o => overlap(p, o)))) { hurtPlayer(e.x + e.w / 2); break; }
+      if (cuerpo || (e.kind === 'ashi' && (e.st === 'lunge' || (e.st === 'recover' && e.stT > .8 && !e.cortada)) && overlap(p, spearBox(e))) || (e.golpe && overlap(p, e.golpe)) || (e.ondas && e.ondas.some(o => overlap(p, o)))) { hurtPlayer(e.x + e.w / 2); break; }
     }
   }
 }

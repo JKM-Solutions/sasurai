@@ -32,7 +32,7 @@ function dibujarPerro(c1, c2) {
     g.strokeStyle = c1; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-6.5, -7); g.quadraticCurveTo(-9, -10 + Math.sin(ph) , -10, -8); g.stroke();
   };
 }
-B('perro', { nombre: 'Perro de guerra', kanji: '戦犬', zona: 'aldea', w: 16, h: 10, hp: 2, vel: 24, tipo: 'cazador', vista: 120, prep: .35, velAtq: 190, salta: 56, saltoV: 290, cdAtq: 1.4,
+B('perro', { nombre: 'Perro de guerra', kanji: '戦犬', zona: 'aldea', w: 16, h: 10, hp: 2, vel: 24, tipo: 'cazador', vista: 120, prep: .35, velAtq: 190, salta: 56, saltoV: 290, cdAtq: .8,
   dibujar: dibujarPerro('#2a1c18', '#4a2e26') });
 
 function dibujarCuervo(cuerpo, ala, ojo) {
@@ -47,7 +47,7 @@ function dibujarCuervo(cuerpo, ala, ojo) {
     ojos(g, 4.6, -.8, ojo, .45, 0);
   };
 }
-B('cuervo', { nombre: 'Cuervo de ceniza', kanji: '灰烏', zona: 'aldea', w: 10, h: 8, hp: 1, tipo: 'cuervo', picada: true, vel: 30, vista: 120, velAtq: 210, cdAtq: 1.8, vuelaDibujo: true,
+B('cuervo', { nombre: 'Cuervo de ceniza', kanji: '灰烏', zona: 'aldea', w: 12, h: 9, escala: 1.4, ojoHueso: true, hp: 1, tipo: 'cuervo', picada: true, vel: 30, vista: 120, velAtq: 210, cdAtq: 1.8, vuelaDibujo: true,
   dibujar: dibujarCuervo('#1a1820', '#2c2a36', '255,120,60') });
 
 B('aldeano', { nombre: 'Aldeano de ceniza', kanji: '灰人', zona: 'aldea', w: 10, h: 14, hp: 2, tipo: 'ceniza', vista: 140, vel: 16, persigue: true, oculto: true, despierta: 46, surge: .8, golpe: [10, 8], alcance: 22, prep: .5, atq: .25,

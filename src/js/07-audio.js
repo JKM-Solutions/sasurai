@@ -140,11 +140,13 @@ const RECETAS = {
 };
 RECETAS.break = RECETAS.rompe;
 const ultimoSfx = {};
-function sfx(name) {
+function sfx(name, pan) {   // pan opcional (-1 izquierda … 1 derecha): de qué lado viene el aviso
   if (prefs.sound === false || !actx || !bus) return;
   const r = RECETAS[name] || (name.startsWith('aviso:') ? RECETAS.aviso : null); if (!r) return;
   const t = actx.currentTime;
   if (ultimoSfx[name] && t - ultimoSfx[name] < .035) return;   // una lluvia de balas no satura
   ultimoSfx[name] = t;
-  try { r(bus.efectos, t + .005); } catch (e) { /* un efecto nunca corta el juego */ }
+  let o = bus.efectos;
+  if (pan && actx.createStereoPanner) { const pn = actx.createStereoPanner(); pn.pan.value = Math.max(-1, Math.min(1, pan)); pn.connect(bus.efectos); o = pn; }
+  try { r(o, t + .005); } catch (e) { /* un efecto nunca corta el juego */ }
 }
