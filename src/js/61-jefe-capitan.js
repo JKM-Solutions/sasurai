@@ -19,6 +19,11 @@ function chispaCapitan(e, dir, arriba) {
 // cargando o atacando tiene coraza: el tajo entra pero no lo corta ni te da ki (cambiar golpes no conviene)
 const CAP_CORAZA = /carga|estocada|barrido|salto|garrocha|contra|replica|alzada|empujon/;
 function paradaCapitan(e, dir, aim) {
+  if (aim === 'kiai') {   // el grito atraviesa la guardia: entra, lo descoloca un instante y cuenta UN golpe para el aturdimiento
+    if (e.st === 'guardia') { e.st = 'aturdido'; e.stT = .6; e.vx = 0; e.golpe = null; }
+    if (e.kiaiClock !== clock) { e.kiaiClock = clock; if (!CAP_CORAZA.test(e.st) && ++e.recibidos >= 8 && e.st !== 'aturdido') { e.recibidos = 0; e.st = 'aturdido'; e.stT = 1.2; sfx('gong'); } }
+    return true;
+  }
   if (e.st === 'grito') { chispaCapitan(e, dir, aim === 'down'); if (aim !== 'down') { p.vx = dir * -170; p.recoilT = Math.max(p.recoilT || 0, .12); } return false; }   // grita con la armadura cerrada
   if (aim === 'down') {   // rebotes desde arriba: al 2.º contesta con la lanza para arriba; al 3.º seguido en guardia, la para
     e.pogos = (e.pogoT > 0 ? e.pogos || 0 : 0) + 1; e.pogoT = 1.5;
@@ -34,6 +39,8 @@ function paradaCapitan(e, dir, aim) {
   if (!CAP_CORAZA.test(e.st) && ++e.recibidos >= 8 && e.st !== 'aturdido') { e.recibidos = 0; e.st = 'aturdido'; e.stT = 1.2; e.vx = 0; e.golpe = null; sfx('gong'); shake = Math.max(shake, .3); }
   return true;
 }
+
+paradaCapitan.kiai = true;
 
 JEFES.capitan = {
   nombre: 'El Capitán de lanceros', kanji: '槍', sub: 'Guardián del puente',

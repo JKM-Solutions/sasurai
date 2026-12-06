@@ -97,7 +97,8 @@ function damageEnemy(e, dir, aim) {
   }
   e.bloqueo = false;
   if (e.kind === 'bestia' && !bestiaRecibe(e, dir, aim)) return;   // guardia o trampa (46-bestiario.js)
-  if (e.kind === 'jefe' && e.parada && !kiai && e.parada(e, dir, aim) === false) return;   // el kiai (33 de ki) atraviesa guardias y corazas   // golpe firma que para (49b-jefes-firmas.js)
+  // el kiai (33 de ki) atraviesa guardias y corazas; los jefes que lo leen (parada.kiai) reaccionan a él
+  if (e.kind === 'jefe' && e.parada && (!kiai || e.parada.kiai) && e.parada(e, dir, kiai ? 'kiai' : aim) === false) return;   // golpe firma que para (49b-jefes-firmas.js)
   // hoja pesada (45-omamori.js) y espada de hierro de estrella (63-personajes-zonas.js)
   e.hp -= (om('hoja') ? 2 : 1) + (save.flags['espada:estrella'] ? 1 : 0); e.hurt = 0.2;   // hoja pesada: doble (45-omamori.js)
   hitstop = Math.max(hitstop, e.hp <= 0 ? .07 : .03); sfx('hit');   // pegar fluye; el golpe que mata pesa

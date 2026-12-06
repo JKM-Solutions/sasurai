@@ -1596,7 +1596,11 @@ function lanzarKiai() {
 function actualizarKiai(dt) {
   for (const k of kiais) {
     k.t += dt; k.vida -= dt; k.x += k.vx * dt;
-    const caja = { x: k.x - 9, y: k.y - 10, w: 18, h: 20 };
+    // la onda sigue el piso: sube o baja escalones de 1 tile
+    const fx = Math.floor((k.x + k.dir * 8) / TILE), ty = Math.floor(k.y / TILE), cx = Math.floor(k.x / TILE);
+    if (isSolid(fx, ty) && !isSolid(fx, ty - 1) && !isSolid(cx, ty - 1)) k.y -= TILE;
+    else if (!isSolid(cx, Math.floor((k.y + 12) / TILE)) && isSolid(cx, Math.floor((k.y + 12) / TILE) + 1)) k.y += TILE;
+    const caja = { x: k.x - 9, y: k.y - 14, w: 18, h: 28 };
     if (isSolid(Math.floor((k.x + k.dir * 8) / TILE), Math.floor(k.y / TILE))) { k.vida = 0; burst(k.x, k.y, 10, [C.washi, C.shu], 120); }
     for (const e of enemies) {
       if (!e.alive || k.golpeados.has(e) || !overlap(caja, e)) continue;
@@ -1727,7 +1731,8 @@ function damageEnemy(e, dir, aim) {
   }
   e.bloqueo = false;
   if (e.kind === 'bestia' && !bestiaRecibe(e, dir, aim)) return;   // guardia o trampa (46-bestiario.js)
-  if (e.kind === 'jefe' && e.parada && !kiai && e.parada(e, dir, aim) === false) return;   // el kiai (33 de ki) atraviesa guardias y corazas   // golpe firma que para (49b-jefes-firmas.js)
+  // el kiai (33 de ki) atraviesa guardias y corazas; los jefes que lo leen (parada.kiai) reaccionan a él
+  if (e.kind === 'jefe' && e.parada && (!kiai || e.parada.kiai) && e.parada(e, dir, kiai ? 'kiai' : aim) === false) return;   // golpe firma que para (49b-jefes-firmas.js)
   // hoja pesada (45-omamori.js) y espada de hierro de estrella (63-personajes-zonas.js)
   e.hp -= (om('hoja') ? 2 : 1) + (save.flags['espada:estrella'] ? 1 : 0); e.hurt = 0.2;   // hoja pesada: doble (45-omamori.js)
   hitstop = Math.max(hitstop, e.hp <= 0 ? .07 : .03); sfx('hit');   // pegar fluye; el golpe que mata pesa
@@ -9552,6 +9557,11 @@ function chispaCapitan(e, dir, arriba) {
 // cargando o atacando tiene coraza: el tajo entra pero no lo corta ni te da ki (cambiar golpes no conviene)
 const CAP_CORAZA = /carga|estocada|barrido|salto|garrocha|contra|replica|alzada|empujon/;
 function paradaCapitan(e, dir, aim) {
+  if (aim === 'kiai') {   // el grito atraviesa la guardia: entra, lo descoloca un instante y cuenta UN golpe para el aturdimiento
+    if (e.st === 'guardia') { e.st = 'aturdido'; e.stT = .6; e.vx = 0; e.golpe = null; }
+    if (e.kiaiClock !== clock) { e.kiaiClock = clock; if (!CAP_CORAZA.test(e.st) && ++e.recibidos >= 8 && e.st !== 'aturdido') { e.recibidos = 0; e.st = 'aturdido'; e.stT = 1.2; sfx('gong'); } }
+    return true;
+  }
   if (e.st === 'grito') { chispaCapitan(e, dir, aim === 'down'); if (aim !== 'down') { p.vx = dir * -170; p.recoilT = Math.max(p.recoilT || 0, .12); } return false; }   // grita con la armadura cerrada
   if (aim === 'down') {   // rebotes desde arriba: al 2.º contesta con la lanza para arriba; al 3.º seguido en guardia, la para
     e.pogos = (e.pogoT > 0 ? e.pogos || 0 : 0) + 1; e.pogoT = 1.5;
@@ -9567,6 +9577,8 @@ function paradaCapitan(e, dir, aim) {
   if (!CAP_CORAZA.test(e.st) && ++e.recibidos >= 8 && e.st !== 'aturdido') { e.recibidos = 0; e.st = 'aturdido'; e.stT = 1.2; e.vx = 0; e.golpe = null; sfx('gong'); shake = Math.max(shake, .3); }
   return true;
 }
+
+paradaCapitan.kiai = true;
 
 JEFES.capitan = {
   nombre: 'El Capitán de lanceros', kanji: '槍', sub: 'Guardián del puente',

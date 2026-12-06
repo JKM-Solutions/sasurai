@@ -58,7 +58,11 @@ function lanzarKiai() {
 function actualizarKiai(dt) {
   for (const k of kiais) {
     k.t += dt; k.vida -= dt; k.x += k.vx * dt;
-    const caja = { x: k.x - 9, y: k.y - 10, w: 18, h: 20 };
+    // la onda sigue el piso: sube o baja escalones de 1 tile
+    const fx = Math.floor((k.x + k.dir * 8) / TILE), ty = Math.floor(k.y / TILE), cx = Math.floor(k.x / TILE);
+    if (isSolid(fx, ty) && !isSolid(fx, ty - 1) && !isSolid(cx, ty - 1)) k.y -= TILE;
+    else if (!isSolid(cx, Math.floor((k.y + 12) / TILE)) && isSolid(cx, Math.floor((k.y + 12) / TILE) + 1)) k.y += TILE;
+    const caja = { x: k.x - 9, y: k.y - 14, w: 18, h: 28 };
     if (isSolid(Math.floor((k.x + k.dir * 8) / TILE), Math.floor(k.y / TILE))) { k.vida = 0; burst(k.x, k.y, 10, [C.washi, C.shu], 120); }
     for (const e of enemies) {
       if (!e.alive || k.golpeados.has(e) || !overlap(caja, e)) continue;
