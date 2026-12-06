@@ -307,8 +307,9 @@ function drawAgua(g, t) {
   for (const c of L) {
     const X = c.x * TILE, top = c.y0 * TILE, bot = (c.y1 + 1) * TILE;
     const a = c.sup ? top + 2 + ola(X) : top, b = c.sup ? top + 2 + ola(X + TILE) : top;
-    const gr = g.createLinearGradient(0, top, 0, top + 56);
-    gr.addColorStop(0, 'rgba(64,132,150,.42)'); gr.addColorStop(.35, 'rgba(26,74,100,.66)'); gr.addColorStop(1, 'rgba(8,24,40,.86)');
+    // se oscurece con la profundidad: claro en la superficie, casi opaco en el fondo (tapa lo que se hunde, como la rueda)
+    const fondo = Math.max(56, bot - top), gr = g.createLinearGradient(0, top, 0, top + fondo);
+    gr.addColorStop(0, 'rgba(64,132,150,.42)'); gr.addColorStop(Math.min(.5, 20 / fondo), 'rgba(26,74,100,.66)'); gr.addColorStop(Math.min(.9, 56 / fondo), 'rgba(8,24,40,.86)'); gr.addColorStop(1, 'rgba(4,12,22,.96)');
     g.fillStyle = gr; g.beginPath(); g.moveTo(X, a); g.lineTo(X + TILE, b); g.lineTo(X + TILE, bot); g.lineTo(X, bot); g.closePath(); g.fill();
     if (!c.sup) continue;
     g.strokeStyle = 'rgba(214,240,232,.7)'; g.lineWidth = .8; g.beginPath(); g.moveTo(X, a); g.lineTo(X + TILE, b); g.stroke();
@@ -358,7 +359,7 @@ function ensureArt(room) {
 }
 function ensureArt0(room) {
   if (!room.art || room.art.gen !== artGen) room.art = { gen: artGen };
-  const A = room.art, T = TH[room.theme];
+  const A = room.art, Tn = room.tinte && TINTES[room.tinte], T = Tn ? Object.assign({}, TH[room.theme], Tn) : TH[room.theme];   // tinte y hora por sala
   if (!A.far) {
     A.far = makeLayer(0.25, (g, w, h) => drawFar(room, T, g, w, h));
     const B = BIOMA[room.theme];
@@ -371,7 +372,7 @@ function ensureArt0(room) {
     const fog = ctx.createLinearGradient(0, cv.height * .35, 0, cv.height);
     fog.addColorStop(0, rgba(T.fog, 0)); fog.addColorStop(1, rgba(T.fog, .16));
     A.fog = fog;
-    const gd = ctx.createLinearGradient(0, 0, 0, cv.height), G = GRADE[room.theme] || GRADE[room.theme.split('-')[0]];   // casa-farol → casa
+    const gd = ctx.createLinearGradient(0, 0, 0, cv.height), G = (Tn && Tn.grade) || GRADE[room.theme] || GRADE[room.theme.split('-')[0]];   // casa-farol → casa
     gd.addColorStop(0, G[0]); gd.addColorStop(.5, 'rgb(128,128,128)'); gd.addColorStop(1, G[1]);
     A.grade = gd;
   }

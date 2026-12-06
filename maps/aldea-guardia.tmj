@@ -31,6 +31,11 @@
    "name": "minijefe",
    "type": "string",
    "value": "Sargento del tambor 太鼓"
+  },
+  {
+   "name": "tinte",
+   "type": "string",
+   "value": "brasa"
   }
  ],
  "tilesets": [

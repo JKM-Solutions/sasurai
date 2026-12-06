@@ -87,6 +87,36 @@ function arbolMuerto(g, x, base, sc, col, tibio, r) {
   hangingLantern(g, lx, ly + 13 * sc, sc * .8, true);
 }
 
+// el plano intermedio bajo tierra (pozo seco, bodegas): pilares de roca, estalactitas y vigas de entibado
+function cuevaAldeaBack(room, T, g, w, h, r) {
+  const roca = '#120e1a', luz = '#2a1a22';
+  for (let i = 0; i < Math.ceil(w / 90); i++) {   // pilares y columnas de roca
+    const x = (i + r() * .8) * w / Math.ceil(w / 90), ancho = 14 + r() * 18;
+    const gr = g.createLinearGradient(x - ancho, 0, x + ancho, 0); gr.addColorStop(0, roca); gr.addColorStop(.6, luz); gr.addColorStop(1, roca);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(x - ancho, h + 4);
+    for (let k = 0; k <= 8; k++) { const y = h - k * h / 8; g.lineTo(x - ancho * (.7 + .3 * Math.sin(k * 1.7 + i)) + (r() - .5) * 3, y); }
+    for (let k = 8; k >= 0; k--) { const y = h - k * h / 8; g.lineTo(x + ancho * (.7 + .3 * Math.cos(k * 1.3 + i)) + (r() - .5) * 3, y); }
+    g.closePath(); g.fill();
+  }
+  g.fillStyle = roca;   // estalactitas
+  for (let i = 0; i < w / 14; i++) { const x = r() * w, l = 8 + r() * 26; g.beginPath(); g.moveTo(x - 3 - r() * 3, -2); g.lineTo(x, l); g.lineTo(x + 3 + r() * 3, -2); g.closePath(); g.fill(); }
+  const vg = '#2a1c14';   // entibado: postes y vigas de madera
+  for (let i = 0; i < Math.ceil(w / 120); i++) {
+    const x = (i + .3 + r() * .4) * w / Math.ceil(w / 120), y = h * (.5 + r() * .15);
+    g.fillStyle = vg; g.fillRect(x - 16, y, 2.4, h - y); g.fillRect(x + 14, y, 2.4, h - y); g.fillRect(x - 19, y - 2, 38, 3);
+    if (r() < .5) { softGlow(g, x, y + 8, 12, '255,150,70', .3); g.fillStyle = '#ffb060'; g.fillRect(x - .6, y + 4, 1.2, 2); }   // un farolito colgado
+  }
+  haze(g, w, h * .55, h, T.fog, .12);
+}
+
+// tintes y horas por sala (propiedad «tinte» del mapa): la misma aldea, otro aire en cada barrio
+const TINTES = {
+  brasa: { sky: ['#12060c', '#3a1018', '#7a2a1c'], fog: '255,120,60', far: '#2a1218', far2: '#1e0c12', mid: '#140810', grade: ['#5a1a18', '#ffa050'] },   // junto al fuego: cuartel y puente
+  rio: { sky: ['#040a18', '#0c1e34', '#1c3448'], fog: '120,170,210', far: '#142236', far2: '#0e1a2c', mid: '#0a1220', grade: ['#1c3c70', '#a0d0e8'] },     // el río y el molino: frío, de luna
+  humo: { sky: ['#0c0a12', '#24202c', '#3c3440'], fog: '170,150,150', far: '#26222e', far2: '#1c1924', mid: '#120f18', grade: ['#3c3448', '#d8b8a0'] },    // la calle y el mercado: ceniza
+  alba: { sky: ['#0a0c22', '#2a2850', '#7a5a78'], fog: '230,160,150', far: '#2a2648', far2: '#201c3c', mid: '#14122a', grade: ['#3a3a8c', '#ffc0a0'] },    // los techos y el campanario: la primera luz
+};
+
 BIOMA.aldea = {
   far(room, T, g, w, h) {
     const r = seeded(room.seed + 11);
@@ -119,6 +149,7 @@ BIOMA.aldea = {
   },
   back(room, T, g, w, h) {
     const r = seeded(room.seed + 12);
+    if (room.fondo === 'cueva') return cuevaAldeaBack(room, T, g, w, h, r);   // bajo tierra: roca y vigas, no el pueblo
     // columnas de humo grueso, iluminadas por el fuego desde abajo
     for (let i = 0; i < 4; i++) humo(g, (i + .2 + r() * .6) * w / 4, h * .74, h * (.45 + r() * .2), 6 + r() * 4, r, .16);
     // cordillera cercana con casitas ardiendo
@@ -149,6 +180,11 @@ BIOMA.aldea = {
   },
   fg(room, T, g, w, h) {
     const r = seeded(room.seed + 14), col = T.fg;
+    if (room.fondo === 'cueva') {   // bajo tierra: piedras y puntales en primer plano, sin pasto ni cercas
+      g.fillStyle = col;
+      for (let i = 0; i < Math.ceil(w / 60); i++) { const x = (i + r()) * w / Math.ceil(w / 60); ellipse(g, x, h + 2, 8 + r() * 10, 5 + r() * 5); if (r() < .3) g.fillRect(x + 10, h - 40 - r() * 20, 4, 60); }
+      return;
+    }
     g.globalAlpha = .95;
     const n = Math.ceil(w / 55);
     for (let i = 0; i < n; i++) {

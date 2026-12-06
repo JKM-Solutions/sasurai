@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Aldea quemada"
+  },
+  {
+   "name": "tinte",
+   "type": "string",
+   "value": "rio"
   }
  ],
  "tilesets": [
@@ -1104,7 +1109,7 @@
      "name": "rueda",
      "type": "hito",
      "x": 0,
-     "y": 104,
+     "y": 136.0,
      "width": 96,
      "height": 96,
      "rotation": 0,

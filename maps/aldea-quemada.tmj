@@ -31,6 +31,11 @@
    "name": "jefe",
    "type": "string",
    "value": "El Capitán de lanceros 槍"
+  },
+  {
+   "name": "tinte",
+   "type": "string",
+   "value": "brasa"
   }
  ],
  "tilesets": [

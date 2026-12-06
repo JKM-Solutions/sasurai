@@ -6,8 +6,8 @@
      · si no, y al lado hay pared: ménsula clavada a la pared
      · si no: sogas que se pierden hacia arriba
    tapado() (21f-hitos.js) las suma a las celdas que no se pintan como roca; se dibujan desde hitosEnTerreno. */
-const ISLA_MAX_ALTO = 3, ISLA_MAX_ANCHO = 12;
-const MADERA = { osc: '#1e130d', med: '#35231a', cla: '#6e4e33', filo: '#9c7650', quem: '#0a0604' };
+const ISLA_MAX_ALTO = 3, ISLA_MAX_ANCHO = 18;
+const MADERA = { osc: '#1e130d', med: '#35231a', cla: '#6e4e33', filo: '#9c7650', quem: '#0a0604', soga: '#8a6a44', sogaLo: '#4a3622' };
 
 function islasDe(room) {
   if (room._islas) return room._islas;
@@ -76,8 +76,9 @@ function dibujarIslas(g, room) {
       } else if (s && s.t === 'soga') {
         algo = true;
         const ty = (s.y + 1) * TILE;
-        g.strokeStyle = 'rgba(20,12,8,.95)'; g.lineWidth = .9; g.beginPath(); g.moveTo(px, ty); g.lineTo(px, I.y0 * TILE + 1); g.stroke();
-        g.strokeStyle = 'rgba(150,120,80,.35)'; g.lineWidth = .35; g.beginPath(); g.moveTo(px + .3, ty); g.lineTo(px + .3, I.y0 * TILE + 1); g.stroke();
+        g.strokeStyle = MADERA.sogaLo; g.lineWidth = 1.4; g.beginPath(); g.moveTo(px, ty); g.lineTo(px, I.y0 * TILE + 1); g.stroke();
+        g.strokeStyle = MADERA.soga; g.lineWidth = .6; g.beginPath(); g.moveTo(px - .3, ty); g.lineTo(px - .3, I.y0 * TILE + 1); g.stroke();
+        for (let yy = ty + 3; yy < I.y0 * TILE - 1; yy += 4) { g.fillStyle = MADERA.sogaLo; g.fillRect(px - .7, yy, 1.4, .5); }   // trenzado
         g.fillStyle = MADERA.osc; g.fillRect(px - 2, ty, 4, 2);   // gancho
       }
     }
@@ -90,28 +91,34 @@ function dibujarIslas(g, room) {
     }
     if (!algo) for (const cx of [I.x0, I.x1]) {   // sin nada cerca: sogas que suben hasta perderse
       const px = cx * TILE + (cx === I.x0 ? 4 : TILE - 4), top = Math.max(0, I.y0 * TILE - 90);
-      const gg = g.createLinearGradient(0, top, 0, I.y0 * TILE); gg.addColorStop(0, 'rgba(20,12,8,0)'); gg.addColorStop(1, 'rgba(20,12,8,.95)');
-      g.strokeStyle = gg; g.lineWidth = .9; g.beginPath(); g.moveTo(px - 3 * (cx === I.x0 ? -1 : 1), top); g.lineTo(px, I.y0 * TILE + 1); g.stroke();
+      const gg = g.createLinearGradient(0, top, 0, I.y0 * TILE); gg.addColorStop(0, 'rgba(138,106,68,0)'); gg.addColorStop(1, 'rgba(138,106,68,.95)');
+      g.strokeStyle = gg; g.lineWidth = 1.2; g.beginPath(); g.moveTo(px - 3 * (cx === I.x0 ? -1 : 1), top); g.lineTo(px, I.y0 * TILE + 1); g.stroke();
     }
-    // 2. el cuerpo, celda por celda: tablas verticales con sombra, tablero arriba, viga abajo
+    // 2. el cuerpo: tablado macizo sólo en los 4-5 px de arriba; debajo, estructura calada (se ve el fondo entre las vigas)
     for (const [x, y] of I.cells) {
       const X = x * TILE, Y = y * TILE, arriba = !en(x, y - 1), abajo = !en(x, y + 1), izq = !en(x - 1, y), der = !en(x + 1, y);
-      g.fillStyle = MADERA.med; g.fillRect(X, Y, TILE, TILE);
-      for (let k = 0; k < 4; k++) { g.fillStyle = k % 2 ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.12)'; g.fillRect(X + k * 4 + 3.4, Y, .6, TILE); }   // juntas de las tablas
-      if (r() < .35) { g.fillStyle = 'rgba(255,200,150,.06)'; g.fillRect(X + r() * 12, Y + 4 + r() * 8, 3 + r() * 4, .5); }   // veta
-      if (r() < .25) { g.fillStyle = MADERA.quem; g.globalAlpha = .55; ellipse(g, X + r() * 16, Y + 6 + r() * 8, 2 + r() * 3, 1.5 + r() * 2, r()); g.globalAlpha = 1; }   // quemadura
-      g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(X, Y + TILE * .55, TILE, TILE * .45);   // la sombra de abajo
+      const y0 = arriba ? Y + 4.6 : Y;
+      // armazón: montantes en los bordes y al medio, una diagonal por celda (alternada), travesaño abajo
+      g.fillStyle = MADERA.osc;
+      if (izq) g.fillRect(X, y0, 2.6, Y + TILE - y0);
+      if (der) g.fillRect(X + TILE - 2.6, y0, 2.6, Y + TILE - y0);
+      if (!izq && !der && x % 2 === 0) g.fillRect(X + 6.8, y0, 2.2, Y + TILE - y0);
+      g.strokeStyle = MADERA.osc; g.lineWidth = 1.5; g.beginPath();
+      if ((x + y) % 2) { g.moveTo(X + 1, y0); g.lineTo(X + TILE - 1, Y + TILE - 1); } else { g.moveTo(X + TILE - 1, y0); g.lineTo(X + 1, Y + TILE - 1); }
+      g.stroke();
+      g.strokeStyle = MADERA.med; g.lineWidth = .5; g.beginPath();
+      if ((x + y) % 2) { g.moveTo(X + 1, y0 + .6); g.lineTo(X + TILE - 1.4, Y + TILE - 1.2); } else { g.moveTo(X + TILE - 1, y0 + .6); g.lineTo(X + 1.4, Y + TILE - 1.2); }
+      g.stroke();
+      if (abajo) { g.fillStyle = MADERA.osc; g.fillRect(X, Y + TILE - 2.6, TILE, 2.6); g.fillStyle = MADERA.med; g.fillRect(X, Y + TILE - 2.6, TILE, .6); }
       if (arriba) {   // tablero
-        g.fillStyle = MADERA.osc; g.fillRect(X - (izq ? 1.5 : 0), Y, TILE + (izq ? 1.5 : 0) + (der ? 1.5 : 0), 4.2);
+        g.fillStyle = MADERA.osc; g.fillRect(X - (izq ? 1.5 : 0), Y, TILE + (izq ? 1.5 : 0) + (der ? 1.5 : 0), 4.6);
+        g.fillStyle = MADERA.med; g.fillRect(X - (izq ? 1.5 : 0), Y + 1, TILE + (izq ? 1.5 : 0) + (der ? 1.5 : 0), 2.2);
         g.fillStyle = MADERA.cla; g.fillRect(X - (izq ? 1.5 : 0), Y, TILE + (izq ? 1.5 : 0) + (der ? 1.5 : 0), 1);
         g.fillStyle = MADERA.filo; g.globalAlpha = .6; g.fillRect(X + r() * 8, Y, 3 + r() * 5, .5); g.globalAlpha = 1;
         g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(X + 7.5 + (r() - .5) * 3, Y + .8, .5, 3.4);   // junta del tablero
         g.fillStyle = '#c9b48a'; g.globalAlpha = .5; g.fillRect(X + 3, Y + 2.2, .7, .7); g.fillRect(X + 12, Y + 2.2, .7, .7); g.globalAlpha = 1;   // clavos
         if (r() < .3) { g.fillStyle = MADERA.quem; g.fillRect(X + r() * 12, Y, 2 + r() * 3, .9 + r()); }   // borde comido por el fuego
       }
-      if (abajo) { g.fillStyle = MADERA.osc; g.fillRect(X, Y + TILE - 3, TILE, 3); g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(X, Y + TILE - .8, TILE, .8); }
-      if (izq) { g.fillStyle = MADERA.osc; g.fillRect(X - 1.5, Y, 3, TILE); g.fillStyle = MADERA.cla; g.fillRect(X - 1.5, Y, .6, TILE); }
-      if (der) { g.fillStyle = MADERA.osc; g.fillRect(X + TILE - 1.5, Y, 3, TILE); }
     }
     // 3. brasas en alguna punta: el pueblo ardió
     if (r() < .5) {

@@ -31,6 +31,11 @@
    "name": "analisis_sin_entrada",
    "type": "string",
    "value": "arriba"
+  },
+  {
+   "name": "tinte",
+   "type": "string",
+   "value": "rio"
   }
  ],
  "tilesets": [
@@ -2189,7 +2194,7 @@
      "name": "rueda",
      "type": "hito",
      "x": 332,
-     "y": 388,
+     "y": 416.0,
      "width": 88,
      "height": 88,
      "rotation": 0,

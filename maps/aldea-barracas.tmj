@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Aldea quemada"
+  },
+  {
+   "name": "tinte",
+   "type": "string",
+   "value": "brasa"
   }
  ],
  "tilesets": [

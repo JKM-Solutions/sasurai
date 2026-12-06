@@ -78,14 +78,14 @@ function buildDeco(room) {
     if (g[y][x] !== '#' || tap.has(x + ',' + y)) continue;
     const topOpen = isOpen(x, y - 1) && at(x, y - 1) !== 'W';   // sin pasto bajo el agua
     const pincho = at(x - 1, y - 1) === '^' || at(x, y - 1) === '^' || at(x + 1, y - 1) === '^';   // ni junto a los pinchos: que se vean
-    if (topOpen && !pincho && (T.style === 'earth' || T.style === 'cave')) {
+    if (topOpen && !pincho && room.fondo !== 'cueva' && (T.style === 'earth' || T.style === 'cave')) {   // bajo tierra (pozo, bodegas): sin pasto
       const n = T.style === 'cave' ? 1 : 2;
       for (let k = 0; k < n; k++) if (r() < .85) d.tufts.push({ x: x * 16 + 2 + r() * 12, y: y * 16, h: (T.style === 'cave' ? 4 : 6) + r() * 5, n: 3 + Math.floor(r() * 3), seed: r() * 100, cut: false, b: 0, glow: T.style === 'cave' && r() < .5 });
     }
     if (isOpen(x, y + 1) && isOpen(x, y + 2) && y < ROWS - 3) {
       if (['castillo', 'templo', 'aldea', 'ciudad', 'torii', 'dojo'].includes(room.theme) && r() < .12 && !d.hangs.some(h => Math.abs(h.x - (x * 16 + 8)) < 44))
         d.hangs.push({ x: x * 16 + 8, y: (y + 1) * 16, len: 8 + r() * 9, ang: 0, angV: 0, lit: room.theme !== 'aldea' || r() < .5 });
-      if ((room.theme === 'cueva' || room.theme === 'sumergida' || room.theme === 'casa-bodega') && r() < .2) d.drips.push({ x: x * 16 + 3 + r() * 10, y: (y + 1) * 16, t: r() * 3 });
+      if ((room.theme === 'cueva' || room.fondo === 'cueva' || room.theme === 'sumergida' || room.theme === 'casa-bodega') && r() < .2) d.drips.push({ x: x * 16 + 3 + r() * 10, y: (y + 1) * 16, t: r() * 3 });
     }
     if (topOpen && isOpen(x, y - 2) && isOpen(x, y - 3)) {
       let near = false; for (const e of room.ents) if (Math.abs(e.x - x) <= 1 && Math.abs(e.y - (y - 1)) <= 1) near = true;
