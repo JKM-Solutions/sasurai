@@ -194,7 +194,7 @@ function updateEnemies(dt) {
       e.detras = Math.sign(dx) === -e.dir && Math.abs(dx) < 110 && Math.abs(dy) < 40 ? (e.detras || 0) + dt : 0;
       if ((atras || e.detras > .7) && respawnT <= 0) { e.detras = 0; e.st = 'gira'; e.stT = .22; e.vx = 0; }   // te siente atrás: se da vuelta con la lanza en alto
       else if (e.cd <= 0 && respawnT <= 0 && Math.sign(dx) === e.dir && Math.abs(dy) < 18) {
-        if (Math.abs(dx) < 20) { e.st = 'barre'; e.stT = .45; sfx('aviso:ashi'); }   // pegado: barrido bajo (se esquiva saltando)
+        if (Math.abs(dx) < 20) { e.st = 'barre'; e.stT = .45; sfx('aviso:ashi:barre'); }   // pegado: barrido bajo (se esquiva saltando)
         else if (Math.abs(dx) < 50 || e.lejos > 1.2) { e.largo = Math.abs(dx) >= 50; e.lejos = 0; e.st = 'wind'; e.stT = 0.6; e.objX = p.x + p.w / 2; e.ladoW = Math.sign(dx); sfx('aviso:ashi'); }
       }
       // te quedás a media distancia mirándolo: después de 1,2 s ataca igual (estocada larga)

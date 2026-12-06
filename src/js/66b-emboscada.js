@@ -72,7 +72,7 @@ function pasoEmboscada(dt) {
     const tx = Math.floor((p.x + p.w / 2) / TILE);
     if (tx < def.zona[0] || tx > def.zona[1]) return;
     embo = { key: cur.key, def, ola: 0, vivos: [], celdas: cerrarEmbo(def), espera: .5 };
-    sfx('lever'); sfx('aviso:ashi'); shake = Math.max(shake, .3);
+    sfx('porton'); shake = Math.max(shake, .3);
     return;
   }
   if (embo.key !== cur.key) { reiniciarEmboscada(); return; }

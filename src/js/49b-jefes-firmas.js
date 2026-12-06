@@ -15,7 +15,7 @@ const FIRMAS = {
     inicio(e) { e.beat = 0; e.tT = 0; },
     tick(e, d, dt) {
       e.vx = 0; e.tT -= dt;
-      if (e.tT <= 0 && e.beat < 3) { e.tT = .45; aterrizar(e, { velOnda: 130 + e.beat * 50 }); sfx('gong'); e.beat++; for (const o of enemies) if (o.invocado) o.alerta = true; }
+      if (e.tT <= 0 && e.beat < 3) { e.tT = .45; aterrizar(e, { velOnda: 130 + e.beat * 50 }); sfx('tambor' + e.beat); e.beat++; for (const o of enemies) if (o.invocado) o.alerta = true; }
     } },
   // Gran tanuki: se vuelve una tetera gigante sobre tu cabeza y cae
   'gran-tanuki': { n: 'estatua', prep: .45, dur: 2.2, pausa: .9, peso: 1.5,

@@ -17,6 +17,11 @@ function ensureAudio() {
     bus.rev = actx.createConvolver(); bus.revOut = actx.createGain(); bus.rev.connect(bus.revOut); bus.revOut.connect(master);
     bus.envio = actx.createGain(); bus.envio.connect(bus.rev);
     bus.efectos.connect(bus.envio); bus.ambiente.connect(bus.envio);
+    // ducking (los avisos bajan 3 dB música y ambiente) y el ambiente de pelea (×0,4)
+    bus.duck = actx.createGain(); bus.duck.connect(master);
+    bus.ambMezcla = actx.createGain(); bus.ambMezcla.connect(bus.duck);
+    bus.musica.disconnect(); bus.musica.connect(bus.duck);
+    bus.ambiente.disconnect(); bus.ambiente.connect(bus.ambMezcla); bus.ambiente.connect(bus.envio);
     // la música pasa por un pasabajos (se cierra en la pausa)
     bus.musFiltro = actx.createBiquadFilter(); bus.musFiltro.type = 'lowpass'; bus.musFiltro.frequency.value = 20000;
     bus.musEntrada = actx.createGain(); bus.musEntrada.connect(bus.musFiltro); bus.musFiltro.connect(bus.musica);
@@ -49,6 +54,7 @@ function ponerReverb(tipo) {
 }
 
 // ---------- piezas ----------
+function tamborDe(o, t, k) { tono(o, t, { f0: 104 * k, f1: 56 * k, dur: .35, vol: .34 }); ruido(o, t, { filtro: 'lowpass', f0: 600 * k, f1: 140, dur: .2, vol: .42 }); ruido(o, t, { filtro: 'highpass', f0: 3000, dur: .025, vol: .1 }); }
 const azar = (a, b) => a + Math.random() * (b - a);
 function env(g, t, vol, ataque, dur) {
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + ataque); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -79,6 +85,23 @@ const MIYAKO = [329.6, 349.2, 440, 493.9, 523.3, 659.3, 698.5, 880];
 const RECETAS = {
   // avisos de ataque enemigo (como en HK: el ataque se oye antes de verse). 09-enemies.js los dispara al entrar en «prepara»
   aviso: (o, t) => { ruido(o, t, { f0: 500, f1: 1600, dur: .22, vol: .14, q: 2 }); metal(o, t + .12, { f: 2100, dur: .18, vol: .025, indice: 1 }); },
+  // el barrido bajo del ashigaru: raspón grave que sube (saltar), distinto del silbido agudo de la estocada (retroceder)
+  'aviso:ashi:barre': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 260, f1: 900, dur: .32, vol: .3 }); tono(o, t, { f0: 85, f1: 60, dur: .3, tipo: 'triangle', vol: .1 }); },
+  // Sargento: cada preparación con su voz (taiko y metal grave, nada del ronin)
+  'aviso:sargento:tajo': (o, t) => { RECETAS.taiko(o, t); metal(o, t + .08, { f: 330, dur: .45, vol: .06, indice: 3, razon: 1.41 }); },
+  'aviso:sargento:barrido': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 150, f1: 700, dur: .5, vol: .34 }); tono(o, t, { f0: 60, f1: 95, dur: .5, vol: .16 }); },
+  'aviso:sargento:embestida': (o, t) => { RECETAS.taiko(o, t); RECETAS.taiko(o, t + .14); tono(o, t + .1, { f0: 120, f1: 70, dur: .4, tipo: 'sawtooth', vol: .05, ataque: .03 }); },
+  'aviso:sargento:invocar': (o, t) => { tono(o, t, { f0: 98, f1: 104, dur: .7, tipo: 'sawtooth', vol: .07, ataque: .08 }); tono(o, t, { f0: 147, dur: .7, tipo: 'triangle', vol: .05, ataque: .1 }); },
+  'aviso:sargento:salto': (o, t) => { tono(o, t, { f0: 110, f1: 260, dur: .4, tipo: 'triangle', vol: .08 }); ruido(o, t, { f0: 300, f1: 1200, dur: .4, vol: .14, q: 2 }); },
+  // golpes de enemigo (familia «e:»): más graves y pesados que los del ronin
+  'e:tajo': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 1800, f1: 600, dur: .14, vol: .3 }); tono(o, t, { f0: 150, f1: 70, dur: .12, vol: .12 }); },
+  'e:barrido': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 1300, f1: 220, dur: .28, vol: .38 }); tono(o, t, { f0: 90, f1: 45, dur: .2, vol: .14 }); },
+  'e:embestida': (o, t) => { ruido(o, t, { f0: 280, f1: 900, dur: .32, vol: .32, q: 1 }); tono(o, t, { f0: 70, f1: 55, dur: .3, vol: .16 }); },
+  'e:salto': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 380, f1: 900, dur: .14, vol: .28 }); tono(o, t, { f0: 110, f1: 170, dur: .1, tipo: 'triangle', vol: .08 }); },
+  // el tambor del Sargento: golpes cortos (0,35 s) que suben de tono, no tres gongs de 3 s
+  tambor0: (o, t) => tamborDe(o, t, 1), tambor1: (o, t) => tamborDe(o, t, 1.12), tambor2: (o, t) => tamborDe(o, t, 1.26),
+  // el portón de la emboscada: madera pesada que cae y traba
+  porton: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 260, f1: 70, dur: .42, vol: .5 }); tono(o, t, { f0: 62, f1: 38, dur: .45, vol: .26 }); ruido(o, t + .3, { f0: 900, dur: .05, vol: .3, q: 4 }); ruido(o, t + .38, { f0: 700, dur: .05, vol: .2, q: 4 }); },
   'aviso:ashi': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2600, f1: 5200, dur: .28, vol: .12 }); metal(o, t, { f: 640, dur: .35, vol: .05, indice: 4, razon: 2.7 }); },
   'aviso:cazador': (o, t) => { tono(o, t, { f0: 95, f1: 72, dur: .34, tipo: 'sawtooth', vol: .1 }); ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 300, dur: .3, vol: .2 }); },
   // el Capitán: un aviso propio por ataque, para leerlo de oído (61-jefe-capitan.js, al entrar a cada estado)
@@ -146,6 +169,9 @@ function sfx(name, pan) {   // pan opcional (-1 izquierda … 1 derecha): de qu�
   const t = actx.currentTime;
   if (ultimoSfx[name] && t - ultimoSfx[name] < .035) return;   // una lluvia de balas no satura
   ultimoSfx[name] = t;
+  if (/^(aviso:|cap:)/.test(name) && bus.duck) {   // el aviso se oye: música y ambiente se corren 3 dB por 0,3 s
+    bus.duck.gain.cancelScheduledValues(t); bus.duck.gain.setTargetAtTime(.708, t, .02); bus.duck.gain.setTargetAtTime(1, t + .3, .12);
+  }
   let o = bus.efectos;
   if (pan && actx.createStereoPanner) { const pn = actx.createStereoPanner(); pn.pan.value = Math.max(-1, Math.min(1, pan)); pn.connect(bus.efectos); o = pn; }
   try { r(o, t + .005); } catch (e) { /* un efecto nunca corta el juego */ }

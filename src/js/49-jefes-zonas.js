@@ -115,7 +115,7 @@ function actualizarJefeG(e, d, dt, activo) {
   }
   const vuela = d.mueve !== 'suelo';
   switch (e.st) {
-    case 'cae': if (vuela || e.onGround) { if (!vuela) { shake = .4; sfx('lunge'); inkSpray(e.x + e.w / 2, e.y + e.h, 20, 0, 180, false); } e.st = 'base'; } break;
+    case 'cae': if (vuela || e.onGround) { if (!vuela) { shake = .4; sfx('e:salto'); inkSpray(e.x + e.w / 2, e.y + e.h, 20, 0, 180, false); } e.st = 'base'; } break;
     case 'grito': e.vx *= .8; if (vuela) e.vy *= .8; if (e.stT <= 0) { e.st = 'base'; e.cd = .3; } break;
     case 'base': {
       if (!activo) { e.vx = 0; if (vuela) e.vy = 0; break; }
@@ -165,6 +165,7 @@ function elegirGolpe(e, d, f, v) {
     if (m.n !== e.ultimo || lista.length === 1) break;
   }
   e.mov = m; e.ultimo = m.n; e.st = 'prep'; e.stT = (m.prep || .5) / f; e.dir = Math.sign(v.dx) || e.dir;
+  { const voz = 'aviso:' + e.id + ':' + m.n; if (RECETAS[voz]) sfx(voz, (e.x + e.w / 2 - p.x - p.w / 2) / 160); }   // la preparación con voz propia (07-audio.js)
 }
 const clampJ = (x, a, b) => Math.max(a, Math.min(b, x));
 function aterrizar(e, o = {}) {
@@ -188,13 +189,13 @@ function techoSobre(x) {
 }
 const M = {
   tajo: (o = {}) => ({ n: 'tajo', prep: o.prep || .45, dur: o.dur || .26, pausa: o.pausa || .55, cerca: o.cerca || 64, peso: o.peso || 2,
-    inicio() { sfx('slash'); },
+    inicio() { sfx('e:tajo'); },
     tick(e, d) { const w = o.w || 30, h = o.h || 16; e.golpe = { x: e.dir > 0 ? e.x + e.w - 4 : e.x - w + 4, y: e.y + e.h - h - (o.y || 4), w, h }; if (d.mueve === 'suelo') e.vx = e.dir * (o.avance || 70); } }),
   barrido: (o = {}) => ({ n: 'barrido', prep: o.prep || .55, dur: .3, pausa: .65, cerca: o.cerca || 56, peso: o.peso || 1,
-    inicio() { sfx('dash'); },
+    inicio() { sfx('e:barrido'); },
     tick(e) { const w = o.w || 28, h = o.h || 12; e.golpe = { x: e.x - w, y: e.y + e.h - h - 3, w: e.w + w * 2, h }; e.vx = 0; } }),
   embestida: (o = {}) => ({ n: 'embestida', prep: o.prep || .6, dur: o.dur || 1.3, pausa: o.pausa || .75, lejos: o.lejos || 0, peso: o.peso || 1.5,
-    inicio() { sfx('lunge'); },
+    inicio() { sfx('e:embestida'); },
     tick(e, d, dt, f) {
       e.vx = e.dir * (o.vel || 230) * f; if (d.mueve !== 'suelo') e.vy = (p.y + p.h - e.h - e.y) * 1.5;
       e.golpe = { x: e.x - 2, y: e.y + 2, w: e.w + 4, h: e.h - 2 };
@@ -202,7 +203,7 @@ const M = {
       if (fx <= TILE + 2 || fx >= W - TILE - 2 || isSolid(Math.floor(fx / TILE), Math.floor((e.y + e.h / 2) / TILE))) { e.stT = 0; shake = Math.max(shake, .3); sfx('hit'); }
     } }),
   salto: (o = {}) => ({ n: 'salto', prep: o.prep || .4, dur: 2.4, pausa: o.pausa || .7, peso: o.peso || 1.5,
-    inicio(e, d, f, v) { e.vy = -(o.v || d.saltoV); e.vx = clampJ(v.dx / .75, -250, 250); e.onGround = false; e.enAire = true; sfx('jump'); },
+    inicio(e, d, f, v) { e.vy = -(o.v || d.saltoV); e.vx = clampJ(v.dx / .75, -250, 250); e.onGround = false; e.enAire = true; sfx('e:salto'); },
     tick(e) {
       if (e.enAire && e.vy >= 0 && e.onGround) { e.enAire = false; e.vx = 0; aterrizar(e, o); e.stT = 0; }
       else if (e.vy > 0) e.golpe = { x: e.x, y: e.y + e.h - 6, w: e.w, h: 8 };
@@ -251,7 +252,7 @@ const M = {
       e.x = bx - e.w / 2; e.y = d.mueve === 'suelo' ? p.y + p.h - e.h : p.y - e.h - 16; e.vx = e.vy = 0; e.dir = Math.sign(p.x - e.x) || 1;
       humoNinja(e.x + e.w / 2, e.y + e.h / 2);
     },
-    tick(e) { if (e.stT < .28) { const w = o.w || 30, h = o.h || 16; e.golpe = { x: e.dir > 0 ? e.x + e.w - 4 : e.x - w + 4, y: e.y + e.h - h - 4, w, h }; if (!e.sono) { e.sono = 1; sfx('slash'); } } },
+    tick(e) { if (e.stT < .28) { const w = o.w || 30, h = o.h || 16; e.golpe = { x: e.dir > 0 ? e.x + e.w - 4 : e.x - w + 4, y: e.y + e.h - h - 4, w, h }; if (!e.sono) { e.sono = 1; sfx('e:tajo'); } } },
     fin(e) { e.sono = 0; } }),
   chorro: (o = {}) => ({ n: 'chorro', prep: o.prep || .75, dur: o.dur || 1, pausa: .6, cerca: o.cerca || 130, peso: o.peso || 1,
     inicio() { sfx('dash'); },

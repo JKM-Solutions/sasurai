@@ -116,6 +116,10 @@ function tickAmbiente(dt) {
   for (const n in ambSon.prox) {
     if ((ambSon.prox[n] -= dt) > 0) continue;
     ambSon.prox[n] = azar(...SUCESOS[n][0]);
+    if (enCombate()) {   // en pelea: ni martillos ni campanas (se confunden con golpes y avisos), y las brasas apenas
+      if (n === 'martillo' || n === 'campana' || n === 'campanitas') continue;
+      if (n === 'brasas') { try { ruido(bus.ambiente, actx.currentTime + .01, { filtro: 'bandpass', f0: azar(900, 1900), dur: .015, vol: azar(.02, .05) }); } catch (e) {} continue; }
+    }
     try { SUCESOS[n][1](bus.ambiente, actx.currentTime + .01); } catch (e) {}
   }
 }
@@ -186,6 +190,7 @@ function pistaDeseada() {
   if (state === 'title') return 'titulo';
   if (state === 'win') return 'final';
   if (!cur) return null;
+  if (respawnT > 0) return null;                     // caíste: silencio (fundido rápido) hasta renacer
   if (jefe) {
     if (jefe.fin) return null;                       // cae el jefe: silencio
     if (!jefe.activo) return null;                   // presentación: silencio, sólo el ambiente
@@ -193,8 +198,14 @@ function pistaDeseada() {
     if (jefe.id === 'capitan') return 'capitan';   // pista propia: duelo en la aldea quemada
     return jefe.id === 'maestro' || jefe.id === 'sellado' ? 'final' : (g && g.minijefe) ? 'minijefe' : 'jefe';
   }
-  return PISTA_TEMA[cur.theme] !== undefined ? PISTA_TEMA[cur.theme] : 'aldea';
+  if (enEmboscada()) return 'minijefe';
+  // interiores: la pista de afuera sigue, ahogada (pasabajos y -6 dB en updateAudio)
+  if (enInterior()) return mus.zona || null;
+  return (mus.zona = PISTA_TEMA[cur.theme] !== undefined ? PISTA_TEMA[cur.theme] : 'aldea');
 }
+const enInterior = () => !!(cur && (cur.interior || PISTA_TEMA[cur.theme] === null));
+const enEmboscada = () => typeof embo !== 'undefined' && !!embo && embo.key === cur.key;
+const enCombate = () => !!(cur && ((jefe && jefe.activo && !jefe.fin) || enEmboscada()));
 
 // ---------- cada cuadro ----------
 function updateAudio(dt) {
@@ -203,8 +214,11 @@ function updateAudio(dt) {
   bus.master.gain.setTargetAtTime(.9, actx.currentTime, .1);
   const t = actx.currentTime;
   bus.musFiltro.frequency.setTargetAtTime(state === 'pause' || state === 'map' ? 700 : (typeof p !== 'undefined' && p.danoT > 0) ? 900 : 20000, t, p && p.danoT > 0 ? .03 : .15);
-  bus.musEntrada.gain.setTargetAtTime(escena ? .55 : 1, t, .3);
-  ponerMusica(pistaDeseada(), jefe && jefe.fin);
+  const adentro = state === 'play' && enInterior();
+  if (adentro && !(state === 'pause' || state === 'map')) bus.musFiltro.frequency.setTargetAtTime(600, t, .3);
+  bus.musEntrada.gain.setTargetAtTime((escena ? .55 : 1) * (adentro ? .5 : 1), t, .3);
+  bus.ambMezcla && bus.ambMezcla.gain.setTargetAtTime(enCombate() ? .4 : 1, t, .4);   // en pelea el ambiente se corre
+  ponerMusica(pistaDeseada(), (jefe && jefe.fin) || respawnT > 0);
   tickMusica();
   if (cur && (state === 'play' || state === 'pause' || state === 'map')) {
     ponerAmbiente(ambienteDeSala(cur)); ponerEmisores();
