@@ -36,13 +36,27 @@ function avanzarEscena(valor) {
   } catch (err) { console.error('Error en la escena:', err); terminarEscena(); }
 }
 function terminarEscena() {
-  escena = null; camGuion = null; escKeys.left = escKeys.right = false;
+  escena = null; camGuion = null; escKeys.left = escKeys.right = false; ESC.salta = false; ESC.mantiene = 0;
   ESC.franjasObj = 0; ESC.caja = null; ESC.veloObj = 0; ESC.tienda = null; ESC.amuletos = null;
 }
 // Se llama en cada paso fijo (10-loop.js). Lee pressed para avanzar textos y elegir.
 function updateEscena(dt) {
   ESC.franjas = approach(ESC.franjas, ESC.franjasObj, dt / .4);
   ESC.velo = approach(ESC.velo, ESC.veloObj, dt * ESC.veloV);
+  // mantener el ataque 0,8 s saltea la escena: se corre entera de golpe (con el mundo), y se frena sola en
+  // una elección, la tienda o los amuletos (eso no se elige por vos)
+  ESC.mantiene = escena && keys.attack ? (ESC.mantiene || 0) + dt : 0;
+  if (escena && ESC.mantiene >= .8 && !ESC.salta) { ESC.salta = true; sfx('ui'); }
+  if (ESC.salta) {
+    let k = 0;
+    while (escena && k++ < 1500) {
+      if ((ESC.caja && ESC.caja.opciones) || ESC.tienda || ESC.amuletos) { ESC.salta = false; ESC.mantiene = -10; break; }
+      const w = escena.espera;
+      if (w.tick(1 / 60)) avanzarEscena(w.valor); else pasoEnEscena(1 / 60);
+    }
+    ESC.franjas = ESC.franjasObj; ESC.velo = ESC.veloObj;
+    return;
+  }
   let n = 0;
   while (escena && n++ < 30) {
     const w = escena.espera;
@@ -62,7 +76,7 @@ function pasoEnEscena(dt) {
 
 /* --- pasos --- */
 const espera = (tick, extra) => Object.assign({ valor: undefined, tick }, extra);
-const avanza = () => pressed.jump || pressed.attack;
+const avanza = () => pressed.jump || pressed.attack || ESC.salta;
 const E = {
   esperar(s) { let t = 0; return espera(dt => (t += dt) >= s); },
   franjas(on) { ESC.franjasObj = on ? 1 : 0; return espera(() => Math.abs(ESC.franjas - ESC.franjasObj) < .01); },
@@ -158,6 +172,12 @@ function drawEscenaUI(t) {
   ui = Math.max(.7, Math.min(2.4, cv.height / 430));
   g.setTransform(ui, 0, 0, ui, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   const sw = cv.width / ui, sh = cv.height / ui;
+  if (escena && ESC.mantiene > .15) {   // mantener para saltear: un círculo que se completa
+    const k = Math.min(1, (ESC.mantiene - .15) / .65), x = sw - 22, y = sh - 22;
+    g.strokeStyle = 'rgba(239,230,210,.25)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 8, 0, TAU); g.stroke();
+    g.strokeStyle = 'rgba(239,230,210,.9)'; g.beginPath(); g.arc(x, y, 8, -Math.PI / 2, -Math.PI / 2 + k * TAU); g.stroke();
+    g.fillStyle = 'rgba(239,230,210,.7)'; g.font = `11px ${SERIF}`; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText('saltear', x - 13, y);
+  }
   // aviso para hablar
   if (npcCerca && !escena && state === 'play') {
     const sx = (npcCerca.x - cam.x) * S / ui, sy = (npcCerca.y - npcCerca.def.alto - 9 - cam.y) * S / ui;

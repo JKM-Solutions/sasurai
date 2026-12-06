@@ -2237,7 +2237,9 @@ function camTarget() {
   const px = p.x + p.w / 2;
   if (typeof jefe !== 'undefined' && jefe && jefe.activo && jefe.e.alive && jefe.sala === cur.key) {   // pelea: el punto medio entre los dos, con vos entre el 20 y el 80 % de la pantalla
     const mx = Math.max(px - VW * .3, Math.min(px + VW * .3, (px + jefe.e.x + jefe.e.w / 2) / 2));
-    return { x: mx - VW / 2, y: p.y + p.h / 2 - VH * 0.56 };
+    // el piso de la arena (los pies del jefe) al 75 % del alto, sin sacarte a vos del 20-80 %
+    const e = jefe.e, py = p.y + p.h / 2, piso = e.onGround ? e.y + e.h : p.y + p.h;
+    return { x: mx - VW / 2, y: Math.max(py - VH * .8, Math.min(py - VH * .2, piso - VH * .75)) };
   }
   return { x: px - VW / 2 + cam.look, y: p.y + p.h / 2 - VH * 0.56 };
 }
@@ -5449,13 +5451,27 @@ function avanzarEscena(valor) {
   } catch (err) { console.error('Error en la escena:', err); terminarEscena(); }
 }
 function terminarEscena() {
-  escena = null; camGuion = null; escKeys.left = escKeys.right = false;
+  escena = null; camGuion = null; escKeys.left = escKeys.right = false; ESC.salta = false; ESC.mantiene = 0;
   ESC.franjasObj = 0; ESC.caja = null; ESC.veloObj = 0; ESC.tienda = null; ESC.amuletos = null;
 }
 // Se llama en cada paso fijo (10-loop.js). Lee pressed para avanzar textos y elegir.
 function updateEscena(dt) {
   ESC.franjas = approach(ESC.franjas, ESC.franjasObj, dt / .4);
   ESC.velo = approach(ESC.velo, ESC.veloObj, dt * ESC.veloV);
+  // mantener el ataque 0,8 s saltea la escena: se corre entera de golpe (con el mundo), y se frena sola en
+  // una elección, la tienda o los amuletos (eso no se elige por vos)
+  ESC.mantiene = escena && keys.attack ? (ESC.mantiene || 0) + dt : 0;
+  if (escena && ESC.mantiene >= .8 && !ESC.salta) { ESC.salta = true; sfx('ui'); }
+  if (ESC.salta) {
+    let k = 0;
+    while (escena && k++ < 1500) {
+      if ((ESC.caja && ESC.caja.opciones) || ESC.tienda || ESC.amuletos) { ESC.salta = false; ESC.mantiene = -10; break; }
+      const w = escena.espera;
+      if (w.tick(1 / 60)) avanzarEscena(w.valor); else pasoEnEscena(1 / 60);
+    }
+    ESC.franjas = ESC.franjasObj; ESC.velo = ESC.veloObj;
+    return;
+  }
   let n = 0;
   while (escena && n++ < 30) {
     const w = escena.espera;
@@ -5475,7 +5491,7 @@ function pasoEnEscena(dt) {
 
 /* --- pasos --- */
 const espera = (tick, extra) => Object.assign({ valor: undefined, tick }, extra);
-const avanza = () => pressed.jump || pressed.attack;
+const avanza = () => pressed.jump || pressed.attack || ESC.salta;
 const E = {
   esperar(s) { let t = 0; return espera(dt => (t += dt) >= s); },
   franjas(on) { ESC.franjasObj = on ? 1 : 0; return espera(() => Math.abs(ESC.franjas - ESC.franjasObj) < .01); },
@@ -5571,6 +5587,12 @@ function drawEscenaUI(t) {
   ui = Math.max(.7, Math.min(2.4, cv.height / 430));
   g.setTransform(ui, 0, 0, ui, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   const sw = cv.width / ui, sh = cv.height / ui;
+  if (escena && ESC.mantiene > .15) {   // mantener para saltear: un círculo que se completa
+    const k = Math.min(1, (ESC.mantiene - .15) / .65), x = sw - 22, y = sh - 22;
+    g.strokeStyle = 'rgba(239,230,210,.25)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 8, 0, TAU); g.stroke();
+    g.strokeStyle = 'rgba(239,230,210,.9)'; g.beginPath(); g.arc(x, y, 8, -Math.PI / 2, -Math.PI / 2 + k * TAU); g.stroke();
+    g.fillStyle = 'rgba(239,230,210,.7)'; g.font = `11px ${SERIF}`; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText('saltear', x - 13, y);
+  }
   // aviso para hablar
   if (npcCerca && !escena && state === 'play') {
     const sx = (npcCerca.x - cam.x) * S / ui, sy = (npcCerca.y - npcCerca.def.alto - 9 - cam.y) * S / ui;
@@ -6016,11 +6038,17 @@ function* victoriaJefe(E) {
 function drawBarraJefe(g, sw, sh) {
   if (!jefe || !jefe.activo || !jefe.e.alive || escena) return;
   const e = jefe.e, d = jefe.def, bw = Math.min(sw - 60, 420), x0 = (sw - bw) / 2, y = sh - 26;
+  // si el jefe o vos quedan detrás de la barra (sus pies, el barrido), la barra se vuelve casi transparente
+  const tapa = o => { const sx = (o.x + o.w / 2 - cam.x) * S / ui, sy = (o.y + o.h - cam.y) * S / ui;
+    return sx > x0 - 20 && sx < x0 + bw + 20 && sy > y - 24 && sy < y + 14; };
+  const a = jefe.alfa = approach(jefe.alfa ?? 1, tapa(e) || tapa(p) ? .35 : 1, .08);
+  g.save(); g.globalAlpha = a;
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   g.fillStyle = 'rgba(239,230,210,.9)'; g.font = `700 12px ${SERIF}`; g.fillText(d.nombre, sw / 2, y - 7);
   g.fillStyle = 'rgba(4,4,10,.7)'; g.fillRect(x0 - 2, y - 2, bw + 4, 8);
   g.fillStyle = 'rgba(239,230,210,.55)'; g.fillRect(x0, y, bw * jefe.rastro / e.max, 4);
   g.fillStyle = C.shu; g.fillRect(x0, y, bw * Math.max(0, e.hp) / e.max, 4);
+  g.restore();
 }
 
 // ===== 43-moneda.js =====
@@ -8396,7 +8424,8 @@ function prepararSalaJefe(room) {
 function* escenaJefeG(E, id, d) {
   if (save.flags['jefe:' + id]) return;
   JEFES[id].arena = arenaDeSala();
-  const x = p.x < W / 2 ? W * .7 : W * .3, y = d.mueve === 'suelo' ? pisoBajo(x, d.w) - TILE * 2 : d.mueve === 'fijo' ? H - TILE * 2 : H * .4;
+  // a media pantalla tuya, hacia el centro de la sala: los dos en cuadro desde el primer momento
+  const lado = p.x < W / 2 ? 1 : -1, x = Math.max(TILE * 2, Math.min(W - TILE * 2 - d.w, p.x + p.w / 2 + lado * Math.min(W * .4, VW * .5))), y = d.mueve === 'suelo' ? pisoBajo(x, d.w) - TILE * 2 : d.mueve === 'fijo' ? H - TILE * 2 : Math.max(TILE * 2, p.y + p.h - (d.altura || 60) - d.h);   // los que vuelan, a su altura sobre vos (no al 40 % de la sala: en las salas altas eso es roca)
   const e = empezarJefe(id, x, y);
   if (d.mueve !== 'suelo') e.y = Math.min(e.y, H - 5 * TILE - e.h);
   e.dir = p.x < e.x ? -1 : 1;
@@ -8460,7 +8489,7 @@ function actualizarJefeG(e, d, dt, activo) {
         e.vy += (Math.max(-lim, Math.min(lim, (ty - e.y) * 1.4)) - e.vy) * Math.min(1, dt * 2);
       } else { e.vx = 0; e.vy = (e.y0f === undefined ? 0 : (e.y0f + Math.sin(e.anim) * 4 - e.y) * 2); }
       e.cd -= dt;
-      if (e.cd <= 0) elegirGolpe(e, d, f, v);
+      if (e.cd <= 0 && (e.yaAtaco || Math.abs(v.dx) < VW / 2 - 16)) { e.yaAtaco = true; elegirGolpe(e, d, f, v); }   // el primer golpe, recién con los dos en cuadro
       break;
     }
     case 'prep':

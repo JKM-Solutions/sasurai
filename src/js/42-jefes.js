@@ -63,9 +63,15 @@ function* victoriaJefe(E) {
 function drawBarraJefe(g, sw, sh) {
   if (!jefe || !jefe.activo || !jefe.e.alive || escena) return;
   const e = jefe.e, d = jefe.def, bw = Math.min(sw - 60, 420), x0 = (sw - bw) / 2, y = sh - 26;
+  // si el jefe o vos quedan detrás de la barra (sus pies, el barrido), la barra se vuelve casi transparente
+  const tapa = o => { const sx = (o.x + o.w / 2 - cam.x) * S / ui, sy = (o.y + o.h - cam.y) * S / ui;
+    return sx > x0 - 20 && sx < x0 + bw + 20 && sy > y - 24 && sy < y + 14; };
+  const a = jefe.alfa = approach(jefe.alfa ?? 1, tapa(e) || tapa(p) ? .35 : 1, .08);
+  g.save(); g.globalAlpha = a;
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   g.fillStyle = 'rgba(239,230,210,.9)'; g.font = `700 12px ${SERIF}`; g.fillText(d.nombre, sw / 2, y - 7);
   g.fillStyle = 'rgba(4,4,10,.7)'; g.fillRect(x0 - 2, y - 2, bw + 4, 8);
   g.fillStyle = 'rgba(239,230,210,.55)'; g.fillRect(x0, y, bw * jefe.rastro / e.max, 4);
   g.fillStyle = C.shu; g.fillRect(x0, y, bw * Math.max(0, e.hp) / e.max, 4);
+  g.restore();
 }

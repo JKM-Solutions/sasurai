@@ -66,7 +66,8 @@ function prepararSalaJefe(room) {
 function* escenaJefeG(E, id, d) {
   if (save.flags['jefe:' + id]) return;
   JEFES[id].arena = arenaDeSala();
-  const x = p.x < W / 2 ? W * .7 : W * .3, y = d.mueve === 'suelo' ? pisoBajo(x, d.w) - TILE * 2 : d.mueve === 'fijo' ? H - TILE * 2 : H * .4;
+  // a media pantalla tuya, hacia el centro de la sala: los dos en cuadro desde el primer momento
+  const lado = p.x < W / 2 ? 1 : -1, x = Math.max(TILE * 2, Math.min(W - TILE * 2 - d.w, p.x + p.w / 2 + lado * Math.min(W * .4, VW * .5))), y = d.mueve === 'suelo' ? pisoBajo(x, d.w) - TILE * 2 : d.mueve === 'fijo' ? H - TILE * 2 : Math.max(TILE * 2, p.y + p.h - (d.altura || 60) - d.h);   // los que vuelan, a su altura sobre vos (no al 40 % de la sala: en las salas altas eso es roca)
   const e = empezarJefe(id, x, y);
   if (d.mueve !== 'suelo') e.y = Math.min(e.y, H - 5 * TILE - e.h);
   e.dir = p.x < e.x ? -1 : 1;
@@ -130,7 +131,7 @@ function actualizarJefeG(e, d, dt, activo) {
         e.vy += (Math.max(-lim, Math.min(lim, (ty - e.y) * 1.4)) - e.vy) * Math.min(1, dt * 2);
       } else { e.vx = 0; e.vy = (e.y0f === undefined ? 0 : (e.y0f + Math.sin(e.anim) * 4 - e.y) * 2); }
       e.cd -= dt;
-      if (e.cd <= 0) elegirGolpe(e, d, f, v);
+      if (e.cd <= 0 && (e.yaAtaco || Math.abs(v.dx) < VW / 2 - 16)) { e.yaAtaco = true; elegirGolpe(e, d, f, v); }   // el primer golpe, recién con los dos en cuadro
       break;
     }
     case 'prep':

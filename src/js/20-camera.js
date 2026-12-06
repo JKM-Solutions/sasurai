@@ -6,7 +6,9 @@ function camTarget() {
   const px = p.x + p.w / 2;
   if (typeof jefe !== 'undefined' && jefe && jefe.activo && jefe.e.alive && jefe.sala === cur.key) {   // pelea: el punto medio entre los dos, con vos entre el 20 y el 80 % de la pantalla
     const mx = Math.max(px - VW * .3, Math.min(px + VW * .3, (px + jefe.e.x + jefe.e.w / 2) / 2));
-    return { x: mx - VW / 2, y: p.y + p.h / 2 - VH * 0.56 };
+    // el piso de la arena (los pies del jefe) al 75 % del alto, sin sacarte a vos del 20-80 %
+    const e = jefe.e, py = p.y + p.h / 2, piso = e.onGround ? e.y + e.h : p.y + p.h;
+    return { x: mx - VW / 2, y: Math.max(py - VH * .8, Math.min(py - VH * .2, piso - VH * .75)) };
   }
   return { x: px - VW / 2 + cam.look, y: p.y + p.h / 2 - VH * 0.56 };
 }
