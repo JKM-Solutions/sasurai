@@ -43,9 +43,9 @@ function drawHUD(t) {
   for (let i = 0; i < p.maxHp; i++) drawMask(g, 74 + i * 21, 26, i < p.hp, t, i);
   // la máscara que se acaba de perder estalla en pedazos (golpeRecibido, 10-loop.js)
   for (const q of mascaraRota) {
-    const k = 1 - q.t / .7; g.save(); g.globalAlpha = Math.max(0, 1 - k * 1.1);
+    const k = 1 - q.t / .8; g.save(); g.globalAlpha = Math.max(0, Math.min(1, (1 - k) * 2));
     for (const f of q.trozos) {
-      g.save(); g.translate(74 + q.i * 21 + f.vx * k * 22, 26 + f.vy * k * 22 + 40 * k * k); g.rotate(f.r * k * 4);
+      g.save(); g.translate(74 + q.i * 21 + f.x, 26 + f.y); g.rotate(f.r * k * 6);
       g.fillStyle = '#f2ead8'; g.beginPath(); g.moveTo(0, -f.s); g.lineTo(f.s * .9, f.s * .6); g.lineTo(-f.s * .8, f.s * .7); g.closePath(); g.fill();
       g.restore();
     }

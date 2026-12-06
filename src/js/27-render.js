@@ -76,6 +76,7 @@ function render(t) {
   drawMoneda(ctx, t);   // vasijas, bolsa y monedas sueltas (43-moneda.js)
   drawOmamoriSala(ctx, t);
   drawHierro(ctx, t);   // vetas de hierro de estrella (50-objetos.js)   // amuletos tirados y brillo de la campanita (45-omamori.js)
+  drawTufts(ctx, t);   // el pasto detrás de los cuerpos: no tapa las piernas del ronin ni de los enemigos
   for (const e of enemies) if (e.alive) { if (e.kind === 'ashi') drawAshigaru(ctx, e, t); else if (e.kind === 'jefe') JEFES[e.id].draw(ctx, e, t); else if (e.kind === 'bestia') drawBestia(ctx, e, t); else drawOnibi(ctx, e, t); }
   drawBalas(ctx, t);
   drawKiai(ctx); drawCura(ctx, t);   // 08c-ki.js
@@ -84,7 +85,6 @@ function render(t) {
   drawScarf(ctx);
   drawPlayer(ctx, t);
   drawHabilidades(ctx, t);   // garfio y abanico (64-habilidades.js)
-  drawTufts(ctx, t);
   drawHangs(ctx, t);
   drawParticles(ctx);
   drawStrokes(ctx);
@@ -115,9 +115,11 @@ function render(t) {
   if (washiPat) { ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .55; ctx.fillStyle = washiPat; ctx.fillRect(0, 0, pw, ph); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   if (p.danoT > 0) {   // golpe recibido: la escena pierde el color un instante y la tinta negra se cierra (la música se tapa: 07b)
     const k = p.danoT / .45;
-    if (k > .82 && !REDUCED) { ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.globalAlpha = .9; ctx.fillRect(0, 0, pw, ph); ctx.globalCompositeOperation = 'difference'; ctx.fillStyle = '#ffffff'; ctx.globalAlpha = .22; ctx.fillRect(0, 0, pw, ph); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
-    const gr = ctx.createRadialGradient(pw / 2, ph / 2, Math.min(pw, ph) * (.18 + .22 * (1 - k)), pw / 2, ph / 2, Math.max(pw, ph) * .68);
-    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.6, `rgba(4,2,8,${.4 * k})`); gr.addColorStop(1, `rgba(0,0,0,${.85 * k})`);
+    if (k > .82 && !REDUCED) { ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.globalAlpha = .9; ctx.fillRect(0, 0, pw, ph); ctx.globalCompositeOperation = 'difference'; ctx.fillStyle = '#ffffff'; ctx.globalAlpha = .1; ctx.fillRect(0, 0, pw, ph); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+    // todo se oscurece salvo un círculo alrededor del ronin (el borde queda bien por debajo de un cuadro normal)
+    const rx = (p.x + p.w / 2 - cam.x) * S + sx, ry = (p.y + p.h / 2 - cam.y) * S + sy, r0 = Math.min(pw, ph) * (.1 + .12 * (1 - k));
+    const gr = ctx.createRadialGradient(rx, ry, r0, rx, ry, r0 + Math.min(pw, ph) * .32);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.5, `rgba(4,2,8,${.5 * k})`); gr.addColorStop(1, `rgba(0,0,0,${.82 * k})`);
     ctx.fillStyle = gr; ctx.fillRect(0, 0, pw, ph);
     ctx.fillStyle = `rgba(200,56,42,${.5 * k})`; ctx.fillRect(0, 0, pw, ph * .012); ctx.fillRect(0, ph * .988, pw, ph * .012);   // filo rojo arriba y abajo
   }

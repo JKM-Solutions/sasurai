@@ -1206,7 +1206,7 @@ function drawBestia(g, e, t, mono) {
       for (const [ox, oy] of [[-o, 0], [o, 0], [0, -o], [0, o]]) g.drawImage(fil, sx + ox, sy + oy, sw, sh);
       g.restore();
     }
-    g.drawImage(flash ? tinted(spr, '#ffffff') : d.ojoHueso && !mono ? ojoHueso(spr) : spr, sx, sy, sw, sh);
+    g.drawImage(flash ? tinted(spr, '#ffffff') : typeof mono === 'string' ? tinted(spr, mono) : d.ojoHueso && !mono ? ojoHueso(spr) : spr, sx, sy, sw, sh);
     if (silueta && !d.ojoHueso) { g.save(); g.globalAlpha *= .55; g.drawImage(tinted(spr, '#0a090d'), sx, sy, sw, sh); g.restore(); }
     g.imageSmoothingEnabled = true;
   } else d.dibujar(g, e, t);

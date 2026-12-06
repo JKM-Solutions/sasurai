@@ -12,7 +12,7 @@ function updateParticles(dt) {
   for (const gh of ghosts) gh.life -= dt; ghosts = ghosts.filter(gh => gh.life > 0);
   for (const q of particles) {
     if (!(q.ink || q.drop) || q.life <= 0 || !isSolid(Math.floor(q.x / TILE), Math.floor(q.y / TILE))) continue;
-    if (q.ink) addSplat(q.x, q.y, q.c, q.s * 1.6 + .4);
+    if (q.ink && q.mancha) addSplat(q.x, q.y, q.c, q.s * 1.6 + .4);
     else for (let i = 0; i < 4; i++) particles.push({ x: q.x, y: Math.floor(q.y / TILE) * TILE, vx: (Math.random() - .5) * 50, vy: -30 - Math.random() * 40, life: .3, max: .3, c: '#a8f0dc', s: .4, g: 420, a: 1 });
     q.life = 0;
   }

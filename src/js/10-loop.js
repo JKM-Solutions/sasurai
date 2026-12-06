@@ -2,12 +2,13 @@
 function step(dt) {
   clock += dt;
   p.danoT = Math.max(0, (p.danoT || 0) - dt);
+  pasoMascaraRota(dt);   // la máscara se quiebra ya durante el congelado del golpe
   if (hitstop > 0) { hitstop -= dt; return; }
   save.time += dt;
   if (banner) { banner.t -= dt; if (banner.t <= 0) banner = null; }
   if (roomLabel) { roomLabel.t -= dt; if (roomLabel.t <= 0) roomLabel = null; }
   fade = Math.max(0, fade - dt * 3); shake = Math.max(0, shake - dt);
-  updateParticles(dt); updateAmb(dt); updateWorld(dt); pasoMascaraRota(dt);
+  updateParticles(dt); updateAmb(dt); updateWorld(dt);
   if (respawnT > 0) {
     respawnT -= dt;
     if (respawnT <= 0) {
@@ -127,9 +128,12 @@ let mascaraRota = [];
 function golpeRecibido() {
   const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
   for (let i = 0; i < 18; i++) { const a = Math.random() * TAU, v = 60 + Math.random() * 160; particles.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: .5 + Math.random() * .3, max: .8, c: i % 4 ? '#08060c' : C.washi, s: 1 + Math.random() * 1.2, g: 260, a: 1 }); }
-  mascaraRota.push({ i: p.hp, t: .7, trozos: Array.from({ length: 5 }, () => ({ vx: Math.random() * 2 - 1, vy: -Math.random() * 1.2, r: Math.random() - .5, s: 2 + Math.random() * 2.5 })) });
+  // cinco trozos que salen hacia afuera a 40-70 px/s y caen con gravedad
+  mascaraRota.push({ i: p.hp, t: .8, trozos: Array.from({ length: 5 }, (_, k) => { const a = -Math.PI / 2 + (k - 2) * .75 + (Math.random() - .5) * .4, v = 40 + Math.random() * 30; return { x: 0, y: 0, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() - .5, s: 2 + Math.random() * 2.5 }; }) });
 }
-function pasoMascaraRota(dt) { for (const q of mascaraRota) q.t -= dt; mascaraRota = mascaraRota.filter(q => q.t > 0); }
+function pasoMascaraRota(dt) {
+  for (const q of mascaraRota) { q.t -= dt; for (const f of q.trozos) { f.vy += 260 * dt; f.x += f.vx * dt; f.y += f.vy * dt; } }
+  mascaraRota = mascaraRota.filter(q => q.t > 0); }
 // morir suena (die vive en 08-player.js; acá se envuelve para no tocarlo)
 {
   const dieOriginal = die;

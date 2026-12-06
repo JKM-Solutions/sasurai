@@ -13,10 +13,10 @@ function drawPocketCover(g) {
 function drawSplats(g) {
   for (const sp of splats) {
     if (!inView(sp.x)) continue;
-    g.globalAlpha = Math.min(1, sp.t / 3) * .9; g.fillStyle = sp.c;
+    g.globalAlpha = Math.min(1, sp.t / 1.5) * .85; g.fillStyle = sp.c;   // se funde en el último segundo y medio
     g.beginPath();
     const n = sp.pts.length;
-    for (let i = 0; i <= n; i++) { const a = sp.rot + i / n * TAU, r = sp.pts[i % n]; g.lineTo(sp.x + Math.cos(a) * r, sp.y + Math.sin(a) * r * .8); }
+    for (let i = 0; i <= n; i++) { const a = sp.rot + i / n * TAU, r = sp.pts[i % n]; g.lineTo(sp.x + Math.cos(a) * r * 1.5, sp.y + Math.sin(a) * r * .35); }
     g.fill();
   }
   g.globalAlpha = 1;
@@ -83,9 +83,11 @@ function drawCorpses(g, t) {
     const k = c.t / c.max, e = c.e;
     if (c.max > 1 && e.kind !== 'jefe') {   // cadáver que queda: se arrodilla en 0,3 s y al final se deshace en tinta
       const vivo = c.max - c.t, q = Math.min(1, vivo / .3), arrod = q * q * (3 - 2 * q), fin = Math.min(1, k / .3);
-      g.save(); g.globalAlpha = .92 * fin;
-      g.translate(e.x + e.w / 2, e.y + e.h); g.transform(1 + .1 * arrod, 0, .28 * arrod * (c.dir || 1), 1 - .32 * arrod - (1 - fin) * .3, 0, 0); g.translate(-(e.x + e.w / 2), -(e.y + e.h));
-      if (e.kind === 'ashi') drawAshigaru(g, e, t, '#07060c'); else if (e.kind === 'bestia') drawBestia(g, e, t, '#07060c');
+      // cae tumbado y se lava a gris (40 %): no se confunde con un enemigo vivo en plena oleada
+      g.save(); g.globalAlpha = (.92 - .52 * arrod) * fin;
+      g.translate(e.x + e.w / 2, e.y + e.h - e.w * .45 * arrod); g.rotate((c.dir || 1) * arrod * 1.45); g.scale(1, 1 - (1 - fin) * .3); g.translate(-(e.x + e.w / 2), -(e.y + e.h));
+      const gris = arrod > .5 ? '#5e5a64' : '#07060c';
+      if (e.kind === 'ashi') drawAshigaru(g, e, t, gris); else if (e.kind === 'bestia') drawBestia(g, e, t, gris);
       g.restore();
       if (vivo < .12) { g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, e.x + e.w / 2, e.y + e.h / 2, 14, '255,250,240', .6 * (1 - vivo / .12)); g.restore(); }   // el golpe final, blanco
       continue;

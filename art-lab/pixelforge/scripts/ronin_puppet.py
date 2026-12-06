@@ -30,7 +30,7 @@ P = {
     "kasa_lo": hx("#8a6a3c"),   # ala inferior del sombrero
     "face": hx("#0a0b17"),      # cara en sombra
     "kimono": hx("#2c3462"),    # índigo, lado cercano
-    "kimono_hi": hx("#4a5694"), # brillo de hombro / manga cercana
+    "kimono_hi": hx("#7a82c0"), # brillo de hombro / manga cercana (más claro: se lee sobre fondos oscuros)
     "kimono_lo": hx("#171b38"), # lado lejano
     "hakama": hx("#252a52"),    # pierna cercana
     "hakama_lo": hx("#11132a"), # pierna lejana

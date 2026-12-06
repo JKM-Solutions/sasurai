@@ -1,15 +1,15 @@
 /* ---------- Enemigos ---------- */
-function inkSpray(x, y, n, dir, spd, red) {
+function inkSpray(x, y, n, dir, spd, red, mancha) {   // mancha: deja marca en el piso (sólo remate o muerte)
   for (let i = 0; i < n; i++) {
     const a = (dir ? (dir > 0 ? 0 : Math.PI) : -Math.PI / 2) + (Math.random() - .5) * 2.2, v = spd * (.35 + Math.random() * .75);
-    particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 50, life: .9, max: .9, c: red && Math.random() < .35 ? '#a8261c' : '#07060c', s: .5 + Math.random() * .9, g: 620, ink: 1 });
+    particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 50, life: .9, max: .9, c: red && Math.random() < .35 ? '#a8261c' : '#07060c', s: .5 + Math.random() * .9, g: 620, ink: 1, mancha: !!mancha });
   }
 }
 function addSplat(x, y, c, r) {
-  if (splats.length > 70) splats.shift();
+  if (splats.length >= 20) splats.shift();
   const n = 7 + Math.floor(Math.random() * 4), pts = [];
   for (let i = 0; i < n; i++) pts.push(r * (.6 + Math.random() * .6));
-  splats.push({ x, y, c, r, pts, rot: Math.random() * 6, t: 14 });
+  splats.push({ x, y, c, r, pts, rot: (Math.random() - .5) * .3, t: 4 + Math.random() });   // 4-5 s, chata y alargada
 }
 // Paredes agrietadas: dos tajos rompen todo el bloque conectado
 function hitWalls(hb) {
@@ -98,7 +98,7 @@ function damageEnemy(e, dir, aim) {
   }
   const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
   burst(cx, cy, 5, [C.washi, e.kind === 'oni' ? C.oni : C.ashiHi], 120);
-  inkSpray(cx, cy, 9, aim === 'side' || !aim ? dir : 0, 170, e.kind === 'ashi');
+  inkSpray(cx, cy, 9, aim === 'side' || !aim ? dir : 0, 170, e.kind === 'ashi', remate);
   strokes.push({ x: cx, y: cy, ang: aim === 'up' ? -1.4 : aim === 'down' ? 1.4 : (dir > 0 ? -.35 : Math.PI + .35), len: 26, t: .22, max: .22, w: 1.6 });
   if (remate && e.kind === 'bestia' && !e.def.firme) { e.kbT = .16; e.kb = dir * 140; }
   if (e.kind === 'oni') { e.retT = .25; e.rvx = dir * 160; }   // el tajo lo empuja 40 px (el aviso sigue: embiste desde más lejos)
@@ -110,9 +110,9 @@ function matarEnemigo(e, dir) {
   {
     e.alive = false; sfx('kill'); if (e.kind === 'jefe' || (e.def && e.def.firme)) flashT = 0.1; shake = Math.max(shake, 0.16);   // el destello de pantalla, sólo para los grandes
     const vuela = e.kind === 'oni';
-    const dura = vuela ? .6 : e.kind === 'jefe' ? 1.2 : CADAVER_T;   // cae, queda arrodillado y se disuelve en tinta
+    const dura = vuela ? .6 : e.kind === 'jefe' ? 1.2 : (typeof embo !== 'undefined' && embo) ? 1.2 : CADAVER_T;   // en las oleadas se van rápido   // cae, queda arrodillado y se disuelve en tinta
     corpses.push({ e: Object.assign({}, e), t: dura, max: dura, vx: dir * 70, vy: e.kind === 'jefe' ? 0 : -60, dir, piso: false });
-    inkSpray(cx, cy, 26, 0, 230, e.kind === 'ashi');
+    inkSpray(cx, cy, 26, 0, 230, e.kind === 'ashi', true);
     strokes.push({ x: cx, y: cy, ang: (dir > 0 ? -.55 : Math.PI + .55), len: 48, t: .5, max: .5, w: 3.2, kill: 1 });
     burst(cx, cy, 10, e.kind === 'oni' ? [C.oni, C.oniHi, C.washi] : [C.shu, C.washi], 170);
     if (vuela) for (let i = 0; i < 3; i++) particles.push({ x: cx, y: cy, vx: (i - 1) * 50 + dir * 20, vy: -90 - i * 15, life: 1.1, max: 1.1, c: C.oniHi, s: 1.8, g: 260, a: 1 });   // tres brasas que caen

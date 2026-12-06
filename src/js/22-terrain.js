@@ -74,9 +74,10 @@ function buildTerrain(room) {
   }
 
   // 4. sombra interior: oscurece lejos de las superficies
-  for (const [x, y] of cells) {
-    if (sol(x, y - 1) && sol(x, y + 1) && sol(x - 1, y) && sol(x + 1, y)) { g.fillStyle = 'rgba(0,0,0,.32)'; g.fillRect(x * TILE - .3, y * TILE - .3, TILE + .6, TILE + .6); }
-  }
+  // un solo path con coordenadas exactas y un único fill: sin solapes de alfa, no se ve la grilla
+  g.fillStyle = 'rgba(0,0,0,.32)'; g.beginPath();
+  for (const [x, y] of cells) if (sol(x, y - 1) && sol(x, y + 1) && sol(x - 1, y) && sol(x + 1, y)) g.rect(x * TILE, y * TILE, TILE, TILE);
+  g.fill();
 
   // 4b. contorno a pincel (sumi-e)
   for (const [x, y] of cells) {
