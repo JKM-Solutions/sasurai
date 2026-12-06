@@ -357,6 +357,9 @@ const RUN = 108, GRAV = 1200, JUMP_V = 360, MAX_FALL = 360, DASH_V = 480, DASH_T
 const CAIDA_FIRME = !/[?&]caida=vieja\b/.test(location.search);
 const SALTO = CAIDA_FIRME ? { v: 250, sube: .35, subeT: .3, medio: 1, baja: 1.7, corte: .65, maxCaida: 440 }
                           : { v: JUMP_V, sube: .7, subeT: .1, medio: 1, baja: 1, corte: .45, maxCaida: MAX_FALL };
+// giro y frenado (ítem 7 de la ronda 4): casi sin inercia, como el Caballero (se da vuelta en 1-2 cuadros); la rampa queda
+// para salir del impulso y del retroceso. ?giro=viejo vuelve a la aceleración anterior (1600 en el piso, 1000 en el aire).
+const GIRO = /[?&]giro=viejo\b/.test(location.search) ? { piso: 1600, aire: 1000 } : { piso: 8000, aire: 8000 };
 function gravSalto() {
   if (p.planea || p.nada) return 1;   // con el abanico abierto (corrientes) o nadando, la gravedad de siempre: si no, la corriente no te sostiene
   if (p.vy >= 0) return SALTO.baja;   // pasado el ápice: firme
@@ -1497,7 +1500,7 @@ function updatePlayer(dt) {
   } else {
     if (p.knockT > 0) p.knockT -= dt;
     else if (p.recoilT > 0) p.recoilT -= dt;   // retroceso al pegar (09-enemies.js → combat)
-    else { p.vx = approach(p.vx, dir * RUN, (p.onGround ? 1600 : 1000) * dt); if (dir && dir !== p.face) { p.face = dir; p.turnT = 0.1; } }
+    else { p.vx = approach(p.vx, dir * RUN, (p.onGround ? GIRO.piso : GIRO.aire) * dt); if (dir && dir !== p.face) { p.face = dir; p.turnT = 0.1; } }
 
     if (p.jumpBuf > 0) {
       if (p.onGround || p.coyote > 0) {

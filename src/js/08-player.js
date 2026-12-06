@@ -15,7 +15,7 @@ function updatePlayer(dt) {
   } else {
     if (p.knockT > 0) p.knockT -= dt;
     else if (p.recoilT > 0) p.recoilT -= dt;   // retroceso al pegar (09-enemies.js → combat)
-    else { p.vx = approach(p.vx, dir * RUN, (p.onGround ? 1600 : 1000) * dt); if (dir && dir !== p.face) { p.face = dir; p.turnT = 0.1; } }
+    else { p.vx = approach(p.vx, dir * RUN, (p.onGround ? GIRO.piso : GIRO.aire) * dt); if (dir && dir !== p.face) { p.face = dir; p.turnT = 0.1; } }
 
     if (p.jumpBuf > 0) {
       if (p.onGround || p.coyote > 0) {
