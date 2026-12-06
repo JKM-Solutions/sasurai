@@ -12,6 +12,7 @@ const CAIDA_FIRME = !/[?&]caida=vieja\b/.test(location.search);
 const SALTO = CAIDA_FIRME ? { v: 250, sube: .35, subeT: .3, medio: 1, baja: 1.7, corte: .65, maxCaida: 440 }
                           : { v: JUMP_V, sube: .7, subeT: .1, medio: 1, baja: 1, corte: .45, maxCaida: MAX_FALL };
 function gravSalto() {
+  if (p.planea || p.nada) return 1;   // con el abanico abierto (corrientes) o nadando, la gravedad de siempre: si no, la corriente no te sostiene
   if (p.vy >= 0) return SALTO.baja;   // pasado el ápice: firme
   return p.jumpHeld && p.jumpT < SALTO.subeT ? SALTO.sube : SALTO.medio;
 }
