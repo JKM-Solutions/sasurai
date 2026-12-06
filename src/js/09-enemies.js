@@ -316,8 +316,8 @@ function combat() {
         const lado = Math.sign((p.x + p.w / 2) - (e.x + e.w / 2)) || 1, viene = (e.vx || 0) * lado > 15 && !(e.noViene > 0);   // recién salido de su ventana no te arrolla
         e.solape = (e.solape || 0) + 1 / 60;
         const quieto = PASIVO.includes(e.st) || (e.kind === 'jefe' && e.mov && (e.mov.magia || ['invocar', 'disparo', 'lluvia', 'circulo'].includes(e.mov.n)))   // invocar o tirar magia no es atacar con el cuerpo
-          || (e.st === 'estocada' && p.y + p.h < e.y + 10);   // le saltaste la estocada: pasa por debajo
-        const saltada = e.st === 'estocada' && (e.saltada || p.y + p.h < e.y + 10);
+          || (e.st === 'estocada' && p.y + p.h < e.y + e.h - 12);   // le saltaste la estocada: pasa por debajo
+        const saltada = e.st === 'estocada' && (e.saltada || p.y + p.h < e.y + e.h - 12);
         const jefeQuieto = e.kind === 'jefe' && ['grito', 'guardia', 'pausa', 'base', 'amago'].includes(e.st);   // un jefe que grita, guarda o descansa nunca lastima por solape
         if (!saltada && !jefeQuieto && (!quieto || viene || e.solape > .15)) cuerpo = true;
         else { const x0 = p.x; empujarJugador(lado * 180 / 60); if (Math.abs(p.x - x0) < .05) { moveX(e, -lado * 3, false); e.solape = 0; } }   // encajado contra una pared: se corre el enemigo   // te corre sin lastimar: en 0,15 s te saca de encima (los anchos suman ~22 px)

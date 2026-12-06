@@ -1,4 +1,7 @@
-"""El Capitán de lanceros (jefe del Puente del río), sobre el esqueleto humanoide (finas/esqueleto.py).
+"""REEMPLAZADO (2026-12-06) por capitan_puppet.py: el Capitán tiene títere propio a ×2 del ronin. Este ya no escribe
+en src/sprites/j-capitan (iría a src/sprites/j-capitan-viejo) para no pisarlo.
+
+El Capitán de lanceros (jefe del Puente del río), sobre el esqueleto humanoide (finas/esqueleto.py).
 
 Dō de laca roja con cordón dorado, kabuto negro con maedate de media luna, sashimono (estandarte) a la
 espalda y el yari (lanza recta) tomado con las dos manos.
@@ -199,7 +202,7 @@ ESC = 1.4
 
 
 def main():
-    raiz = RAIZ / "src" / "sprites" / "j-capitan"
+    raiz = RAIZ / "src" / "sprites" / "j-capitan-viejo"
     shutil.rmtree(raiz, ignore_errors=True)
     for est, n in GRUPOS.items():
         d = raiz / est; d.mkdir(parents=True, exist_ok=True)
