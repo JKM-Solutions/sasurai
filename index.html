@@ -573,7 +573,7 @@ function burst(x, y, n, colors, spd = 120, grav = 500) {
   }
 }
 function dust(x, y, n) {
-  for (let i = 0; i < n; i++) particles.push({ x: x + (Math.random() - .5) * 6, y: y - 1, vx: (Math.random() - .5) * 60, vy: -10 - Math.random() * 20, life: 0.4 + Math.random() * .25, max: 0.65, c: 'rgba(190,180,170,.55)', s: 1.4 + Math.random(), g: -20, d: 1 });
+  for (let i = 0; i < n; i++) particles.push({ x: x + (Math.random() - .5) * 6, y: y - 1, vx: (Math.random() - .5) * 60, vy: -10 - Math.random() * 20, life: 0.4 + Math.random() * .25, max: 0.65, c: 'rgba(150,140,128,.5)', s: 1.4 + Math.random(), g: -20, d: 1 });
 }
 function updateParticles(dt) {
   for (const gh of ghosts) gh.life -= dt; ghosts = ghosts.filter(gh => gh.life > 0);
@@ -2698,7 +2698,7 @@ BIOMA.aldea = {
       grassClump(g, x, h + 2, 16 + r() * 14, col, r, 12);
       g.fillStyle = col;
       if (q < .28) {   // poste quemado con la punta astillada
-        const ph = 26 + r() * 22, lean = (r() - .5) * .16;
+        const ph = 9 + r() * 8, lean = (r() - .5) * .16;
         g.save(); g.translate(x + 12, h + 2); g.rotate(lean);
         g.beginPath(); g.moveTo(-2.4, 0); g.lineTo(-2.4, -ph); g.lineTo(-.6, -ph - 4); g.lineTo(.4, -ph + 1); g.lineTo(2.4, -ph - 2.5); g.lineTo(2.4, 0); g.closePath(); g.fill();
         g.restore();
@@ -4144,12 +4144,13 @@ function buildTerrain(room) {
   suavizarTerreno(c, room, R, T, at);   // silueta orgánica: esquinas redondas y rincones con curva
   g.setTransform(R, 0, 0, R, 0, 0);
   // 6. barricadas y estacas
+  room.puntas = [];
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     const ch = room.grid[y][x];
     if (ch === 'B') barricade(g, x * TILE, y * TILE, at(x, y - 1) !== 'B', at(x, y + 1) !== 'B', rnd);
     else if (ch === 'X') cracks(g, x * TILE, y * TILE, rnd, open(x - 1, y) || open(x + 1, y) || open(x, y - 1) || open(x, y + 1));
     else if (ch === 'G') gate(g, x * TILE, y * TILE, at(x - 1, y) === 'G' || at(x + 1, y) === 'G');
-    else if (ch === '^') stakes(g, x * TILE, y * TILE, rnd, room.theme);
+    else if (ch === '^') stakes(g, x * TILE, y * TILE, rnd, room.theme, room.puntas);
     else if (ch === 'W') agua(g, x * TILE, y * TILE, at(x, y - 1) !== 'W');
     else if (ch === 'K') tinta(g, x * TILE, y * TILE, rnd, at(x, y - 1) !== 'K', at(x, y + 1) !== 'K');
     else if (ch === 'A') argolla(g, x * TILE, y * TILE);
@@ -4381,15 +4382,16 @@ function corriente(g, X, Y, rnd) {
   g.strokeStyle = 'rgba(210,235,245,.22)'; g.lineWidth = 1;
   for (let i = 0; i < 2; i++) { const x = X + 3 + rnd() * 10; g.beginPath(); g.moveTo(x, Y + TILE); g.quadraticCurveTo(x + (rnd() - .5) * 6, Y + 8, x, Y); g.stroke(); }
 }
-function stakes(g, X, Y, rnd, tema) {
+function stakes(g, X, Y, rnd, tema, puntas) {
   // en la aldea, estacas de madera quemada con punta de hueso y manchadas de rojo: que no se confundan con el pasto
   const quemadas = tema === 'aldea';
-  if (!quemadas && drawTileSpr(g, 'estacas', X, Y)) return;
+  if (!quemadas && drawTileSpr(g, 'estacas', X, Y)) { if (puntas) for (let k = 0; k < 4; k++) puntas.push(X + 2 + k * 3.8, Y + 5, 0); return; }
   for (let k = 0; k < 4; k++) {
     const bx = X + 2 + k * 3.8, tipY = Y + (quemadas ? 2 : 4) + rnd() * 4, lean = (rnd() - .5) * 3, w = 1.6;
     const gr = g.createLinearGradient(0, tipY, 0, Y + TILE);
     if (quemadas) { gr.addColorStop(0, '#efe6d2'); gr.addColorStop(.14, '#cfc3a6'); gr.addColorStop(.2, '#7a2018'); gr.addColorStop(.42, '#2a1c20'); gr.addColorStop(1, '#0c0810'); }
     else { gr.addColorStop(0, '#e8e2c4'); gr.addColorStop(.18, '#9cbd6a'); gr.addColorStop(1, '#2c4220'); }
+    if (puntas) puntas.push(bx, tipY, lean);
     g.fillStyle = gr; g.beginPath(); g.moveTo(bx - w, Y + TILE); g.lineTo(bx + lean, tipY); g.lineTo(bx + w, Y + TILE); g.closePath(); g.fill();
   }
   g.fillStyle = '#1a120c'; g.fillRect(X, Y + TILE - 2, TILE, 2);
@@ -4525,6 +4527,7 @@ function drawAshigaru(g, e, t, mono) {
       g.globalAlpha = 1;
     }
     g.drawImage(flash ? tinted(spr, FL) : spr, -A.cx * A.px, -A.foot * A.px, spr.naturalWidth * A.px, spr.naturalHeight * A.px);
+    if (e.atras && !flash) { g.save(); g.globalAlpha *= .15; g.drawImage(tinted(spr, '#000000'), -A.cx * A.px, -A.foot * A.px, spr.naturalWidth * A.px, spr.naturalHeight * A.px); g.restore(); }
     g.imageSmoothingEnabled = true;
     if (e.st === 'wind' && !flash && e.stT < .52) {   // el filo de la lanza tirada atrás brilla en hueso mientras retiene
       g.globalCompositeOperation = 'lighter'; softGlow(g, 13.9, -13.3, 6 + Math.sin(t * 40) * .8, '239,230,210', .85);
@@ -4722,12 +4725,12 @@ function drawPlayer(g, t) {
   if (respawnT > 0 && respawnKind === 'shrine') return;
   const o = playerPose(t);
   drawCastShadows(g);
-  if (p.inv > 0 && Math.floor(t * 18) % 2 === 0) g.globalAlpha = .45;
+  const claro = p.inv > 0 && Math.floor(t * 18) % 2 === 0;
   g.fillStyle = 'rgba(0,0,0,.35)'; if (p.onGround) ellipse(g, p.x + 5, p.y + p.h, 6, 1.1);
   g.save(); g.translate(p.x + p.w / 2, p.y + p.h); g.scale(p.face * o.sx, o.sy); g.rotate(o.lean); g.translate(0, o.bob);
   if (p.flip > 0) { g.translate(0, -7); g.rotate(Math.sin((1 - p.flip) * Math.PI) * .22); g.translate(0, 7); }
   const spr = prefs.sprite !== false ? playerSpriteFor(o) : null;
-  if (spr && spriteReady(spr)) drawRoninSprite(g, spr);
+  if (spr && spriteReady(spr)) { drawRoninSprite(g, spr); if (claro) { g.globalAlpha = .55; drawRoninSprite(g, tinted(spr, '#f2ead6')); g.globalAlpha = 1; } }
   else drawRonin(g, o);
   g.restore(); g.globalAlpha = 1;
   if (p.atkT > 0) drawSlash(g, o.k);
@@ -4773,7 +4776,9 @@ function drawParticles(g) {
     g.fillStyle = q.c;
     if (q.ink || q.drop) { g.globalAlpha = Math.min(1, a * 2); const sp = Math.hypot(q.vx, q.vy); ellipse(g, q.x, q.y, q.s * (.7 + Math.min(1.6, sp / 160)), q.s * .55, Math.atan2(q.vy, q.vx)); }
     else if (q.leaf) ellipse(g, q.x, q.y, q.s * 1.4, q.s * .5, q.life * 9);
-    else circle(g, q.x, q.y, q.s * (q.d ? 1 + (1 - a) * 1.5 : .6));
+    else if (q.d) ellipse(g, q.x, q.y, q.s * (1.3 + (1 - a) * 2.2), q.s * .32, q.vx * .004);
+    else if (q.chispa) { g.strokeStyle = q.c; g.lineWidth = .7; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x - q.vx * .03, q.y - q.vy * .03); g.stroke(); }
+    else circle(g, q.x, q.y, q.s * .6);
     g.globalCompositeOperation = 'source-over';
   }
   g.globalAlpha = 1;
@@ -4916,6 +4921,9 @@ function buildVignette() {
   const gr = g.createRadialGradient(w / 2, h * .5, Math.min(w, h) * .3, w / 2, h * .5, Math.max(w, h) * .75);
   gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.62)');
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const ab = g.createLinearGradient(0, h * .66, 0, h * .75);
+  ab.addColorStop(0, 'rgba(0,0,0,0)'); ab.addColorStop(1, 'rgba(0,0,0,.36)');
+  g.globalCompositeOperation = 'destination-out'; g.fillStyle = ab; g.fillRect(0, h * .66, w, h * .34); g.globalCompositeOperation = 'source-over';
   light = mk(VW + 4, VH + 4); lg = light.getContext('2d');
 }
 function lightHole(x, y, r, a = 1) {
@@ -5126,6 +5134,30 @@ function drawLayer(L, ox, oy) {
     ctx.imageSmoothingEnabled = false; ctx.drawImage(L.c, x, y, L.c.width * S / L.R, L.c.height * S / L.R); ctx.imageSmoothingEnabled = true;
   } else ctx.drawImage(L.c, x, y);
 }
+// puntas de las estacas por encima de la oscuridad: el peligro se lee aunque la sala esté a oscuras
+function drawPuntas(g) {
+  const P = cur.puntas; if (!P || !P.length) return;
+  g.fillStyle = '#efe6d2'; g.globalAlpha = .7; g.beginPath();
+  for (let i = 0; i < P.length; i += 3) {
+    const bx = P[i], ty = P[i + 1], ln = P[i + 2]; if (!inView(bx)) continue;
+    const tx = bx + ln, k = .3;
+    g.moveTo(tx, ty); g.lineTo(bx + ln * (1 - k) + 1.1, ty + 4.2); g.lineTo(bx + ln * (1 - k) - 1.1, ty + 4.2); g.closePath();
+  }
+  g.fill();
+  g.fillStyle = '#a8322a'; g.globalAlpha = .55; g.beginPath();
+  for (let i = 0; i < P.length; i += 3) { const bx = P[i], ty = P[i + 1], ln = P[i + 2]; if (!inView(bx)) continue; g.rect(bx + ln * .65 - 1, ty + 4.2, 2, 1.4); }
+  g.fill(); g.globalAlpha = 1;
+}
+function ordenEnemigos() {
+  const L = enemies.filter(e => e.alive), cx = p.x + p.w / 2, dd = e => Math.abs(e.x + e.w / 2 - cx);
+  for (const e of L) e.atras = false;
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const a = L[i], b = L[j];
+    if (a.kind === 'jefe' || b.kind === 'jefe' || a.x > b.x + b.w || b.x > a.x + a.w || a.y > b.y + b.h || b.y > a.y + a.h) continue;
+    (dd(a) > dd(b) ? a : b).atras = true;
+  }
+  return L.length > 1 ? L.sort((a, b) => dd(b) - dd(a)) : L;
+}
 function render(t) {
   if (!cur) return;
   ensureArt(cur);
@@ -5159,7 +5191,7 @@ function render(t) {
   drawOmamoriSala(ctx, t);
   drawHierro(ctx, t);   // vetas de hierro de estrella (50-objetos.js)   // amuletos tirados y brillo de la campanita (45-omamori.js)
   drawTufts(ctx, t);   // el pasto detrás de los cuerpos: no tapa las piernas del ronin ni de los enemigos
-  for (const e of enemies) if (e.alive) { if (e.kind === 'ashi') drawAshigaru(ctx, e, t); else if (e.kind === 'jefe') JEFES[e.id].draw(ctx, e, t); else if (e.kind === 'bestia') drawBestia(ctx, e, t); else drawOnibi(ctx, e, t); }
+  for (const e of ordenEnemigos()) if (e.alive) { if (e.kind === 'ashi') drawAshigaru(ctx, e, t); else if (e.kind === 'jefe') JEFES[e.id].draw(ctx, e, t); else if (e.kind === 'bestia') drawBestia(ctx, e, t); else drawOnibi(ctx, e, t); }
   drawBalas(ctx, t);
   drawKiai(ctx); drawCura(ctx, t);   // 08c-ki.js
   drawCorpses(ctx, t);
@@ -5183,6 +5215,7 @@ function render(t) {
   for (const l of cur.deco.lights) if (inView(l.x)) softGlow(ctx, l.x, l.y, l.r * .55 * (l.flick ? .9 + Math.sin(t * 11 + l.x) * .1 : 1), l.rgb, .4);
   softGlow(ctx, p.x + 5, p.y + 6, 26, '255,220,180', .07);
   ctx.globalCompositeOperation = 'source-over';
+  drawPuntas(ctx);
   drawFlies(ctx, t);
   drawAmb(ctx);
 
@@ -7663,11 +7696,12 @@ function drawBestia(g, e, t, mono) {
     if (silueta) {
       const fil = tinted(spr, '#e2d6bc'), o = .5;
       g.save(); g.globalAlpha *= .85;
-      for (const [ox, oy] of [[-o, 0], [o, 0], [0, -o], [0, o]]) g.drawImage(fil, sx + ox, sy + oy, sw, sh);
+      for (const [ox, oy] of [[o, 0], [0, -o]]) g.drawImage(fil, sx + ox, sy + oy, sw, sh);
       g.restore();
     }
     g.drawImage(flash ? tinted(spr, '#ffffff') : typeof mono === 'string' ? tinted(spr, mono) : d.ojoHueso && !mono ? ojoHueso(spr) : spr, sx, sy, sw, sh);
     if (silueta && !d.ojoHueso) { g.save(); g.globalAlpha *= .55; g.drawImage(tinted(spr, '#0a090d'), sx, sy, sw, sh); g.restore(); }
+    if (e.atras && !flash && !mono) { g.save(); g.globalAlpha *= .15; g.drawImage(tinted(spr, '#000000'), sx, sy, sw, sh); g.restore(); }
     g.imageSmoothingEnabled = true;
   } else d.dibujar(g, e, t);
   g.restore();
@@ -9582,7 +9616,7 @@ NPCS.capitan = { nombre: 'Capitán de lanceros', kanji: '槍', color: '#d0503a',
 function chispaCapitan(e, dir, arriba) {
   sfx('bloqueo'); hitstop = Math.max(hitstop, .06);
   const sx = arriba ? e.x + e.w / 2 : e.x + e.w / 2 + e.dir * 10, sy = arriba ? e.y - 2 : e.y + e.h * .4;
-  for (let i = 0; i < 8; i++) particles.push({ x: sx, y: sy, vx: arriba ? (Math.random() - .5) * 160 : -dir * (40 + Math.random() * 140), vy: arriba ? -40 - Math.random() * 120 : (Math.random() - .6) * 160, life: .25, max: .25, c: i % 2 ? '#fff4d0' : C.kin, s: .8, g: 260, a: 1 });
+  for (let i = 0; i < 8; i++) particles.push({ x: sx, y: sy, vx: arriba ? (Math.random() - .5) * 160 : -dir * (40 + Math.random() * 140), vy: arriba ? -40 - Math.random() * 120 : (Math.random() - .6) * 160, life: .25, max: .25, c: i % 2 ? '#fff2a8' : '#f2c640', s: .8, g: 260, a: 1, chispa: 1 });
 }
 // cargando o atacando tiene coraza: el tajo entra pero no lo corta ni te da ki (cambiar golpes no conviene)
 const CAP_CORAZA = /carga|estocada|barrido|salto|garrocha|contra|replica|alzada|empujon/;

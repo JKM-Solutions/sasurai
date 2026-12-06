@@ -44,6 +44,30 @@ function drawLayer(L, ox, oy) {
     ctx.imageSmoothingEnabled = false; ctx.drawImage(L.c, x, y, L.c.width * S / L.R, L.c.height * S / L.R); ctx.imageSmoothingEnabled = true;
   } else ctx.drawImage(L.c, x, y);
 }
+// puntas de las estacas por encima de la oscuridad: el peligro se lee aunque la sala esté a oscuras
+function drawPuntas(g) {
+  const P = cur.puntas; if (!P || !P.length) return;
+  g.fillStyle = '#efe6d2'; g.globalAlpha = .7; g.beginPath();
+  for (let i = 0; i < P.length; i += 3) {
+    const bx = P[i], ty = P[i + 1], ln = P[i + 2]; if (!inView(bx)) continue;
+    const tx = bx + ln, k = .3;
+    g.moveTo(tx, ty); g.lineTo(bx + ln * (1 - k) + 1.1, ty + 4.2); g.lineTo(bx + ln * (1 - k) - 1.1, ty + 4.2); g.closePath();
+  }
+  g.fill();
+  g.fillStyle = '#a8322a'; g.globalAlpha = .55; g.beginPath();
+  for (let i = 0; i < P.length; i += 3) { const bx = P[i], ty = P[i + 1], ln = P[i + 2]; if (!inView(bx)) continue; g.rect(bx + ln * .65 - 1, ty + 4.2, 2, 1.4); }
+  g.fill(); g.globalAlpha = 1;
+}
+function ordenEnemigos() {
+  const L = enemies.filter(e => e.alive), cx = p.x + p.w / 2, dd = e => Math.abs(e.x + e.w / 2 - cx);
+  for (const e of L) e.atras = false;
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const a = L[i], b = L[j];
+    if (a.kind === 'jefe' || b.kind === 'jefe' || a.x > b.x + b.w || b.x > a.x + a.w || a.y > b.y + b.h || b.y > a.y + a.h) continue;
+    (dd(a) > dd(b) ? a : b).atras = true;
+  }
+  return L.length > 1 ? L.sort((a, b) => dd(b) - dd(a)) : L;
+}
 function render(t) {
   if (!cur) return;
   ensureArt(cur);
@@ -77,7 +101,7 @@ function render(t) {
   drawOmamoriSala(ctx, t);
   drawHierro(ctx, t);   // vetas de hierro de estrella (50-objetos.js)   // amuletos tirados y brillo de la campanita (45-omamori.js)
   drawTufts(ctx, t);   // el pasto detrás de los cuerpos: no tapa las piernas del ronin ni de los enemigos
-  for (const e of enemies) if (e.alive) { if (e.kind === 'ashi') drawAshigaru(ctx, e, t); else if (e.kind === 'jefe') JEFES[e.id].draw(ctx, e, t); else if (e.kind === 'bestia') drawBestia(ctx, e, t); else drawOnibi(ctx, e, t); }
+  for (const e of ordenEnemigos()) if (e.alive) { if (e.kind === 'ashi') drawAshigaru(ctx, e, t); else if (e.kind === 'jefe') JEFES[e.id].draw(ctx, e, t); else if (e.kind === 'bestia') drawBestia(ctx, e, t); else drawOnibi(ctx, e, t); }
   drawBalas(ctx, t);
   drawKiai(ctx); drawCura(ctx, t);   // 08c-ki.js
   drawCorpses(ctx, t);
@@ -101,6 +125,7 @@ function render(t) {
   for (const l of cur.deco.lights) if (inView(l.x)) softGlow(ctx, l.x, l.y, l.r * .55 * (l.flick ? .9 + Math.sin(t * 11 + l.x) * .1 : 1), l.rgb, .4);
   softGlow(ctx, p.x + 5, p.y + 6, 26, '255,220,180', .07);
   ctx.globalCompositeOperation = 'source-over';
+  drawPuntas(ctx);
   drawFlies(ctx, t);
   drawAmb(ctx);
 

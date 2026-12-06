@@ -192,7 +192,7 @@ BIOMA.aldea = {
       grassClump(g, x, h + 2, 16 + r() * 14, col, r, 12);
       g.fillStyle = col;
       if (q < .28) {   // poste quemado con la punta astillada
-        const ph = 26 + r() * 22, lean = (r() - .5) * .16;
+        const ph = 9 + r() * 8, lean = (r() - .5) * .16;
         g.save(); g.translate(x + 12, h + 2); g.rotate(lean);
         g.beginPath(); g.moveTo(-2.4, 0); g.lineTo(-2.4, -ph); g.lineTo(-.6, -ph - 4); g.lineTo(.4, -ph + 1); g.lineTo(2.4, -ph - 2.5); g.lineTo(2.4, 0); g.closePath(); g.fill();
         g.restore();

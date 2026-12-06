@@ -6,6 +6,9 @@ function buildVignette() {
   const gr = g.createRadialGradient(w / 2, h * .5, Math.min(w, h) * .3, w / 2, h * .5, Math.max(w, h) * .75);
   gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.62)');
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const ab = g.createLinearGradient(0, h * .66, 0, h * .75);
+  ab.addColorStop(0, 'rgba(0,0,0,0)'); ab.addColorStop(1, 'rgba(0,0,0,.36)');
+  g.globalCompositeOperation = 'destination-out'; g.fillStyle = ab; g.fillRect(0, h * .66, w, h * .34); g.globalCompositeOperation = 'source-over';
   light = mk(VW + 4, VH + 4); lg = light.getContext('2d');
 }
 function lightHole(x, y, r, a = 1) {

@@ -73,6 +73,7 @@ function drawAshigaru(g, e, t, mono) {
       g.globalAlpha = 1;
     }
     g.drawImage(flash ? tinted(spr, FL) : spr, -A.cx * A.px, -A.foot * A.px, spr.naturalWidth * A.px, spr.naturalHeight * A.px);
+    if (e.atras && !flash) { g.save(); g.globalAlpha *= .15; g.drawImage(tinted(spr, '#000000'), -A.cx * A.px, -A.foot * A.px, spr.naturalWidth * A.px, spr.naturalHeight * A.px); g.restore(); }
     g.imageSmoothingEnabled = true;
     if (e.st === 'wind' && !flash && e.stT < .52) {   // el filo de la lanza tirada atrás brilla en hueso mientras retiene
       g.globalCompositeOperation = 'lighter'; softGlow(g, 13.9, -13.3, 6 + Math.sin(t * 40) * .8, '239,230,210', .85);
@@ -270,12 +271,12 @@ function drawPlayer(g, t) {
   if (respawnT > 0 && respawnKind === 'shrine') return;
   const o = playerPose(t);
   drawCastShadows(g);
-  if (p.inv > 0 && Math.floor(t * 18) % 2 === 0) g.globalAlpha = .45;
+  const claro = p.inv > 0 && Math.floor(t * 18) % 2 === 0;
   g.fillStyle = 'rgba(0,0,0,.35)'; if (p.onGround) ellipse(g, p.x + 5, p.y + p.h, 6, 1.1);
   g.save(); g.translate(p.x + p.w / 2, p.y + p.h); g.scale(p.face * o.sx, o.sy); g.rotate(o.lean); g.translate(0, o.bob);
   if (p.flip > 0) { g.translate(0, -7); g.rotate(Math.sin((1 - p.flip) * Math.PI) * .22); g.translate(0, 7); }
   const spr = prefs.sprite !== false ? playerSpriteFor(o) : null;
-  if (spr && spriteReady(spr)) drawRoninSprite(g, spr);
+  if (spr && spriteReady(spr)) { drawRoninSprite(g, spr); if (claro) { g.globalAlpha = .55; drawRoninSprite(g, tinted(spr, '#f2ead6')); g.globalAlpha = 1; } }
   else drawRonin(g, o);
   g.restore(); g.globalAlpha = 1;
   if (p.atkT > 0) drawSlash(g, o.k);
@@ -321,7 +322,9 @@ function drawParticles(g) {
     g.fillStyle = q.c;
     if (q.ink || q.drop) { g.globalAlpha = Math.min(1, a * 2); const sp = Math.hypot(q.vx, q.vy); ellipse(g, q.x, q.y, q.s * (.7 + Math.min(1.6, sp / 160)), q.s * .55, Math.atan2(q.vy, q.vx)); }
     else if (q.leaf) ellipse(g, q.x, q.y, q.s * 1.4, q.s * .5, q.life * 9);
-    else circle(g, q.x, q.y, q.s * (q.d ? 1 + (1 - a) * 1.5 : .6));
+    else if (q.d) ellipse(g, q.x, q.y, q.s * (1.3 + (1 - a) * 2.2), q.s * .32, q.vx * .004);
+    else if (q.chispa) { g.strokeStyle = q.c; g.lineWidth = .7; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x - q.vx * .03, q.y - q.vy * .03); g.stroke(); }
+    else circle(g, q.x, q.y, q.s * .6);
     g.globalCompositeOperation = 'source-over';
   }
   g.globalAlpha = 1;

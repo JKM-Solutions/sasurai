@@ -1216,11 +1216,12 @@ function drawBestia(g, e, t, mono) {
     if (silueta) {
       const fil = tinted(spr, '#e2d6bc'), o = .5;
       g.save(); g.globalAlpha *= .85;
-      for (const [ox, oy] of [[-o, 0], [o, 0], [0, -o], [0, o]]) g.drawImage(fil, sx + ox, sy + oy, sw, sh);
+      for (const [ox, oy] of [[o, 0], [0, -o]]) g.drawImage(fil, sx + ox, sy + oy, sw, sh);
       g.restore();
     }
     g.drawImage(flash ? tinted(spr, '#ffffff') : typeof mono === 'string' ? tinted(spr, mono) : d.ojoHueso && !mono ? ojoHueso(spr) : spr, sx, sy, sw, sh);
     if (silueta && !d.ojoHueso) { g.save(); g.globalAlpha *= .55; g.drawImage(tinted(spr, '#0a090d'), sx, sy, sw, sh); g.restore(); }
+    if (e.atras && !flash && !mono) { g.save(); g.globalAlpha *= .15; g.drawImage(tinted(spr, '#000000'), sx, sy, sw, sh); g.restore(); }
     g.imageSmoothingEnabled = true;
   } else d.dibujar(g, e, t);
   g.restore();

@@ -14,7 +14,7 @@ NPCS.capitan = { nombre: 'Capitán de lanceros', kanji: '槍', color: '#d0503a',
 function chispaCapitan(e, dir, arriba) {
   sfx('bloqueo'); hitstop = Math.max(hitstop, .06);
   const sx = arriba ? e.x + e.w / 2 : e.x + e.w / 2 + e.dir * 10, sy = arriba ? e.y - 2 : e.y + e.h * .4;
-  for (let i = 0; i < 8; i++) particles.push({ x: sx, y: sy, vx: arriba ? (Math.random() - .5) * 160 : -dir * (40 + Math.random() * 140), vy: arriba ? -40 - Math.random() * 120 : (Math.random() - .6) * 160, life: .25, max: .25, c: i % 2 ? '#fff4d0' : C.kin, s: .8, g: 260, a: 1 });
+  for (let i = 0; i < 8; i++) particles.push({ x: sx, y: sy, vx: arriba ? (Math.random() - .5) * 160 : -dir * (40 + Math.random() * 140), vy: arriba ? -40 - Math.random() * 120 : (Math.random() - .6) * 160, life: .25, max: .25, c: i % 2 ? '#fff2a8' : '#f2c640', s: .8, g: 260, a: 1, chispa: 1 });
 }
 // cargando o atacando tiene coraza: el tajo entra pero no lo corta ni te da ki (cambiar golpes no conviene)
 const CAP_CORAZA = /carga|estocada|barrido|salto|garrocha|contra|replica|alzada|empujon/;

@@ -6,7 +6,7 @@ function burst(x, y, n, colors, spd = 120, grav = 500) {
   }
 }
 function dust(x, y, n) {
-  for (let i = 0; i < n; i++) particles.push({ x: x + (Math.random() - .5) * 6, y: y - 1, vx: (Math.random() - .5) * 60, vy: -10 - Math.random() * 20, life: 0.4 + Math.random() * .25, max: 0.65, c: 'rgba(190,180,170,.55)', s: 1.4 + Math.random(), g: -20, d: 1 });
+  for (let i = 0; i < n; i++) particles.push({ x: x + (Math.random() - .5) * 6, y: y - 1, vx: (Math.random() - .5) * 60, vy: -10 - Math.random() * 20, life: 0.4 + Math.random() * .25, max: 0.65, c: 'rgba(150,140,128,.5)', s: 1.4 + Math.random(), g: -20, d: 1 });
 }
 function updateParticles(dt) {
   for (const gh of ghosts) gh.life -= dt; ghosts = ghosts.filter(gh => gh.life > 0);
