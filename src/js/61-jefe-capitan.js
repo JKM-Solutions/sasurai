@@ -235,10 +235,10 @@ JEFES.capitan = {
 
 // estado del jefe → grupo del títere; los golpes avanzan según cuánto falta para terminar
 const CAP_SUELTA = .25;   // el aviso final de la estocada, siempre igual
-const CAP_POSE = { cae: 'salto', guardia: 'base', amago: 'base', 'estocada-carga': 'carga', estocada: 'estocada', 'barrido-carga': 'barre', barrido: 'barrido',
+const CAP_POSE = { cae: 'salto', guardia: 'base', amago: 'amago', 'estocada-carga': 'carga', estocada: 'estocada', 'barrido-carga': 'barre', barrido: 'barrido',
   'salto-carga': 'agacha', salto: 'salto', 'garrocha-carga': 'agacha', garrocha: 'garrocha', contra: 'estocada', grito: 'grito', pausa: 'pausa',
   'replica-carga': 'carga', replica: 'estocada', aturdido: 'pausa', 'alzada-carga': 'agacha', alzada: 'alza', 'empujon-carga': 'carga', empujon: 'estocada' };
-const CAP_DUR = { estocada: .42, barrido: .24, contra: .26, replica: .2, empujon: .14, alzada: .16 };
+const CAP_DUR = { amago: .3, estocada: .42, barrido: .24, contra: .26, replica: .2, empujon: .14, alzada: .16 };
 function spriteCapitan(e, t) {
   const S = ENT_SPRITES['j-capitan']; if (!S || !S.base) return null;
   const set = S[CAP_POSE[e.st]] || S.base;

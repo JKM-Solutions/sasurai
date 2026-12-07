@@ -210,7 +210,13 @@ def g_pausa():     # apoyado en la lanza clavada en el piso, encorvado: la venta
             dibujar(base(bob=2.4, lean=16, near_thigh=20, near_knee=28, far_thigh=-14, far_knee=26, lanza=80, grip=(6, 4.5), mano2=3, ond=1.6))]
 
 
-SETS = {"base": g_base, "carga": g_carga, "estocada": g_estocada, "barre": g_barre, "barrido": g_barrido, "agacha": g_agacha,
+def g_amago():     # amago: pisotón adelante con media estocada corta (la lanza no se estira) y la recoge de golpe
+    return [dibujar(base(bob=2.0, lean=10, hip_dx=2.5, near_thigh=38, near_knee=34, far_thigh=-22, far_knee=16, lanza=-14, grip=(4, 4.5), largo=24, atras=16, mano2=4, ond=2, sway=1.2, hat_tilt=4)),
+            dibujar(base(bob=1.6, lean=4, hip_dx=1, near_thigh=30, near_knee=24, far_thigh=-18, far_knee=14, lanza=-22, grip=(0, 4), largo=22, atras=18, mano2=4, ond=3, sway=.6, hat_tilt=2)),
+            dibujar(base(bob=1.2, lean=-4, hip_dx=-.5, near_thigh=20, near_knee=18, far_thigh=-16, far_knee=12, lanza=-10, grip=(-3, 5), largo=22, atras=20, mano2=4, ond=3.6))]
+
+
+SETS = {"base": g_base, "amago": g_amago, "carga": g_carga, "estocada": g_estocada, "barre": g_barre, "barrido": g_barrido, "agacha": g_agacha,
         "alza": g_alza, "salto": g_salto, "garrocha": g_garrocha, "grito": g_grito, "pausa": g_pausa}
 
 
