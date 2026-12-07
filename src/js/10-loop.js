@@ -17,7 +17,7 @@ function step(dt) {
         p.x = p.lastSafe.x; p.y = p.lastSafe.y; p.vx = p.vy = 0; p.inv = 0.8; p.dashT = 0;
         const pie = p.y + p.h, lado = [-1, 1].find(s => [8, 20, 36, 52, 64].some(dd => peligroCerca(p.x + p.w / 2 + s * dd, pie, 0)));
         // mantener hacia el foso no vuelve a tirarte: hay que soltar esa dirección
-        if (lado) { p.face = -lado; p.esperaSoltar = lado > 0 ? 'right' : 'left'; for (let k = 0; k < 8 && !isSolid(Math.floor((p.x + p.w / 2 - lado * 10) / TILE), Math.floor((p.y + p.h / 2) / TILE)); k++) p.x -= lado; }
+        if (lado) { p.face = -lado; p.esperaSoltar = lado > 0 ? 'right' : 'left'; p.esperaT = .7; for (let k = 0; k < 8 && !isSolid(Math.floor((p.x + p.w / 2 - lado * 10) / TILE), Math.floor((p.y + p.h / 2) / TILE)); k++) p.x -= lado; }
         p.recoilT = .3;   // un instante sin control: soltar la dirección antes de seguir
         snapScarf(); snapCam();
       }
@@ -32,7 +32,7 @@ function step(dt) {
   const kiReal = pasoKi(dt);   // 08c-ki.js: concentrarse deja quieto
   const salaAntes = cur, teclasReales = pasoSubida(dt);   // 08b-subida.js
   let soltar = null;   // después de reaparecer junto a un peligro, la dirección hacia él no cuenta hasta soltarla
-  if (p.esperaSoltar) { if (!keys[p.esperaSoltar]) p.esperaSoltar = null; else { soltar = p.esperaSoltar; keys[soltar] = false; } }
+  if (p.esperaSoltar) { p.esperaT = (p.esperaT || 0) - dt; if (!keys[p.esperaSoltar] || p.esperaT <= 0) p.esperaSoltar = null; else { soltar = p.esperaSoltar; keys[soltar] = false; } }   // r10 ítem 2: a lo sumo .7 s (con el stick o un dedo apoyado nunca soltabas y no podías moverte)
   updatePlayer(dt);
   if ((p.danoT || 0) > (p._danoAntes || 0)) golpeRecibido();
   p._danoAntes = p.danoT || 0;
