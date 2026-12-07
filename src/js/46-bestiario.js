@@ -380,12 +380,12 @@ const MOVS = {
     if (e.st === 'base') {
       if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
       andar(e, dt, Math.abs(v.dx) > (d.alcance || 30) - 4 || v.d > d.vista ? e.dir * d.vel : 0);
-      if (e.cd <= 0 && Math.abs(v.dx) < (d.alcance || 30) && Math.abs(v.dy) < 24 && respawnT <= 0) { e.st = 'prepara'; e.stT = d.prep || .7; sfx('e:tajo'); }
+      if (e.cd <= 0 && Math.abs(v.dx) < (d.alcance || 30) && Math.abs(v.dy) < 24 && respawnT <= 0) { e.st = 'prepara'; e.stT = d.prep || .7; sfx(d.sfxPrep || 'e:tajo', (e.x - p.x) / 160); }
     } else if (e.st === 'prepara') {
-      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .3; sfx('slash'); }
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .3; sfx(d.sfxAtq || 'slash', (e.x - p.x) / 160); }
     } else if (e.st === 'ataque') {
       andar(e, dt, e.dir * 60, false); e.golpe = golpeDe(e, { golpe: [22, 15], golpeY: 0 }); e.stT -= dt;
-      if (e.stT <= 0) { e.st = 'abierto'; e.stT = .85; }
+      if (e.stT <= 0) { e.st = 'abierto'; e.stT = .85; if (d.sfxAbre) sfx(d.sfxAbre, (e.x - p.x) / 160); }
     } else if (e.st === 'contra') {   // contragolpe al instante
       andar(e, dt, e.dir * 40, false); e.golpe = golpeDe(e, { golpe: [18, 8], golpeY: 4 }); e.stT -= dt;
       if (e.stT <= 0) { e.st = 'base'; e.cd = .6; }
@@ -1137,7 +1137,7 @@ function actualizarBalas(dt) {
 /* Al recibir un tajo: devuelve false si lo bloqueó (guardia) o no le hace nada (trampa) */
 function bestiaRecibe(e, dir, aim) {
   const d = e.def;
-  const chispa = () => { sfx('bloqueo'); hitstop = .05; for (let i = 0; i < 7; i++) particles.push({ x: e.x + e.w / 2 - dir * e.w * .4, y: e.y + e.h * .45, vx: -dir * (40 + Math.random() * 120), vy: (Math.random() - .5) * 140, life: .22, max: .22, c: i % 2 ? '#fff4d0' : C.kin, s: .7, g: 200, a: 1 }); };
+  const chispa = () => { sfx(d.sfxBloq || 'bloqueo'); hitstop = .05; for (let i = 0; i < 7; i++) particles.push({ x: e.x + e.w / 2 - dir * e.w * .4, y: e.y + e.h * .45, vx: -dir * (40 + Math.random() * 120), vy: (Math.random() - .5) * 140, life: .22, max: .22, c: i % 2 ? '#fff4d0' : C.kin, s: .7, g: 200, a: 1 }); };
   if (d.invulnerable) { chispa(); return false; }
   if (e.st === 'surge') {   // todavía es ceniza: el tajo la atraviesa (una nube y un golpe sordo) y termina de surgir
     sfx('bloqueo'); for (let i = 0; i < 8; i++) particles.push({ x: e.x + e.w / 2 + (Math.random() - .5) * 10, y: e.y + e.h - 4 - Math.random() * 8, vx: dir * (20 + Math.random() * 60), vy: -20 - Math.random() * 40, life: .5, max: .5, c: i % 2 ? '#5a5258' : '#8a8088', s: 1.2, g: -10, a: 1 });

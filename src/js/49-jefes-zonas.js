@@ -217,7 +217,7 @@ const M = {
     inicio(e) { sfx('e:tajo'); e.sub = 0; },
     tick(e, d) {
       const t = .9 - e.stT, w = o.w || 28, h = o.h || 16;
-      if (t > .45 && !e.sub) { e.sub = 1; e.dir = Math.sign(p.x + p.w / 2 - (e.x + e.w / 2)) || e.dir; sfx('e:tajo'); }   // el segundo se da vuelta hacia donde estés
+      if (t > .45 && !e.sub) { e.sub = 1; e.dir = Math.sign(p.x + p.w / 2 - (e.x + e.w / 2)) || e.dir; sfx('e:tajo2'); }   // el segundo se da vuelta hacia donde estés
       const act = t < .26 || (t > .62 && t < .88);
       if (act) e.golpe = { x: e.dir > 0 ? e.x + e.w - 4 : e.x - w + 4, y: e.y + e.h - h - 4, w, h };
       e.vx = act ? e.dir * 60 : 0;

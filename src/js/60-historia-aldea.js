@@ -120,6 +120,12 @@ function* escenaRecuerdo(E, i) {
 /* Lecturas de la Aldea (objetos «lectura» en Tiled): dan propósito a los rincones y cuentan la historia
    de a pedacitos. forma: 'cartel' (madera) o 'lapida' (piedra). */
 Object.assign(LECTURAS, {
+  'salto-mercado': { forma: 'cartel', kanji: '跳', lineas: [
+    'Un cartel de caminante, clavado a la entrada del mercado:',
+    '«Los escalones de dos tiles no se saltan: se saltan MANTENIENDO el salto. Apretá Z o espacio y no lo sueltes hasta arriba.»'] },
+  'curar-ki': { forma: 'cartel', kanji: '気', lineas: [
+    'Una tablilla del exilio, con letra apurada:',
+    '«Cada tajo que acierta te llena el ki. Con el ki lleno, mantené Q (o I): las heridas se cierran. Con un toque, el kiai rompe guardias.»'] },
   'porton-mercado': { forma: 'cartel', kanji: '閂', lineas: [
     'Un portón de roble, atrancado por el otro lado. Una nota clavada con un clavo torcido:',
     '«El cerrojo se abre con la palanca del puesto de guardia. Quien baja al pozo del mercado llega hasta allí.»'] },

@@ -341,4 +341,5 @@ function dibujarEscudero(g, e, t) {
   g.restore();
 }
 B('escudero', { nombre: 'Escudero de la guardia', kanji: '盾', zona: 'aldea', w: 12, h: 15, hp: 4, tipo: 'samurai', vel: 18, vista: 150, guardia: true, contra: false, alcance: 28, prep: .65, cdAtq: 1.5,
+  sfxPrep: 'tate:prepara', sfxAtq: 'e:empuje', sfxAbre: 'tate:abre', sfxBloq: 'tate:para',   // r8 ítem 2: voz propia (madera, no metal)
   dibujar: dibujarEscudero });

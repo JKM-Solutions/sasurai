@@ -166,6 +166,14 @@ const RECETAS = {
   voz: (o, t) => { tono(o, t, { f0: azar(330, 480), f1: azar(300, 420), dur: .05, tipo: 'triangle', vol: .07, ataque: .006 }); },
   pick: (o, t) => { [0, 2, 4].forEach((k, i) => metal(o, t + i * .07, { f: MIYAKO[k + 2] * 2, dur: .5, vol: .06, indice: .8, razon: 2 })); },
   campana: (o, t) => { metal(o, t, { f: 196, dur: 4, vol: .22, indice: 2.5, razon: 1.41 }); metal(o, t, { f: 392.4, dur: 2.5, vol: .06, indice: 1, razon: 2.76 }); tono(o, t, { f0: 98, dur: 3.5, vol: .14, ataque: .01 }); },
+  // r8 ítem 2: voces propias del tajo doble del Sargento y del escudero de la guardia
+  'aviso:sargento:doble': (o, t) => { RECETAS.taiko(o, t); tono(o, t + .22, { f0: 120, f1: 70, dur: .16, vol: .2 }); ruido(o, t + .22, { filtro: 'lowpass', f0: 400, f1: 140, dur: .12, vol: .22 }); },   // dos golpes de parche: el segundo, más seco
+  'aviso:sargento:lluvia': (o, t) => { tono(o, t, { f0: 70, f1: 52, dur: .5, vol: .22 }); for (let k = 0; k < 6; k++) ruido(o, t + .1 + k * .07, { filtro: 'bandpass', f0: azar(2200, 3800), dur: .05, vol: .09, q: 3 }); },   // el tambor sacude la guardia: tejas que tintinean
+  'e:tajo2': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2400, f1: 900, dur: .12, vol: .3 }); tono(o, t, { f0: 190, f1: 90, dur: .1, vol: .14 }); },   // el segundo del doble: más agudo que e:tajo
+  'tate:prepara': (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 380, f1: 620, dur: .3, vol: .16, q: 3 }); tono(o, t, { f0: 150, f1: 210, dur: .28, tipo: 'triangle', vol: .05 }); },   // la madera cruje al apoyar el escudo
+  'e:empuje': (o, t) => { tono(o, t, { f0: 130, f1: 60, dur: .16, vol: .26 }); ruido(o, t, { filtro: 'lowpass', f0: 900, f1: 200, dur: .14, vol: .34 }); },   // el empujón del escudo: golpe sordo de madera
+  'tate:para': (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 700, f1: 500, dur: .07, vol: .3, q: 4 }); tono(o, t, { f0: 330, f1: 220, dur: .09, tipo: 'triangle', vol: .12 }); },   // madera seca, no metal
+  'tate:abre': (o, t) => { tono(o, t, { f0: 240, f1: 120, dur: .12, tipo: 'triangle', vol: .08 }); ruido(o, t, { filtro: 'lowpass', f0: 600, f1: 250, dur: .1, vol: .16 }); },   // baja el escudo: la ventana
   taiko: (o, t) => { tono(o, t, { f0: 92, f1: 48, dur: .35, vol: .32 }); ruido(o, t, { filtro: 'lowpass', f0: 520, f1: 120, dur: .22, vol: .4 }); ruido(o, t, { filtro: 'highpass', f0: 2500, dur: .03, vol: .12 }); },
   gong: (o, t) => { metal(o, t, { f: 110, dur: 3, vol: .3, indice: 4, razon: 1.37 }); tono(o, t, { f0: 55, dur: 2.5, vol: .2, ataque: .01 }); ruido(o, t, { filtro: 'lowpass', f0: 400, dur: .3, vol: .2 }); },
   brinco: (o, t) => { tono(o, t, { f0: 220, f1: 380, dur: .08, tipo: 'triangle', vol: .05 }); },
