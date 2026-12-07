@@ -3,6 +3,10 @@ function aclarar(hex, k, suma) {   // color hex → más claro (multiplica y sum
   const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * k + suma)));
   return 'rgb(' + f(n >> 16) + ',' + f((n >> 8) & 255) + ',' + f(n & 255) + ')';
 }
+function calidez(rgb, k) {   // mezcla un color 'rgb(r,g,b)' con un gris cálido
+  const m = rgb.match(/\d+/g).map(Number), w = [128, 104, 86];
+  return 'rgb(' + m.map((v, i) => Math.round(v + (w[i] - v) * k)).join(',') + ')';
+}
 function buildTerrain(room) {
   const R = pixelEsc() ? PIX_R : S;
   const T = TH[room.theme], c = mk(W * R, H * R), g = c.getContext('2d');
@@ -23,7 +27,7 @@ function buildTerrain(room) {
   for (const [x, y] of cells) g.fillRect(x * TILE - .4, y * TILE - .4, TILE + .8, TILE + .8);
   // r6 ítem 4: subir el valor de la masa (la roca estaba en 3-5 % de luminosidad y se leía como un agujero negro)
   // (un solo path y un solo fill: con un fill por tile el alfa se doblaba en el solape de .8 px y salían costuras cada tile)
-  g.fillStyle = aclarar(T.rockHi, 1.7, 14); g.globalAlpha = .7; g.beginPath();
+  g.fillStyle = calidez(aclarar(T.rockHi, 1.7, 14), .3); g.globalAlpha = .7; g.beginPath();   // r9 ítem 4: la roca vira a gris cálido para separar al ronin azul-violeta (por fondo, sin contorno en el sprite)
   for (const [x, y] of cells) g.rect(x * TILE, y * TILE, TILE, TILE);
   g.fill(); g.globalAlpha = 1;
 

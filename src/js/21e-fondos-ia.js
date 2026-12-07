@@ -45,7 +45,7 @@ function colorearFondo(f, capa, T, tema) {
     : degradeLut([[0, rgbDe(T.mid)], [.6, rgbDe(T.far2 || T.far)], [1, rgbDe(T.far)]]);
   const NIV = 8, BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   for (let i = 0, n = 0; i < px.length; i += 4, n++) {
-    const x = n % c.width, y = (n / c.width) | 0, u = (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16;
+    const x = n % c.width, y = (n / c.width) | 0, u0 = (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16, u = px[i] < 85 ? .5 + (u0 - .5) * .35 : u0;   // r9 ítem 4: en tonos oscuros homogéneos el dither casi no se nota (sin rejilla)
     const v = Math.max(0, Math.min(255, Math.round(Math.floor(px[i] / 255 * (NIV - 1) + u) * 255 / (NIV - 1))));
     px[i] = lut[v * 3]; px[i + 1] = lut[v * 3 + 1]; px[i + 2] = lut[v * 3 + 2];
   }

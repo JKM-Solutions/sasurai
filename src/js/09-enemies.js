@@ -172,7 +172,7 @@ function updateEnemies(dt) {
     if (e.remateHecho && !enVentana(e)) e.remateHecho = false;
     if (e.kind === 'jefe') continue;   // los jefes se mueven en 42-jefes.js
     e.hurt -= dt; e.anim += dt;
-    if (e.kind === 'bestia') { const st0 = e.st; actualizarBestia(e, dt * ritmoBestia(e)); if (e.st === 'prepara' && st0 !== 'prepara') sfx('aviso:' + e.def.tipo, (e.x + e.w / 2 - p.x - p.w / 2) / 160); if (e.alive) pinchosEnemigo(e, dt); continue; }   // 46-bestiario.js · ritmo: 66-ritmo.js
+    if (e.kind === 'bestia') { const st0 = e.st; actualizarBestia(e, dt * ritmoBestia(e)); if (e.st === 'prepara' && st0 !== 'prepara' && !e.def.sfxPrep) sfx('aviso:' + e.def.tipo, (e.x + e.w / 2 - p.x - p.w / 2) / 160); if (e.alive) pinchosEnemigo(e, dt); continue; }   // 46-bestiario.js · ritmo: 66-ritmo.js
     if (e.kind === 'oni') {
       // onibi: flota → titila 0,5 s (aviso) → embiste recto 60 px (sólo ahí lastima) → chisporrotea 0,6 s (la ventana)
       const ox = p.x + p.w / 2 - (e.x + e.w / 2), oy = p.y + p.h / 2 - (e.y + e.h / 2), od = Math.hypot(ox, oy) || 1;

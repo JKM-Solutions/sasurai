@@ -382,7 +382,9 @@ const MOVS = {
       andar(e, dt, Math.abs(v.dx) > (d.alcance || 30) - 4 || v.d > d.vista ? e.dir * d.vel : 0);
       if (e.cd <= 0 && Math.abs(v.dx) < (d.alcance || 30) && Math.abs(v.dy) < 24 && respawnT <= 0) { e.st = 'prepara'; e.stT = d.prep || .7; sfx(d.sfxPrep || 'e:tajo', (e.x - p.x) / 160); }
     } else if (e.st === 'prepara') {
-      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .3; sfx(d.sfxAtq || 'slash', (e.x - p.x) / 160); }
+      andar(e, dt, 0, false); e.stT -= dt;
+      if (e.stT <= 0 && d.finta && !e.fintaHecha && Math.random() < .3 && respawnT <= 0) { e.fintaHecha = true; e.stT = .45; e.vx = -e.dir * 30; sfx(d.sfxPrep || 'e:tajo', (e.x - p.x) / 160); }   // r9 ítem 3: finta — vuelve a cargar y recién entonces empuja
+      else if (e.stT <= 0) { e.fintaHecha = false; e.st = 'ataque'; e.stT = .3; sfx(d.sfxAtq || 'slash', (e.x - p.x) / 160); }
     } else if (e.st === 'ataque') {
       andar(e, dt, e.dir * 60, false); e.golpe = golpeDe(e, { golpe: [22, 15], golpeY: 0 }); e.stT -= dt;
       if (e.stT <= 0) { e.st = 'abierto'; e.stT = .85; if (d.sfxAbre) sfx(d.sfxAbre, (e.x - p.x) / 160); }
@@ -390,7 +392,7 @@ const MOVS = {
       andar(e, dt, e.dir * 40, false); e.golpe = golpeDe(e, { golpe: [18, 8], golpeY: 4 }); e.stT -= dt;
       if (e.stT <= 0) { e.st = 'base'; e.cd = .6; }
     } else if (e.st === 'abierto') {
-      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = d.cdAtq || 1.4; }
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = (d.cdAtq || 1.4) + (d.cdVar ? (Math.random() * 2 - 1) * d.cdVar : 0); }   // cdVar: la espera no es siempre la misma
     }
   },
   // shinobi del humo: bomba de humo, desaparece, te cae encima con el tajo y se va con una voltereta
