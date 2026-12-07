@@ -4,7 +4,7 @@
 // ================= Ciudad del castillo =================
 function dibujarSamurai(armadura, adorno, pesado) {
   return function (g, e, t) {
-    const ph = e.anim * (pesado ? 5 : 7), at = e.st === 'ataque', prep = e.st === 'prepara', abierto = e.st === 'abierto';
+    const ph = e.anim * (pesado ? 5 : 7), at = e.st === 'ataque' || (e.st === 'contra' && e.stT <= .22), prep = e.st === 'prepara' || (e.st === 'contra' && e.stT > .22), abierto = e.st === 'abierto';
     const s = pesado ? 1.2 : 1; g.scale(s, s);
     patas(g, [-1.7, 1.7], -5.5, 5.5, e.st === 'base' ? ph : 0, '#141018', 2.6);
     g.fillStyle = armadura; g.beginPath(); g.moveTo(-4.4, -5); g.lineTo(-3.8, -12); g.lineTo(3.8, -12); g.lineTo(4.4, -5); g.fill();

@@ -389,9 +389,11 @@ const MOVS = {
     } else if (e.st === 'ataque') {
       andar(e, dt, e.dir * 60, false); e.golpe = golpeDe(e, { golpe: [22, 15], golpeY: 0 }); e.stT -= dt;
       if (e.stT <= 0) { e.st = 'abierto'; e.stT = .85; if (d.sfxAbre) sfx(d.sfxAbre, (e.x - p.x) / 160); }
-    } else if (e.st === 'contra') {   // contragolpe al instante
-      andar(e, dt, e.dir * 40, false); e.golpe = golpeDe(e, { golpe: [18, 8], golpeY: 4 }); e.stT -= dt;
-      if (e.stT <= 0) { e.st = 'base'; e.cd = .6; }
+    } else if (e.st === 'contra') {   // contragolpe: 0,16 s de aviso (la hoja arriba, destello) y recién ahí el tajo
+      e.stT -= dt;
+      if (e.stT > .22) { andar(e, dt, 0, false); e.golpe = null; if (!e.contraAviso) { e.contraAviso = true; burst(e.x + e.w / 2 + e.dir * 6, e.y + 2, 6, ['#ffffff', '#cfeeff'], 90); } }
+      else { andar(e, dt, e.dir * 40, false); e.golpe = golpeDe(e, { golpe: [18, 8], golpeY: 4 }); }
+      if (e.stT <= 0) { e.st = 'base'; e.cd = .6; e.contraAviso = false; }
     } else if (e.st === 'abierto') {
       andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = (d.cdAtq || 1.4) + (d.cdVar ? (Math.random() * 2 - 1) * d.cdVar : 0); }   // cdVar: la espera no es siempre la misma
     }
@@ -1158,7 +1160,7 @@ function bestiaRecibe(e, dir, aim) {
   }
   if (d.guardia && e.st !== 'abierto' && e.st !== 'ataque' && e.st !== 'prepara' && aim !== 'down' && aim !== 'up' && dir === -e.dir) {
     chispa(); p.vx = -dir * 150; e.dir = -dir;
-    if (d.contra && e.st !== 'contra') { e.st = 'contra'; e.stT = .22; sfx('slash'); }   // el samurái contragolpea
+    if (d.contra && e.st !== 'contra') { e.st = 'contra'; e.stT = .38; e.contraAviso = false; sfx('aviso:cazador'); }   // el samurái contragolpea
     return false;
   }
   const comprometido = (d.tipo === 'cazador' && /prepara|tarasca|ataque/.test(e.st)) || (d.tipo === 'arquero' && e.quema);   // ya se jugó: el tajo no lo saca

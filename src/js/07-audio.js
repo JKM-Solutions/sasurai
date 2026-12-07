@@ -210,6 +210,9 @@ const RECETAS = {
   aterriza: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 600, f1: 120, dur: .12, vol: .22 }); tono(o, t, { f0: 90, f1: 45, dur: .1, vol: .12 }); },
 };
 RECETAS.break = RECETAS.rompe;
+// avisos del Paso: el tornado del Gran tengu (silbido que sube), la ventisca de Yuki-onna (aliento largo) y la guardia de las criaturas
+RECETAS['aviso:gran-tengu:tornado'] = (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 300, f1: 1800, dur: .6, vol: .3, q: 2 }); tono(o, t, { f0: 180, f1: 520, dur: .6, tipo: 'triangle', vol: .08 }); };
+RECETAS['aviso:yuki-onna:ventisca'] = (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 1200, f1: 3800, dur: .8, vol: .22 }); tono(o, t, { f0: 880, f1: 700, dur: .8, tipo: 'sine', vol: .05 }); };
 // avalancha: aviso (retumbo bajo que crece) y la ola (rugido ancho)
 RECETAS['avalancha:aviso'] = (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 160, f1: 70, dur: 2.2, vol: .28 }); tono(o, t, { f0: 48, f1: 34, dur: 2.2, tipo: 'sine', vol: .2 }); };
 RECETAS['avalancha:ola'] = (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 900, f1: 120, dur: 1.9, vol: .5 }); ruido(o, t + .1, { filtro: 'bandpass', f0: 500, f1: 180, dur: 1.6, vol: .25, q: .8 }); tono(o, t, { f0: 60, f1: 30, dur: 1.9, tipo: 'sawtooth', vol: .12 }); };

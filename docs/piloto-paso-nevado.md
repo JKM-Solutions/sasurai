@@ -80,3 +80,8 @@ Jugador 6,0 · combate 6,9 (r1 7,3) · arte 7,3 (6,8) · niveles 6,6 (6,3) · so
 - **paso-19 → torii-00:** misma estructura (escalón de 5 + corriente de 7 hasta una cámara con suelo en la fila 3).
 **Resultado en el simulador:** sin grulla se pierden 36 salas (santuario, abismo —incluido el Sellado—, el Maestro, Tetsu 3, Kitsune); sin tengu se pierden las 12 de Mil torii (Kitsune). El simulador SIGUE sin exigir el tengu para llegar a santuario-00 por una aproximación de yamori (une pisos cerca de una pared de ≥3 tiles aunque haya un techo en medio); endurecerla rompió otros tramos legítimos (paso-00 quedaba inalcanzable), así que se dejó como estaba. En el juego real la geometría sí exige las dos.
 **Pendiente:** medir el doble salto de la grulla con una persona (no pude reproducir el segundo salto con pulsaciones simuladas); decidir el modelo de yamori más fiel; revisar que ninguna otra zona dependiera del salto genérico.
+
+## Legibilidad de combate (2026-12-07, tras la ronda 2)
+- **Centinela de Kuroda:** el contragolpe ya no es instantáneo: 0,16 s de aviso (hoja arriba + destello + `aviso:cazador`) y recién ahí el tajo (0,22 s). Probado con el motor: ciclo de base → contra ≈ 0,45 s sin errores.
+- **Avisos con voz propia:** `aviso:gran-tengu:tornado` (silbido que sube) y `aviso:yuki-onna:ventisca` (aliento largo) — la preparación de esos golpes ya no es muda.
+- Sigue pendiente: barra del jefe sobre el hielo, pan/impacto de la avalancha, escarcha y pinchos con arte propio, recetas de aviso por criatura nueva (cristal, soplo, cabra), y el rediseño de paso-16/17/18 (paso-15 y paso-19 ya son las puertas de grulla+tengu).
