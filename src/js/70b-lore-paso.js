@@ -23,5 +23,6 @@ Object.assign(LECTURAS, {
   'tengu-plumas': { forma: 'cartel', kanji: '羽', lineas: ['Plumas negras clavadas en la nieve formando una flecha.', '«Quien siga la flecha verá al Señor del viento. Quien la pise, lo despertará.»'] },
   'collado-estela': { forma: 'lapida', kanji: '碑', lineas: ['Una estela sin nombre, la más vieja del paso.', '«Aquí el viento se detiene a mirar hacia abajo. Todos los que subieron miraron hacia abajo.»'] },
   'cresta-mirador': { forma: 'mirador', kanji: '望', lineas: ['Desde la cresta se ve el valle entero, pequeño y quieto.', 'Donde estaba la aldea hay una mancha negra que la nieve no termina de cubrir.'] },
+  'refugio-cristal': { forma: 'cartel', kanji: '灯', lineas: ['Un muro de cristal azul con una luz tibia detrás, como de linterna.', 'Los guardias de Kuroda lo sellaron con su refugio dentro. Sólo cede a la carga de hierro.'] },
   'ermitano-notas': { forma: 'pergamino', kanji: '隠', lineas: ['Notas de un ermitaño, escondidas tras el cristal:', '«El copo que no se derrite me lo dio un pastor. Me dijo: guárdalo hasta que suba alguien con el corazón helado. No dijo para qué.»', 'La letra se vuelve temblorosa hacia el final.'] },
 });

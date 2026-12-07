@@ -53,3 +53,8 @@ Con las 7 habilidades por jefe PERO SIN la embestida: paso-05, paso-06 y santuar
 `src/js/21c-tintes-paso.js` (propiedad `tinte` por sala): subida de abajo hacia la cumbre.
 - `paso-crepusculo` (paso-00..03, violeta cálido) → `paso-ceniza` (04, 05, 07, 14: gris blanco; la ventisca de paso-05 baja a 0,65) → `paso-glaciar` (08..10, verde-cian) → `paso-cumbre` (11..13, 15..19, azul profundo) → `alba` (paso-20, la cresta con la primera luz) · `paso-hielo` + `fondo=cueva` en paso-06 (arena de Yuki-onna) y paso-21 (bajo el cristal): pintura de cueva con estalactitas y su ambiente de cueva (sin viento).
 - Falta: fondos propios pintados por el pipeline (hoy son el cielo nieve + tinte) y los hitos visuales (puente, torii, pagoda) para la sensación de ascenso.
+
+## Muro de cristal en un atajo y salas de combinación (ítems 9 y 27; 2026-12-07)
+- **Refugio sellado en paso-13:** un segundo muro de cristal (cols 32, filas 9-11) cierra una cámara tallada en la roca con una **linterna** y una vasija de 60 mon: un banco antes de la subida a paso-14..21, opcional (la progresión sigue en 228 salas). Se llega saltando a una cornisa (fila 12) y embistiendo; un cartel (`refugio-cristal`) insinúa la luz detrás. Probado: la embestida rompe todo el cristal y la cámara queda abierta.
+- **Combinaciones:** paso-09 (hielo → foso de pinchos con viento −40 y ventisca 0,6), paso-13 (hielo entre dos fosos con viento 45) y paso-10 (piso de hielo en la entrada, viento 40, ventisca 0,4) preparan la arena del Gran tengu (paso-11).
+- Falta: probar con una persona que los saltos con hielo + viento sean justos; la avalancha de paso-07.
