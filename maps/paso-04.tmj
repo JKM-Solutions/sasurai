@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 9,
+ "nextobjectid": 10,
  "properties": [
   {
    "name": "nombre",
@@ -3186,11 +3186,11 @@
      "point": true
     },
     {
-     "id": 8,
+     "id": 9,
      "name": "cristal-paso",
      "type": "lectura",
      "x": 896,
-     "y": 224,
+     "y": 240,
      "width": 0,
      "height": 0,
      "rotation": 0,

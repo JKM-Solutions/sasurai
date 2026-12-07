@@ -47,6 +47,14 @@ updatePlayer = function (dt) {
     sfx('dash:embestida'); shake = Math.max(shake, .12);
   }
   if (p.emb > 0) _romperAdelante(EMB_V * dt + 3);
+  // ---- cristal sin la embestida: si empujás contra él un rato, el juego lo dice (una vez por visita a la sala) ----
+  if (!ab.embestida && p.onGround && (keys.left || keys.right) && state === 'play' && !escena) {
+    const dx = keys.right ? 1 : -1, tx = Math.floor((dx > 0 ? p.x + p.w + 2 : p.x - 2) / TILE), ty = Math.floor((p.y + p.h / 2) / TILE);
+    if (tileAt(tx, ty) === 'Q') {
+      p._qT = (p._qT || 0) + dt;
+      if (p._qT > .7 && p._qSala !== cur.key) { p._qSala = cur.key; showBanner('晶', 'Cristal de hielo', 'No cede a tajos ni al impulso común. Algo más pesado lo rompería.', 3.2); }
+    } else p._qT = 0;
+  }
   // ---- hielo: poca tracción en el piso ----
   const pie = Math.floor((p.y + p.h + 1) / TILE), sobreHielo = p.onGround && (tileAt(Math.floor((p.x + 2) / TILE), pie) === 'I' || tileAt(Math.floor((p.x + p.w - 2) / TILE), pie) === 'I');
   const giro0 = GIRO.piso; if (sobreHielo && !om('koori')) GIRO.piso = 170;   // el amuleto de escarcha lo anula

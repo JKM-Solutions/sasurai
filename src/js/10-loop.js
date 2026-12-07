@@ -121,7 +121,8 @@ function frame(now) {
   if (state === 'play' && !window.__congelado) { acc += dt; while (acc >= STEP && state === 'play') { prevSnap = snapState(); step(STEP); acc -= STEP; } }
   else { acc = 0; prevSnap = null; clock += dt; if (cur) { updateAmb(dt); updateWorld(dt); updateScarf(); updateCam(dt); } }
   if (pixCola.length) pixTick(4);
-  if (state === 'play' && prevSnap) renderInterp(now / 1000, Math.min(1, acc / STEP)); else render(now / 1000);
+  try { if (state === 'play' && prevSnap) renderInterp(now / 1000, Math.min(1, acc / STEP)); else render(now / 1000); }
+  catch (e) { if (!frame._err) { frame._err = 1; console.error('render', e); } }   // una excepción de dibujo no debe matar el bucle
   requestAnimationFrame(frame);
 }
 

@@ -8,7 +8,7 @@ const _updatePlayerAv = updatePlayer;
 updatePlayer = function (dt) {
   _updatePlayerAv(dt);
   const per = cur && cur.avalancha ? Number(cur.avalancha) : 0;
-  if (AV.sala !== (cur && cur.key)) { AV.sala = cur && cur.key; AV.t = per ? per * .6 : 0; AV.fase = 'calma'; AV.golpeo = false; }
+  if (AV.sala !== (cur && cur.key)) { AV.sala = cur && cur.key; AV.t = per ? 3 : 0; /* la primera ola avisa a los ~3 s de entrar */ AV.fase = 'calma'; AV.golpeo = false; }
   if (!per || escena || state !== 'play') return;
   AV.t -= dt;
   if (AV.fase === 'calma' && AV.t <= 0) { AV.fase = 'aviso'; AV.t = AV_AVISO; sfx('avalancha:aviso'); }

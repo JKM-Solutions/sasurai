@@ -69,6 +69,12 @@ for (const m of world.maps) {
     }
   }
   const rows = grid.map(r => r.join(''));
+  // lecturas y vasijas se leen/rompen sólo si pisás: |pies − y| < 6 → el objeto tiene que apoyarse sobre piso sólido, con aire encima
+  for (const o of objs) {
+    if (!['lectura', 'vasija', 'omamori', 'npc'].includes(o.t)) continue;
+    const tx = Math.floor(o.x / 16), ty = Math.round(o.y / 16), sol = (c, f) => f >= grid.length || c < 0 || c >= w || '#IQXG'.includes(grid[f]?.[c] ?? '.');
+    if (!(sol(tx, ty) && !sol(tx, ty - 1))) warnings.push(`${where}: «${o.id}» (${o.t}) en (${o.x},${o.y}) no se apoya sobre un piso sólido (¿flota o está enterrado? el piso empieza en y=${(() => { for (let f = Math.max(0, ty - 4); f < Math.min(grid.length, ty + 6); f++) if (sol(tx, f) && !sol(tx, f - 1)) return f * 16; return '?'; })()})`);
+  }
   if (!rows.some(r => /[pSDHRefLM]/.test(r)) && !rows.some(r => r.includes('.'))) warnings.push(`${where}: está vacía`);
   rooms.push({ key, name, zone, theme, x: m.x, y: m.y, rows, objs, interior, estilo, secreta, oscuro, ...Object.fromEntries(Object.entries(extra).filter(([, v]) => v)) });
 }

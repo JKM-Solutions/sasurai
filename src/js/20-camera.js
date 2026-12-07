@@ -2,7 +2,7 @@
 let S = 4, VW = W, VH = VIEW_H, artGen = 0, vignette = null, ui = 1;
 const cam = { x: 0, y: 0, look: 0 };
 function camTarget() {
-  if (camGuion) return { x: camGuion.x - VW / 2, y: camGuion.y - VH / 2 };   // la escena manda la cámara
+  if (camGuion && Number.isFinite(camGuion.x) && Number.isFinite(camGuion.y)) return { x: camGuion.x - VW / 2, y: camGuion.y - VH / 2 };   // la escena manda la cámara
   const px = p.x + p.w / 2;
   if (typeof jefe !== 'undefined' && jefe && jefe.activo && jefe.e.alive && jefe.sala === cur.key) {   // pelea: el punto medio entre los dos, con vos entre el 20 y el 80 % de la pantalla
     const mx = Math.max(px - VW * .3, Math.min(px + VW * .3, (px + jefe.e.x + jefe.e.w / 2) / 2));

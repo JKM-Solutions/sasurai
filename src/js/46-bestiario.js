@@ -204,11 +204,12 @@ const MOVS = {
       if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
       flotar();
       if (e.cd <= 0 && v.d < d.vista && respawnT <= 0) {
-        if (v.d < 80) { e.st = 'prepara'; e.stT = .45; } else { e.st = 'picada'; e.stT = .8; const [vx, vy] = apuntar(e, 230); e.vx = vx; e.vy = vy; sfx('dash'); }
+        if (v.d < 80) { e.st = 'prepara'; e.stT = .45; e.picadaPend = false; } else { e.st = 'prepara'; e.stT = .45; e.picadaPend = true; sfx('aviso:cazador'); }   // la picada AVISA 0,45 s (pose de preparación) antes de lanzarse
       }
     } else if (e.st === 'prepara') {
       e.vx *= .9; flotar(); e.stT -= dt;
-      if (e.stT <= 0) {
+      if (e.stT <= 0 && e.picadaPend) { e.picadaPend = false; e.st = 'picada'; e.stT = .8; const [vx, vy] = apuntar(e, 230); e.vx = vx; e.vy = vy; sfx('dash'); }
+      else if (e.stT <= 0) {
         e.st = 'ataque'; e.stT = .3; sfx('dash');
         for (let k = -1; k <= 1; k++) { const [vx, vy] = apuntar(e, 200); const a = k * .25, c = Math.cos(a), s = Math.sin(a); disparar(e, vx * c - vy * s, vx * s + vy * c, { tipo: 'viento', r: 2.4, vida: .9 }); }
         const fx = p.x + p.w / 2 - (e.x + e.w / 2);

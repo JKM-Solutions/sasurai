@@ -28,8 +28,10 @@ TEXTOS_JEFE['yuki-onna'] = {
   get adios() { return _yuki() === 'perdonada' ? 'Se deshace en copos tibios. «Gen…» El viento del paso baja un tono.' : _yuki() === 'acabada' ? 'Se deshace en copos negros. El viento aúlla más fuerte.' : 'Se deshace en copos. En el aire queda un aliento tibio.'; },
 };
 function* _arrodillar(E, j) {   // la deja en el suelo y la cámara sobre ella: se ve a quién perdonás
-  try { j.vx = j.vy = 0; j.y = Math.max(TILE, pisoBajo(j.x + j.w / 2, j.w) - j.h); } catch (e) { console.error(e); }
-  yield E.camara({ x: j.x + j.w / 2, y: Math.max(VH / 2, Math.min(H - VH / 2, j.y + j.h - VH * .14)) }, 1.5);
+  const e = (j && j.e) || j;   // OJO: en la victoria, j es el registro del jefe (j.e es la criatura)
+  if (!e || !Number.isFinite(e.x) || !Number.isFinite(e.y)) return;
+  try { e.vx = e.vy = 0; const pie = pisoBajo(e.x + e.w / 2, e.w); if (Number.isFinite(pie)) e.y = Math.max(TILE, pie - e.h - 34); }  /* 34 px sobre el piso: la caja de diálogo no la tapa */ catch (err) { console.error(err); }
+  yield E.camara({ x: e.x + e.w / 2, y: Math.max(VH / 2, Math.min(H - VH / 2, e.y + e.h - VH * .14)) }, 1.5);
   yield E.esperar(.5);
 }
 PERDONES['yuki-onna'] = function* (E, j) {
@@ -66,13 +68,14 @@ NPCS.taro = {
     extra(g, h, t) { g.save(); g.translate(5, -h * .5); g.rotate(Math.sin(t * 1.4) * .04); g.strokeStyle = '#5a3c20'; g.lineWidth = .9; g.beginPath(); g.moveTo(0, h * .5); g.lineTo(0, -4); g.stroke(); g.restore(); } },
   esta: () => _taro() !== 'ignorado',
   *hablar(E, n, vez) {
-    if (_taro() === 'ayudado') { yield E.decir('taro', ['El rebaño aguantó gracias a vos.', 'Si vas al Nevero, en el Campo de nieve hay un muro de cristal que nadie rompió: detrás guardan un copo que no se derrite.']); return; }
+    if (_taro() === 'ayudado') { yield E.decir('taro', ['El rebaño aguantó gracias a vos.', 'Si vas al Nevero, en el Campo de nieve hay un muro de cristal que nadie rompió: detrás vive un ermitaño que guarda un copo que no se derrite.']); return; }
     yield E.decir('taro', ['Soy Tarō. El último pastor del paso: las ovejas ya no suben, y yo tampoco puedo bajar.', 'Con 60 monedas (juntalas y volvé, acá me quedo) compro heno en el pueblo y las salvo. No te las pido regaladas: te cuento a cambio lo que sé de la montaña.']);
-    const i = yield E.elegir([`Darle 60 mon (tenés ${save.mon || 0})`, 'Decirle que no podés'], 'Tarō espera.');
+    const i = yield E.elegir([`Darle 60 mon (tenés ${save.mon || 0})`, 'Ahora no: volveré', 'Decirle que no (definitivo)'], 'Tarō espera.');
     if (i === 0 && (save.mon || 0) >= 60) {
       decidir('taro', 'ayudado', { mon: -60, huella: 2, nombres: ['paso-taro'], zona: 'paso', cronica: 'Le diste 60 mon al pastor Tarō: su rebaño pasó el invierno y te contó dónde buscar el copo que no se derrite.' });
       yield E.decir('taro', ['Que la nieve te sea leve. En el Campo de nieve, buscá un muro de cristal: detrás hay algo que no se derrite.']);
     } else {
+      if (i === 1) { yield E.decir('taro', ['Acá me quedo. El invierno no espera, pero yo sí.']); return; }   // sin decidir nada
       if (i === 0) { yield E.decir('taro', ['No te alcanza. Está bien. Volvé cuando puedas: el heno no se va a ir a ningún lado… el invierno sí viene.']); return; }   // sin monedas NO se decide nada: el pastor espera
       decidir('taro', 'ignorado', { huella: -1, zona: 'paso', cronica: 'No pudiste o no quisiste ayudar a Tarō: se quedó sin heno y el invierno se llevó su rebaño.' });
       yield E.decir('taro', ['Entiendo. Cada uno carga con lo suyo.']);
