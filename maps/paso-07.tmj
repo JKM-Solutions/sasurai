@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 4,
+ "nextobjectid": 5,
  "properties": [
   {
    "name": "nombre",
@@ -31,6 +31,11 @@
    "name": "tinte",
    "type": "string",
    "value": "paso-ceniza"
+  },
+  {
+   "name": "avalancha",
+   "type": "string",
+   "value": "9"
   }
  ],
  "tilesets": [
@@ -1122,6 +1127,18 @@
      "type": "lectura",
      "x": 248,
      "y": 208,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 4,
+     "name": "avalancha-aviso",
+     "type": "lectura",
+     "x": 408,
+     "y": 240,
      "width": 0,
      "height": 0,
      "rotation": 0,

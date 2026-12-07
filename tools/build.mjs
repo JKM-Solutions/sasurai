@@ -40,7 +40,7 @@ for (const m of world.maps) {
   const prop = n => (map.properties || []).find(q => q.name === n)?.value;
   const name = prop('nombre') || key, theme = prop('tema') || 'aldea', zone = prop('zona') || name;
   const interior = !!prop('interior'), estilo = prop('estilo') || '', secreta = !!prop('secreta'), oscuro = !!prop('oscuro');
-  const extra = { fondo: prop('fondo'), tinte: prop('tinte'), habilidad: prop('habilidad'), jefe: prop('jefe'), minijefe: prop('minijefe'), viento: prop('viento'), ventisca: prop('ventisca') };   // fichas del armado (las muestra el visor)   // secreta: el mapa comprado no la revela   // interiores: se entra por puertas, no por los bordes
+  const extra = { fondo: prop('fondo'), tinte: prop('tinte'), habilidad: prop('habilidad'), jefe: prop('jefe'), minijefe: prop('minijefe'), viento: prop('viento'), ventisca: prop('ventisca'), avalancha: prop('avalancha') };   // fichas del armado (las muestra el visor)   // secreta: el mapa comprado no la revela   // interiores: se entra por puertas, no por los bordes
   if (!THEMES.includes(theme)) errors.push(`${where}: tema "${theme}" desconocido (usá ${THEMES.join(', ')})`);
   const ts = map.tilesets[0], tmap = loadTileset(ts.source);
   const w = map.width, h = map.height;

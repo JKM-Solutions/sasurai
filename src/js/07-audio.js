@@ -210,6 +210,9 @@ const RECETAS = {
   aterriza: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 600, f1: 120, dur: .12, vol: .22 }); tono(o, t, { f0: 90, f1: 45, dur: .1, vol: .12 }); },
 };
 RECETAS.break = RECETAS.rompe;
+// avalancha: aviso (retumbo bajo que crece) y la ola (rugido ancho)
+RECETAS['avalancha:aviso'] = (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 160, f1: 70, dur: 2.2, vol: .28 }); tono(o, t, { f0: 48, f1: 34, dur: 2.2, tipo: 'sine', vol: .2 }); };
+RECETAS['avalancha:ola'] = (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 900, f1: 120, dur: 1.9, vol: .5 }); ruido(o, t + .1, { filtro: 'bandpass', f0: 500, f1: 180, dur: 1.6, vol: .25, q: .8 }); tono(o, t, { f0: 60, f1: 30, dur: 1.9, tipo: 'sawtooth', vol: .12 }); };
 // cristal de hielo que cede a la embestida: golpe seco + campanillas que caen + esquirlas
 RECETAS['break:cristal'] = (o, t) => {
   ruido(o, t, { f0: 900, f1: 200, dur: .18, vol: .3, q: 1 }); tono(o, t, { f0: 160, f1: 60, dur: .2, tipo: 'sine', vol: .22 });

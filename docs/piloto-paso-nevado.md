@@ -58,3 +58,6 @@ Con las 7 habilidades por jefe PERO SIN la embestida: paso-05, paso-06 y santuar
 - **Refugio sellado en paso-13:** un segundo muro de cristal (cols 32, filas 9-11) cierra una cámara tallada en la roca con una **linterna** y una vasija de 60 mon: un banco antes de la subida a paso-14..21, opcional (la progresión sigue en 228 salas). Se llega saltando a una cornisa (fila 12) y embistiendo; un cartel (`refugio-cristal`) insinúa la luz detrás. Probado: la embestida rompe todo el cristal y la cámara queda abierta.
 - **Combinaciones:** paso-09 (hielo → foso de pinchos con viento −40 y ventisca 0,6), paso-13 (hielo entre dos fosos con viento 45) y paso-10 (piso de hielo en la entrada, viento 40, ventisca 0,4) preparan la arena del Gran tengu (paso-11).
 - Falta: probar con una persona que los saltos con hielo + viento sean justos; la avalancha de paso-07.
+
+## Avalancha de paso-07 (2026-12-07)
+`src/js/68c-avalancha.js`, propiedad de sala `avalancha` = segundos entre olas (paso-07: 9). Ciclo: aviso de 2,2 s (retumbo, nieve que cae, cámara que tiembla) → ola de 1,7 s de derecha a izquierda a ras de piso (alto ≈ 26 px, 1 vida si te agarra; una vez por ola) → calma. Se esquiva subiéndote a la roca del medio (la de la lápida de Gen y la vasija) o saltando; un cartel lo enseña. Probado con el motor: en el piso 5→4 de vida, sobre la roca 4→4.
