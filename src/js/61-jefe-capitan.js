@@ -57,10 +57,10 @@ JEFES.capitan = {
     e.hurt -= dt; e.stT -= dt; e.golpe = null; e.pogoT = (e.pogoT || 0) - dt;
     for (const o of e.ondas) { o.x += o.vx * dt; o.t -= dt; }
     e.ondas = e.ondas.filter(o => o.t > 0 && o.x > 15 * TILE && o.x < 40 * TILE);
-    const ir = (st, t) => { if (/^(estocada|barrido|garrocha|salto)-carga$/.test(st)) e.hist = [st.split('-')[0], ...(e.hist || [])].slice(0, 2); e.st = st; e.stT = t; if (RECETAS['cap:' + st]) sfx('cap:' + st); };   // cada ataque avisa con su sonido (07-audio.js)
+    const ir = (st, t) => { if (/^(estocada|barrido|garrocha|salto)-carga$/.test(st)) e.hist = [st.split('-')[0], ...(e.hist || [])].slice(0, 2); e.st = st; e.stT = t; if (RECETAS['cap:' + st]) sfx('cap:' + st, (e.x + e.w / 2 - p.x - p.w / 2) / 160); };   // con paneo: de qué lado viene   // cada ataque avisa con su sonido (07-audio.js)
     if (activo && e.fase === 1 && e.hp <= e.max / 2) { e.fase = 2; ir('grito', 1.1); shake = .5; flashT = .15; inkSpray(cx, e.y + 6, 30, 0, 220, true); }
     switch (e.st) {
-      case 'cae': if (e.onGround) { ir('guardia', 0); shake = .45; sfx('lunge'); inkSpray(cx, e.y + e.h, 20, 0, 180, false); } break;
+      case 'cae': if (e.onGround) { ir('guardia', 0); shake = .45; sfx('e:pisa'); inkSpray(cx, e.y + e.h, 20, 0, 180, false); } break;
       case 'guardia':
         if (!activo) { e.vx = 0; break; }
         e.dir = dx < 0 ? -1 : 1;
@@ -87,7 +87,7 @@ JEFES.capitan = {
         e.vx = 0;
         // la carga dura distinto, pero los últimos 0,25 s son siempre iguales: destello blanco en la punta y un chasquido (el aviso para saltar)
         if (!e.amaga && e.stT <= CAP_SUELTA && !e.solto) { e.solto = true; sfx('cap:suelta'); }
-        if (e.stT <= 0) { e.solto = false; if (e.amaga) { e.amaga = false; ir('amago', .3); } else { ir('estocada', .42); sfx('lunge'); } }
+        if (e.stT <= 0) { e.solto = false; if (e.amaga) { e.amaga = false; ir('amago', .3); } else { ir('estocada', .42); sfx('cap:estocada'); } }
         break;
       case 'amago': e.vx = 0; if (e.stT <= 0) { e.st = 'estocada-carga'; e.stT = CAP_SUELTA; } break;   // afloja la guardia sin destello… y vuelve a cargar, esta vez con el aviso
       case 'estocada':
@@ -110,7 +110,7 @@ JEFES.capitan = {
         if (e.dir < 0) e.golpe.x = e.x - 30;
         if (e.stT <= 0) { e.seguidas = 0; ir('pausa', (e.acerto ? .55 : .9) / f); }   // si no te tocó, queda más expuesto (el espaciado paga)
         break;
-      case 'salto-carga': e.vx = 0; if (e.stT <= 0) { ir('salto', 2); e.vy = -440; e.vx = Math.max(-230, Math.min(230, dx / .62)); e.onGround = false; sfx('jump'); } break;
+      case 'salto-carga': e.vx = 0; if (e.stT <= 0) { ir('salto', 2); e.vy = -440; e.vx = Math.max(-230, Math.min(230, dx / .62)); e.onGround = false; sfx('e:salto'); } break;
       case 'salto':
         if (e.onGround && e.vy >= 0) {
           shake = .5; sfx('e:pisa'); inkSpray(cx, e.y + e.h, 24, 0, 200, true);
@@ -120,10 +120,10 @@ JEFES.capitan = {
         break;
       case 'garrocha-carga': e.vx = 0; if (e.stT <= 0) {   // salta por encima y cae detrás tuyo
         const dest = Math.max(16 * TILE + 4, Math.min(40 * TILE - e.w - 4, px + e.dir * 46 - e.w / 2));
-        ir('garrocha', 2); e.vy = -400; e.vx = (dest - e.x) / .57; e.onGround = false; e.salto0 = .57; sfx('jump');
+        ir('garrocha', 2); e.vy = -400; e.vx = (dest - e.x) / .57; e.onGround = false; e.salto0 = .57; sfx('e:salto');
       } break;
       case 'garrocha':
-        if (e.onGround && e.vy >= 0) { e.vx = 0; e.dir = dx < 0 ? -1 : 1; ir('contra', .26); sfx('lunge'); inkSpray(cx, e.y + e.h, 10, 0, 140, false); }
+        if (e.onGround && e.vy >= 0) { e.vx = 0; e.dir = dx < 0 ? -1 : 1; ir('contra', .26); sfx('cap:contra'); inkSpray(cx, e.y + e.h, 10, 0, 140, false); }
         break;
       case 'contra':   // pinchazo corto hacia atrás al caer
         e.vx = e.dir * 60;
@@ -131,7 +131,7 @@ JEFES.capitan = {
         if (e.stT <= 0) ir('pausa', .8 / f);
         break;
       case 'grito': e.vx = 0; if (e.stT <= 0) { ir('guardia', 0); e.cd = .4; } break;
-      case 'empujon-carga': e.vx = 0; e.dir = dx < 0 ? -1 : 1; if (e.stT <= 0) { ir('empujon', .14); sfx('lunge'); } break;
+      case 'empujon-carga': e.vx = 0; e.dir = dx < 0 ? -1 : 1; if (e.stT <= 0) { ir('empujon', .14); sfx('cap:empujon'); } break;
       case 'empujon':   // el asta de costado: te saca de encima, sin lastimar
         e.vx = 0; e.golpeSuave = { x: e.dir > 0 ? e.x + e.w - 6 : e.x - 22, y: e.y + 2, w: 28, h: e.h - 2 };
         if (overlap(p, e.golpeSuave)) { p.vx = e.dir * 300; p.vy = Math.min(p.vy, -120); p.recoilT = Math.max(p.recoilT || 0, .22); }

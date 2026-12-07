@@ -1199,7 +1199,7 @@ const RECETAS = {
   'e:ola': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 300, f1: 1400, dur: .8, vol: .4, ataque: .25 }); tono(o, t, { f0: 60, f1: 45, dur: .8, vol: .15 }); },
   porton: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 260, f1: 70, dur: .42, vol: .5 }); tono(o, t, { f0: 62, f1: 38, dur: .45, vol: .26 }); ruido(o, t + .3, { f0: 900, dur: .05, vol: .3, q: 4 }); ruido(o, t + .38, { f0: 700, dur: .05, vol: .2, q: 4 }); },
   'aviso:ashi': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2600, f1: 5200, dur: .28, vol: .12 }); metal(o, t, { f: 640, dur: .35, vol: .05, indice: 4, razon: 2.7 }); },
-  'aviso:cazador': (o, t) => { tono(o, t, { f0: 95, f1: 72, dur: .34, tipo: 'sawtooth', vol: .1 }); ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 300, dur: .3, vol: .2 }); },
+  'aviso:cazador': (o, t) => { tono(o, t, { f0: 95, f1: 72, dur: .34, tipo: 'sawtooth', vol: .16 }); ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 300, dur: .3, vol: .28 }); },
   // el Capitán: un aviso propio por ataque, para leerlo de oído (61-jefe-capitan.js, al entrar a cada estado)
   'cap:suelta': (o, t) => { metal(o, t, { f: 2400, dur: .18, vol: .08, indice: 2, razon: 1.5 }); ruido(o, t, { filtro: 'highpass', f0: 5000, dur: .05, vol: .18 }); },   // el destello de la punta: ¡saltá!
   'cap:estocada-carga': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2800, f1: 7000, dur: .5, vol: .1 }); metal(o, t + .05, { f: 880, dur: .6, vol: .05, indice: 2, razon: 2.1 }); tono(o, t, { f0: 200, f1: 330, dur: .45, tipo: 'triangle', vol: .05 }); },
@@ -1215,8 +1215,8 @@ const RECETAS = {
   remate: (o, t) => { metal(o, t, { f: 1500, dur: .35, vol: .07, indice: 3, razon: 2.4 }); ruido(o, t, { f0: 3000, f1: 500, dur: .2, vol: .3, q: 1.3 }); tono(o, t, { f0: 120, f1: 50, dur: .25, vol: .2 }); },
   'aviso:oni': (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 300, f1: 1400, dur: .5, vol: .09, q: 3 }); tono(o, t, { f0: 330, f1: 520, dur: .5, tipo: 'sine', vol: .035 }); },
   'oni:lanza': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 1800, f1: 400, dur: .35, vol: .12 }); tono(o, t, { f0: 520, f1: 260, dur: .3, tipo: 'triangle', vol: .04 }); },
-  'aviso:cuervo': (o, t) => { tono(o, t, { f0: 760, f1: 520, dur: .11, tipo: 'square', vol: .05 }); tono(o, t + .15, { f0: 720, f1: 480, dur: .13, tipo: 'square', vol: .05 }); },
-  'aviso:arquero': (o, t) => { tono(o, t, { f0: 190, f1: 270, dur: .45, tipo: 'triangle', vol: .07 }); ruido(o, t, { f0: 1800, f1: 2600, dur: .4, vol: .05, q: 6 }); },
+  'aviso:cuervo': (o, t) => { tono(o, t, { f0: 760, f1: 520, dur: .11, tipo: 'square', vol: .09 }); tono(o, t + .15, { f0: 720, f1: 480, dur: .13, tipo: 'square', vol: .09 }); },
+  'aviso:arquero': (o, t) => { tono(o, t, { f0: 190, f1: 270, dur: .45, tipo: 'triangle', vol: .14 }); ruido(o, t, { f0: 1800, f1: 2600, dur: .4, vol: .1, q: 6 }); },
   'aviso:ceniza': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 3000, f1: 1800, dur: .35, vol: .1 }); tono(o, t, { f0: 150, f1: 110, dur: .3, tipo: 'sawtooth', vol: .05 }); },
   kiai: (o, t) => { tono(o, t, { f0: 230, f1: 170, dur: .2, tipo: 'sawtooth', vol: .12 }); ruido(o, t, { f0: 900, f1: 700, dur: .18, vol: .2, q: 3 }); ruido(o, t + .03, { f0: 2400, f1: 600, dur: .3, vol: .22, q: 1 }); },
   concentra: (o, t) => { tono(o, t, { f0: 110, f1: 220, dur: .9, tipo: 'sine', vol: .07, ataque: .2 }); metal(o, t + .3, { f: 1320, dur: .7, vol: .02, indice: .6 }); },
@@ -1228,6 +1228,13 @@ const RECETAS = {
   kill: (o, t) => { if (!(ultimoSfx.remate && t - ultimoSfx.remate < .05)) RECETAS.hit(o, t); ruido(o, t + .04, { filtro: 'lowpass', f0: 900, f1: 150, dur: .4, vol: .3 }); tono(o, t + .03, { f0: 90, f1: 40, dur: .3, vol: .2 }); },
   hurt: (o, t) => { metal(o, t, { f: 1800, dur: .25, vol: .1, indice: 5, razon: 2.31 }); ruido(o, t, { filtro: 'highpass', f0: 2000, f1: 1200, dur: .16, vol: .35 }); for (let i = 0; i < 3; i++) ruido(o, t + .01 + i * .018, { f0: azar(3000, 5000), dur: .025, vol: .22, q: 8 }); tono(o, t, { f0: 90, f1: 45, dur: .16, vol: .18 }); },   // máscara que se quiebra: agudo, cerámico
   pogo: (o, t) => { metal(o, t, { f: 1500, dur: .2, vol: .08, indice: 1.5 }); tono(o, t, { f0: 300, f1: 720, dur: .1, tipo: 'triangle', vol: .08 }); },
+  'e:zarpazo': (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 900, f1: 400, dur: .18, vol: .3, q: 2 }); tono(o, t, { f0: 140, f1: 90, dur: .14, tipo: 'sawtooth', vol: .06 }); },   // el aldeano se tira encima: ceniza y garras
+  'e:mordida': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2200, dur: .04, vol: .3 }); ruido(o, t + .05, { filtro: 'highpass', f0: 1800, dur: .04, vol: .26 }); tono(o, t, { f0: 220, f1: 120, dur: .12, tipo: 'square', vol: .05 }); },   // dos chasquidos de dientes
+  'e:picada': (o, t) => { ruido(o, t, { f0: 2400, f1: 900, dur: .3, vol: .22, q: 1.5 }); tono(o, t, { f0: 900, f1: 420, dur: .25, tipo: 'square', vol: .04 }); },   // el cuervo cae silbando
+  'cap:estocada': (o, t) => { ruido(o, t, { f0: 900, f1: 3200, dur: .2, vol: .34, q: 1.4 }); metal(o, t + .02, { f: 1300, dur: .25, vol: .04, indice: 2, razon: 2.2 }); },
+  'cap:empujon': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 700, f1: 200, dur: .14, vol: .38 }); tono(o, t, { f0: 120, f1: 70, dur: .12, vol: .14 }); },   // el asta de costado: golpe sordo
+  'cap:contra': (o, t) => { ruido(o, t, { f0: 1200, f1: 2600, dur: .16, vol: .32, q: 1.3 }); tono(o, t, { f0: 90, f1: 60, dur: .14, vol: .14 }); },
+  'aviso:sargento:tambor': (o, t) => { [0, .1].forEach(d => tono(o, t + d, { f0: 90, f1: 60, dur: .12, vol: .22 })); ruido(o, t, { filtro: 'lowpass', f0: 300, f1: 120, dur: .25, vol: .3 }); },   // redoble seco antes de las ondas
   lunge: (o, t) => { ruido(o, t, { f0: 600, f1: 1900, dur: .22, vol: .28, q: 1.2 }); },
   tiro: (o, t) => { tono(o, t, { f0: azar(650, 800), f1: 260, dur: .13, tipo: 'sine', vol: .1 }); ruido(o, t, { f0: 2000, f1: 800, dur: .06, vol: .1 }); },
   voz: (o, t) => { tono(o, t, { f0: azar(330, 480), f1: azar(300, 420), dur: .05, tipo: 'triangle', vol: .07, ataque: .006 }); },
@@ -1266,10 +1273,12 @@ function sfx(name, pan) {   // pan opcional (-1 izquierda … 1 derecha): de qu�
   const t = actx.currentTime;
   if (ultimoSfx[name] && t - ultimoSfx[name] < .035) return;   // una lluvia de balas no satura
   ultimoSfx[name] = t;
-  if (/^(tambor|aviso:sargento|cap:barrido|aviso:cazador|aviso:ashi:barre)/.test(name) && bus.musGraves) {   // aviso grave: la música cede sus graves (-9 dB) 0,4 s
+  if (/^(tambor|aviso:sargento|cap:barrido|cap:empujon|cap:salto|aviso:cazador|aviso:ashi:barre)/.test(name) && bus.musGraves) {   // aviso grave: la música cede sus graves (-9 dB) 0,4 s
     bus.musGraves.gain.cancelScheduledValues(t); bus.musGraves.gain.setTargetAtTime(-9, t, .02); bus.musGraves.gain.setTargetAtTime(bus.gravesBase || 0, t + .4, .15);
   }
-  if (/^(aviso:|cap:)/.test(name) && bus.duck) {   // el aviso se oye: música y ambiente se corren 3 dB por 0,3 s
+  if (/^aviso:(ceniza|cazador|arquero|cuervo|oni|ashi)/.test(name) && bus.duck) {   // los comunes, en medio de la emboscada: la música cede a la mitad 0,35 s
+    bus.duck.gain.cancelScheduledValues(t); bus.duck.gain.setTargetAtTime(.5, t, .02); bus.duck.gain.setTargetAtTime(1, t + .35, .12);
+  } else if (/^(aviso:|cap:)/.test(name) && bus.duck) {   // el aviso se oye: música y ambiente se corren 3 dB por 0,3 s
     bus.duck.gain.cancelScheduledValues(t); bus.duck.gain.setTargetAtTime(.708, t, .02); bus.duck.gain.setTargetAtTime(1, t + .3, .12);
   }
   let o = bus.efectos;
@@ -1508,7 +1517,7 @@ function updateAudio(dt) {
   bus.musFiltro.frequency.setTargetAtTime(state === 'pause' || state === 'map' ? 700 : (typeof p !== 'undefined' && p.danoT > 0) ? 900 : 20000, t, p && p.danoT > 0 ? .03 : .15);
   const adentro = state === 'play' && enInterior();
   if (adentro && !(state === 'pause' || state === 'map')) bus.musFiltro.frequency.setTargetAtTime(600, t, .3);
-  bus.musEntrada.gain.setTargetAtTime((escena ? .55 : 1) * (adentro ? .5 : 1), t, .3);
+  bus.musEntrada.gain.setTargetAtTime((escena ? .55 : 1) * (adentro ? .5 : 1) * (enEmboscada() ? .8 : 1), t, .3);   // en la emboscada la música deja lugar a los avisos
   bus.ambMezcla && bus.ambMezcla.gain.setTargetAtTime(enCombate() ? .4 : 1, t, .4);   // en pelea el ambiente se corre
   if (bus.musGraves) { const gb = enCombate() ? -6 : 0; if (gb !== bus.gravesBase) { bus.gravesBase = gb; bus.musGraves.gain.cancelScheduledValues(t); bus.musGraves.gain.setTargetAtTime(gb, t, .4); } }   // y la música, sus graves
   ponerMusica(conRespaldo(pistaDeseada()), (jefe && jefe.fin) || (respawnT > 0 && respawnKind === 'shrine'));
@@ -6745,7 +6754,7 @@ const MOVS = {
       andar(e, dt, e.dir * d.vel);
       if (e.cd <= 0 && Math.abs(v.dx) < 44 && Math.abs(v.dy) < 24 && respawnT <= 0) { e.st = 'prepara'; e.stT = .5; }
     } else if (e.st === 'prepara') {
-      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .3; sfx('lunge'); }
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .3; sfx('e:zarpazo'); }
     } else if (e.st === 'ataque') {
       if (andar(e, dt, e.dir * 150, false)) e.stT = 0;
       e.golpe = { x: e.dir > 0 ? e.x + 2 : e.x - 10, y: e.y + 4, w: e.w + 8, h: e.h - 4 };
@@ -7093,10 +7102,10 @@ const MOVS = {
       else if (Math.abs(v.dx) <= (d.salta || 58) + 4 && e.cd <= 0) { e.st = 'prepara'; e.stT = (d.prep || .35) / k; }
     } else if (e.st === 'prepara') {
       andar(e, dt, 0, false); e.stT -= dt;
-      if (e.stT <= 0 && e.onGround && e.tarasca) { e.tarasca = false; e.st = 'tarasca'; e.stT = .12; e.vx = e.dir * 90; sfx('lunge'); }
+      if (e.stT <= 0 && e.onGround && e.tarasca) { e.tarasca = false; e.st = 'tarasca'; e.stT = .12; e.vx = e.dir * 90; sfx('e:mordida'); }
       else if (e.stT <= 0 && e.onGround) {
         if (!e.amago && Math.random() < .3) { e.amago = true; e.st = 'amague'; e.stT = .3; e.vy = -110; e.vx = 0; sfx('amague'); }   // amaga: brinco corto sin morder, y enseguida el de verdad
-        else { e.amago = false; e.st = 'ataque'; e.vy = -(d.saltoV || 240); e.vx = e.dir * (d.velAtq || 200) * k; e.aire = true; sfx('lunge'); }
+        else { e.amago = false; e.st = 'ataque'; e.vy = -(d.saltoV || 240); e.vx = e.dir * (d.velAtq || 200) * k; e.aire = true; sfx('e:mordida'); }
       }
     } else if (e.st === 'tarasca') {   // tarascón a ras del piso: mordida corta adelante y derrapa (la ventana)
       andar(e, dt, undefined, false); e.stT -= dt;
@@ -7608,7 +7617,7 @@ const MOVS = {
       if (e.cd <= 0 && v.d < d.vista && v.dy > 8 && respawnT <= 0) { e.st = 'prepara'; e.stT = .4; e.dir = Math.sign(v.dx) || e.dir; }
     } else if (e.st === 'prepara') {
       e.stT -= dt; e.vx *= .9; e.vy = -20; volar(e, dt);
-      if (e.stT <= 0) { e.st = 'picada'; e.stT = 0; e.u = { x: e.x, y: e.y, tx: p.x + p.w / 2 - e.w / 2, ty: p.y + p.h / 2 - e.h / 2 }; sfx('lunge'); }
+      if (e.stT <= 0) { e.st = 'picada'; e.stT = 0; e.u = { x: e.x, y: e.y, tx: p.x + p.w / 2 - e.w / 2, ty: p.y + p.h / 2 - e.h / 2 }; sfx('e:picada'); }
     } else if (e.st === 'picada') {   // U: baja hasta vos y sube del otro lado a la misma altura
       e.stT += dt / .9; const k = Math.min(1, e.stT), U = e.u;
       const nx = U.x + (U.tx - U.x) * 2 * k, ny = U.y + (U.ty - U.y) * Math.sin(Math.PI * k);
@@ -8709,6 +8718,7 @@ function elegirGolpe(e, d, f, v) {
   e.mov = m; e.ultimo = m.n; e.st = 'prep'; e.stT = (m.prep || .5) / f; e.dir = Math.sign(v.dx) || e.dir;
   if (d.tamborAviso) {   // cada combinación arranca con 1-3 golpes de tambor (cuántos dice qué viene); la carga empieza después
     e.tambores = d.tamborAviso[m.n] ?? 1; e.tamborPaso = (d.tamborRapido && d.tamborRapido[m.n]) || 0; e.tamborN = 0; e.tamborT = 0; e.vozPend = false;
+    if (e.tambores === 0) e.vozPend = true;   // la firma (sin golpes de cuenta) avisa igual con su voz
     e.stT += e.tambores * (e.tamborPaso || TAMBOR_PASO); return;
   }
   { const voz = 'aviso:' + e.id + ':' + m.n; if (RECETAS[voz]) sfx(voz, (e.x + e.w / 2 - p.x - p.w / 2) / 160); }   // la preparación con voz propia (07-audio.js)
@@ -9807,10 +9817,10 @@ JEFES.capitan = {
     e.hurt -= dt; e.stT -= dt; e.golpe = null; e.pogoT = (e.pogoT || 0) - dt;
     for (const o of e.ondas) { o.x += o.vx * dt; o.t -= dt; }
     e.ondas = e.ondas.filter(o => o.t > 0 && o.x > 15 * TILE && o.x < 40 * TILE);
-    const ir = (st, t) => { if (/^(estocada|barrido|garrocha|salto)-carga$/.test(st)) e.hist = [st.split('-')[0], ...(e.hist || [])].slice(0, 2); e.st = st; e.stT = t; if (RECETAS['cap:' + st]) sfx('cap:' + st); };   // cada ataque avisa con su sonido (07-audio.js)
+    const ir = (st, t) => { if (/^(estocada|barrido|garrocha|salto)-carga$/.test(st)) e.hist = [st.split('-')[0], ...(e.hist || [])].slice(0, 2); e.st = st; e.stT = t; if (RECETAS['cap:' + st]) sfx('cap:' + st, (e.x + e.w / 2 - p.x - p.w / 2) / 160); };   // con paneo: de qué lado viene   // cada ataque avisa con su sonido (07-audio.js)
     if (activo && e.fase === 1 && e.hp <= e.max / 2) { e.fase = 2; ir('grito', 1.1); shake = .5; flashT = .15; inkSpray(cx, e.y + 6, 30, 0, 220, true); }
     switch (e.st) {
-      case 'cae': if (e.onGround) { ir('guardia', 0); shake = .45; sfx('lunge'); inkSpray(cx, e.y + e.h, 20, 0, 180, false); } break;
+      case 'cae': if (e.onGround) { ir('guardia', 0); shake = .45; sfx('e:pisa'); inkSpray(cx, e.y + e.h, 20, 0, 180, false); } break;
       case 'guardia':
         if (!activo) { e.vx = 0; break; }
         e.dir = dx < 0 ? -1 : 1;
@@ -9837,7 +9847,7 @@ JEFES.capitan = {
         e.vx = 0;
         // la carga dura distinto, pero los últimos 0,25 s son siempre iguales: destello blanco en la punta y un chasquido (el aviso para saltar)
         if (!e.amaga && e.stT <= CAP_SUELTA && !e.solto) { e.solto = true; sfx('cap:suelta'); }
-        if (e.stT <= 0) { e.solto = false; if (e.amaga) { e.amaga = false; ir('amago', .3); } else { ir('estocada', .42); sfx('lunge'); } }
+        if (e.stT <= 0) { e.solto = false; if (e.amaga) { e.amaga = false; ir('amago', .3); } else { ir('estocada', .42); sfx('cap:estocada'); } }
         break;
       case 'amago': e.vx = 0; if (e.stT <= 0) { e.st = 'estocada-carga'; e.stT = CAP_SUELTA; } break;   // afloja la guardia sin destello… y vuelve a cargar, esta vez con el aviso
       case 'estocada':
@@ -9860,7 +9870,7 @@ JEFES.capitan = {
         if (e.dir < 0) e.golpe.x = e.x - 30;
         if (e.stT <= 0) { e.seguidas = 0; ir('pausa', (e.acerto ? .55 : .9) / f); }   // si no te tocó, queda más expuesto (el espaciado paga)
         break;
-      case 'salto-carga': e.vx = 0; if (e.stT <= 0) { ir('salto', 2); e.vy = -440; e.vx = Math.max(-230, Math.min(230, dx / .62)); e.onGround = false; sfx('jump'); } break;
+      case 'salto-carga': e.vx = 0; if (e.stT <= 0) { ir('salto', 2); e.vy = -440; e.vx = Math.max(-230, Math.min(230, dx / .62)); e.onGround = false; sfx('e:salto'); } break;
       case 'salto':
         if (e.onGround && e.vy >= 0) {
           shake = .5; sfx('e:pisa'); inkSpray(cx, e.y + e.h, 24, 0, 200, true);
@@ -9870,10 +9880,10 @@ JEFES.capitan = {
         break;
       case 'garrocha-carga': e.vx = 0; if (e.stT <= 0) {   // salta por encima y cae detrás tuyo
         const dest = Math.max(16 * TILE + 4, Math.min(40 * TILE - e.w - 4, px + e.dir * 46 - e.w / 2));
-        ir('garrocha', 2); e.vy = -400; e.vx = (dest - e.x) / .57; e.onGround = false; e.salto0 = .57; sfx('jump');
+        ir('garrocha', 2); e.vy = -400; e.vx = (dest - e.x) / .57; e.onGround = false; e.salto0 = .57; sfx('e:salto');
       } break;
       case 'garrocha':
-        if (e.onGround && e.vy >= 0) { e.vx = 0; e.dir = dx < 0 ? -1 : 1; ir('contra', .26); sfx('lunge'); inkSpray(cx, e.y + e.h, 10, 0, 140, false); }
+        if (e.onGround && e.vy >= 0) { e.vx = 0; e.dir = dx < 0 ? -1 : 1; ir('contra', .26); sfx('cap:contra'); inkSpray(cx, e.y + e.h, 10, 0, 140, false); }
         break;
       case 'contra':   // pinchazo corto hacia atrás al caer
         e.vx = e.dir * 60;
@@ -9881,7 +9891,7 @@ JEFES.capitan = {
         if (e.stT <= 0) ir('pausa', .8 / f);
         break;
       case 'grito': e.vx = 0; if (e.stT <= 0) { ir('guardia', 0); e.cd = .4; } break;
-      case 'empujon-carga': e.vx = 0; e.dir = dx < 0 ? -1 : 1; if (e.stT <= 0) { ir('empujon', .14); sfx('lunge'); } break;
+      case 'empujon-carga': e.vx = 0; e.dir = dx < 0 ? -1 : 1; if (e.stT <= 0) { ir('empujon', .14); sfx('cap:empujon'); } break;
       case 'empujon':   // el asta de costado: te saca de encima, sin lastimar
         e.vx = 0; e.golpeSuave = { x: e.dir > 0 ? e.x + e.w - 6 : e.x - 22, y: e.y + 2, w: 28, h: e.h - 2 };
         if (overlap(p, e.golpeSuave)) { p.vx = e.dir * 300; p.vy = Math.min(p.vy, -120); p.recoilT = Math.max(p.recoilT || 0, .22); }

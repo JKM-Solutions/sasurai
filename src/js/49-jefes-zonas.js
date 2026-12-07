@@ -179,6 +179,7 @@ function elegirGolpe(e, d, f, v) {
   e.mov = m; e.ultimo = m.n; e.st = 'prep'; e.stT = (m.prep || .5) / f; e.dir = Math.sign(v.dx) || e.dir;
   if (d.tamborAviso) {   // cada combinación arranca con 1-3 golpes de tambor (cuántos dice qué viene); la carga empieza después
     e.tambores = d.tamborAviso[m.n] ?? 1; e.tamborPaso = (d.tamborRapido && d.tamborRapido[m.n]) || 0; e.tamborN = 0; e.tamborT = 0; e.vozPend = false;
+    if (e.tambores === 0) e.vozPend = true;   // la firma (sin golpes de cuenta) avisa igual con su voz
     e.stT += e.tambores * (e.tamborPaso || TAMBOR_PASO); return;
   }
   { const voz = 'aviso:' + e.id + ':' + m.n; if (RECETAS[voz]) sfx(voz, (e.x + e.w / 2 - p.x - p.w / 2) / 160); }   // la preparación con voz propia (07-audio.js)

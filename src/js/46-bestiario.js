@@ -125,7 +125,7 @@ const MOVS = {
       andar(e, dt, e.dir * d.vel);
       if (e.cd <= 0 && Math.abs(v.dx) < 44 && Math.abs(v.dy) < 24 && respawnT <= 0) { e.st = 'prepara'; e.stT = .5; }
     } else if (e.st === 'prepara') {
-      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .3; sfx('lunge'); }
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .3; sfx('e:zarpazo'); }
     } else if (e.st === 'ataque') {
       if (andar(e, dt, e.dir * 150, false)) e.stT = 0;
       e.golpe = { x: e.dir > 0 ? e.x + 2 : e.x - 10, y: e.y + 4, w: e.w + 8, h: e.h - 4 };
@@ -473,10 +473,10 @@ const MOVS = {
       else if (Math.abs(v.dx) <= (d.salta || 58) + 4 && e.cd <= 0) { e.st = 'prepara'; e.stT = (d.prep || .35) / k; }
     } else if (e.st === 'prepara') {
       andar(e, dt, 0, false); e.stT -= dt;
-      if (e.stT <= 0 && e.onGround && e.tarasca) { e.tarasca = false; e.st = 'tarasca'; e.stT = .12; e.vx = e.dir * 90; sfx('lunge'); }
+      if (e.stT <= 0 && e.onGround && e.tarasca) { e.tarasca = false; e.st = 'tarasca'; e.stT = .12; e.vx = e.dir * 90; sfx('e:mordida'); }
       else if (e.stT <= 0 && e.onGround) {
         if (!e.amago && Math.random() < .3) { e.amago = true; e.st = 'amague'; e.stT = .3; e.vy = -110; e.vx = 0; sfx('amague'); }   // amaga: brinco corto sin morder, y enseguida el de verdad
-        else { e.amago = false; e.st = 'ataque'; e.vy = -(d.saltoV || 240); e.vx = e.dir * (d.velAtq || 200) * k; e.aire = true; sfx('lunge'); }
+        else { e.amago = false; e.st = 'ataque'; e.vy = -(d.saltoV || 240); e.vx = e.dir * (d.velAtq || 200) * k; e.aire = true; sfx('e:mordida'); }
       }
     } else if (e.st === 'tarasca') {   // tarascón a ras del piso: mordida corta adelante y derrapa (la ventana)
       andar(e, dt, undefined, false); e.stT -= dt;
@@ -988,7 +988,7 @@ const MOVS = {
       if (e.cd <= 0 && v.d < d.vista && v.dy > 8 && respawnT <= 0) { e.st = 'prepara'; e.stT = .4; e.dir = Math.sign(v.dx) || e.dir; }
     } else if (e.st === 'prepara') {
       e.stT -= dt; e.vx *= .9; e.vy = -20; volar(e, dt);
-      if (e.stT <= 0) { e.st = 'picada'; e.stT = 0; e.u = { x: e.x, y: e.y, tx: p.x + p.w / 2 - e.w / 2, ty: p.y + p.h / 2 - e.h / 2 }; sfx('lunge'); }
+      if (e.stT <= 0) { e.st = 'picada'; e.stT = 0; e.u = { x: e.x, y: e.y, tx: p.x + p.w / 2 - e.w / 2, ty: p.y + p.h / 2 - e.h / 2 }; sfx('e:picada'); }
     } else if (e.st === 'picada') {   // U: baja hasta vos y sube del otro lado a la misma altura
       e.stT += dt / .9; const k = Math.min(1, e.stT), U = e.u;
       const nx = U.x + (U.tx - U.x) * 2 * k, ny = U.y + (U.ty - U.y) * Math.sin(Math.PI * k);

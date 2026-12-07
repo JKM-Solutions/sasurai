@@ -120,7 +120,7 @@ const RECETAS = {
   'e:ola': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 300, f1: 1400, dur: .8, vol: .4, ataque: .25 }); tono(o, t, { f0: 60, f1: 45, dur: .8, vol: .15 }); },
   porton: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 260, f1: 70, dur: .42, vol: .5 }); tono(o, t, { f0: 62, f1: 38, dur: .45, vol: .26 }); ruido(o, t + .3, { f0: 900, dur: .05, vol: .3, q: 4 }); ruido(o, t + .38, { f0: 700, dur: .05, vol: .2, q: 4 }); },
   'aviso:ashi': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2600, f1: 5200, dur: .28, vol: .12 }); metal(o, t, { f: 640, dur: .35, vol: .05, indice: 4, razon: 2.7 }); },
-  'aviso:cazador': (o, t) => { tono(o, t, { f0: 95, f1: 72, dur: .34, tipo: 'sawtooth', vol: .1 }); ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 300, dur: .3, vol: .2 }); },
+  'aviso:cazador': (o, t) => { tono(o, t, { f0: 95, f1: 72, dur: .34, tipo: 'sawtooth', vol: .16 }); ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 300, dur: .3, vol: .28 }); },
   // el Capitán: un aviso propio por ataque, para leerlo de oído (61-jefe-capitan.js, al entrar a cada estado)
   'cap:suelta': (o, t) => { metal(o, t, { f: 2400, dur: .18, vol: .08, indice: 2, razon: 1.5 }); ruido(o, t, { filtro: 'highpass', f0: 5000, dur: .05, vol: .18 }); },   // el destello de la punta: ¡saltá!
   'cap:estocada-carga': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2800, f1: 7000, dur: .5, vol: .1 }); metal(o, t + .05, { f: 880, dur: .6, vol: .05, indice: 2, razon: 2.1 }); tono(o, t, { f0: 200, f1: 330, dur: .45, tipo: 'triangle', vol: .05 }); },
@@ -136,8 +136,8 @@ const RECETAS = {
   remate: (o, t) => { metal(o, t, { f: 1500, dur: .35, vol: .07, indice: 3, razon: 2.4 }); ruido(o, t, { f0: 3000, f1: 500, dur: .2, vol: .3, q: 1.3 }); tono(o, t, { f0: 120, f1: 50, dur: .25, vol: .2 }); },
   'aviso:oni': (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 300, f1: 1400, dur: .5, vol: .09, q: 3 }); tono(o, t, { f0: 330, f1: 520, dur: .5, tipo: 'sine', vol: .035 }); },
   'oni:lanza': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 1800, f1: 400, dur: .35, vol: .12 }); tono(o, t, { f0: 520, f1: 260, dur: .3, tipo: 'triangle', vol: .04 }); },
-  'aviso:cuervo': (o, t) => { tono(o, t, { f0: 760, f1: 520, dur: .11, tipo: 'square', vol: .05 }); tono(o, t + .15, { f0: 720, f1: 480, dur: .13, tipo: 'square', vol: .05 }); },
-  'aviso:arquero': (o, t) => { tono(o, t, { f0: 190, f1: 270, dur: .45, tipo: 'triangle', vol: .07 }); ruido(o, t, { f0: 1800, f1: 2600, dur: .4, vol: .05, q: 6 }); },
+  'aviso:cuervo': (o, t) => { tono(o, t, { f0: 760, f1: 520, dur: .11, tipo: 'square', vol: .09 }); tono(o, t + .15, { f0: 720, f1: 480, dur: .13, tipo: 'square', vol: .09 }); },
+  'aviso:arquero': (o, t) => { tono(o, t, { f0: 190, f1: 270, dur: .45, tipo: 'triangle', vol: .14 }); ruido(o, t, { f0: 1800, f1: 2600, dur: .4, vol: .1, q: 6 }); },
   'aviso:ceniza': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 3000, f1: 1800, dur: .35, vol: .1 }); tono(o, t, { f0: 150, f1: 110, dur: .3, tipo: 'sawtooth', vol: .05 }); },
   kiai: (o, t) => { tono(o, t, { f0: 230, f1: 170, dur: .2, tipo: 'sawtooth', vol: .12 }); ruido(o, t, { f0: 900, f1: 700, dur: .18, vol: .2, q: 3 }); ruido(o, t + .03, { f0: 2400, f1: 600, dur: .3, vol: .22, q: 1 }); },
   concentra: (o, t) => { tono(o, t, { f0: 110, f1: 220, dur: .9, tipo: 'sine', vol: .07, ataque: .2 }); metal(o, t + .3, { f: 1320, dur: .7, vol: .02, indice: .6 }); },
@@ -149,6 +149,13 @@ const RECETAS = {
   kill: (o, t) => { if (!(ultimoSfx.remate && t - ultimoSfx.remate < .05)) RECETAS.hit(o, t); ruido(o, t + .04, { filtro: 'lowpass', f0: 900, f1: 150, dur: .4, vol: .3 }); tono(o, t + .03, { f0: 90, f1: 40, dur: .3, vol: .2 }); },
   hurt: (o, t) => { metal(o, t, { f: 1800, dur: .25, vol: .1, indice: 5, razon: 2.31 }); ruido(o, t, { filtro: 'highpass', f0: 2000, f1: 1200, dur: .16, vol: .35 }); for (let i = 0; i < 3; i++) ruido(o, t + .01 + i * .018, { f0: azar(3000, 5000), dur: .025, vol: .22, q: 8 }); tono(o, t, { f0: 90, f1: 45, dur: .16, vol: .18 }); },   // máscara que se quiebra: agudo, cerámico
   pogo: (o, t) => { metal(o, t, { f: 1500, dur: .2, vol: .08, indice: 1.5 }); tono(o, t, { f0: 300, f1: 720, dur: .1, tipo: 'triangle', vol: .08 }); },
+  'e:zarpazo': (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 900, f1: 400, dur: .18, vol: .3, q: 2 }); tono(o, t, { f0: 140, f1: 90, dur: .14, tipo: 'sawtooth', vol: .06 }); },   // el aldeano se tira encima: ceniza y garras
+  'e:mordida': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2200, dur: .04, vol: .3 }); ruido(o, t + .05, { filtro: 'highpass', f0: 1800, dur: .04, vol: .26 }); tono(o, t, { f0: 220, f1: 120, dur: .12, tipo: 'square', vol: .05 }); },   // dos chasquidos de dientes
+  'e:picada': (o, t) => { ruido(o, t, { f0: 2400, f1: 900, dur: .3, vol: .22, q: 1.5 }); tono(o, t, { f0: 900, f1: 420, dur: .25, tipo: 'square', vol: .04 }); },   // el cuervo cae silbando
+  'cap:estocada': (o, t) => { ruido(o, t, { f0: 900, f1: 3200, dur: .2, vol: .34, q: 1.4 }); metal(o, t + .02, { f: 1300, dur: .25, vol: .04, indice: 2, razon: 2.2 }); },
+  'cap:empujon': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 700, f1: 200, dur: .14, vol: .38 }); tono(o, t, { f0: 120, f1: 70, dur: .12, vol: .14 }); },   // el asta de costado: golpe sordo
+  'cap:contra': (o, t) => { ruido(o, t, { f0: 1200, f1: 2600, dur: .16, vol: .32, q: 1.3 }); tono(o, t, { f0: 90, f1: 60, dur: .14, vol: .14 }); },
+  'aviso:sargento:tambor': (o, t) => { [0, .1].forEach(d => tono(o, t + d, { f0: 90, f1: 60, dur: .12, vol: .22 })); ruido(o, t, { filtro: 'lowpass', f0: 300, f1: 120, dur: .25, vol: .3 }); },   // redoble seco antes de las ondas
   lunge: (o, t) => { ruido(o, t, { f0: 600, f1: 1900, dur: .22, vol: .28, q: 1.2 }); },
   tiro: (o, t) => { tono(o, t, { f0: azar(650, 800), f1: 260, dur: .13, tipo: 'sine', vol: .1 }); ruido(o, t, { f0: 2000, f1: 800, dur: .06, vol: .1 }); },
   voz: (o, t) => { tono(o, t, { f0: azar(330, 480), f1: azar(300, 420), dur: .05, tipo: 'triangle', vol: .07, ataque: .006 }); },
@@ -187,10 +194,12 @@ function sfx(name, pan) {   // pan opcional (-1 izquierda … 1 derecha): de qu�
   const t = actx.currentTime;
   if (ultimoSfx[name] && t - ultimoSfx[name] < .035) return;   // una lluvia de balas no satura
   ultimoSfx[name] = t;
-  if (/^(tambor|aviso:sargento|cap:barrido|aviso:cazador|aviso:ashi:barre)/.test(name) && bus.musGraves) {   // aviso grave: la música cede sus graves (-9 dB) 0,4 s
+  if (/^(tambor|aviso:sargento|cap:barrido|cap:empujon|cap:salto|aviso:cazador|aviso:ashi:barre)/.test(name) && bus.musGraves) {   // aviso grave: la música cede sus graves (-9 dB) 0,4 s
     bus.musGraves.gain.cancelScheduledValues(t); bus.musGraves.gain.setTargetAtTime(-9, t, .02); bus.musGraves.gain.setTargetAtTime(bus.gravesBase || 0, t + .4, .15);
   }
-  if (/^(aviso:|cap:)/.test(name) && bus.duck) {   // el aviso se oye: música y ambiente se corren 3 dB por 0,3 s
+  if (/^aviso:(ceniza|cazador|arquero|cuervo|oni|ashi)/.test(name) && bus.duck) {   // los comunes, en medio de la emboscada: la música cede a la mitad 0,35 s
+    bus.duck.gain.cancelScheduledValues(t); bus.duck.gain.setTargetAtTime(.5, t, .02); bus.duck.gain.setTargetAtTime(1, t + .35, .12);
+  } else if (/^(aviso:|cap:)/.test(name) && bus.duck) {   // el aviso se oye: música y ambiente se corren 3 dB por 0,3 s
     bus.duck.gain.cancelScheduledValues(t); bus.duck.gain.setTargetAtTime(.708, t, .02); bus.duck.gain.setTargetAtTime(1, t + .3, .12);
   }
   let o = bus.efectos;
