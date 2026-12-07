@@ -447,7 +447,7 @@ const MOVS = {
         if (e.andanada) {   // tres flechas al cielo, que caen cerca tuyo
           const T = 1.5;
           for (let k = -1; k <= 1; k++) disparar(e, (v.dx + k * 26) / T, -225, { g: 300, tipo: 'flecha', vida: 4 });
-        } else if (e.quema) { disparar(e, e.dir * 260, 0, { g: 0, tipo: 'flecha' }); e.quema = false; }   // a quemarropa: recta al pecho
+        } else if (e.quema) { disparar(e, e.dir * 260, 0, { g: 0, tipo: 'flecha', noCorta: p.atkT > 0 }); e.quema = false; }   // un tajo que ya venía no la corta: hay que leer el aviso   // a quemarropa: recta al pecho
         else { const [vx, vy] = apuntar(e, 220); disparar(e, vx, vy - 30, { g: 110, tipo: 'flecha' }); }
         e.st = 'ataque'; e.stT = .3;
       }
@@ -1122,7 +1122,7 @@ function actualizarBalas(dt) {
     }
     if (b.vida <= 0) continue;
     const caja = { x: b.x - b.r, y: b.y - b.r, w: b.r * 2, h: b.r * 2 };
-    if (p.atkT > 0 && overlap(attackBox(), caja)) {   // un tajo corta la flecha en el aire
+    if (p.atkT > 0 && !b.noCorta && overlap(attackBox(), caja)) {   // un tajo corta la flecha en el aire
       b.vida = 0; if (b.divide) dividirBala(b); sfx('bloqueo'); hitstop = Math.max(hitstop, .03);
       for (let i = 0; i < 6; i++) particles.push({ x: b.x, y: b.y, vx: (Math.random() - .5) * 140, vy: (Math.random() - .5) * 140, life: .2, max: .2, c: '#fff4d0', s: .7, g: 0, a: 1 });
       continue;
@@ -1153,7 +1153,8 @@ function bestiaRecibe(e, dir, aim) {
   }
   const comprometido = (d.tipo === 'cazador' && /prepara|tarasca|ataque/.test(e.st)) || (d.tipo === 'arquero' && e.quema);   // ya se jugó: el tajo no lo saca
   if (!d.firme && !comprometido) {
-    e.kbT = .1; e.kb = dir * 90;
+    // los de la aldea salen despedidos más lejos (~21 px): la pelea dura lo que tardás en volver a alcanzarlos, no sólo su vida
+    if (d.zona === 'aldea') { e.kbT = .14; e.kb = dir * 150; } else { e.kbT = .1; e.kb = dir * 90; }
     if (d.tipo === 'vuela' || d.vuela || d.tipo === 'nada' || (d.tipo === 'techo' && d.luego === 'vuela')) { e.vx = dir * 140; e.vy = aim === 'up' ? -120 : aim === 'down' ? 120 : e.vy; }
     else e.vy = aim === 'up' ? -200 : aim === 'down' ? 40 : (e.onGround ? -90 : e.vy);
   }

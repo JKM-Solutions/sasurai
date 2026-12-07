@@ -458,7 +458,7 @@ function enterRoom(key) {
   for (const e of cur.ents) {
     const id = key + ':' + e.x + ',' + e.y;
     if (e.t === 'e' && !salaSegura(cur)) enemies.push({ kind: 'ashi', x: e.x * TILE + 2, y: e.y * TILE + 2, w: 12, h: 14, vx: 0, vy: 0, dir: Math.random() < 0.5 ? -1 : 1, speed: 22, hp: 4, hurt: 0, kbT: 0, kb: 0, alive: true, onGround: false, anim: Math.random() * 3, st: 'walk', stT: 0, cd: 0 });
-    else if (e.t === 'f' && !salaSegura(cur)) enemies.push({ kind: 'oni', x: e.x * TILE + 3, y: e.y * TILE + 3, baseY: e.y * TILE + 3, w: 10, h: 10, dir: Math.random() < 0.5 ? -1 : 1, speed: 34, hp: 3, hurt: 0, alive: true, anim: Math.random() * 6 });
+    else if (e.t === 'f' && !salaSegura(cur)) enemies.push({ kind: 'oni', x: e.x * TILE + 3, y: e.y * TILE + 3, baseY: e.y * TILE + 3, w: 10, h: 10, dir: Math.random() < 0.5 ? -1 : 1, speed: 34, hp: 4, hurt: 0, alive: true, anim: Math.random() * 6 });
     else if (e.t === 'S') shrines.push({ tx: e.x, ty: e.y, box: { x: e.x * TILE + 1, y: e.y * TILE - 2, w: 14, h: 18 } });
     else if (e.t === 'L') levers.push({ id, x: e.x * TILE + 3, y: e.y * TILE, w: 10, h: 16, on: save.levers.includes(id), swing: 0 });
     else if ('DHRM'.includes(e.t) && !save.got.includes(id)) pickups.push({ t: e.t, id, x: e.x * TILE + 2, y: e.y * TILE + 1, w: 12, h: 12, bob: Math.random() * 6 });
@@ -1852,7 +1852,11 @@ function updateEnemies(dt) {
         e.baseY = e.y;
       } else if (e.st === 'titila') {
         if (Math.random() < .7) particles.push({ x: e.x + e.w / 2, y: e.y + e.h / 2, vx: (Math.random() - .5) * 60, vy: (Math.random() - .5) * 60, life: .2, max: .2, c: '#fff4d0', s: .9, g: 0, a: 1 });
-        if (e.stT <= 0) { e.st = 'embiste'; e.stT = .5; sfx('oni:lanza'); }
+        if (e.stT <= 0) {   // se lanza a donde vas a estar (te anticipa 0,25 s) y sigue hasta pasarte
+          const tx = p.x + p.w / 2 + p.vx * .25 - (e.x + e.w / 2), ty = p.y + p.h / 2 - (e.y + e.h / 2), td = Math.hypot(tx, ty) || 1;
+          e.ex = tx / td; e.ey = ty / td; e.dir = Math.sign(tx) || e.dir;
+          e.st = 'embiste'; e.stT = Math.min(1, (td + 22) / 120); sfx('oni:lanza');
+        }
       } else if (e.st === 'embiste') {
         const vx = e.ex * 120, vy = e.ey * 120, cx = e.x + e.w / 2, cy = e.y + e.h / 2;
         if (!libre(cx + vx * dt + Math.sign(vx) * 6, cy) || !libre(cx, cy + vy * dt + Math.sign(vy) * 6)) e.stT = 0;
@@ -1863,7 +1867,7 @@ function updateEnemies(dt) {
         if (Math.random() < .35) particles.push({ x: e.x + e.w / 2 + (Math.random() - .5) * 8, y: e.y + e.h / 2, vx: (Math.random() - .5) * 50, vy: -30 - Math.random() * 40, life: .3, max: .3, c: C.oniHi, s: .7, g: 160, a: 1 });
         if (e.stT <= 0) { e.st = 'flota'; e.cd = 1; e.baseY = e.y; e.anim = 0; }
       } else {
-        if (respawnT <= 0 && e.cd <= 0 && od < 96) {   // te vio: se aviva y apunta a donde estás
+        if (respawnT <= 0 && e.cd <= 0 && od < 80) {   // te vio: se aviva y apunta a donde estás
           e.st = 'titila'; e.stT = .5; e.ex = ox / od; e.ey = oy / od; e.dir = Math.sign(ox) || e.dir; sfx('aviso:oni');
         } else {
           const nx = e.x + e.dir * e.speed * dt;
@@ -6965,7 +6969,7 @@ const MOVS = {
         if (e.andanada) {   // tres flechas al cielo, que caen cerca tuyo
           const T = 1.5;
           for (let k = -1; k <= 1; k++) disparar(e, (v.dx + k * 26) / T, -225, { g: 300, tipo: 'flecha', vida: 4 });
-        } else if (e.quema) { disparar(e, e.dir * 260, 0, { g: 0, tipo: 'flecha' }); e.quema = false; }   // a quemarropa: recta al pecho
+        } else if (e.quema) { disparar(e, e.dir * 260, 0, { g: 0, tipo: 'flecha', noCorta: p.atkT > 0 }); e.quema = false; }   // un tajo que ya venía no la corta: hay que leer el aviso   // a quemarropa: recta al pecho
         else { const [vx, vy] = apuntar(e, 220); disparar(e, vx, vy - 30, { g: 110, tipo: 'flecha' }); }
         e.st = 'ataque'; e.stT = .3;
       }
@@ -7640,7 +7644,7 @@ function actualizarBalas(dt) {
     }
     if (b.vida <= 0) continue;
     const caja = { x: b.x - b.r, y: b.y - b.r, w: b.r * 2, h: b.r * 2 };
-    if (p.atkT > 0 && overlap(attackBox(), caja)) {   // un tajo corta la flecha en el aire
+    if (p.atkT > 0 && !b.noCorta && overlap(attackBox(), caja)) {   // un tajo corta la flecha en el aire
       b.vida = 0; if (b.divide) dividirBala(b); sfx('bloqueo'); hitstop = Math.max(hitstop, .03);
       for (let i = 0; i < 6; i++) particles.push({ x: b.x, y: b.y, vx: (Math.random() - .5) * 140, vy: (Math.random() - .5) * 140, life: .2, max: .2, c: '#fff4d0', s: .7, g: 0, a: 1 });
       continue;
@@ -7671,7 +7675,8 @@ function bestiaRecibe(e, dir, aim) {
   }
   const comprometido = (d.tipo === 'cazador' && /prepara|tarasca|ataque/.test(e.st)) || (d.tipo === 'arquero' && e.quema);   // ya se jugó: el tajo no lo saca
   if (!d.firme && !comprometido) {
-    e.kbT = .1; e.kb = dir * 90;
+    // los de la aldea salen despedidos más lejos (~21 px): la pelea dura lo que tardás en volver a alcanzarlos, no sólo su vida
+    if (d.zona === 'aldea') { e.kbT = .14; e.kb = dir * 150; } else { e.kbT = .1; e.kb = dir * 90; }
     if (d.tipo === 'vuela' || d.vuela || d.tipo === 'nada' || (d.tipo === 'techo' && d.luego === 'vuela')) { e.vx = dir * 140; e.vy = aim === 'up' ? -120 : aim === 'down' ? 120 : e.vy; }
     else e.vy = aim === 'up' ? -200 : aim === 'down' ? 40 : (e.onGround ? -90 : e.vy);
   }
@@ -10515,7 +10520,7 @@ const RITMO = { prepara: .7, resto: 1, balas: .9, jefe: 1 };
 const ritmoBestia = e => e.st === 'prepara' ? RITMO.prepara : RITMO.resto;
 // vidas de la primera área, a mano (el resto queda como está definido)
 // vidas a mano: viven lo suficiente para mostrar su patrón (ronda 4)
-for (const [id, hp] of Object.entries({ aldeano: 3, arquero: 3, cuervo: 2, perro: 4 })) if (BESTIAS[id]) BESTIAS[id].hp = hp;
+for (const [id, hp] of Object.entries({ aldeano: 3, arquero: 5, cuervo: 2, perro: 4 })) if (BESTIAS[id]) BESTIAS[id].hp = hp;
 
 // ===== 66b-emboscada.js =====
 /* ---------- Emboscadas: arenas chicas como las de Hollow Knight ----------

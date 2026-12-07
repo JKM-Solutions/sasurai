@@ -176,7 +176,11 @@ function updateEnemies(dt) {
         e.baseY = e.y;
       } else if (e.st === 'titila') {
         if (Math.random() < .7) particles.push({ x: e.x + e.w / 2, y: e.y + e.h / 2, vx: (Math.random() - .5) * 60, vy: (Math.random() - .5) * 60, life: .2, max: .2, c: '#fff4d0', s: .9, g: 0, a: 1 });
-        if (e.stT <= 0) { e.st = 'embiste'; e.stT = .5; sfx('oni:lanza'); }
+        if (e.stT <= 0) {   // se lanza a donde vas a estar (te anticipa 0,25 s) y sigue hasta pasarte
+          const tx = p.x + p.w / 2 + p.vx * .25 - (e.x + e.w / 2), ty = p.y + p.h / 2 - (e.y + e.h / 2), td = Math.hypot(tx, ty) || 1;
+          e.ex = tx / td; e.ey = ty / td; e.dir = Math.sign(tx) || e.dir;
+          e.st = 'embiste'; e.stT = Math.min(1, (td + 22) / 120); sfx('oni:lanza');
+        }
       } else if (e.st === 'embiste') {
         const vx = e.ex * 120, vy = e.ey * 120, cx = e.x + e.w / 2, cy = e.y + e.h / 2;
         if (!libre(cx + vx * dt + Math.sign(vx) * 6, cy) || !libre(cx, cy + vy * dt + Math.sign(vy) * 6)) e.stT = 0;
@@ -187,7 +191,7 @@ function updateEnemies(dt) {
         if (Math.random() < .35) particles.push({ x: e.x + e.w / 2 + (Math.random() - .5) * 8, y: e.y + e.h / 2, vx: (Math.random() - .5) * 50, vy: -30 - Math.random() * 40, life: .3, max: .3, c: C.oniHi, s: .7, g: 160, a: 1 });
         if (e.stT <= 0) { e.st = 'flota'; e.cd = 1; e.baseY = e.y; e.anim = 0; }
       } else {
-        if (respawnT <= 0 && e.cd <= 0 && od < 96) {   // te vio: se aviva y apunta a donde estás
+        if (respawnT <= 0 && e.cd <= 0 && od < 80) {   // te vio: se aviva y apunta a donde estás
           e.st = 'titila'; e.stT = .5; e.ex = ox / od; e.ey = oy / od; e.dir = Math.sign(ox) || e.dir; sfx('aviso:oni');
         } else {
           const nx = e.x + e.dir * e.speed * dt;
