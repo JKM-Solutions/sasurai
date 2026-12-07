@@ -243,12 +243,12 @@ function updateEnemies(dt) {
       const punta = e.dir > 0 ? e.x + e.w + 9 : e.x - 9, recorrido = Math.abs(e.x - e.x0);
       if (e.stT <= 0 || (punta - (e.objX + e.dir * 6)) * e.dir >= 0 || recorrido >= (e.largo ? 80 : 44)) {
         // retrocediste: la punta no te encontró y vas más de 30 px adelante → se pasa de largo derrapando y queda expuesto
-        if (dx * e.dir > 30 && !e.largo) { e.st = 'derrape'; e.vx = e.dir * 170; }
+        if (dx * e.dir > 30) { e.st = 'derrape'; e.vx = e.dir * 170; }   // también la larga: de lejos la ventana existe (hasta ~100 px)
         else { e.st = 'recover'; e.stT = 0.9; e.vx = 0; }
       }
     } else if (e.st === 'derrape') {
       e.vx = approach(e.vx, 0, 300 * dt);
-      if (Math.abs(e.x - e.x0) >= 70 || Math.abs(e.vx) < 10) { e.st = 'recover'; e.stT = 1.1; e.vx = 0; }
+      if (Math.abs(e.x - e.x0) >= (e.largo ? 100 : 70) || Math.abs(e.vx) < 10) { e.st = 'recover'; e.stT = 1.1; e.vx = 0; }
     } else if (e.st === 'alza') {
       e.vx = 0; e.stT -= dt;
       if (e.stT <= ASHI_ALZA_GOLPE && e.stT > 0) { if (!e.alzo) { e.alzo = true; sfx('lunge'); } const alto = alzaAlto(e); e.golpe = { x: e.x - 2, y: e.y - alto, w: e.w + 4, h: alto }; }
@@ -320,7 +320,7 @@ function combat() {
       let cuerpo = false;
       if (e.kind === 'oni') { if (e.st === 'embiste' && overlap(p, e)) { hurtPlayer(e.x + e.w / 2); break; } continue; }   // el onibi sólo lastima embistiendo
       if (!castigo && overlap(p, e)) {
-        const lado = Math.sign((p.x + p.w / 2) - (e.x + e.w / 2)) || 1, viene = (e.vx || 0) * lado > 15 && !(e.noViene > 0);   // recién salido de su ventana no te arrolla
+        const lado = Math.sign((p.x + p.w / 2) - (e.x + e.w / 2)) || 1, viene = (e.vx || 0) * lado > (e.st === 'derrape' ? 120 : 15) && !(e.noViene > 0);   // recién salido de su ventana no te arrolla
         e.solape = (e.solape || 0) + 1 / 60;
         const quieto = PASIVO.includes(e.st) || (e.kind === 'jefe' && e.mov && (e.mov.magia || ['invocar', 'disparo', 'lluvia', 'circulo'].includes(e.mov.n)))   // invocar o tirar magia no es atacar con el cuerpo
           || (e.st === 'estocada' && p.y + p.h < e.y + e.h - 12);   // le saltaste la estocada: pasa por debajo
@@ -329,7 +329,7 @@ function combat() {
         if (!saltada && !jefeQuieto && (!quieto || viene || e.solape > .15)) cuerpo = true;
         else { const x0 = p.x; empujarJugador(lado * 180 / 60); if (Math.abs(p.x - x0) < .05) { moveX(e, -lado * 3, false); e.solape = 0; } }   // encajado contra una pared: se corre el enemigo   // te corre sin lastimar: en 0,15 s te saca de encima (los anchos suman ~22 px)
       } else e.solape = 0;
-      if (cuerpo || (e.kind === 'ashi' && (e.st === 'lunge' || (e.st === 'recover' && e.stT > .8 && !e.cortada)) && overlap(p, spearBox(e))) || (e.golpe && overlap(p, e.golpe)) || (e.ondas && e.ondas.some(o => overlap(p, o)))) { e.acerto = true; hurtPlayer(e.x + e.w / 2); break; }
+      if (cuerpo || (e.kind === 'ashi' && e.st === 'lunge' && overlap(p, spearBox(e))) || (e.golpe && overlap(p, e.golpe)) || (e.ondas && e.ondas.some(o => overlap(p, o)))) { e.acerto = true; hurtPlayer(e.x + e.w / 2); break; }
     }
   }
 }

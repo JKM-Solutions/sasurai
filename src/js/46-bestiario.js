@@ -476,7 +476,7 @@ const MOVS = {
       if (e.stT <= 0 && e.onGround && e.tarasca) { e.tarasca = false; e.st = 'tarasca'; e.stT = .12; e.vx = e.dir * 90; sfx('lunge'); }
       else if (e.stT <= 0 && e.onGround) {
         if (!e.amago && Math.random() < .3) { e.amago = true; e.st = 'amague'; e.stT = .3; e.vy = -110; e.vx = 0; sfx('amague'); }   // amaga: brinco corto sin morder, y enseguida el de verdad
-        else { e.amago = false; e.st = 'ataque'; e.vy = -(d.saltoV || 300); e.vx = e.dir * (d.velAtq || 200) * k; e.aire = true; sfx('lunge'); }
+        else { e.amago = false; e.st = 'ataque'; e.vy = -(d.saltoV || 240); e.vx = e.dir * (d.velAtq || 200) * k; e.aire = true; sfx('lunge'); }
       }
     } else if (e.st === 'tarasca') {   // tarascón a ras del piso: mordida corta adelante y derrapa (la ventana)
       andar(e, dt, undefined, false); e.stT -= dt;
@@ -488,7 +488,7 @@ const MOVS = {
     } else if (e.st === 'ataque') {   // en el aire: la mordida va adelante
       andar(e, dt, undefined, false);
       e.golpe = { x: e.dir > 0 ? e.x + e.w - 2 : e.x - 8, y: e.y + 1, w: 10, h: 7 };
-      if (e.onGround && e.vy >= 0 && e.aire) { e.aire = false; e.st = 'derrapa'; e.stT = .6; dust(e.x + e.w / 2, e.y + e.h, 5); }
+      if (e.onGround && e.vy >= 0 && e.aire) { e.aire = false; e.st = 'derrapa'; e.stT = .6; e.vx *= .7; dust(e.x + e.w / 2, e.y + e.h, 5); }   // patina menos: la ventana queda a 30-40 px
     } else if (e.st === 'derrapa') {   // patina al caer, de espaldas a vos: si saltaste por encima, es tu momento
       e.vx = approach(e.vx, 0, 320 * dt); andar(e, dt, e.vx, false); e.stT -= dt;
       if (e.stT <= 0) { e.st = 'retrocede'; e.stT = .3; e.vy = -150; e.dir = Math.sign(v.dx) || e.dir; e.vx = -e.dir * 50; }
@@ -1233,7 +1233,7 @@ function drawBestia(g, e, t, mono) {
     g.beginPath(); g.moveTo(e.x + e.w / 2, e.y + e.h * .4); g.lineTo(e.mira.x, e.mira.y); g.stroke(); g.restore();
   }
   if (e.st === 'prepara' && !mono) {   // el aviso: un destello en el frente que crece hasta el ataque (como el brillo de los ojos en HK)
-    const fx = e.x + e.w / 2 + (e.dir || 1) * e.w * .45, fy = e.y + e.h * .35, k = .55 + .45 * Math.abs(Math.sin(t * 9));
+    const fx = e.x + e.w / 2 + (e.dir || 1) * e.w * .45, fy = e.y + e.h * (e.tarasca ? .85 : .35), k = .55 + .45 * Math.abs(Math.sin(t * 9));   // el tarascón avisa a ras del piso (saltalo); el salto, arriba
     g.save(); g.globalCompositeOperation = 'lighter';
     const gr = d.zona === 'aldea' ? 1.6 : 1;   // en la aldea, más grande: el humo se come los avisos chicos
     softGlow(g, fx, fy, (7 + e.w * .25) * gr, '255,120,70', .55 * k * (gr > 1 ? 1.2 : 1));
