@@ -39,6 +39,15 @@ function buildTerrain(room) {
       g.globalAlpha = .22; g.strokeStyle = '#000'; g.lineWidth = .35;
       if (rnd() < .3) { const cx = X + rnd() * 16, cy = Y + rnd() * 16; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + (rnd() - .5) * 6, cy + 2 + rnd() * 3); g.lineTo(cx + (rnd() - .5) * 6, cy + 5 + rnd() * 3); g.stroke(); }
       g.globalAlpha = 1;
+      // vetas a pincel: estratos largos y apenas curvos (no losas lisas); recortados a la roca de esta fila
+      if (rnd() < .4) {
+        const L = sol(x - 1, y) ? 16 : 0, R = sol(x + 1, y) ? 16 : 0, vy = Y + 3 + rnd() * 10, vx = X - L * .5 + rnd() * 6, len = 12 + rnd() * (10 + (L + R) * .4), cv = (rnd() - .5) * 3;
+        g.save(); g.beginPath(); g.rect(X - L, Y, TILE + L + R, TILE); g.clip();
+        g.lineCap = 'round';
+        g.strokeStyle = 'rgba(0,0,0,.42)'; g.lineWidth = .7 + rnd() * .6; g.beginPath(); g.moveTo(vx, vy); g.quadraticCurveTo(vx + len / 2, vy + cv, vx + len, vy + cv * .4); g.stroke();
+        g.strokeStyle = T.rockHi; g.globalAlpha = .45; g.lineWidth = .55; g.beginPath(); g.moveTo(vx + 1, vy - .9); g.quadraticCurveTo(vx + len / 2, vy + cv - .9, vx + len - 2, vy + cv * .4 - .9); g.stroke();
+        g.restore();
+      }
     }
   }
 
@@ -221,7 +230,13 @@ function topEdge(g, T, X, Y, rnd, oL, oR, sinPasto) {
   const gr = g.createLinearGradient(0, Y, 0, Y + 7);
   gr.addColorStop(0, T.top); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.fillRect(x0 - .3, Y, x1 - x0 + .6, 7);
-  g.fillStyle = T.topHi; g.globalAlpha = .9; g.fillRect(x0, Y, x1 - x0, .6); g.globalAlpha = 1;
+  // labio irregular: el borde sube y baja hasta 1,4 px (piedras y terrones), con la luz siguiendo la forma
+  const pts = []; for (let k = 0; k <= 4; k++) pts.push([x0 + (x1 - x0) * k / 4, Y - rnd() * 2]);
+  g.fillStyle = T.top; g.beginPath(); g.moveTo(x0, Y + .8);
+  for (const [px, py] of pts) g.lineTo(px, py);
+  g.lineTo(x1, Y + .8); g.closePath(); g.fill();
+  g.strokeStyle = T.topHi; g.globalAlpha = .9; g.lineWidth = .6; g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py + .3) : g.moveTo(px, py + .3)); g.stroke(); g.globalAlpha = 1;
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x0, Y + 2.2 + rnd() * .8, x1 - x0, .5 + rnd() * .5);   // la sombra bajo el labio
   const n = sinPasto ? 0 : T.style === 'cave' ? 3 : 6;
   for (let i = 0; i < n; i++) {                     // briznas de pasto / musgo
     const bx = x0 + rnd() * (x1 - x0), h = (T.style === 'cave' ? 1 : 1.6) + rnd() * (T.style === 'cave' ? 2.2 : 4.2), lean = (rnd() - .5) * 2.4, w = .45 + rnd() * .4;
