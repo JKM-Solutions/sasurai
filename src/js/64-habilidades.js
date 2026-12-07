@@ -36,7 +36,7 @@ updatePlayer = function (dt) {
   // ---- kaginawa: mientras el garfio tira, el resto del movimiento espera ----
   if (ab.kaginawa && pressed.gancho && !gancho) {
     const a = buscarArgolla();
-    if (a) { gancho = { x: a.x, y: a.y, t: 0 }; sfx('lunge'); p.dashT = 0; } else sfx('nop');
+    if (a) { gancho = { x: a.x, y: a.y, t: 0 }; sfx('gancho'); p.dashT = 0; } else sfx('nop');
   }
   if (gancho) {
     gancho.t += dt;
@@ -57,7 +57,7 @@ updatePlayer = function (dt) {
     const lado = keys.right && paredAl(1) ? 1 : keys.left && paredAl(-1) ? -1 : 0;
     if (lado) {
       if (pressed.jump && !antes.enPiso) {   // salto de pared (devuelve el doble salto si se gastó en este cuadro)
-        p.vy = -JUMP_V * .95; p.vx = -lado * 190; p.paredLock = .16; p.face = -lado; p.airJumps = antes.airJumps; p.trepa = 0; sfx('jump');
+        p.vy = -JUMP_V * .95; p.vx = -lado * 190; p.paredLock = .16; p.face = -lado; p.airJumps = antes.airJumps; p.trepa = 0; sfx('pared');
         for (let i = 0; i < 6; i++) particles.push({ x: p.x + (lado > 0 ? p.w : 0), y: p.y + p.h / 2, vx: -lado * 60 * Math.random(), vy: (Math.random() - .5) * 60, life: .3, max: .3, c: '#c8c0b0', s: .8, g: 200, a: 1 });
       } else {
         const quiere = keys.up ? -72 : keys.down ? 120 : 26;   // ↑ trepa · ↓ baja · nada: se desliza despacio

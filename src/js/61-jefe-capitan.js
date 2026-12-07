@@ -141,12 +141,12 @@ JEFES.capitan = {
           if (Math.abs(dx) < 34) ir('barrido-carga', .42 / f); else { ir('guardia', 0); e.cd = .35 / f; }
         }
         break;
-      case 'alzada-carga': e.vx = 0; if (e.stT <= 0) { ir('alzada', .16); sfx('lunge'); } break;   // agachado, la lanza apunta al cielo
+      case 'alzada-carga': e.vx = 0; if (e.stT <= 0) { ir('alzada', .16); sfx('cap:estocada'); } break;   // agachado, la lanza apunta al cielo
       case 'alzada':   // estocada vertical: castiga al que rebota encima
         e.vx = 0; e.golpe = { x: e.x - 4, y: e.y - 40, w: e.w + 8, h: 42 };
         if (e.stT <= 0) { e.pogos = 0; ir('pausa', .6 / f); }
         break;
-      case 'replica-carga': e.vx = 0; if (e.stT <= 0) { ir('replica', .2); sfx('lunge'); } break;   // contesta los rebotes
+      case 'replica-carga': e.vx = 0; if (e.stT <= 0) { ir('replica', .2); sfx('cap:estocada'); } break;   // contesta los rebotes
       case 'replica':
         e.vx = 0; e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 34, y: e.y + e.h - 16, w: 34, h: 7 };
         if (e.stT <= 0) ir('pausa', .5 / f);
@@ -178,8 +178,15 @@ JEFES.capitan = {
     if (spr) {   // títere fino (finas/capitan.py)
       g.save(); g.translate(x, y); g.scale(e.dir, 1);
       g.fillStyle = 'rgba(0,0,0,.35)'; ellipse(g, 0, 0, 10, 1.6);
+      if (!flash) {   // r6 ítem 4: luz propia (halo cálido detrás, mancha en el suelo y contorno de luz) para despegarlo de los edificios oscuros
+        g.save(); g.globalCompositeOperation = 'lighter';
+        softGlow(g, 0, -17, 26, '255,150,80', .22); softGlow(g, 0, -1, 17, '255,140,70', .32);
+        g.restore();
+        g.shadowColor = 'rgba(255,175,110,.85)'; g.shadowBlur = 5; g.shadowOffsetX = -e.dir * 0; g.shadowOffsetY = 0;
+      }
       g.imageSmoothingEnabled = false;
       g.drawImage(flash ? tinted(spr, '#ffffff') : spr, -spr.naturalWidth / 2 * .375, -(spr.naturalHeight - 1.5) * .375, spr.naturalWidth * .375, spr.naturalHeight * .375);
+      g.shadowColor = 'rgba(0,0,0,0)'; g.shadowBlur = 0;
       g.imageSmoothingEnabled = true;
       if (e.st === 'estocada-carga' && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, 10, -22, 9, '255,90,60', .8 + Math.sin(t * 40) * .2); }
       if (e.st === 'estocada-carga' && !flash && !e.amaga && e.stT <= CAP_SUELTA) {   // el aviso final: destello blanco en cruz que crece

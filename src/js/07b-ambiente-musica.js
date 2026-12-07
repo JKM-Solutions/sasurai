@@ -138,7 +138,7 @@ function tickPasos(dt) {
   if (p.onGround && !enSueloAntes && vyAntes > 220) sfx('aterriza');
   if (p.onGround && Math.abs(p.vx) > 30 && p.dashT <= 0) {
     pasoAcum += Math.abs(p.vx) * dt;
-    if (pasoAcum > 15) { pasoAcum = 0; sfx('paso:' + (pisoBajoPies() || PISO[cur.interior ? 'casa' : cur.theme] || 'pasto')); }
+    if (pasoAcum > 15) { pasoAcum = 0; sfx('paso:' + (pisoBajoPies() || PISO[cur.interior ? 'casa' : cur.theme] || (cur.fondo === 'cueva' ? 'piedra' : 'pasto'))); }
   } else pasoAcum = 12;
   enSueloAntes = p.onGround; vyAntes = p.vy;
 }

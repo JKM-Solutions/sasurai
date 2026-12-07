@@ -157,6 +157,11 @@ const RECETAS = {
   'cap:contra': (o, t) => { ruido(o, t, { f0: 1200, f1: 2600, dur: .16, vol: .32, q: 1.3 }); tono(o, t, { f0: 90, f1: 60, dur: .14, vol: .14 }); },
   'aviso:sargento:tambor': (o, t) => { [0, .1].forEach(d => tono(o, t + d, { f0: 90, f1: 60, dur: .12, vol: .22 })); ruido(o, t, { filtro: 'lowpass', f0: 300, f1: 120, dur: .25, vol: .3 }); },   // redoble seco antes de las ondas
   lunge: (o, t) => { ruido(o, t, { f0: 600, f1: 1900, dur: .22, vol: .28, q: 1.2 }); },
+  // r6 ítem 3: cada ataque con su voz (antes casi todos eran «lunge»)
+  'e:estocada': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2600, f1: 5200, dur: .12, vol: .26 }); tono(o, t, { f0: 420, f1: 780, dur: .1, tipo: 'triangle', vol: .05 }); },
+  'e:siseo': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 5200, f1: 3000, dur: .3, vol: .2 }); tono(o, t + .05, { f0: 1800, f1: 900, dur: .2, tipo: 'sawtooth', vol: .02 }); },
+  gancho: (o, t) => { metal(o, t, { f: 640, dur: .14, vol: .06, indice: 2, razon: 2.4 }); ruido(o, t + .02, { filtro: 'bandpass', f0: 1200, f1: 3400, dur: .22, vol: .18, q: 2 }); },
+  pared: (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 700, f1: 1500, dur: .12, vol: .22, q: 1.4 }); tono(o, t, { f0: 150, f1: 260, dur: .1, tipo: 'triangle', vol: .08 }); },
   tiro: (o, t) => { tono(o, t, { f0: azar(650, 800), f1: 260, dur: .13, tipo: 'sine', vol: .1 }); ruido(o, t, { f0: 2000, f1: 800, dur: .06, vol: .1 }); },
   voz: (o, t) => { tono(o, t, { f0: azar(330, 480), f1: azar(300, 420), dur: .05, tipo: 'triangle', vol: .07, ataque: .006 }); },
   pick: (o, t) => { [0, 2, 4].forEach((k, i) => metal(o, t + i * .07, { f: MIYAKO[k + 2] * 2, dur: .5, vol: .06, indice: .8, razon: 2 })); },

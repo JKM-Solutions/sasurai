@@ -1245,6 +1245,11 @@ const RECETAS = {
   'cap:contra': (o, t) => { ruido(o, t, { f0: 1200, f1: 2600, dur: .16, vol: .32, q: 1.3 }); tono(o, t, { f0: 90, f1: 60, dur: .14, vol: .14 }); },
   'aviso:sargento:tambor': (o, t) => { [0, .1].forEach(d => tono(o, t + d, { f0: 90, f1: 60, dur: .12, vol: .22 })); ruido(o, t, { filtro: 'lowpass', f0: 300, f1: 120, dur: .25, vol: .3 }); },   // redoble seco antes de las ondas
   lunge: (o, t) => { ruido(o, t, { f0: 600, f1: 1900, dur: .22, vol: .28, q: 1.2 }); },
+  // r6 ítem 3: cada ataque con su voz (antes casi todos eran «lunge»)
+  'e:estocada': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2600, f1: 5200, dur: .12, vol: .26 }); tono(o, t, { f0: 420, f1: 780, dur: .1, tipo: 'triangle', vol: .05 }); },
+  'e:siseo': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 5200, f1: 3000, dur: .3, vol: .2 }); tono(o, t + .05, { f0: 1800, f1: 900, dur: .2, tipo: 'sawtooth', vol: .02 }); },
+  gancho: (o, t) => { metal(o, t, { f: 640, dur: .14, vol: .06, indice: 2, razon: 2.4 }); ruido(o, t + .02, { filtro: 'bandpass', f0: 1200, f1: 3400, dur: .22, vol: .18, q: 2 }); },
+  pared: (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 700, f1: 1500, dur: .12, vol: .22, q: 1.4 }); tono(o, t, { f0: 150, f1: 260, dur: .1, tipo: 'triangle', vol: .08 }); },
   tiro: (o, t) => { tono(o, t, { f0: azar(650, 800), f1: 260, dur: .13, tipo: 'sine', vol: .1 }); ruido(o, t, { f0: 2000, f1: 800, dur: .06, vol: .1 }); },
   voz: (o, t) => { tono(o, t, { f0: azar(330, 480), f1: azar(300, 420), dur: .05, tipo: 'triangle', vol: .07, ataque: .006 }); },
   pick: (o, t) => { [0, 2, 4].forEach((k, i) => metal(o, t + i * .07, { f: MIYAKO[k + 2] * 2, dur: .5, vol: .06, indice: .8, razon: 2 })); },
@@ -1436,7 +1441,7 @@ function tickPasos(dt) {
   if (p.onGround && !enSueloAntes && vyAntes > 220) sfx('aterriza');
   if (p.onGround && Math.abs(p.vx) > 30 && p.dashT <= 0) {
     pasoAcum += Math.abs(p.vx) * dt;
-    if (pasoAcum > 15) { pasoAcum = 0; sfx('paso:' + (pisoBajoPies() || PISO[cur.interior ? 'casa' : cur.theme] || 'pasto')); }
+    if (pasoAcum > 15) { pasoAcum = 0; sfx('paso:' + (pisoBajoPies() || PISO[cur.interior ? 'casa' : cur.theme] || (cur.fondo === 'cueva' ? 'piedra' : 'pasto'))); }
   } else pasoAcum = 12;
   enSueloAntes = p.onGround; vyAntes = p.vy;
 }
@@ -1786,6 +1791,7 @@ function drawCura(g, t) {
 }
 
 // ===== 09-enemies.js =====
+let fuerzaTajo = 1;   // multiplicador del empuje del tajo en curso (lo fija el golpe; lo leen 09 y 46)
 /* ---------- Enemigos ---------- */
 function inkSpray(x, y, n, dir, spd, red, mancha) {   // mancha: deja marca en el piso (sólo remate o muerte)
   for (let i = 0; i < n; i++) {
@@ -1888,6 +1894,7 @@ function damageEnemy(e, dir, aim) {
     return;
   }
   e.bloqueo = false;
+  fuerzaTajo = kiai ? 1.5 : om('hoja') ? 1.25 : 1;   // r6 ítem 5: el empuje depende de con qué pegás (kiai, hoja pesada)
   if (e.kind === 'bestia' && !bestiaRecibe(e, dir, aim)) return;   // guardia o trampa (46-bestiario.js)
   // el kiai (33 de ki) atraviesa guardias y corazas; los jefes que lo leen (parada.kiai) reaccionan a él
   if (e.kind === 'jefe' && e.parada && (!kiai || e.parada.kiai) && e.parada(e, dir, kiai ? 'kiai' : aim) === false) return;   // golpe firma que para (49b-jefes-firmas.js)
@@ -1895,7 +1902,7 @@ function damageEnemy(e, dir, aim) {
   e.hp -= (om('hoja') ? 2 : 1) + (save.flags['espada:estrella'] ? 1 : 0); e.hurt = 0.2;   // hoja pesada: doble (45-omamori.js)
   const remate = !kiai && !e.remateHecho && enVentana(e);
   const coraza = e.sinKi && e.sinKi(e);
-  hitstop = Math.max(hitstop, e.hp <= 0 ? .07 : coraza ? .02 : .03);   // pegar fluye; el golpe que mata pesa
+  hitstop = Math.max(hitstop, e.hp <= 0 ? .1 : coraza ? .025 : .05);   // r6 ítem 5: 3 cuadros el tajo común, 6 el que mata (antes 2 y 4: recibir daño pesaba 4-5 veces más que pegar)
   // la coraza suena a metal (tink, sin grave); el remate y el que mata tienen su propio sonido (no se apilan con 'hit')
   if (coraza) sfx('hit:coraza'); else if (!remate && e.hp > 0) sfx('hit');
   if (remate) {   // un cuadro más de congelado, empujón largo y un trazo grande: castigaste el error
@@ -1906,7 +1913,7 @@ function damageEnemy(e, dir, aim) {
     if (e.st === 'wind' || e.st === 'barre' || e.st === 'alza') { }   // en el aviso aguanta clavado: pegarle ahí es animarse, y no se lo saca de tu alcance
     else if (remate && e.st === 'recover') { e.kbT = .2; e.kb = dir * 140; e.vy = -70; e.st = 'walk'; e.cd = Math.max(e.cd, .6); e.cortada = false; }   // el remate lo despide: la ventana se cierra con él volando
     else if (e.st === 'recover' || e.st === 'lunge' || e.st === 'aturdido') { }   // clavado o aturdido por el kiai: recibe sin moverse (la ventana de castigo)
-    else { e.kbT = remate ? .16 : 0.1; e.kb = dir * (remate ? 140 : 100); e.vy = aim === 'up' ? -200 : aim === 'down' ? 60 : -90; if (e.st !== 'gira') { e.st = 'walk'; e.cd = Math.max(e.cd, .5); } }
+    else { e.kbT = remate ? .16 : 0.1; e.kb = dir * (remate ? 140 : 100) * fuerzaTajo; e.vy = aim === 'up' ? -200 : aim === 'down' ? 60 : -90; if (e.st !== 'gira') { e.st = 'walk'; e.cd = Math.max(e.cd, .5); } }
   }
   const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
   burst(cx, cy, 5, [C.washi, e.kind === 'oni' ? C.oni : C.ashiHi], 120);
@@ -2028,7 +2035,7 @@ function updateEnemies(dt) {
     } else if (e.st === 'wind') {   // echa la lanza atrás: el aviso (largo, para leerlo); no se lo interrumpe
       e.vx = 0; e.stT -= dt;
       if (Math.sign(dx) === -e.ladoW && Math.abs(dx) > 4) { e.dir *= -1; e.st = 'recover'; e.stT = .85; e.vx = 0; e.cortada = true; }   // lo saltaste en el aviso: se le corta la estocada, gira y queda expuesto
-      else if (e.stT <= 0) { e.st = 'lunge'; e.stT = e.largo ? .5 : .26; e.x0 = e.x; sfx('lunge'); }
+      else if (e.stT <= 0) { e.st = 'lunge'; e.stT = e.largo ? .5 : .26; e.x0 = e.x; sfx('e:estocada'); }
     } else if (e.st === 'lunge') {   // estocada que llega (≈ 2,7 tiles)
       e.vx = e.dir * 170; e.stT -= dt;
       // estocada con destino: la punta llega a 6 px de donde estabas al avisar (como mucho 44 px; 80 la larga)
@@ -2043,7 +2050,7 @@ function updateEnemies(dt) {
       if (Math.abs(e.x - e.x0) >= (e.largo ? 100 : 70) || Math.abs(e.vx) < 10) { e.st = 'recover'; e.stT = 1.1; e.vx = 0; }
     } else if (e.st === 'alza') {
       e.vx = 0; e.stT -= dt;
-      if (e.stT <= ASHI_ALZA_GOLPE && e.stT > 0) { if (!e.alzo) { e.alzo = true; sfx('lunge'); } const alto = alzaAlto(e); e.golpe = { x: e.x - 2, y: e.y - alto, w: e.w + 4, h: alto }; }
+      if (e.stT <= ASHI_ALZA_GOLPE && e.stT > 0) { if (!e.alzo) { e.alzo = true; sfx('e:salto'); } const alto = alzaAlto(e); e.golpe = { x: e.x - 2, y: e.y - alto, w: e.w + 4, h: alto }; }
       if (e.stT <= 0) { e.golpe = null; e.alzo = false; e.st = 'recover'; e.stT = .6; }   // queda estirado: la ventana
     } else if (e.st === 'aturdido') {   // el kiai le rompió la guardia
       e.vx = 0; e.stT -= dt; if (e.stT <= 0) { e.st = 'walk'; e.cd = .6; }
@@ -4273,6 +4280,10 @@ function drawTileSpr(g, name, X, Y) {
 
 // ===== 22-terrain.js =====
 /* ---------- Terreno ---------- */
+function aclarar(hex, k, suma) {   // color hex → más claro (multiplica y suma), para las luces de la roca
+  const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * k + suma)));
+  return 'rgb(' + f(n >> 16) + ',' + f((n >> 8) & 255) + ',' + f(n & 255) + ')';
+}
 function buildTerrain(room) {
   const R = pixelEsc() ? PIX_R : S;
   const T = TH[room.theme], c = mk(W * R, H * R), g = c.getContext('2d');
@@ -4291,6 +4302,10 @@ function buildTerrain(room) {
   // 1. masa base
   g.fillStyle = T.rock;
   for (const [x, y] of cells) g.fillRect(x * TILE - .4, y * TILE - .4, TILE + .8, TILE + .8);
+  // r6 ítem 4: subir el valor de la masa (la roca estaba en 3-5 % de luminosidad y se leía como un agujero negro)
+  g.fillStyle = aclarar(T.rockHi, 1.5, 10); g.globalAlpha = .6;
+  for (const [x, y] of cells) g.fillRect(x * TILE - .4, y * TILE - .4, TILE + .8, TILE + .8);
+  g.globalAlpha = 1;
 
   // 2. textura interior según estilo
   for (const [x, y] of cells) {
@@ -4371,6 +4386,21 @@ function buildTerrain(room) {
     if (open(x, y + 1)) brushEdge(g, X, Y + TILE, X + TILE, Y + TILE, 0, -1);
     if (open(x - 1, y)) brushEdge(g, X, Y, X, Y + TILE, 1, 0);
     if (open(x + 1, y)) brushEdge(g, X + TILE, Y, X + TILE, Y + TILE, -1, 0);
+  }
+  // 4c. volumen (r6 ítem 4): la roca ocupaba un tercio de la pantalla y se veía negra y plana.
+  // Luz de arriba a la izquierda: borde claro en lo que mira al cielo y a la izquierda, sombra de cavidad bajo los voladizos
+  // y en lo que mira a la derecha, y lóbulos de piedra más clara repartidos por la masa.
+  {
+    const lc = aclarar(T.rockHi, 1.9, 14), lc2 = aclarar(T.rockHi, 1.35, 8);
+    const banda = (X, Y, w, h, x0, y0, x1, y1, col, a0) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a0; g.fillStyle = gr; g.fillRect(X, Y, w, h); g.globalAlpha = 1; };
+    for (const [x, y] of cells) {
+      const X = x * TILE, Y = y * TILE;
+      if (rnd() < .5) { g.globalAlpha = .13; g.fillStyle = lc2; ellipse(g, X + 3 + rnd() * 10, Y + 3 + rnd() * 10, 3 + rnd() * 3, 1.6 + rnd() * 1.6, (rnd() - .5) * .8); g.globalAlpha = 1; }
+      if (open(x, y - 1)) banda(X, Y, TILE, 10, 0, Y, 0, Y + 10, lc, 1);               // cara que mira al cielo
+      if (open(x - 1, y)) banda(X, Y, 5, TILE, X, 0, X + 5, 0, lc2, .7);               // cara a la luz (izquierda)
+      if (open(x + 1, y)) banda(X + TILE - 6, Y, 6, TILE, X + TILE, 0, X + TILE - 6, 0, '#000', .5);   // cara en sombra
+      if (open(x, y + 1)) banda(X, Y + TILE - 8, TILE, 8, 0, Y + TILE, 0, Y + TILE - 8, '#000', .75);   // cavidad bajo el voladizo
+    }
   }
   // 5. bordes
   for (const [x, y] of cells) {
@@ -6941,7 +6971,7 @@ const MOVS = {
       if ((d.embiste || d.golpe) && e.cd <= 0 && respawnT <= 0 && Math.sign(v.dx) === e.dir && Math.abs(v.dx) < (d.alcance || 64) && Math.abs(v.dy) < 22) { e.st = 'prepara'; e.stT = d.prep || .42; }
     } else if (e.st === 'prepara') {
       andar(e, dt, 0, false); e.stT -= dt;
-      if (e.stT <= 0) { e.st = 'ataque'; e.stT = d.atq || .3; sfx('lunge'); }
+      if (e.stT <= 0) { e.st = 'ataque'; e.stT = d.atq || .3; sfx('e:embestida'); }
     } else if (e.st === 'ataque') {
       const corre = d.embiste ? e.dir * (d.velAtq || 150) : 0;
       if (andar(e, dt, corre, false) && d.embiste) e.stT = 0;
@@ -7084,7 +7114,7 @@ const MOVS = {
       andar(e, dt, e.dir * d.vel);
       if (e.cd <= 0 && v.d < d.vista && Math.abs(v.dy) < 30 && respawnT <= 0) { e.empuja = Math.abs(v.dx) < 50; e.st = e.empuja ? 'prepara' : 'escupe'; e.stT = e.empuja ? .45 : .5; e.tiro = 0; }
     } else if (e.st === 'prepara') {
-      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .28; sfx('lunge'); }
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .28; sfx('e:embestida'); }
     } else if (e.st === 'ataque') {   // el empujón
       if (andar(e, dt, e.dir * 160, false)) e.stT = 0;
       e.golpe = { x: e.dir > 0 ? e.x + e.w - 2 : e.x - 8, y: e.y + 3, w: 10, h: e.h - 5 };
@@ -7200,7 +7230,7 @@ const MOVS = {
       e.golpe = { x: e.x - 16, y: e.y - 6, w: e.w + 32, h: e.h + 4 };
       e.stT -= dt; if (e.stT <= 0) { e.st = 'base'; e.cd = d.cdAtq || 1.4; }
     } else if (e.st === 'prepara') {
-      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .36; sfx('lunge'); }
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .36; sfx('e:estocada'); }
     } else if (e.st === 'ataque') {     // estocada: la naginata adelante y el cuerpo atrás de ella
       if (andar(e, dt, e.dir * 175, false)) e.stT = 0;
       e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 30, y: e.y + 4, w: 30, h: 6 };
@@ -7214,7 +7244,7 @@ const MOVS = {
     if (e.st === 'base') {
       if (v.d < d.vista) e.dir = Math.sign(v.dx) || e.dir;
       andar(e, dt, Math.abs(v.dx) > (d.alcance || 30) - 4 || v.d > d.vista ? e.dir * d.vel : 0);
-      if (e.cd <= 0 && Math.abs(v.dx) < (d.alcance || 30) && Math.abs(v.dy) < 24 && respawnT <= 0) { e.st = 'prepara'; e.stT = d.prep || .7; sfx('lunge'); }
+      if (e.cd <= 0 && Math.abs(v.dx) < (d.alcance || 30) && Math.abs(v.dy) < 24 && respawnT <= 0) { e.st = 'prepara'; e.stT = d.prep || .7; sfx('e:tajo'); }
     } else if (e.st === 'prepara') {
       andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .3; sfx('slash'); }
     } else if (e.st === 'ataque') {
@@ -7356,7 +7386,7 @@ const MOVS = {
         if (e.cd <= 0 && v.d < d.vista && v.dy > -10 && respawnT <= 0) { e.st = 'prepara'; e.stT = .45; e.vx = 0; e.vy = -40; e.dir = Math.sign(v.dx) || e.dir; }
       } else if (e.st === 'prepara') {
         e.stT -= dt; e.vy *= .9;
-        if (e.stT <= 0) { const [vx, vy] = apuntar(e, d.velAtq || 230); e.vx = vx; e.vy = vy; e.st = 'ataque'; e.stT = .7; sfx('lunge'); }
+        if (e.stT <= 0) { const [vx, vy] = apuntar(e, d.velAtq || 230); e.vx = vx; e.vy = vy; e.st = 'ataque'; e.stT = .7; sfx('e:mordida'); }
       } else if (e.st === 'ataque') {
         e.stT -= dt; if (e.stT <= 0) e.st = 'vuelve';
       } else {   // vuelve a su altura
@@ -7445,7 +7475,7 @@ const MOVS = {
   gira(e, d, dt, v) {
     andar(e, dt, 0, false);
     if (e.st === 'base') { if (e.cd <= 0 && Math.abs(v.dx) < (d.alcance || 40) && Math.abs(v.dy) < 26 && respawnT <= 0) { e.st = 'prepara'; e.stT = .35; } }
-    else if (e.st === 'prepara') { e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .55; sfx('lunge'); } }
+    else if (e.st === 'prepara') { e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .55; sfx('e:barrido'); } }
     else if (e.st === 'ataque') {
       const [w, h] = d.golpe || [18, 8];
       e.golpe = { x: e.x + e.w / 2 - w - 4, y: e.y + e.h * .3, w: w * 2 + 8, h };
@@ -7752,7 +7782,7 @@ const MOVS = {
       andar(e, dt, e.dir * d.vel);
       if (e.cd <= 0 && Math.abs(v.dx) < 70 && Math.abs(v.dy) < 18 && respawnT <= 0) { e.st = 'prepara'; e.stT = .55; }
     } else if (e.st === 'prepara') {
-      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .26; sfx('lunge'); }
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .26; sfx('e:siseo'); }
     } else if (e.st === 'ataque') {
       if (andar(e, dt, e.dir * 150, false)) e.stT = 0;
       e.golpe = { x: e.dir > 0 ? e.x + e.w - 2 : e.x - 30, y: e.y - 2, w: 32, h: 7 };
@@ -7844,7 +7874,7 @@ const MOVS = {
       volar(e, dt);
       if (e.cd <= 0 && v.d < d.vista && Math.abs(v.dx) < 16 && v.dy > 20 && respawnT <= 0) { e.st = 'prepara'; e.stT = .35; }
     } else if (e.st === 'prepara') {
-      e.stT -= dt; e.vx *= .8; e.vy = -30; volar(e, dt); if (e.stT <= 0) { e.st = 'ataque'; e.vy = 60; e.vx = 0; sfx('lunge'); }
+      e.stT -= dt; e.vx *= .8; e.vy = -30; volar(e, dt); if (e.stT <= 0) { e.st = 'ataque'; e.vy = 60; e.vx = 0; sfx('e:picada'); }
     } else if (e.st === 'ataque') {   // en picada vertical, acelera hasta tocar algo
       e.vy = Math.min(e.vy + 900 * dt, 420); const y0 = e.y; moveY(e, e.vy * dt);
       e.golpe = { x: e.x - 2, y: e.y, w: e.w + 4, h: e.h + 2 };
@@ -7988,7 +8018,7 @@ function bestiaRecibe(e, dir, aim) {
   const comprometido = (d.tipo === 'cazador' && /prepara|tarasca|ataque/.test(e.st)) || (d.tipo === 'arquero' && e.quema);   // ya se jugó: el tajo no lo saca
   if (!d.firme && !comprometido) {
     // los de la aldea salen despedidos más lejos (~21 px): la pelea dura lo que tardás en volver a alcanzarlos, no sólo su vida
-    if (d.zona === 'aldea') { e.kbT = .14; e.kb = dir * 150; } else { e.kbT = .1; e.kb = dir * 90; }
+    if (d.zona === 'aldea') { e.kbT = .14; e.kb = dir * 150 * fuerzaTajo; } else { e.kbT = .1; e.kb = dir * 90 * fuerzaTajo; }
     if (d.tipo === 'vuela' || d.vuela || d.tipo === 'nada' || (d.tipo === 'techo' && d.luego === 'vuela')) { e.vx = dir * 140; e.vy = aim === 'up' ? -120 : aim === 'down' ? 120 : e.vy; }
     else e.vy = aim === 'up' ? -200 : aim === 'down' ? 40 : (e.onGround ? -90 : e.vy);
   }
@@ -9037,7 +9067,7 @@ const M = {
       sfx('humo');
     } }),
   picada: (o = {}) => ({ n: 'picada', prep: o.prep || .5, dur: o.dur || 1.1, pausa: .55, peso: o.peso || 1.5,
-    inicio(e) { const ox = e.x + e.w / 2, oy = e.y + e.h / 2, dx = p.x + p.w / 2 - ox, dy = p.y + p.h / 2 - oy, n = Math.hypot(dx, dy) || 1; e.vx = dx / n * (o.vel || 270); e.vy = dy / n * (o.vel || 270); sfx('lunge'); },
+    inicio(e) { const ox = e.x + e.w / 2, oy = e.y + e.h / 2, dx = p.x + p.w / 2 - ox, dy = p.y + p.h / 2 - oy, n = Math.hypot(dx, dy) || 1; e.vx = dx / n * (o.vel || 270); e.vy = dy / n * (o.vel || 270); sfx('e:picada'); },
     tick(e) { e.golpe = { x: e.x, y: e.y, w: e.w, h: e.h }; if (e.y + e.h >= H - 2 * TILE - 1) { e.vy = -Math.abs(e.vy) * .3; e.vx *= .5; if (e.stT > .2) { e.stT = .2; shake = .3; if (o.ondas) aterrizar(e, o); } } } }),
   teleporte: (o = {}) => ({ n: 'teleporte', prep: o.prep || .35, dur: .5, pausa: .45, peso: o.peso || 1,
     inicio(e, d) {
@@ -9435,7 +9465,7 @@ const FIRMAS = {
     fin(e) { e.parada = null; } },
   // Tsuchigumo: se cuelga del techo y barre la arena como un péndulo
   tsuchigumo: { n: 'pendulo', prep: .5, dur: 1.6, pausa: .6, peso: 1.6,
-    inicio(e) { e.ancla = { x: clampJ(p.x + p.w / 2, TILE * 4, W - TILE * 4), y: TILE * 1.5 }; e.radio = Math.max(60, p.y + p.h / 2 - e.ancla.y); e.tT = 0; sfx('lunge'); },
+    inicio(e) { e.ancla = { x: clampJ(p.x + p.w / 2, TILE * 4, W - TILE * 4), y: TILE * 1.5 }; e.radio = Math.max(60, p.y + p.h / 2 - e.ancla.y); e.tT = 0; sfx('e:barrido'); },
     tick(e, d, dt) {
       e.tT += dt; const th = Math.cos(e.tT / 1.6 * Math.PI * 2) * 1.15 * (e.tT < .2 ? e.tT / .2 : 1);
       e.x = clampJ(e.ancla.x + Math.sin(th) * e.radio - e.w / 2, TILE, W - TILE - e.w); e.y = e.ancla.y + Math.cos(th) * e.radio - e.h / 2; e.vx = e.vy = 0;
@@ -10135,12 +10165,12 @@ JEFES.capitan = {
           if (Math.abs(dx) < 34) ir('barrido-carga', .42 / f); else { ir('guardia', 0); e.cd = .35 / f; }
         }
         break;
-      case 'alzada-carga': e.vx = 0; if (e.stT <= 0) { ir('alzada', .16); sfx('lunge'); } break;   // agachado, la lanza apunta al cielo
+      case 'alzada-carga': e.vx = 0; if (e.stT <= 0) { ir('alzada', .16); sfx('cap:estocada'); } break;   // agachado, la lanza apunta al cielo
       case 'alzada':   // estocada vertical: castiga al que rebota encima
         e.vx = 0; e.golpe = { x: e.x - 4, y: e.y - 40, w: e.w + 8, h: 42 };
         if (e.stT <= 0) { e.pogos = 0; ir('pausa', .6 / f); }
         break;
-      case 'replica-carga': e.vx = 0; if (e.stT <= 0) { ir('replica', .2); sfx('lunge'); } break;   // contesta los rebotes
+      case 'replica-carga': e.vx = 0; if (e.stT <= 0) { ir('replica', .2); sfx('cap:estocada'); } break;   // contesta los rebotes
       case 'replica':
         e.vx = 0; e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 34, y: e.y + e.h - 16, w: 34, h: 7 };
         if (e.stT <= 0) ir('pausa', .5 / f);
@@ -10172,8 +10202,15 @@ JEFES.capitan = {
     if (spr) {   // títere fino (finas/capitan.py)
       g.save(); g.translate(x, y); g.scale(e.dir, 1);
       g.fillStyle = 'rgba(0,0,0,.35)'; ellipse(g, 0, 0, 10, 1.6);
+      if (!flash) {   // r6 ítem 4: luz propia (halo cálido detrás, mancha en el suelo y contorno de luz) para despegarlo de los edificios oscuros
+        g.save(); g.globalCompositeOperation = 'lighter';
+        softGlow(g, 0, -17, 26, '255,150,80', .22); softGlow(g, 0, -1, 17, '255,140,70', .32);
+        g.restore();
+        g.shadowColor = 'rgba(255,175,110,.85)'; g.shadowBlur = 5; g.shadowOffsetX = -e.dir * 0; g.shadowOffsetY = 0;
+      }
       g.imageSmoothingEnabled = false;
       g.drawImage(flash ? tinted(spr, '#ffffff') : spr, -spr.naturalWidth / 2 * .375, -(spr.naturalHeight - 1.5) * .375, spr.naturalWidth * .375, spr.naturalHeight * .375);
+      g.shadowColor = 'rgba(0,0,0,0)'; g.shadowBlur = 0;
       g.imageSmoothingEnabled = true;
       if (e.st === 'estocada-carga' && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, 10, -22, 9, '255,90,60', .8 + Math.sin(t * 40) * .2); }
       if (e.st === 'estocada-carga' && !flash && !e.amaga && e.stT <= CAP_SUELTA) {   // el aviso final: destello blanco en cruz que crece
@@ -10656,7 +10693,7 @@ updatePlayer = function (dt) {
   // ---- kaginawa: mientras el garfio tira, el resto del movimiento espera ----
   if (ab.kaginawa && pressed.gancho && !gancho) {
     const a = buscarArgolla();
-    if (a) { gancho = { x: a.x, y: a.y, t: 0 }; sfx('lunge'); p.dashT = 0; } else sfx('nop');
+    if (a) { gancho = { x: a.x, y: a.y, t: 0 }; sfx('gancho'); p.dashT = 0; } else sfx('nop');
   }
   if (gancho) {
     gancho.t += dt;
@@ -10677,7 +10714,7 @@ updatePlayer = function (dt) {
     const lado = keys.right && paredAl(1) ? 1 : keys.left && paredAl(-1) ? -1 : 0;
     if (lado) {
       if (pressed.jump && !antes.enPiso) {   // salto de pared (devuelve el doble salto si se gastó en este cuadro)
-        p.vy = -JUMP_V * .95; p.vx = -lado * 190; p.paredLock = .16; p.face = -lado; p.airJumps = antes.airJumps; p.trepa = 0; sfx('jump');
+        p.vy = -JUMP_V * .95; p.vx = -lado * 190; p.paredLock = .16; p.face = -lado; p.airJumps = antes.airJumps; p.trepa = 0; sfx('pared');
         for (let i = 0; i < 6; i++) particles.push({ x: p.x + (lado > 0 ? p.w : 0), y: p.y + p.h / 2, vx: -lado * 60 * Math.random(), vy: (Math.random() - .5) * 60, life: .3, max: .3, c: '#c8c0b0', s: .8, g: 200, a: 1 });
       } else {
         const quiere = keys.up ? -72 : keys.down ? 120 : 26;   // ↑ trepa · ↓ baja · nada: se desliza despacio

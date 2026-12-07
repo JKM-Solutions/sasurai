@@ -1,4 +1,8 @@
 /* ---------- Terreno ---------- */
+function aclarar(hex, k, suma) {   // color hex → más claro (multiplica y suma), para las luces de la roca
+  const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * k + suma)));
+  return 'rgb(' + f(n >> 16) + ',' + f((n >> 8) & 255) + ',' + f(n & 255) + ')';
+}
 function buildTerrain(room) {
   const R = pixelEsc() ? PIX_R : S;
   const T = TH[room.theme], c = mk(W * R, H * R), g = c.getContext('2d');
@@ -17,6 +21,10 @@ function buildTerrain(room) {
   // 1. masa base
   g.fillStyle = T.rock;
   for (const [x, y] of cells) g.fillRect(x * TILE - .4, y * TILE - .4, TILE + .8, TILE + .8);
+  // r6 ítem 4: subir el valor de la masa (la roca estaba en 3-5 % de luminosidad y se leía como un agujero negro)
+  g.fillStyle = aclarar(T.rockHi, 1.5, 10); g.globalAlpha = .6;
+  for (const [x, y] of cells) g.fillRect(x * TILE - .4, y * TILE - .4, TILE + .8, TILE + .8);
+  g.globalAlpha = 1;
 
   // 2. textura interior según estilo
   for (const [x, y] of cells) {
@@ -97,6 +105,21 @@ function buildTerrain(room) {
     if (open(x, y + 1)) brushEdge(g, X, Y + TILE, X + TILE, Y + TILE, 0, -1);
     if (open(x - 1, y)) brushEdge(g, X, Y, X, Y + TILE, 1, 0);
     if (open(x + 1, y)) brushEdge(g, X + TILE, Y, X + TILE, Y + TILE, -1, 0);
+  }
+  // 4c. volumen (r6 ítem 4): la roca ocupaba un tercio de la pantalla y se veía negra y plana.
+  // Luz de arriba a la izquierda: borde claro en lo que mira al cielo y a la izquierda, sombra de cavidad bajo los voladizos
+  // y en lo que mira a la derecha, y lóbulos de piedra más clara repartidos por la masa.
+  {
+    const lc = aclarar(T.rockHi, 1.9, 14), lc2 = aclarar(T.rockHi, 1.35, 8);
+    const banda = (X, Y, w, h, x0, y0, x1, y1, col, a0) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a0; g.fillStyle = gr; g.fillRect(X, Y, w, h); g.globalAlpha = 1; };
+    for (const [x, y] of cells) {
+      const X = x * TILE, Y = y * TILE;
+      if (rnd() < .5) { g.globalAlpha = .13; g.fillStyle = lc2; ellipse(g, X + 3 + rnd() * 10, Y + 3 + rnd() * 10, 3 + rnd() * 3, 1.6 + rnd() * 1.6, (rnd() - .5) * .8); g.globalAlpha = 1; }
+      if (open(x, y - 1)) banda(X, Y, TILE, 10, 0, Y, 0, Y + 10, lc, 1);               // cara que mira al cielo
+      if (open(x - 1, y)) banda(X, Y, 5, TILE, X, 0, X + 5, 0, lc2, .7);               // cara a la luz (izquierda)
+      if (open(x + 1, y)) banda(X + TILE - 6, Y, 6, TILE, X + TILE, 0, X + TILE - 6, 0, '#000', .5);   // cara en sombra
+      if (open(x, y + 1)) banda(X, Y + TILE - 8, TILE, 8, 0, Y + TILE, 0, Y + TILE - 8, '#000', .75);   // cavidad bajo el voladizo
+    }
   }
   // 5. bordes
   for (const [x, y] of cells) {

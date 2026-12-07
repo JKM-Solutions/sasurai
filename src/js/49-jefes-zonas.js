@@ -264,7 +264,7 @@ const M = {
       sfx('humo');
     } }),
   picada: (o = {}) => ({ n: 'picada', prep: o.prep || .5, dur: o.dur || 1.1, pausa: .55, peso: o.peso || 1.5,
-    inicio(e) { const ox = e.x + e.w / 2, oy = e.y + e.h / 2, dx = p.x + p.w / 2 - ox, dy = p.y + p.h / 2 - oy, n = Math.hypot(dx, dy) || 1; e.vx = dx / n * (o.vel || 270); e.vy = dy / n * (o.vel || 270); sfx('lunge'); },
+    inicio(e) { const ox = e.x + e.w / 2, oy = e.y + e.h / 2, dx = p.x + p.w / 2 - ox, dy = p.y + p.h / 2 - oy, n = Math.hypot(dx, dy) || 1; e.vx = dx / n * (o.vel || 270); e.vy = dy / n * (o.vel || 270); sfx('e:picada'); },
     tick(e) { e.golpe = { x: e.x, y: e.y, w: e.w, h: e.h }; if (e.y + e.h >= H - 2 * TILE - 1) { e.vy = -Math.abs(e.vy) * .3; e.vx *= .5; if (e.stT > .2) { e.stT = .2; shake = .3; if (o.ondas) aterrizar(e, o); } } } }),
   teleporte: (o = {}) => ({ n: 'teleporte', prep: o.prep || .35, dur: .5, pausa: .45, peso: o.peso || 1,
     inicio(e, d) {

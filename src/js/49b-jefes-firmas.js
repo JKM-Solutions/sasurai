@@ -45,7 +45,7 @@ const FIRMAS = {
     fin(e) { e.parada = null; } },
   // Tsuchigumo: se cuelga del techo y barre la arena como un péndulo
   tsuchigumo: { n: 'pendulo', prep: .5, dur: 1.6, pausa: .6, peso: 1.6,
-    inicio(e) { e.ancla = { x: clampJ(p.x + p.w / 2, TILE * 4, W - TILE * 4), y: TILE * 1.5 }; e.radio = Math.max(60, p.y + p.h / 2 - e.ancla.y); e.tT = 0; sfx('lunge'); },
+    inicio(e) { e.ancla = { x: clampJ(p.x + p.w / 2, TILE * 4, W - TILE * 4), y: TILE * 1.5 }; e.radio = Math.max(60, p.y + p.h / 2 - e.ancla.y); e.tT = 0; sfx('e:barrido'); },
     tick(e, d, dt) {
       e.tT += dt; const th = Math.cos(e.tT / 1.6 * Math.PI * 2) * 1.15 * (e.tT < .2 ? e.tT / .2 : 1);
       e.x = clampJ(e.ancla.x + Math.sin(th) * e.radio - e.w / 2, TILE, W - TILE - e.w); e.y = e.ancla.y + Math.cos(th) * e.radio - e.h / 2; e.vx = e.vy = 0;

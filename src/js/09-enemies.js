@@ -1,3 +1,4 @@
+let fuerzaTajo = 1;   // multiplicador del empuje del tajo en curso (lo fija el golpe; lo leen 09 y 46)
 /* ---------- Enemigos ---------- */
 function inkSpray(x, y, n, dir, spd, red, mancha) {   // mancha: deja marca en el piso (sólo remate o muerte)
   for (let i = 0; i < n; i++) {
@@ -100,6 +101,7 @@ function damageEnemy(e, dir, aim) {
     return;
   }
   e.bloqueo = false;
+  fuerzaTajo = kiai ? 1.5 : om('hoja') ? 1.25 : 1;   // r6 ítem 5: el empuje depende de con qué pegás (kiai, hoja pesada)
   if (e.kind === 'bestia' && !bestiaRecibe(e, dir, aim)) return;   // guardia o trampa (46-bestiario.js)
   // el kiai (33 de ki) atraviesa guardias y corazas; los jefes que lo leen (parada.kiai) reaccionan a él
   if (e.kind === 'jefe' && e.parada && (!kiai || e.parada.kiai) && e.parada(e, dir, kiai ? 'kiai' : aim) === false) return;   // golpe firma que para (49b-jefes-firmas.js)
@@ -107,7 +109,7 @@ function damageEnemy(e, dir, aim) {
   e.hp -= (om('hoja') ? 2 : 1) + (save.flags['espada:estrella'] ? 1 : 0); e.hurt = 0.2;   // hoja pesada: doble (45-omamori.js)
   const remate = !kiai && !e.remateHecho && enVentana(e);
   const coraza = e.sinKi && e.sinKi(e);
-  hitstop = Math.max(hitstop, e.hp <= 0 ? .07 : coraza ? .02 : .03);   // pegar fluye; el golpe que mata pesa
+  hitstop = Math.max(hitstop, e.hp <= 0 ? .1 : coraza ? .025 : .05);   // r6 ítem 5: 3 cuadros el tajo común, 6 el que mata (antes 2 y 4: recibir daño pesaba 4-5 veces más que pegar)
   // la coraza suena a metal (tink, sin grave); el remate y el que mata tienen su propio sonido (no se apilan con 'hit')
   if (coraza) sfx('hit:coraza'); else if (!remate && e.hp > 0) sfx('hit');
   if (remate) {   // un cuadro más de congelado, empujón largo y un trazo grande: castigaste el error
@@ -118,7 +120,7 @@ function damageEnemy(e, dir, aim) {
     if (e.st === 'wind' || e.st === 'barre' || e.st === 'alza') { }   // en el aviso aguanta clavado: pegarle ahí es animarse, y no se lo saca de tu alcance
     else if (remate && e.st === 'recover') { e.kbT = .2; e.kb = dir * 140; e.vy = -70; e.st = 'walk'; e.cd = Math.max(e.cd, .6); e.cortada = false; }   // el remate lo despide: la ventana se cierra con él volando
     else if (e.st === 'recover' || e.st === 'lunge' || e.st === 'aturdido') { }   // clavado o aturdido por el kiai: recibe sin moverse (la ventana de castigo)
-    else { e.kbT = remate ? .16 : 0.1; e.kb = dir * (remate ? 140 : 100); e.vy = aim === 'up' ? -200 : aim === 'down' ? 60 : -90; if (e.st !== 'gira') { e.st = 'walk'; e.cd = Math.max(e.cd, .5); } }
+    else { e.kbT = remate ? .16 : 0.1; e.kb = dir * (remate ? 140 : 100) * fuerzaTajo; e.vy = aim === 'up' ? -200 : aim === 'down' ? 60 : -90; if (e.st !== 'gira') { e.st = 'walk'; e.cd = Math.max(e.cd, .5); } }
   }
   const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
   burst(cx, cy, 5, [C.washi, e.kind === 'oni' ? C.oni : C.ashiHi], 120);
@@ -240,7 +242,7 @@ function updateEnemies(dt) {
     } else if (e.st === 'wind') {   // echa la lanza atrás: el aviso (largo, para leerlo); no se lo interrumpe
       e.vx = 0; e.stT -= dt;
       if (Math.sign(dx) === -e.ladoW && Math.abs(dx) > 4) { e.dir *= -1; e.st = 'recover'; e.stT = .85; e.vx = 0; e.cortada = true; }   // lo saltaste en el aviso: se le corta la estocada, gira y queda expuesto
-      else if (e.stT <= 0) { e.st = 'lunge'; e.stT = e.largo ? .5 : .26; e.x0 = e.x; sfx('lunge'); }
+      else if (e.stT <= 0) { e.st = 'lunge'; e.stT = e.largo ? .5 : .26; e.x0 = e.x; sfx('e:estocada'); }
     } else if (e.st === 'lunge') {   // estocada que llega (≈ 2,7 tiles)
       e.vx = e.dir * 170; e.stT -= dt;
       // estocada con destino: la punta llega a 6 px de donde estabas al avisar (como mucho 44 px; 80 la larga)
@@ -255,7 +257,7 @@ function updateEnemies(dt) {
       if (Math.abs(e.x - e.x0) >= (e.largo ? 100 : 70) || Math.abs(e.vx) < 10) { e.st = 'recover'; e.stT = 1.1; e.vx = 0; }
     } else if (e.st === 'alza') {
       e.vx = 0; e.stT -= dt;
-      if (e.stT <= ASHI_ALZA_GOLPE && e.stT > 0) { if (!e.alzo) { e.alzo = true; sfx('lunge'); } const alto = alzaAlto(e); e.golpe = { x: e.x - 2, y: e.y - alto, w: e.w + 4, h: alto }; }
+      if (e.stT <= ASHI_ALZA_GOLPE && e.stT > 0) { if (!e.alzo) { e.alzo = true; sfx('e:salto'); } const alto = alzaAlto(e); e.golpe = { x: e.x - 2, y: e.y - alto, w: e.w + 4, h: alto }; }
       if (e.stT <= 0) { e.golpe = null; e.alzo = false; e.st = 'recover'; e.stT = .6; }   // queda estirado: la ventana
     } else if (e.st === 'aturdido') {   // el kiai le rompió la guardia
       e.vx = 0; e.stT -= dt; if (e.stT <= 0) { e.st = 'walk'; e.cd = .6; }
