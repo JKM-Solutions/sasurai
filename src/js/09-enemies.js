@@ -154,7 +154,7 @@ function pinchosEnemigo(e, dt) {
   const t0 = Math.floor(e.x / TILE), t1 = Math.floor((e.x + e.w - 1) / TILE), y0 = Math.floor(e.y / TILE), y1 = Math.floor((e.y + e.h - 1) / TILE);
   for (let ty = y0; ty <= y1; ty++) for (let tx = t0; tx <= t1; tx++) {
     if (tileAt(tx, ty) !== '^' || !overlap(e, { x: tx * TILE + 2, y: ty * TILE + 8, w: 12, h: 8 })) continue;
-    e.pinchoT = .5; e.hp -= 3; e.hurt = .2; sfx('hit');
+    e.pinchoT = .5; e.hp -= 3; e.hurt = .2; sfx('e:pincho');
     const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
     burst(cx, cy, 6, [C.shu, C.washi], 120); inkSpray(cx, cy, 10, 0, 160, true);
     if (e.kind === 'ashi') { e.vy = -160; e.kbT = .12; e.kb = -e.dir * 90; }
@@ -223,13 +223,16 @@ function updateEnemies(dt) {
     else if (e.st === 'walk') {
       e.vx = e.dir * e.speed;
       if (e.encima > .2 && respawnT <= 0) { e.encima = 0; e.st = 'alza'; e.stT = ASHI_ALZA_AVISO + ASHI_ALZA_GOLPE; e.vx = 0; sfx('aviso:ashi:alza', dx / -160); }
-      const atras = Math.sign(dx) === -e.dir && Math.abs(dx) < 24 && Math.abs(dy) < 18 && e.cd < .8;   // (no gira dos veces seguidas)
+      e.ultGira = Math.max(0, (e.ultGira || 0) - dt);   // r10 ítem 3: tras girar, 1 s sin girar de nuevo (antes giraba cada 16 cuadros y parecía un fallo)
+      const brincable = Math.abs(dx) >= 52 && Math.abs(dx) < 100 && !e.brincoAntes;
+      if (!brincable) e.rollB = undefined; else if (e.rollB === undefined) e.rollB = Math.random() < .28;   // 28 % de las veces que lo ve a 52-100 px, brinca (sin esperar 1,2 s)
+      const atras = Math.sign(dx) === -e.dir && Math.abs(dx) < 24 && Math.abs(dy) < 18 && e.cd < .8 && e.ultGira <= 0;   // (no gira dos veces seguidas)
       // te quedaste atrás suyo más lejos: lo nota a los 0,7 s y se da vuelta igual (no se va caminando para siempre)
       e.detras = Math.sign(dx) === -e.dir && Math.abs(dx) < 110 && Math.abs(dy) < 40 ? (e.detras || 0) + dt : 0;
-      if ((atras || e.detras > .7) && respawnT <= 0) { e.detras = 0; e.st = 'gira'; e.stT = .22; e.vx = 0; }   // te siente atrás: se da vuelta con la lanza en alto
+      if ((atras || e.detras > .7) && respawnT <= 0 && e.ultGira <= 0) { e.detras = 0; e.ultGira = 1; e.st = 'gira'; e.stT = .22; e.vx = 0; }   // te siente atrás: se da vuelta con la lanza en alto
       else if (e.cd <= 0 && respawnT <= 0 && Math.sign(dx) === e.dir && Math.abs(dy) < 18) {
         if (Math.abs(dx) < 20) { e.st = 'barre'; e.stT = .45; sfx('aviso:ashi:barre', dx / -160); }   // pegado: barrido bajo (se esquiva saltando)
-        else if (Math.abs(dx) < 50 || e.lejos > 1.2) { e.largo = Math.abs(dx) >= 50; e.lejos = 0; e.brinca = Math.abs(dx) >= 52 && Math.abs(dx) < 100 && !e.brincoAntes && Math.random() < .4; e.brincoAntes = e.brinca; e.st = 'wind'; e.stT = Math.abs(dx) > 40 ? .75 : .6;   // de lejos, aviso más largo: saltarlo llega a cortarlo
+        else if (Math.abs(dx) < 50 || e.lejos > 1.2 || (brincable && e.rollB)) { e.largo = Math.abs(dx) >= 50; e.lejos = 0; e.brinca = brincable && (e.rollB || Math.random() < .4); e.rollB = undefined; e.brincoAntes = e.brinca; e.st = 'wind'; e.stT = Math.abs(dx) > 40 ? .75 : .6;   // de lejos, aviso más largo: saltarlo llega a cortarlo
         e.objX = p.x + p.w / 2; e.ladoW = Math.sign(dx); sfx('aviso:ashi', dx / -160); }
       }
       // te quedás a media distancia mirándolo: después de 1,2 s ataca igual (estocada larga)

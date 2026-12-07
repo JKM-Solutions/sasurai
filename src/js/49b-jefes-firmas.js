@@ -111,7 +111,7 @@ const FIRMAS = {
     } },
   // Oni de la fragua: martillazo y una fila de columnas de fuego que avanza hacia vos
   'oni-fragua': { n: 'yunque', prep: .7, dur: .9, pausa: .7, peso: 1.6,
-    inicio(e) { e.vx = 0; e.picos = 0; e.tT = 0; shake = .4; sfx('hit'); },
+    inicio(e) { e.vx = 0; e.picos = 0; e.tT = 0; shake = .4; sfx('e:choque'); },
     tick(e, d, dt) {
       e.vx = 0; e.tT -= dt;
       if (e.tT <= 0 && e.picos < 9) {

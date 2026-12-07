@@ -233,7 +233,7 @@ const M = {
       e.vx = e.dir * (o.vel || 230) * f; if (d.mueve !== 'suelo') e.vy = (p.y + p.h - e.h - e.y) * 1.5;
       e.golpe = { x: e.x - 2, y: e.y + 2, w: e.w + 4, h: e.h - 2 };
       const fx = e.dir > 0 ? e.x + e.w + 2 : e.x - 2;
-      if (fx <= TILE + 2 || fx >= W - TILE - 2 || isSolid(Math.floor(fx / TILE), Math.floor((e.y + e.h / 2) / TILE))) { e.stT = 0; shake = Math.max(shake, .3); sfx('hit'); }
+      if (fx <= TILE + 2 || fx >= W - TILE - 2 || isSolid(Math.floor(fx / TILE), Math.floor((e.y + e.h / 2) / TILE))) { e.stT = 0; shake = Math.max(shake, .3); sfx('e:choque'); }
     } }),
   salto: (o = {}) => ({ n: 'salto', prep: o.prep || .4, dur: 2.4, pausa: o.pausa || .7, peso: o.peso || 1.5,
     inicio(e, d, f, v) { e.vy = -(o.v || d.saltoV); e.vx = clampJ(v.dx / .75, -250, 250); e.onGround = false; e.enAire = true; sfx('e:salto'); },

@@ -174,8 +174,9 @@ const RECETAS = {
   campana: (o, t) => { metal(o, t, { f: 196, dur: 4, vol: .22, indice: 2.5, razon: 1.41 }); metal(o, t, { f: 392.4, dur: 2.5, vol: .06, indice: 1, razon: 2.76 }); tono(o, t, { f0: 98, dur: 3.5, vol: .14, ataque: .01 }); },
   // r8 ítem 2: voces propias del tajo doble del Sargento y del escudero de la guardia
   'aviso:sargento:doble': (o, t) => { RECETAS.taiko(o, t); },   // un solo parche en el aviso; el seco queda para e:tajo2 (r9 ítem 6)
-  'e:choque': (o, t) => { tono(o, t, { f0: 110, f1: 45, dur: .22, vol: .3 }); ruido(o, t, { filtro: 'lowpass', f0: 1100, f1: 150, dur: .2, vol: .38 }); ruido(o, t, { filtro: 'highpass', f0: 3000, dur: .03, vol: .1 }); },   // el cuerpo contra la pared o el piso: no es el tajo del jugador
-  'e:clava': (o, t) => { tono(o, t, { f0: 240, f1: 90, dur: .14, tipo: 'triangle', vol: .16 }); ruido(o, t, { filtro: 'bandpass', f0: 1800, f1: 500, dur: .12, vol: .26, q: 2 }); },   // el halcón se clava   // dos golpes de parche: el segundo, más seco
+  'e:choque': (o, t) => { tono(o, t, { f0: 160, f1: 70, dur: .2, tipo: 'triangle', vol: .24 }); ruido(o, t, { filtro: 'bandpass', f0: azar(450, 850), f1: 300, dur: .22, vol: .36, q: 1.4 }); ruido(o, t + .04, { filtro: 'lowpass', f0: 700, f1: 120, dur: .16, vol: .2 }); },   // el cuerpo contra la pared o el piso: no es el tajo del jugador
+  'e:pincho': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2600, f1: 1200, dur: .1, vol: .26 }); tono(o, t, { f0: 420, f1: 180, dur: .09, tipo: 'sawtooth', vol: .09 }); },   // un enemigo que se clava en los pinchos
+  'e:clava': (o, t) => { tono(o, t, { f0: 240, f1: 90, dur: .14, tipo: 'triangle', vol: .16 }); ruido(o, t, { filtro: 'bandpass', f0: 1800, f1: 500, dur: .12, vol: .26, q: 2 }); },   // dos golpes de parche: el segundo, más seco
   'aviso:sargento:lluvia': (o, t) => { tono(o, t, { f0: 70, f1: 52, dur: .5, vol: .22 }); for (let k = 0; k < 6; k++) ruido(o, t + .1 + k * .07, { filtro: 'bandpass', f0: azar(2200, 3800), dur: .05, vol: .09, q: 3 }); },   // el tambor sacude la guardia: tejas que tintinean
   'e:tajo2': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2400, f1: 900, dur: .12, vol: .3 }); tono(o, t, { f0: 190, f1: 90, dur: .1, vol: .14 }); },   // el segundo del doble: más agudo que e:tajo
   'tate:prepara': (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 380, f1: 620, dur: .3, vol: .16, q: 3 }); tono(o, t, { f0: 150, f1: 210, dur: .28, tipo: 'triangle', vol: .05 }); },   // la madera cruje al apoyar el escudo
@@ -209,19 +210,21 @@ const RECETAS = {
 };
 RECETAS.break = RECETAS.rompe;
 const ultimoSfx = {};
-const sfxLog = [];
+const sfxLog = []; let ducComun = -9, gravCaz = -9;
 function sfx(name, pan) {   // pan opcional (-1 izquierda … 1 derecha): de qué lado viene el aviso
   if (prefs.sound === false || !actx || !bus) return;
   const r = RECETAS[name] || (name.startsWith('aviso:') ? RECETAS.aviso : null); if (!r) return;
   const t = actx.currentTime;
   if (ultimoSfx[name] && t - ultimoSfx[name] < .035) return;   // una lluvia de balas no satura
   ultimoSfx[name] = t;
-  sfxLog.push({ t: +t.toFixed(3), n: name, pan: pan ? +pan.toFixed(2) : 0 }); if (sfxLog.length > 50) sfxLog.shift();   // r9 ítem 11: los últimos 50 con su tiempo (dev.audio().log)
-  if (/^(tambor|aviso:sargento|cap:barrido|cap:empujon|cap:salto|aviso:cazador|aviso:ashi:barre|e:(embestida|empuje|pisa|choque|barrido))/.test(name) && bus.musGraves) {   // aviso grave: la música cede sus graves (-9 dB) 0,4 s
+  sfxLog.push({ t: +t.toFixed(3), n: name, pan: pan ? +pan.toFixed(2) : 0, g: typeof clock !== 'undefined' ? Math.round(clock * 60) : 0 }); if (sfxLog.length > 50) sfxLog.shift();   // r9 ítem 11: los últimos 50 con su tiempo (dev.audio().log)
+  if (/^(tambor|aviso:sargento|cap:barrido|cap:empujon|cap:salto|aviso:cazador|aviso:ashi:barre|e:(embestida|empuje|pisa|choque|barrido))/.test(name) && bus.musGraves && (!/^aviso:cazador/.test(name) || t - gravCaz > 1.5)) {
+    if (/^aviso:cazador/.test(name)) gravCaz = t;   // aviso grave: la música cede sus graves (-9 dB) 0,4 s
     bus.musGraves.gain.cancelScheduledValues(t); bus.musGraves.gain.setTargetAtTime(-9, t, .02); bus.musGraves.gain.setTargetAtTime(bus.gravesBase || 0, t + .4, .15);
   }
-  if (/^aviso:(ceniza|cazador|arquero|cuervo|oni|ashi)/.test(name) && bus.duck) {   // los comunes, en medio de la emboscada: la música cede a la mitad 0,35 s
-    bus.duck.gain.cancelScheduledValues(t); bus.duck.gain.setTargetAtTime(.5, t, .02); bus.duck.gain.setTargetAtTime(1, t + .35, .12);
+  if (/^aviso:(ceniza|cazador|arquero|cuervo|oni|ashi)/.test(name) && bus.duck) {   // los comunes, en medio de la emboscada: la música cede 0,35 s
+    // r10 ítem 4: a lo sumo uno cada 1,5 s (con ~16 avisos en 35 s de pelea la música quedaba aplastada) y más suave si hay un jefe activo
+    if (t - ducComun > 1.5) { ducComun = t; const nivel = (typeof jefe !== 'undefined' && jefe && jefe.activo) ? .7 : .5; bus.duck.gain.cancelScheduledValues(t); bus.duck.gain.setTargetAtTime(nivel, t, .02); bus.duck.gain.setTargetAtTime(1, t + .35, .12); }
   } else if (/^(aviso:|cap:|e:(embestida|empuje|picada|estocada|tajo2|barrido|pisa|choque))/.test(name) && bus.duck) {   // el aviso se oye: música y ambiente se corren 3 dB por 0,3 s
     bus.duck.gain.cancelScheduledValues(t); bus.duck.gain.setTargetAtTime(.708, t, .02); bus.duck.gain.setTargetAtTime(1, t + .3, .12);
   }
