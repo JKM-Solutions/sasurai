@@ -116,11 +116,13 @@ function buildTerrain(room) {
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     const ch = room.grid[y][x];
     if (ch === 'B') barricade(g, x * TILE, y * TILE, at(x, y - 1) !== 'B', at(x, y + 1) !== 'B', rnd);
+    else if (ch === 'X' && open(x, y - 1) && (at(x - 1, y) === 'X' || at(x + 1, y) === 'X')) tablones(g, x * TILE, y * TILE, rnd, at(x - 1, y) !== 'X', at(x + 1, y) !== 'X');
     else if (ch === 'X') cracks(g, x * TILE, y * TILE, rnd, open(x - 1, y) || open(x + 1, y) || open(x, y - 1) || open(x, y + 1));
     else if (ch === 'G') gate(g, x * TILE, y * TILE, at(x - 1, y) === 'G' || at(x + 1, y) === 'G');
     else if (ch === '^') stakes(g, x * TILE, y * TILE, rnd, room.theme, room.puntas);
     else if (ch === 'W') agua(g, x * TILE, y * TILE, at(x, y - 1) !== 'W');
     else if (ch === 'K') tinta(g, x * TILE, y * TILE, rnd, at(x, y - 1) !== 'K', at(x, y + 1) !== 'K');
+    else if (ch === 'T') reja(g, x * TILE, y * TILE, at(x - 1, y) !== 'T', at(x + 1, y) !== 'T');
     else if (ch === 'A') argolla(g, x * TILE, y * TILE);
     else if (ch === 'V') corriente(g, x * TILE, y * TILE, rnd);
   }
@@ -356,6 +358,32 @@ function cracks(g, X, Y, rnd, expuesta) {
   for (let i = 0; i < 3; i++) { x += (rnd() - .5) * 5; y += 2.5 + rnd() * 1.5; g.lineTo(x, y); }
   g.stroke();
   g.restore();
+}
+// Tapa rompible de un piso (X en fila con aire arriba): tablones de madera quemada, no roca. Como las tapas de HK:
+// se ve que es otra cosa y que se puede romper (pisándola o rebotando)
+function tablones(g, X, Y, rnd, izq, der) {
+  g.fillStyle = '#120c0e'; g.fillRect(X, Y, TILE, 9);
+  for (let k = 0; k < 2; k++) {
+    const y = Y + .6 + k * 4.2;
+    g.fillStyle = k ? '#3a2620' : '#4a3226'; g.fillRect(X, y, TILE, 3.6);
+    g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(X + 3 + rnd() * 10, y, .6, 3.6);   // junta
+    for (let i = 0; i < 2; i++) { g.fillStyle = 'rgba(0,0,0,.4)'; ellipse(g, X + rnd() * 16, y + 1.8, 1.5 + rnd() * 2.5, .8, 0); }   // chamuscado
+  }
+  g.fillStyle = `rgba(${HUESO_A},.45)`; g.fillRect(X, Y + .6, TILE, .6);
+  if (rnd() < .6) { g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = .6; g.beginPath(); const cx = X + 4 + rnd() * 8; g.moveTo(cx, Y + 1); g.lineTo(cx + 1.5, Y + 4); g.lineTo(cx - .5, Y + 8); g.stroke(); }   // rajadura
+  g.fillStyle = '#0b0810';
+  if (izq) g.fillRect(X, Y, 2, 10);
+  if (der) g.fillRect(X + TILE - 2, Y, 2, 10);
+  g.fillStyle = '#8a7a68'; g.fillRect(X + 3, Y + 2.2, .8, .8); g.fillRect(X + 12, Y + 6.4, .8, .8);   // clavos
+}
+// Reja de madera (koshi) sobre una boca: se pisa, se ve el hueco abajo entre los listones
+function reja(g, X, Y, izq, der) {
+  g.fillStyle = '#2a1c18'; g.fillRect(X, Y, TILE, 2.2);
+  g.fillStyle = `rgba(${HUESO_A},.5)`; g.fillRect(X, Y, TILE, .6);
+  for (let k = 1; k < TILE; k += 4) { g.fillStyle = '#1e1416'; g.fillRect(X + k, Y + 2.2, 2, 5.5); g.fillStyle = 'rgba(255,200,150,.08)'; g.fillRect(X + k, Y + 2.2, .6, 5.5); }
+  g.fillStyle = '#1e1416'; g.fillRect(X, Y + 7.7, TILE, 1.4);
+  if (izq) { g.fillStyle = '#0b0810'; g.fillRect(X, Y, 1.6, 9); }
+  if (der) { g.fillStyle = '#0b0810'; g.fillRect(X + TILE - 1.6, Y, 1.6, 9); }
 }
 // Portón de madera con herrajes (horizontal si está en un piso)
 function gate(g, X, Y, horiz) {

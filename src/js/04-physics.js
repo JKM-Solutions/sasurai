@@ -31,6 +31,9 @@ function moveY(o, dy) {
   const ty = dy > 0 ? Math.floor((o.y + o.h - 0.01) / TILE) : Math.floor(o.y / TILE);
   let hit = false;
   for (let tx = x0; tx <= x1; tx++) if (isSolid(tx, ty)) hit = true;
+  // reja ('T'): se pisa sólo desde arriba; se atraviesa subiendo, y el ronin la cruza hacia abajo apretando abajo
+  if (!hit && dy > 0 && o.y + o.h - dy <= ty * TILE + .01 && !(o === p && keys.down))
+    for (let tx = x0; tx <= x1; tx++) if (tileAt(tx, ty) === 'T') hit = true;
   if (hit && dy < 0 && o === p && x0 !== x1) {
     const hitL = isSolid(x0, ty), hitR = isSolid(x1, ty);
     if (hitL && !hitR && (x0 + 1) * TILE - o.x <= 6) { o.x = (x0 + 1) * TILE; hit = false; }

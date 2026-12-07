@@ -31,9 +31,9 @@ RAIZ = Path(__file__).resolve().parent.parent
 MAPS = RAIZ / "maps"
 CLASE = {"#": "terreno", "^": "estacas", "B": "barricada", "p": "inicio", "S": "linterna", "D": "grulla",
          "H": "iai", "R": "espada", "e": "ashigaru", "f": "onibi", "X": "agrietada", "G": "porton",
-         "L": "palanca", "M": "fragmento", "W": "agua", "K": "tinta", "A": "argolla", "V": "corriente"}
-TERRENO = set("#^BXGWK")
-SOLIDO = set("#BXGK")         # se puede pisar (barricada, pared agrietada, portón cerrado y tinta)
+         "L": "palanca", "M": "fragmento", "W": "agua", "K": "tinta", "A": "argolla", "V": "corriente", "T": "reja"}
+TERRENO = set("#^BXGWKT")
+SOLIDO = set("#BXGKT")        # se puede pisar (barricada, pared agrietada, portón cerrado, tinta y reja)
 INTERES = set("pSDHRLM")      # cosas que justifican llegar a un lugar
 TILESET = json.loads((MAPS / "tiles.tsj").read_text())
 GID = {(t.get("type") or t.get("class")): t["id"] for t in TILESET["tiles"]}

@@ -49,12 +49,16 @@ function polvoGrietas(dt) {
   if (!cur.grietas) {
     cur.grietas = [];
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (cur.grid[y] && cur.grid[y][x] === 'X')
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1]]) if (!isSolid(x + dx, y + dy)) cur.grietas.push({ x, y, dx, dy });
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!isSolid(x + dx, y + dy)) cur.grietas.push({ x, y, dx, dy });
   }
   for (const gq of cur.grietas) {
     const px = gq.x * TILE + 8 + gq.dx * 8, py = gq.y * TILE + 8 + gq.dy * 8;
-    if (px < cam.x - 20 || px > cam.x + VW + 20 || py < cam.y - 20 || py > cam.y + VH + 20 || Math.random() > dt * .9) continue;
-    particles.push({ x: px + (gq.dy ? (Math.random() - .5) * 14 : 0), y: py + (gq.dx ? (Math.random() - .5) * 14 : 0), vx: gq.dx * (6 + Math.random() * 10), vy: 4 + Math.random() * 8, life: 1.6, max: 1.6, c: '#b8ad94', s: .55, g: 18 });
+    if (px < cam.x - 20 || px > cam.x + VW + 20 || py < cam.y - 20 || py > cam.y + VH + 20) continue;
+    // de cerca (6 tiles) sopla más y con motas más grandes: se lee como aire que pasa, no como una brasa más
+    const cerca = Math.hypot(p.x + p.w / 2 - px, p.y + p.h / 2 - py) < 96;
+    if (Math.random() > dt * (cerca ? 1.3 : .9)) continue;
+    const arriba = gq.dy < 0;
+    particles.push({ x: px + (gq.dy ? (Math.random() - .5) * 14 : 0), y: py + (gq.dx ? (Math.random() - .5) * 14 : 0), vx: gq.dx * (6 + Math.random() * 10) + (arriba ? (Math.random() - .5) * 8 : 0), vy: arriba ? -10 - Math.random() * 10 : 4 + Math.random() * 8, life: 1.6, max: 1.6, c: '#b8ad94', s: cerca ? .9 + Math.random() * .4 : .55, g: 18 });
   }
 }
 function updateAmb(dt) {
