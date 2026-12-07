@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Arrozales anegados"
+  },
+  {
+   "name": "agua_libre",
+   "type": "string",
+   "value": "1"
   }
  ],
  "tilesets": [

@@ -384,7 +384,8 @@ def analizar(salas: list[str]) -> None:
         prop = {q['name']: q['value'] for q in m.get('properties', [])}
         sin = set(filter(None, str(prop.get('analisis_sin_entrada', '')).split(',')))
         enem = [o for L in m["layers"] if L["type"] == "objectgroup" for o in L["objects"] if (o.get("type") or o.get("class")) == "enemigo"]
-        avisos = analizar_sala(sala, grilla(m), objs, sin, enemigos=enem)
+        # propiedad de sala agua_libre=1: la sala sólo se entra por agua honda (kappa), que el análisis no modela
+        avisos = analizar_sala(sala, grilla(m), objs, sin, agua_libre=bool(prop.get('agua_libre')), enemigos=enem)
         print(f"{sala}: {'ok' if not avisos else ''}")
         for a in avisos:
             print(a)

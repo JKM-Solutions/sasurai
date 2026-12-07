@@ -407,6 +407,9 @@ function reja(g, X, Y, izq, der) {
   g.fillStyle = '#1e1416'; g.fillRect(X, Y + 7.7, TILE, 1.4);
   if (izq) { g.fillStyle = '#0b0810'; g.fillRect(X, Y, 1.6, 9); }
   if (der) { g.fillStyle = '#0b0810'; g.fillRect(X + TILE - 1.6, Y, 1.6, 9); }
+  // r6 ítem 9: barrotes con luz y una flecha hacia abajo (se cruza apretando abajo; no es un cajón ni una baranda)
+  g.fillStyle = 'rgba(255,215,170,.28)'; for (let k = 2; k < TILE; k += 4) g.fillRect(X + k, Y + 2.2, .7, 5.5);
+  g.fillStyle = 'rgba(240,225,190,.75)'; g.beginPath(); g.moveTo(X + 5.5, Y + 3); g.lineTo(X + 10.5, Y + 3); g.lineTo(X + 8, Y + 7.2); g.closePath(); g.fill();
 }
 // Portón de madera con herrajes (horizontal si está en un piso)
 function gate(g, X, Y, horiz) {

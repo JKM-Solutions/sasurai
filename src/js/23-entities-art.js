@@ -57,7 +57,7 @@ function drawLever(g, lv, t) {
   g.fillStyle = lv.on ? '#8a8070' : C.shu; circle(g, 0, -10.5, 1.6);
   g.restore();
   }
-  if (!lv.on) { g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, x, y - 14, 10, '230,90,60', .25 + Math.sin(t * 3) * .1); g.restore(); }
+  if (!lv.on) { g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, x, y - 14, 10, '230,90,60', .25 + Math.sin(t * 3) * .1); softGlow(g, x, y - 12, 7, '170,215,255', .22 + Math.sin(t * 5) * .12); g.restore(); }   // r6 ítem 9: un destello frío que no se confunde con una antorcha
 }
 function drawAshigaru(g, e, t, mono) {
   const flash = !!mono || e.hurt > HURT_FLASH, FL = mono || '#fff';

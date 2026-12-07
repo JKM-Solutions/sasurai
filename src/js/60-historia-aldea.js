@@ -120,6 +120,9 @@ function* escenaRecuerdo(E, i) {
 /* Lecturas de la Aldea (objetos «lectura» en Tiled): dan propósito a los rincones y cuentan la historia
    de a pedacitos. forma: 'cartel' (madera) o 'lapida' (piedra). */
 Object.assign(LECTURAS, {
+  'porton-mercado': { forma: 'cartel', kanji: '閂', lineas: [
+    'Un portón de roble, atrancado por el otro lado. Una nota clavada con un clavo torcido:',
+    '«El cerrojo se abre con la palanca del puesto de guardia. Quien baja al pozo del mercado llega hasta allí.»'] },
   'lapida-exilio': { forma: 'lapida', kanji: '碑', lineas: [
     'Una piedra marca el comienzo del camino. Las letras están gastadas por la lluvia:',
     '«El que baja por este camino deja su nombre en la aldea. No vuelve a llevarlo.»'] },

@@ -368,12 +368,12 @@ const ASP = {
 // ================= Aldea: Sargento del tambor (Puesto de guardia) =================
 jefeG('sargento', { nombre: 'Sargento del tambor', kanji: '太鼓', sub: 'Puesto de guardia', minijefe: true, hp: 26, w: 20, h: 30, vel: 34, dist: 50,
   // golpes de tambor antes de cada combinación: tajo 1, embestida 2, salto 3, invocar redoble de 4; el tambor (firma) ninguno
-  tamborAviso: { tajo: 1, embestida: 2, salto: 3, invocar: 4, tambor: 0, lluvia: 2 }, tamborRapido: { invocar: .08 }, pausaFallo: { tajo: 1.0, embestida: 1.1 },   // golpes de tambor antes de cada combinación (títere: sargento_puppet.py)
+  tamborAviso: { tajo: 1, embestida: 2, salto: 3, invocar: 4, tambor: 0, lluvia: 2, barrido: 2 }, tamborRapido: { invocar: .08 }, pausaFallo: { tajo: 1.0, embestida: 1.1 },   // golpes de tambor antes de cada combinación (títere: sargento_puppet.py)
   frase: ['¡Un ronin! ¡A las armas!', 'El tambor llama, y la aldea entera contesta.'], adios: 'El tambor se rompe con el último golpe. Nadie más viene.',
   golpes: [M.tajo({ w: 28, cerca: 58 }), M.embestida({ vel: 200, lejos: 60 }), M.invocar({ ids: ['arquero', 'perro'], n: 2, max: 2, peso: 1.2 }),
     // subido a un andamio: el tambor sacude la guardia y caen tejas sobre vos (los andamios dejan de ser refugio)
     M.lluvia({ tipo: 'teja', cada: .13, dur: 1.3, ancho: 40, peso: 6, cond: e => p.y + p.h < e.y + e.h - 36 })],
-  golpes2: [M.salto({ velOnda: 160 }), M.invocar({ ids: ['arquero', 'perro', 'aldeano'], n: 2, max: 3, peso: 1.4 })],
+  golpes2: [M.salto({ velOnda: 160 }), M.barrido({ cerca: 62, prep: .5 }), M.invocar({ ids: ['arquero', 'perro', 'aldeano'], n: 2, max: 2, peso: 1.2 })],
   dibujar(g, e, t, pose) {
     // tambor en la espalda
     g.fillStyle = '#6a2a1a'; ellipse(g, -6, -15, 5.5, 6.5); g.fillStyle = '#e8dcc0'; ellipse(g, -6, -15, 3.8, 4.8);

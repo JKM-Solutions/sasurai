@@ -106,6 +106,7 @@ function damageEnemy(e, dir, aim) {
   // el kiai (33 de ki) atraviesa guardias y corazas; los jefes que lo leen (parada.kiai) reaccionan a él
   if (e.kind === 'jefe' && e.parada && (!kiai || e.parada.kiai) && e.parada(e, dir, kiai ? 'kiai' : aim) === false) return;   // golpe firma que para (49b-jefes-firmas.js)
   // hoja pesada (45-omamori.js) y espada de hierro de estrella (63-personajes-zonas.js)
+  if (e.kind === 'jefe') { if (e.t0 !== undefined && clock - e.t0 < 2.2) e.recientes = (e.recientes || 0) + 1; else { e.t0 = clock; e.recientes = 1; } }   // golpes seguidos (el Capitán los castiga)
   e.hp -= (om('hoja') ? 2 : 1) + (save.flags['espada:estrella'] ? 1 : 0); e.hurt = 0.2;   // hoja pesada: doble (45-omamori.js)
   const remate = !kiai && !e.remateHecho && enVentana(e);
   const coraza = e.sinKi && e.sinKi(e);
@@ -242,7 +243,8 @@ function updateEnemies(dt) {
     } else if (e.st === 'wind') {   // echa la lanza atrás: el aviso (largo, para leerlo); no se lo interrumpe
       e.vx = 0; e.stT -= dt;
       if (Math.sign(dx) === -e.ladoW && Math.abs(dx) > 4) { e.dir *= -1; e.st = 'recover'; e.stT = .85; e.vx = 0; e.cortada = true; }   // lo saltaste en el aviso: se le corta la estocada, gira y queda expuesto
-      else if (e.stT <= 0) { e.st = 'lunge'; e.stT = e.largo ? .5 : .26; e.x0 = e.x; sfx('e:estocada'); }
+      else if (e.stT <= 0 && !e.demora && Math.random() < .25 && respawnT <= 0) { e.demora = true; e.stT = .4; }   // r6 ítem 7: a veces retiene la estocada .4 s más (no siempre sale a tiempo: leer, no contar)
+      else if (e.stT <= 0) { e.demora = false; e.st = 'lunge'; e.stT = e.largo ? .5 : .26; e.x0 = e.x; sfx('e:estocada'); }
     } else if (e.st === 'lunge') {   // estocada que llega (≈ 2,7 tiles)
       e.vx = e.dir * 170; e.stT -= dt;
       // estocada con destino: la punta llega a 6 px de donde estabas al avisar (como mucho 44 px; 80 la larga)

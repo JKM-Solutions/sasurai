@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Ciudad del castillo"
+  },
+  {
+   "name": "agua_libre",
+   "type": "string",
+   "value": "1"
   }
  ],
  "tilesets": [

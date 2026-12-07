@@ -12,7 +12,13 @@
 //   node tools/jugar/jugar.mjs --tab A estado                  sala, vida, ki, posición, enemigos cerca, salidas
 //   node tools/jugar/jugar.mjs --tab A sala                    la sala en texto (# roca, ^ pinchos, @ vos, letras: enemigos)
 //   node tools/jugar/jugar.mjs --tab A ir <sala> [x y]         teletransporte (modo de prueba)
+//   node tools/jugar/jugar.mjs --tab A irt <sala> <col> <fila>  teletransporte POR TILE sobre suelo real: baja desde esa fila hasta el primer piso
+//        sólido y no te deja en el aire ni sobre pinchos (si la columna es pinchos o vacío, busca la columna vecina más cercana)
+//   node tools/jugar/jugar.mjs --tab A estados [segundos]      bot PASIVO: no toca nada y registra la secuencia de estados del jefe (o del
+//        enemigo más cercano) cada vez que cambia; sirve para ver cadenas repetidas (default 60 s de juego)
 //   node tools/jugar/jugar.mjs --tab A js "<expresión>"        evaluar en el juego (dev.* está disponible)
+//   SALTO COMPLETO (3 tiles): "jump,!jump:1 | jump:10 | up:30"  (el !jump arma el salto, mantener 'jump' 10 cuadros lo sostiene)
+//   Una escena se saltea manteniendo 'attack' 0,8 s (paso "attack" 60); 'dev.sinBanner()' limpia el cartel de zona antes de una foto.
 import fs from 'fs';
 const args = process.argv.slice(2);
 const ti = args.indexOf('--tab'); const TAB = ti >= 0 ? args.splice(ti, 2)[1] : 'jugador';
@@ -91,6 +97,27 @@ try {
       const x = Math.floor((p.x + p.w / 2) / 16), y = Math.floor((p.y + p.h / 2) / 16); if (g[y]) g[y][x] = '@';
       return r.key + ' (' + r.name + ')\\n' + g.map(f => f.join('')).join('\\n'); })()`);
   else if (cmd === 'ir') out = await ev(`(() => { dev.ir(${JSON.stringify(resto[0])}, ${+(resto[1] || 40)}, ${+(resto[2] || 40)}); for (let i = 0; i < 20; i++) dev.step(1 / 60); return 1; })()`) && await ev(ESTADO);
+  else if (cmd === 'irt') {
+    const [sala, col, fila] = [resto[0], +resto[1], +resto[2]];
+    out = await ev(`(() => { const T = 16; dev.ir(${JSON.stringify(sala)}, 40, 40); const r = dev.cur, g = r.grid, nr = g.length, nc = g[0].length;
+      const sol = (c, f) => c < 0 || c >= nc || f >= nr || '#XG'.includes(g[f][c]);   // fuera por abajo cuenta como piso
+      const sitio = c => { for (let f = Math.max(0, ${fila}); f < nr; f++) { if (g[f][c] === '^') return null; if (sol(c, f + 1) && !sol(c, f) && g[f + 1] && g[f + 1][c] !== '^') return f; if (sol(c, f)) return null; } return null; };
+      let best = null; for (let d = 0; d <= 8 && best === null; d++) for (const c of d ? [${col} - d, ${col} + d] : [${col}]) { const f = c >= 0 && c < nc ? sitio(c) : null; if (f !== null) { best = [c, f]; break; } }
+      if (!best) return { error: 'sin suelo cerca de ' + ${col} + ',' + ${fila} };
+      dev.ir(${JSON.stringify(sala)}, best[0] * T, (best[1] + 1) * T); for (let i = 0; i < 20; i++) dev.step(1 / 60); return { tile: best }; })()`);
+    out = { ...(out || {}), ...(await ev(ESTADO)) };
+  }
+  else if (cmd === 'estados') {
+    const seg = +(resto[0] || 60), regs = [];
+    let ant = '';
+    for (let k = 0; k < seg * 60; k++) {
+      await ev(`dev.step(1 / 60)`);
+      if (k % 3) continue;
+      const st = await ev(`(() => { const j = dev.jefe && dev.jefe.e && dev.jefe.e.alive ? dev.jefe.e : dev.enemies.find(e => e.alive && !e.oculto); return j ? (j.id || j.kind) + ':' + j.st : '-'; })()`);
+      if (st !== ant) { regs.push(((k / 60).toFixed(1)) + 's ' + st); ant = st; }
+    }
+    out = { segundos: seg, cambios: regs.length, secuencia: regs.slice(0, 400), estado: await ev(ESTADO) };
+  }
   else if (cmd === 'js') out = await ev(resto.join(' '));
   else { console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter(l => l.startsWith('//')).join('\n')); process.exit(0); }
   console.log(typeof out === 'string' ? out : JSON.stringify(out, null, 1));

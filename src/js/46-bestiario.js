@@ -465,7 +465,9 @@ const MOVS = {
     } else if (e.st === 'acecha') {   // se acerca despacio, agachado, hasta la distancia de salto
       e.dir = Math.sign(v.dx) || e.dir;
       andar(e, dt, Math.abs(v.dx) > (d.salta || 58) ? e.dir * d.vel * 1.2 * k : 0, false);
-      if (v.d > (d.vista || 150) * 1.3) e.st = 'base';
+      e.acechaT = (e.acechaT || 0) + dt;
+      if (v.d > (d.vista || 150) * 1.3) { e.st = 'base'; e.acechaT = 0; }
+      else if (e.acechaT > 1.5 && e.cd <= 0 && e.onGround && Math.abs(v.dx) < 120 && Math.abs(v.dx) > 22 && respawnT <= 0) { e.acechaT = 0; e.st = 'prepara'; e.stT = (d.prep || .35) / k; }   // r6 ítem 7: en un borde que no lo deja acercarse, salta en arco igual
       else if (Math.abs(v.dx) < 22 && e.onGround && (e.cd > 0 || Math.random() < .5)) {   // pegado: la mitad de las veces brinca atrás, la otra muerde a ras del piso
         if (Math.random() < .5) { e.st = 'retrocede'; e.stT = .3; e.vy = -150; e.vx = -e.dir * 50; }
         else { e.st = 'prepara'; e.stT = .25; e.tarasca = true; }
@@ -494,7 +496,7 @@ const MOVS = {
       if (e.stT <= 0) { e.st = 'retrocede'; e.stT = .3; e.vy = -150; e.dir = Math.sign(v.dx) || e.dir; e.vx = -e.dir * 50; }
     } else if (e.st === 'retrocede') {
       andar(e, dt, undefined, false); e.stT -= dt;
-      if (e.stT <= 0 && e.onGround) { e.vx = 0; e.st = 'acecha'; e.cd = Math.min(e.cd, (d.cdAtq || .9) / k); }   // no pisa el cd corto de cuando le pegaron
+      if (e.stT <= 0 && e.onGround) { e.vx = 0; e.st = 'acecha'; e.acechaT = 0; e.cd = Math.min(e.cd, (d.cdAtq || .9) / k); }   // no pisa el cd corto de cuando le pegaron
     }
   },
   salta(e, d, dt, v) {
@@ -997,7 +999,7 @@ const MOVS = {
       // sale de la U 30 px por encima de donde estabas: la remonta queda al alcance de un salto
       if (e.stT >= 1 || (k > .5 && e.y < U.ty - 30)) { e.st = 'remonta'; e.stT = .8; e.vx = e.dir * 20; e.dir = -e.dir; e.golpe = null; }
     } else if (e.st === 'remonta') {   // aletea pesado antes de volver a subir: ahí se lo alcanza con un tajo
-      e.vx *= .95; e.vy = -14; volar(e, dt); e.stT -= dt;
+      e.vx *= .95; e.vy = e.stT > .5 ? 0 : -14; volar(e, dt); e.stT -= dt;   // r6 ítem 8: los primeros .3 s queda a la altura donde salió de la U (no sube): ventana clara
       if (e.stT <= 0) { e.st = 'base'; e.x0 = e.x; e.y0 = e.yAlto ?? e.y0; e.cd = d.cdAtq || 1.8; }
     }
   },
