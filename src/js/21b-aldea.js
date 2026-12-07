@@ -97,6 +97,15 @@ function cuevaAldeaBack(room, T, g, w, h, r) {
     for (let k = 0; k <= 8; k++) { const y = h - k * h / 8; g.lineTo(x - ancho * (.7 + .3 * Math.sin(k * 1.7 + i)) + (r() - .5) * 3, y); }
     for (let k = 8; k >= 0; k--) { const y = h - k * h / 8; g.lineTo(x + ancho * (.7 + .3 * Math.cos(k * 1.3 + i)) + (r() - .5) * 3, y); }
     g.closePath(); g.fill();
+    // estratos: vetas casi horizontales, apenas inclinadas por pilar, recortadas a su silueta
+    g.save(); g.clip();
+    const incl = (r() - .5) * .12;
+    for (let y = h * .08 + r() * 6; y < h; y += 5 + r() * 9) {
+      const oscura = r() < .6, yy = y + incl * ancho, cv = (r() - .5) * 4;
+      g.strokeStyle = oscura ? 'rgba(0,0,0,.38)' : 'rgba(120,80,90,.16)'; g.lineWidth = oscura ? .7 + r() * .8 : .5;
+      g.beginPath(); g.moveTo(x - ancho - 2, y - incl * ancho); g.quadraticCurveTo(x, yy + cv - incl * ancho, x + ancho + 2, yy + incl * ancho); g.stroke();
+    }
+    g.restore();
   }
   g.fillStyle = roca;   // estalactitas
   for (let i = 0; i < w / 14; i++) { const x = r() * w, l = 8 + r() * 26; g.beginPath(); g.moveTo(x - 3 - r() * 3, -2); g.lineTo(x, l); g.lineTo(x + 3 + r() * 3, -2); g.closePath(); g.fill(); }
@@ -182,7 +191,7 @@ BIOMA.aldea = {
     const r = seeded(room.seed + 14), col = T.fg;
     if (room.fondo === 'cueva') {   // bajo tierra: piedras y puntales en primer plano, sin pasto ni cercas
       g.fillStyle = col;
-      for (let i = 0; i < Math.ceil(w / 60); i++) { const x = (i + r()) * w / Math.ceil(w / 60); ellipse(g, x, h + 2, 8 + r() * 10, 5 + r() * 5); if (r() < .3) g.fillRect(x + 10, h - 40 - r() * 20, 4, 60); }
+      for (let i = 0; i < Math.ceil(w / 60); i++) { const x = (i + r()) * w / Math.ceil(w / 60); ellipse(g, x, h + 2, 8 + r() * 10, 5 + r() * 5); if (r() < .3) { const ph = 8 + r() * 6; g.fillRect(x + 10, h - ph, 4, ph + 4); g.fillRect(x + 8, h - ph - 1.5, 8, 2); } }   // puntal cortado: no tapa el piso de juego
       return;
     }
     g.globalAlpha = .95;

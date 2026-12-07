@@ -436,6 +436,52 @@ const HITOS = {
       g.fillStyle = `rgba(${HUESO_A},.55)`; g.fillRect(x, y, w, .7);
     },
   },
+  /* Yagura del portón (aldea-quemada): la columna maciza que cuelga del techo es el cuerpo de la torre;
+     abajo, el dintel y dos pies derechos hasta el piso hacen el paso por debajo. Madera chamuscada */
+  yagura: {
+    capa: 'encima', tapa: true,
+    fijo(g, o, r) {
+      const { x, y, w, h } = o, fondo = y + h, oscuro = '#140e14', madera = '#2c2024', luz = `rgba(${HUESO_A},.35)`;
+      // pies derechos del paso: del dintel al primer sólido de abajo
+      for (const px of [x - 5, x + w + 1]) {
+        let fy = fondo; while (fy < H && !isSolidEn(o, px + 2, fy)) fy += 2;
+        g.fillStyle = oscuro; g.fillRect(px, fondo, 4, fy - fondo);
+        g.fillStyle = 'rgba(255,190,140,.08)'; g.fillRect(px, fondo, 1, fy - fondo);
+        g.fillStyle = '#0b0810'; g.fillRect(px - 1.5, fy - 3, 7, 3);   // zapata
+      }
+      // cuerpo: tablas verticales con quemaduras
+      g.fillStyle = madera; g.fillRect(x, y, w, h);
+      for (let k = x + 2 + r() * 3; k < x + w; k += 4 + r() * 3) { g.fillStyle = 'rgba(0,0,0,.42)'; g.fillRect(k, y, .6, h); }
+      for (let i = 0; i < h / 14; i++) { g.fillStyle = 'rgba(0,0,0,.35)'; ellipse(g, x + r() * w, y + r() * h, 2 + r() * 4, 3 + r() * 7, 0); }
+      for (let i = 0; i < 3; i++) { g.fillStyle = 'rgba(255,110,50,.22)'; g.fillRect(x + r() * (w - 3), y + h * .3 + r() * h * .6, 1 + r() * 2, .8); }   // brasas en las juntas
+      // riostras en cruz entre travesaños
+      const pisos = [y + h * .18, y + h * .5, fondo - 40];
+      g.strokeStyle = oscuro; g.lineWidth = 1.6;
+      for (let i = 0; i < pisos.length - 1; i++) { g.beginPath(); g.moveTo(x + 2, pisos[i] + 3); g.lineTo(x + w - 2, pisos[i + 1] - 1); g.moveTo(x + w - 2, pisos[i] + 3); g.lineTo(x + 2, pisos[i + 1] - 1); g.stroke(); }
+      for (const py of pisos) { g.fillStyle = oscuro; g.fillRect(x - 2, py, w + 4, 3.5); g.fillStyle = luz; g.fillRect(x - 2, py, w + 4, .6); }
+      // caseta de guardia sobre el paso: aleros, troneras y un farol
+      const cy = fondo - 34;
+      g.fillStyle = '#231a1e'; g.fillRect(x - 6, cy, w + 12, 22);
+      g.fillStyle = 'rgba(0,0,0,.4)'; for (let k = x - 4; k < x + w + 6; k += 5) g.fillRect(k, cy, .6, 22);
+      for (const sx of [x + 4, x + w - 10]) { g.fillStyle = '#07050a'; g.fillRect(sx, cy + 7, 6, 3); }   // troneras
+      tejado(g, x - 12, cy - 9, w + 24, 10, oscuro, .12);
+      tejado(g, x - 7, pisos[0] - 8, w + 14, 8, oscuro, .1);
+      // dintel del paso con cabezas de viga
+      g.fillStyle = oscuro; g.fillRect(x - 9, fondo - 8, w + 18, 8);
+      g.fillStyle = luz; g.fillRect(x - 9, fondo - 8, w + 18, .6);
+      for (const bx of [x - 9, x + w + 5]) { g.fillStyle = '#3a2c2c'; g.fillRect(bx, fondo - 7, 4, 6); }
+      // costados con luz del fuego (sin contorno: sólo la cara que mira a la plaza)
+      g.fillStyle = 'rgba(255,140,80,.12)'; g.fillRect(x, y, 1.2, h);
+    },
+    capaViva: 'encima',
+    vivo(g, o, t) {   // farol colgado bajo el alero de la caseta
+      const fx = o.x + o.w / 2, fy = o.y + o.h - 4;
+      g.strokeStyle = '#0b0810'; g.lineWidth = .5; g.beginPath(); g.moveTo(fx, o.y + o.h - 8); g.lineTo(fx, fy + 3); g.stroke();
+      g.globalCompositeOperation = 'lighter'; softGlow(g, fx, fy + 8, 14, '255,140,70', .28 + Math.sin(t * 6.3) * .05); g.globalCompositeOperation = 'source-over';
+      g.fillStyle = '#c86a34'; ellipse(g, fx, fy + 8, 3, 3.6);
+      g.fillStyle = '#1a0e08'; g.fillRect(fx - 2, fy + 3.8, 4, .9); g.fillRect(fx - 2, fy + 11.4, 4, .9);
+    },
+  },
   /* Baranda del mirador, sobre el borde */
   baranda: {
     capa: 'detras',

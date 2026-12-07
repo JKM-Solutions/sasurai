@@ -12,6 +12,8 @@ function buildTerrain(room) {
   const cells = [];
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if ('#X'.includes(room.grid[y][x]) && !tap.has(x + ',' + y)) cells.push([x, y]);
 
+  if (room.interior) pintarInterior(g, T, rnd, cells, sol, open);
+  else {
   // 1. masa base
   g.fillStyle = T.rock;
   for (const [x, y] of cells) g.fillRect(x * TILE - .4, y * TILE - .4, TILE + .8, TILE + .8);
@@ -107,6 +109,7 @@ function buildTerrain(room) {
   }
 
   suavizarTerreno(c, room, R, T, at);   // silueta orgánica: esquinas redondas y rincones con curva
+  }
   g.setTransform(R, 0, 0, R, 0, 0);
   // 6. barricadas y estacas
   room.puntas = [];
@@ -128,6 +131,83 @@ function buildTerrain(room) {
   if (c.pix) pixelar(c, 20, 2);
   return c;
 }
+// Interiores: arquitectura, no roca. Se pinta por tramos continuos (nada repetido por tile, sin esquinas
+// redondas): pared de tablas anchas (o sillares en hiladas, si el estilo es piedra), piso de tablas con su
+// viga, pilares en las caras de los costados, vigas con cabezas en las caras de abajo y ménsulas bajo los altillos
+function pintarInterior(g, T, rnd, cells, sol, open) {
+  const piedra = T.style === 'block';
+  const zona = new Path2D();
+  for (const [x, y] of cells) zona.rect(x * TILE, y * TILE, TILE, TILE);
+  g.fillStyle = T.rock; g.fill(zona);
+  g.save(); g.clip(zona);
+  if (piedra) {
+    g.lineWidth = .5; g.strokeStyle = 'rgba(0,0,0,.55)';
+    for (let y = 0, f = 0; y < H; y += 9, f++) {
+      for (let x = -(f % 2) * 8 - rnd() * 5; x < W;) {
+        const w = 11 + rnd() * 10;
+        g.fillStyle = rnd() < .5 ? T.rockHi : T.rock; g.globalAlpha = .45; g.fillRect(x + .6, y + .6, w - 1.2, 7.8);
+        g.globalAlpha = .6; g.strokeRect(x + .5, y + .5, w - 1, 8);
+        x += w;
+      }
+    }
+    g.globalAlpha = 1;
+  } else {
+    for (let x = rnd() * 8; x < W; x += 9 + rnd() * 8) {
+      g.fillStyle = 'rgba(0,0,0,.32)'; g.fillRect(x, 0, .5, H);
+      g.fillStyle = 'rgba(255,200,150,.04)'; g.fillRect(x + .7, 0, 2 + rnd() * 3, H);
+    }
+    for (let y = 44 + rnd() * 12; y < H; y += 72) {   // nuki: travesaño corrido
+      g.fillStyle = 'rgba(0,0,0,.38)'; g.fillRect(0, y, W, 3.2);
+      g.fillStyle = 'rgba(255,200,150,.07)'; g.fillRect(0, y, W, .5);
+    }
+  }
+  g.restore();
+  // tramos de cara: [x0, x1) por fila para arriba/abajo, [y0, y1) por columna para los costados
+  const tramos = (cond, horiz) => {
+    const out = [], A = horiz ? ROWS : COLS, B = horiz ? COLS : ROWS;
+    for (let a = 0; a < A; a++) for (let b = 0; b < B;) {
+      const x = horiz ? b : a, y = horiz ? a : b;
+      if (!cond(x, y)) { b++; continue; }
+      let e = b; while (e < B && cond(horiz ? e : a, horiz ? a : e)) e++;
+      out.push([a, b, e]); b = e;
+    }
+    return out;
+  };
+  const es = (x, y) => sol(x, y) && x >= 0 && y >= 0 && x < COLS && y < ROWS;
+  // costados: pilar (hashira) con su luz del lado de la sala
+  for (const d of [-1, 1]) for (const [x, y0, y1] of tramos((x, y) => es(x, y) && open(x + d, y), false)) {
+    const X = d < 0 ? x * TILE : (x + 1) * TILE - 4.5, Y = y0 * TILE, h = (y1 - y0) * TILE;
+    g.fillStyle = piedra ? 'rgba(0,0,0,.3)' : T.edge; g.globalAlpha = piedra ? 1 : .55; g.fillRect(X, Y, 4.5, h);
+    g.globalAlpha = 1; g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(d < 0 ? X + 4.5 : X - .8, Y, .8, h);
+    g.fillStyle = T.topHi; g.globalAlpha = .3; g.fillRect(d < 0 ? X : X + 3.9, Y, .6, h); g.globalAlpha = 1;
+  }
+  // caras de abajo: viga con cabezas de vigueta cada tanto
+  for (const [y, x0, x1] of tramos((x, y) => es(x, y) && open(x, y + 1), true)) {
+    const X = x0 * TILE, Y = (y + 1) * TILE, w = (x1 - x0) * TILE;
+    g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(X, Y - 4, w, 4);
+    g.fillStyle = T.edge; g.globalAlpha = .45; g.fillRect(X, Y - 4, w, .7); g.globalAlpha = 1;
+    if (!piedra) for (let k = X + 6 + rnd() * 6; k < X + w - 4; k += 20 + rnd() * 8) { g.fillStyle = T.rockHi; g.fillRect(k, Y - 3.4, 3, 3.4); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(k + 2.4, Y - 3.4, .6, 3.4); }
+  }
+  // caras de arriba: piso de tablas (o losa) con su sombra; altillos sueltos llevan ménsulas
+  for (const [y, x0, x1] of tramos((x, y) => es(x, y) && open(x, y - 1), true)) {
+    const X = x0 * TILE, Y = y * TILE, w = (x1 - x0) * TILE, grueso = piedra ? 3 : 4.5;
+    g.fillStyle = T.top; g.fillRect(X, Y, w, grueso);
+    if (!piedra) for (let k = X + 4 + rnd() * 10; k < X + w - 2; k += 14 + rnd() * 20) { g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(k, Y + .8, .5, grueso - .8); }
+    g.fillStyle = T.topHi; g.globalAlpha = .8; g.fillRect(X, Y, w, .7); g.globalAlpha = 1;
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(X, Y + grueso, w, 1.2);
+    const grad = g.createLinearGradient(0, Y + grueso, 0, Y + grueso + 14);
+    grad.addColorStop(0, 'rgba(0,0,0,.28)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.save(); g.clip(zona); g.fillStyle = grad; g.fillRect(X, Y + grueso + 1.2, w, 14); g.restore();
+    if (piedra) continue;
+    for (const [lx, d] of [[x0, -1], [x1 - 1, 1]]) {   // ménsula bajo la punta suelta de un altillo
+      if (!open(lx + d, y) || !open(lx, y + 1)) continue;
+      const bx = d < 0 ? lx * TILE + 5 : (lx + 1) * TILE - 5, by = (y + 1) * TILE;
+      g.fillStyle = T.rock; g.beginPath(); g.moveTo(bx - 2 * d, by); g.lineTo(bx + 6 * -d, by); g.lineTo(bx - 2 * d, by + 9); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(bx - 2 * d - (d > 0 ? 1.4 : 0), by, 1.4, 11);
+    }
+  }
+}
+
 function brushW(c) { return .75 + .45 * Math.sin(c * .31) + .25 * Math.sin(c * 1.37 + 1) + .15 * Math.sin(c * 3.1); }
 function brushEdge(g, x0, y0, x1, y1, nx, ny) {
   const N = 6;
