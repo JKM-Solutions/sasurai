@@ -22,8 +22,11 @@ Todas aparecen en la Crónica del menú de pausa. Probadas con `devMundo.probar`
 
 **Audio:** ambiente de nieve con viento fuerte + brisa + crujidos + campanitas, paso de hielo propio. **Música propia: NO generada** (el ComfyUI del .22 no responde); el nuevo prompt (coro, vidrio, silencio) quedó en `art-lab/workflows/musica.py`.
 
+## Verificado con la simulación (tools/progresion.py)
+Con las 7 habilidades por jefe PERO SIN la embestida: paso-05, paso-06 y santuario-14 son inalcanzables (170 de 231 salas). Con la embestida: las 228 salas alcanzables. O sea, el Daimyō (muralla-12) es obligatorio para llegar al final.
+(El modelo se corrigió tres veces en el camino: caché que mezclaba habilidades, saltos que atravesaban muros altos y paredes trepables que incluían el cristal.)
+
 ## Falta del piloto
-- Confirmar con la simulación que la embestida (y por lo tanto el Daimyō) es obligatoria para llegar al final; el modelo se corrigió dos veces y la medición final estaba en curso.
 - Generar la música del Paso y mezclarla.
 - Una ronda de evaluación (6 roles) de la zona y balance de la arena de hielo contra Yuki-onna con un humano.
 - Avalanchas y ventisca (reducción de visibilidad), previstas en el plan.
