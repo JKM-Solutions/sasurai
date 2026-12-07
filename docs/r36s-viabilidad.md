@@ -22,3 +22,14 @@ Cuadro completo con Cairo puro (sin bloom, filtro fast): 15,7–22 ms en la Pi (
 
 ## Conclusión
 Viable pero justo: ~20–30 fps. Trabajo estimado: varios días (shim de Canvas2D sobre Cairo + texturas GLES, audio, interfaz). Alternativa si no alcanza: streaming Sunshine→Moonlight con un dongle WiFi.
+
+## Construcción — fase 1 hecha (2026-12-07): el juego corre nativo
+`r36s/` (ver su LEEME): QuickJS-ng + Cairo + SDL2 corriendo el bundle real: se ven sala, fondos, terreno, HUD, PJ, partículas y el cartel de zona; teclado y mando funcionando (no probado en el aparato). Se arrancó con un fallo que costó una hora (el operador por defecto de Cairo era CLEAR en vez de OVER).
+**Medido de verdad (modo lite = sin bloom, sin etalonaje overlay/soft-light, resolución 75 %):**
+| Máquina | fps | JS solo | Cairo |
+|---|---|---|---|
+| mleis (x86) | 120 (480×360) | ~4 ms | ~3 ms |
+| Raspberry (A72) | ~20 (352×264, la calidad adaptativa del juego baja sola) | 13,5 ms | ~25–30 ms |
+| R36S (A35 ≈ ×3 más lento) | **~8–10 (estimado)** | ~40 ms | ~75–90 ms |
+Hallazgos: (1) el etalonaje a pantalla completa (overlay/soft-light) cuesta ~7 ms por cuadro en x86 y es inviable en software → se omite; (2) el bloom ya lo apaga el juego solo, pero hay que arrancar sin él; (3) QuickJS gasta ~14 ms/cuadro en la Pi (el arnés daba 6,8: faltaba el costo de pasar argumentos a C); (4) el rasterizador de Cairo domina en el A35.
+**Conclusión:** con CPU pura el R36S (RK3326) queda en ~8–10 fps: no jugable. Para llegar a 30 fps hacen falta DOS cosas: render 2D por GPU (GLES: NanoVG o similar, las ~3.000 formas por cuadro tesseladas en CPU y rellenadas por la Mali) y un motor JS con JIT (node 14/16 arm64 con addon N-API) o recortar mucho el JS. En equipos con RK3566/A55 o una Pi sí iría con lo que hay. Alternativa inmediata: streaming con dongle WiFi.

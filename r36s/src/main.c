@@ -1,0 +1,67 @@
+// r36s: corre el bundle de Sasurai con QuickJS + Cairo + SDL2 (prueba de concepto del port al R36S).
+#include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include "quickjs.h"
+#include "canvas.h"
+
+static JSContext *ctx; static JSRuntime *rt; static Cv *main_cv = NULL; static char root[512] = ".", savedir[512] = ".";
+static double now_ms(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e3 + t.tv_nsec / 1e6; }
+static JSValue j_now(JSContext *c, JSValueConst t, int n, JSValueConst *a) { return JS_NewFloat64(c, now_ms()); }
+static JSValue j_print(JSContext *c, JSValueConst t, int n, JSValueConst *a) { const char *s = n ? JS_ToCString(c, a[0]) : ""; fprintf(stderr, "%s\n", s); if (n) JS_FreeCString(c, s); return JS_UNDEFINED; }
+static JSValue j_set_main(JSContext *c, JSValueConst t, int n, JSValueConst *a) { main_cv = cv_from_js(c, a[0]); return JS_UNDEFINED; }
+static JSValue j_root(JSContext *c, JSValueConst t, int n, JSValueConst *a) { return JS_NewString(c, root); }
+static JSValue j_fread(JSContext *c, JSValueConst t, int n, JSValueConst *a) { const char *nm = JS_ToCString(c, a[0]); char p[1024]; snprintf(p, sizeof p, "%s/%s", savedir, nm); JS_FreeCString(c, nm); FILE *f = fopen(p, "rb"); if (!f) return JS_NULL; fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET); char *b = malloc(sz + 1); size_t r = fread(b, 1, sz, f); fclose(f); JSValue v = JS_NewStringLen(c, b, r); free(b); return v; }
+static JSValue j_fwrite(JSContext *c, JSValueConst t, int n, JSValueConst *a) { const char *nm = JS_ToCString(c, a[0]); size_t len; const char *d = JS_ToCStringLen(c, &len, a[1]); char p[1024], tmp[1030]; snprintf(p, sizeof p, "%s/%s", savedir, nm); snprintf(tmp, sizeof tmp, "%s.tmp", p); FILE *f = fopen(tmp, "wb"); if (f) { fwrite(d, 1, len, f); fclose(f); rename(tmp, p); } JS_FreeCString(c, nm); JS_FreeCString(c, d); return JS_UNDEFINED; }
+static void run_jobs(void) { JSContext *c2; int r; while ((r = JS_ExecutePendingJob(rt, &c2)) > 0) {} if (r < 0) { JSValue e = JS_GetException(c2); const char *s = JS_ToCString(c2, e); fprintf(stderr, "job: %s\n", s); JS_FreeCString(c2, s); JS_FreeValue(c2, e); } }
+static void dump_exc(JSContext *c) { JSValue e = JS_GetException(c); const char *s = JS_ToCString(c, e); fprintf(stderr, "EXC: %s\n", s ? s : "?"); if (s) JS_FreeCString(c, s); JSValue st = JS_GetPropertyStr(c, e, "stack"); const char *ss = JS_IsUndefined(st) ? NULL : JS_ToCString(c, st); if (ss) { fprintf(stderr, "%s\n", ss); JS_FreeCString(c, ss); } JS_FreeValue(c, st); JS_FreeValue(c, e); }
+static char *slurp(const char *p, size_t *n) { FILE *f = fopen(p, "rb"); if (!f) return NULL; fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET); char *b = malloc(sz + 1); *n = fread(b, 1, sz, f); b[*n] = 0; fclose(f); return b; }
+static int eval_file(const char *p) { size_t n; char *s = slurp(p, &n); if (!s) { fprintf(stderr, "no puedo leer %s\n", p); return -1; } JSValue v = JS_Eval(ctx, s, n, p, JS_EVAL_TYPE_GLOBAL); free(s); if (JS_IsException(v)) { dump_exc(ctx); return -1; } JS_FreeValue(ctx, v); return 0; }
+static void call0(const char *fn, int argc, JSValue *argv) { JSValue g = JS_GetGlobalObject(ctx), f = JS_GetPropertyStr(ctx, g, fn); if (JS_IsFunction(ctx, f)) { JSValue r = JS_Call(ctx, f, g, argc, argv); if (JS_IsException(r)) dump_exc(ctx); JS_FreeValue(ctx, r); } JS_FreeValue(ctx, f); JS_FreeValue(ctx, g); }
+static const char *code_of(SDL_Scancode s) {
+  switch (s) { case SDL_SCANCODE_LEFT: return "ArrowLeft"; case SDL_SCANCODE_RIGHT: return "ArrowRight"; case SDL_SCANCODE_UP: return "ArrowUp"; case SDL_SCANCODE_DOWN: return "ArrowDown";
+    case SDL_SCANCODE_A: return "KeyA"; case SDL_SCANCODE_D: return "KeyD"; case SDL_SCANCODE_W: return "KeyW"; case SDL_SCANCODE_S: return "KeyS"; case SDL_SCANCODE_Z: return "KeyZ"; case SDL_SCANCODE_X: return "KeyX"; case SDL_SCANCODE_C: return "KeyC";
+    case SDL_SCANCODE_J: return "KeyJ"; case SDL_SCANCODE_K: return "KeyK"; case SDL_SCANCODE_Q: return "KeyQ"; case SDL_SCANCODE_I: return "KeyI"; case SDL_SCANCODE_F: return "KeyF"; case SDL_SCANCODE_L: return "KeyL"; case SDL_SCANCODE_M: return "KeyM"; case SDL_SCANCODE_B: return "KeyB";
+    case SDL_SCANCODE_SPACE: return "Space"; case SDL_SCANCODE_RETURN: return "Enter"; case SDL_SCANCODE_ESCAPE: return "Escape"; case SDL_SCANCODE_TAB: return "Tab"; case SDL_SCANCODE_LSHIFT: return "ShiftLeft"; case SDL_SCANCODE_RSHIFT: return "ShiftRight"; default: return NULL; } }
+static void send_key(const char *type, const char *code) { JSValue a[3] = { JS_NewString(ctx, type), JS_NewString(ctx, code), JS_NewString(ctx, code) }; call0("__key", 3, a); for (int i = 0; i < 3; i++) JS_FreeValue(ctx, a[i]); }
+static const char *btn_code(int b) {   // mando estándar SDL → teclas del juego
+  switch (b) { case SDL_CONTROLLER_BUTTON_DPAD_LEFT: return "ArrowLeft"; case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: return "ArrowRight"; case SDL_CONTROLLER_BUTTON_DPAD_UP: return "ArrowUp"; case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return "ArrowDown";
+    case SDL_CONTROLLER_BUTTON_A: return "KeyZ"; case SDL_CONTROLLER_BUTTON_B: return "KeyX"; case SDL_CONTROLLER_BUTTON_X: return "KeyC"; case SDL_CONTROLLER_BUTTON_Y: return "KeyQ";
+    case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: return "KeyF"; case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return "KeyM"; case SDL_CONTROLLER_BUTTON_START: return "Escape"; case SDL_CONTROLLER_BUTTON_BACK: return "Tab"; default: return NULL; } }
+int main(int argc, char **argv) {
+  int W = 640, H = 480, windowed = 0, frames_max = -1, shot = 0; const char *shotf = NULL; int autostart = 1, filter = 0, devmode = 0; const char *evalf = NULL;
+  for (int i = 1; i < argc; i++) { if (!strcmp(argv[i], "--root") && i + 1 < argc) strncpy(root, argv[++i], 511); else if (!strcmp(argv[i], "--save") && i + 1 < argc) strncpy(savedir, argv[++i], 511); else if (!strcmp(argv[i], "--size") && i + 2 < argc) { W = atoi(argv[++i]); H = atoi(argv[++i]); }
+    else if (!strcmp(argv[i], "--windowed")) windowed = 1; else if (!strcmp(argv[i], "--frames") && i + 1 < argc) frames_max = atoi(argv[++i]); else if (!strcmp(argv[i], "--shot") && i + 1 < argc) shotf = argv[++i]; else if (!strcmp(argv[i], "--filter") && i + 1 < argc) filter = atoi(argv[++i]); else if (!strcmp(argv[i], "--lite")) canvas_set_lite(1); else if (!strcmp(argv[i], "--dev")) devmode = 1; else if (!strcmp(argv[i], "--eval") && i + 1 < argc) evalf = argv[++i]; else if (!strcmp(argv[i], "--notitle")) autostart = 1; else if (!strcmp(argv[i], "--manual")) autostart = 0; }
+  (void)shot; canvas_set_filter(filter); if (getenv("R36_PROF")) canvas_prof(1); if (getenv("R36_NOCV")) canvas_set_nocv(1);
+  if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER | SDL_INIT_TIMER) < 0) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
+  SDL_Window *win = SDL_CreateWindow("Sasurai", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, windowed ? W * 2 : W, windowed ? H * 2 : H, windowed ? SDL_WINDOW_RESIZABLE : SDL_WINDOW_FULLSCREEN_DESKTOP);
+  SDL_Renderer *rend = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC); if (!rend) rend = SDL_CreateRenderer(win, -1, SDL_RENDERER_SOFTWARE);
+  SDL_RenderSetLogicalSize(rend, W, H); SDL_ShowCursor(0);
+  for (int i = 0; i < SDL_NumJoysticks(); i++) if (SDL_IsGameController(i)) SDL_GameControllerOpen(i);
+  rt = JS_NewRuntime(); JS_SetMemoryLimit(rt, 400u << 20); JS_SetMaxStackSize(rt, 4u << 20); ctx = JS_NewContext(rt); canvas_init(ctx);
+  { JSValue g = JS_GetGlobalObject(ctx); JS_SetPropertyStr(ctx, g, "__now", JS_NewCFunction(ctx, j_now, "__now", 0)); JS_SetPropertyStr(ctx, g, "__print", JS_NewCFunction(ctx, j_print, "__print", 1)); JS_SetPropertyStr(ctx, g, "__set_main", JS_NewCFunction(ctx, j_set_main, "__set_main", 1));
+    JS_SetPropertyStr(ctx, g, "__asset_root", JS_NewCFunction(ctx, j_root, "__asset_root", 0)); JS_SetPropertyStr(ctx, g, "__file_read", JS_NewCFunction(ctx, j_fread, "__file_read", 1)); JS_SetPropertyStr(ctx, g, "__file_write", JS_NewCFunction(ctx, j_fwrite, "__file_write", 2)); JS_FreeValue(ctx, g); }
+  char p[1024]; snprintf(p, sizeof p, "%s/shim.js", root); if (eval_file(p)) return 2;
+  { char js[160]; snprintf(js, sizeof js, "window.innerWidth=%d;window.innerHeight=%d;%s", W, H, devmode ? "location.search='?dev';" : ""); JS_FreeValue(ctx, JS_Eval(ctx, js, strlen(js), "<size>", 0)); }
+  double t0 = now_ms(); snprintf(p, sizeof p, "%s/bundle.js", root); if (eval_file(p)) return 3; run_jobs(); fprintf(stderr, "bundle cargado en %.0f ms\n", now_ms() - t0);
+  if (autostart) { call0("__autostart", 0, NULL); }
+  SDL_Texture *tex = NULL; int tw = 0, th = 0; int running = 1, nf = 0; double tf = now_ms(), tlast = tf, js_acc = 0, pr_acc = 0; int fcount = 0;
+  while (running) {
+    SDL_Event e; while (SDL_PollEvent(&e)) { switch (e.type) { case SDL_QUIT: running = 0; break;
+      case SDL_KEYDOWN: case SDL_KEYUP: if (e.key.repeat) break; { const char *cd = code_of(e.key.keysym.scancode); if (cd) send_key(e.type == SDL_KEYDOWN ? "keydown" : "keyup", cd); if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_F10) running = 0; } break;
+      case SDL_CONTROLLERBUTTONDOWN: case SDL_CONTROLLERBUTTONUP: { const char *cd = btn_code(e.cbutton.button); if (cd) send_key(e.type == SDL_CONTROLLERBUTTONDOWN ? "keydown" : "keyup", cd); if (e.type == SDL_CONTROLLERBUTTONDOWN && e.cbutton.button == SDL_CONTROLLER_BUTTON_GUIDE) running = 0; } break;
+      case SDL_CONTROLLERDEVICEADDED: SDL_GameControllerOpen(e.cdevice.which); break; } }
+    double a = now_ms(); JSValue arg = JS_NewFloat64(ctx, a); call0("__tick", 1, &arg); run_jobs(); double b = now_ms(); js_acc += b - a;
+    if (main_cv) { int w = cv_width(main_cv), h = cv_height(main_cv); if (!tex || w != tw || h != th) { if (tex) SDL_DestroyTexture(tex); tex = SDL_CreateTexture(rend, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, w, h); tw = w; th = h; }
+      cairo_surface_t *sf = cv_surface(main_cv); cairo_surface_flush(sf); void *px; int pitch; if (!SDL_LockTexture(tex, NULL, &px, &pitch)) { unsigned char *src = cairo_image_surface_get_data(sf); int st = cairo_image_surface_get_stride(sf); for (int y = 0; y < h; y++) memcpy((char *)px + y * pitch, src + y * st, w * 4); SDL_UnlockTexture(tex); }
+      SDL_RenderClear(rend); SDL_RenderCopy(rend, tex, NULL, NULL); SDL_RenderPresent(rend); }
+    double c = now_ms(); pr_acc += c - b; fcount++; nf++;
+    if (c - tlast > 2000) { fprintf(stderr, "[%d fps] js=%.1f ms/cuadro  presentar=%.1f ms  canvas=%dx%d\n", (int)(fcount * 1000 / (c - tlast)), js_acc / fcount, pr_acc / fcount, tw, th); canvas_prof_dump(fcount); tlast = c; js_acc = pr_acc = 0; fcount = 0; }
+    if (evalf && nf == 60) { eval_file(evalf); }
+    if (shotf && nf == 90) { cairo_surface_write_to_png(cv_surface(main_cv), shotf); fprintf(stderr, "captura %s\n", shotf); }
+    if (frames_max > 0 && nf >= frames_max) running = 0;
+  }
+  return 0;
+}

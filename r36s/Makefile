@@ -1,0 +1,13 @@
+# uso: make            (x86 en mleis, con los encabezados bajados a /tmp/.../sysroot; en la Pi: make PI=1)
+SYS ?= /tmp/claude-1000/s/022387316351/scratchpad/deb/sysroot/usr/include
+QJS = third_party/quickjs-ng
+CFLAGS = -O2 -std=gnu11 -D_GNU_SOURCE -I$(QJS) -Isrc -I$(SYS) -I$(SYS)/cairo -I$(SYS)/SDL2 -I$(SYS)/x86_64-linux-gnu -DNDEBUG -Wno-unused-result
+ifdef PI
+CFLAGS = -O2 -std=gnu11 -D_GNU_SOURCE -I$(QJS) -Isrc -I$(SYS) -I$(SYS)/cairo -I$(SYS)/SDL2 -I$(SYS)/aarch64-linux-gnu/SDL2 -DNDEBUG -Wno-unused-result
+LIBDIR = /usr/lib/aarch64-linux-gnu
+else
+LIBDIR = /usr/lib/x86_64-linux-gnu
+endif
+QSRC = $(QJS)/quickjs.c $(QJS)/dtoa.c $(QJS)/libregexp.c $(QJS)/libunicode.c
+r36s: src/main.c src/canvas.c $(QSRC)
+	gcc $(CFLAGS) -o $@ $^ -l:$(shell ls $(LIBDIR) | grep -E '^libSDL2-2.0.so.0$$' | head -1) -l:libcairo.so.2 -lm -lpthread
