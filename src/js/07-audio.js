@@ -29,6 +29,12 @@ function ensureAudio() {
     bus.musEntrada = actx.createGain(); bus.musEntrada.connect(bus.musFiltro); bus.musFiltro.connect(bus.musGraves); bus.musGraves.connect(bus.musica);
     bus.ruido = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
     const d = bus.ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    // buffer propio para las camas (lluvia, viento…): 6 s con las puntas fundidas en potencia igual, así el lazo no tiene salto (antes: 2 s crudos → un «clac» cada 2 s)
+    { const sr = actx.sampleRate, N = Math.floor(sr * 6), X = Math.floor(sr * .4), raw = new Float32Array(N + X);
+      for (let i = 0; i < raw.length; i++) raw[i] = Math.random() * 2 - 1;
+      bus.ruidoCama = actx.createBuffer(1, N, sr); const o = bus.ruidoCama.getChannelData(0);
+      for (let i = 0; i < N; i++) o[i] = raw[i];
+      for (let i = 0; i < X; i++) { const k = i / X; o[i] = raw[i] * Math.sqrt(k) + raw[N + i] * Math.sqrt(1 - k); } }
     bus.salaRev = null; ponerReverb('afuera');
     aplicarVolumenes();
   }

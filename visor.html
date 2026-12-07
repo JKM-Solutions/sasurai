@@ -1188,6 +1188,12 @@ function ensureAudio() {
     bus.musEntrada = actx.createGain(); bus.musEntrada.connect(bus.musFiltro); bus.musFiltro.connect(bus.musGraves); bus.musGraves.connect(bus.musica);
     bus.ruido = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
     const d = bus.ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    // buffer propio para las camas (lluvia, viento…): 6 s con las puntas fundidas en potencia igual, así el lazo no tiene salto (antes: 2 s crudos → un «clac» cada 2 s)
+    { const sr = actx.sampleRate, N = Math.floor(sr * 6), X = Math.floor(sr * .4), raw = new Float32Array(N + X);
+      for (let i = 0; i < raw.length; i++) raw[i] = Math.random() * 2 - 1;
+      bus.ruidoCama = actx.createBuffer(1, N, sr); const o = bus.ruidoCama.getChannelData(0);
+      for (let i = 0; i < N; i++) o[i] = raw[i];
+      for (let i = 0; i < X; i++) { const k = i / X; o[i] = raw[i] * Math.sqrt(k) + raw[N + i] * Math.sqrt(1 - k); } }
     bus.salaRev = null; ponerReverb('afuera');
     aplicarVolumenes();
   }
@@ -1482,19 +1488,24 @@ let ambSon = { tema: null, camas: [], prox: {} };
 function cama(nombre) {
   const [tipo, f, q, vol, resp, vel] = CAMAS[nombre];
   const s = actx.createBufferSource(), fi = actx.createBiquadFilter(), g = actx.createGain(), lfo = actx.createOscillator(), lg = actx.createGain();
-  s.buffer = bus.ruido; s.loop = true; fi.type = tipo; fi.frequency.value = f; fi.Q.value = q;
+  s.buffer = bus.ruidoCama || bus.ruido; s.loop = true; fi.type = tipo; fi.frequency.value = f; fi.Q.value = q;
   g.gain.value = 0; g.gain.setTargetAtTime(vol, actx.currentTime, 1.2);
   lfo.frequency.value = vel * azar(.8, 1.2); lg.gain.value = vol * resp; lfo.connect(lg); lg.connect(g.gain);   // respira
-  const lf2 = actx.createGain(); lf2.gain.value = f * resp * .4; lfo.connect(lf2); lf2.connect(fi.frequency);
-  s.connect(fi); fi.connect(g); g.connect(bus.ambiente); s.start(); lfo.start();
-  return { s, g, lfo };
+  const lf2 = actx.createGain(); lf2.gain.value = f * resp * .15;   // (antes .4: el filtro barría tanto que la lluvia parecía cortada) lfo.connect(lf2); lf2.connect(fi.frequency);
+  s.connect(fi); fi.connect(g); g.connect(bus.ambiente); s.start(0, Math.random() * (s.buffer.duration - .5)); lfo.start();
+  return { s, g, lfo, nombre };
 }
 function ponerAmbiente(tema) {
   if (!bus || ambSon.tema === tema) return;
   const t = actx.currentTime;
-  for (const c of ambSon.camas) { c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0, t, .6); c.s.stop(t + 3); c.lfo.stop(t + 3); }
   const A = AMBIENTE[tema] || AMBIENTE.aldea;
-  ambSon = { tema, camas: A[0].map(cama), prox: {} };
+  // una cama que sigue en el tema nuevo (la lluvia de aldea → mercado) NO se corta ni se reinicia: sólo se apagan las que ya no van
+  const siguen = new Set(A[0]), reusadas = [];
+  for (const c of ambSon.camas) {
+    if (siguen.has(c.nombre) && !reusadas.some(r => r.nombre === c.nombre)) { reusadas.push(c); continue; }
+    c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0, t, .6); c.s.stop(t + 3); c.lfo.stop(t + 3);
+  }
+  ambSon = { tema, camas: A[0].map(n => reusadas.find(r => r.nombre === n) || cama(n)), prox: {} };
   for (const n of A[1]) ambSon.prox[n] = azar(...SUCESOS[n][0]);
   ponerReverb(A[2]);
 }

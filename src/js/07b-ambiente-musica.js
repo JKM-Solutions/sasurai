@@ -96,19 +96,24 @@ let ambSon = { tema: null, camas: [], prox: {} };
 function cama(nombre) {
   const [tipo, f, q, vol, resp, vel] = CAMAS[nombre];
   const s = actx.createBufferSource(), fi = actx.createBiquadFilter(), g = actx.createGain(), lfo = actx.createOscillator(), lg = actx.createGain();
-  s.buffer = bus.ruido; s.loop = true; fi.type = tipo; fi.frequency.value = f; fi.Q.value = q;
+  s.buffer = bus.ruidoCama || bus.ruido; s.loop = true; fi.type = tipo; fi.frequency.value = f; fi.Q.value = q;
   g.gain.value = 0; g.gain.setTargetAtTime(vol, actx.currentTime, 1.2);
   lfo.frequency.value = vel * azar(.8, 1.2); lg.gain.value = vol * resp; lfo.connect(lg); lg.connect(g.gain);   // respira
-  const lf2 = actx.createGain(); lf2.gain.value = f * resp * .4; lfo.connect(lf2); lf2.connect(fi.frequency);
-  s.connect(fi); fi.connect(g); g.connect(bus.ambiente); s.start(); lfo.start();
-  return { s, g, lfo };
+  const lf2 = actx.createGain(); lf2.gain.value = f * resp * .15;   // (antes .4: el filtro barría tanto que la lluvia parecía cortada) lfo.connect(lf2); lf2.connect(fi.frequency);
+  s.connect(fi); fi.connect(g); g.connect(bus.ambiente); s.start(0, Math.random() * (s.buffer.duration - .5)); lfo.start();
+  return { s, g, lfo, nombre };
 }
 function ponerAmbiente(tema) {
   if (!bus || ambSon.tema === tema) return;
   const t = actx.currentTime;
-  for (const c of ambSon.camas) { c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0, t, .6); c.s.stop(t + 3); c.lfo.stop(t + 3); }
   const A = AMBIENTE[tema] || AMBIENTE.aldea;
-  ambSon = { tema, camas: A[0].map(cama), prox: {} };
+  // una cama que sigue en el tema nuevo (la lluvia de aldea → mercado) NO se corta ni se reinicia: sólo se apagan las que ya no van
+  const siguen = new Set(A[0]), reusadas = [];
+  for (const c of ambSon.camas) {
+    if (siguen.has(c.nombre) && !reusadas.some(r => r.nombre === c.nombre)) { reusadas.push(c); continue; }
+    c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0, t, .6); c.s.stop(t + 3); c.lfo.stop(t + 3);
+  }
+  ambSon = { tema, camas: A[0].map(n => reusadas.find(r => r.nombre === n) || cama(n)), prox: {} };
   for (const n of A[1]) ambSon.prox[n] = azar(...SUCESOS[n][0]);
   ponerReverb(A[2]);
 }
