@@ -85,3 +85,10 @@ Jugador 6,0 · combate 6,9 (r1 7,3) · arte 7,3 (6,8) · niveles 6,6 (6,3) · so
 - **Centinela de Kuroda:** el contragolpe ya no es instantáneo: 0,16 s de aviso (hoja arriba + destello + `aviso:cazador`) y recién ahí el tajo (0,22 s). Probado con el motor: ciclo de base → contra ≈ 0,45 s sin errores.
 - **Avisos con voz propia:** `aviso:gran-tengu:tornado` (silbido que sube) y `aviso:yuki-onna:ventisca` (aliento largo) — la preparación de esos golpes ya no es muda.
 - Sigue pendiente: barra del jefe sobre el hielo, pan/impacto de la avalancha, escarcha y pinchos con arte propio, recetas de aviso por criatura nueva (cristal, soplo, cabra), y el rediseño de paso-16/17/18 (paso-15 y paso-19 ya son las puertas de grulla+tengu).
+
+## Rediseño de paso-16, 17 y 18 (2026-12-07)
+Cada una tiene ahora un hito visual y un problema propio (la ronda 2 las marcó como relleno):
+- **paso-16 · Altar del caminante II:** un **torii** de laca sobre el montículo (viga + dos pilares; el jizō del altar queda arriba de la viga), cornisas de hielo, viento −40 y ventisca 0,3.
+- **paso-17 · Paso estrecho II:** un **puente colgante** (hito `puente`, 14 tiles) sobre un foso de estacas de hielo, con viento 55; del otro lado, un rincón con una vasija de 80 mon. Cabras y cristal vivo guardan el tramo.
+- **paso-18 · Sendero helado II:** una **torre de vigía** de Kuroda (hito `torre`, con su luz que parpadea), plataformas de hielo, viento 35 y ventisca 0,35, con el centinela y la cabra.
+Simulación de progresión: sigue 228 de 231. Falta: probar con una persona los saltos sobre el puente con viento 55, y que el tramo 15–19 tenga música propia.
