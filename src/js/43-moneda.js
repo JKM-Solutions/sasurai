@@ -14,7 +14,7 @@ const HUDMON = { ver: 0, mas: 0, masT: 0 };   // el contador sube de a poco; «+
 
 function soltarMon(x, y, cuanto, mult = 1) {
   let n = Array.isArray(cuanto) ? cuanto[0] + Math.floor(Math.random() * (cuanto[1] - cuanto[0] + 1)) : cuanto;
-  n = Math.round(n * mult);
+  { const f = n * mult, e = Math.floor(f); n = e + (Math.random() < f - e ? 1 : 0); }   // redondeo al azar: con factores chicos 1 mon × .4 sigue cayendo 4 de cada 10 veces
   while (n > 0) {
     const v = n >= 10 ? 5 : 1; n -= v;   // de a 5 (las grandes) mientras haya mucho
     const a = -Math.PI / 2 + (Math.random() - .5) * 1.9, s = 110 + Math.random() * 120;

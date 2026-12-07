@@ -6665,7 +6665,7 @@ const HUDMON = { ver: 0, mas: 0, masT: 0 };   // el contador sube de a poco; «+
 
 function soltarMon(x, y, cuanto, mult = 1) {
   let n = Array.isArray(cuanto) ? cuanto[0] + Math.floor(Math.random() * (cuanto[1] - cuanto[0] + 1)) : cuanto;
-  n = Math.round(n * mult);
+  { const f = n * mult, e = Math.floor(f); n = e + (Math.random() < f - e ? 1 : 0); }   // redondeo al azar: con factores chicos 1 mon × .4 sigue cayendo 4 de cada 10 veces
   while (n > 0) {
     const v = n >= 10 ? 5 : 1; n -= v;   // de a 5 (las grandes) mientras haya mucho
     const a = -Math.PI / 2 + (Math.random() - .5) * 1.9, s = 110 + Math.random() * 120;
@@ -6824,7 +6824,7 @@ function drawMonHUD(g, t) {
        *vacia(E) },                          // opcional: qué dice cuando no le queda nada
    Desde una charla: yield* abrirTienda(E, 'kosuke'). ↑/↓ elige, saltar compra, tajo o impulso cierra. */
 const TIENDAS = {};
-const precioDe = a => Math.max(1, Math.ceil((om('kitsune') ? Math.ceil(a.precio * .75) : a.precio) * mundo('precio', 1)));   // mundo('precio'): las decisiones lo suben o lo bajan (67-mundo.js)   // cola de zorro (50-objetos.js)
+const precioDe = a => Math.max(1, Math.ceil((om('kitsune') ? Math.ceil(a.precio * .75) : a.precio) * mundo('precio', 1) * (typeof ECON !== 'undefined' ? ECON.precios : 1)));   // mundo('precio'): las decisiones lo suben o lo bajan (67-mundo.js)   // cola de zorro (50-objetos.js)
 
 function* abrirTienda(E, id) {
   const def = TIENDAS[id];
@@ -11585,6 +11585,21 @@ Object.assign(LECTURAS, {
   'cristal-paso': { forma: 'cartel', kanji: '晶', lineas: ['Un cartel clavado frente a un muro de cristal azul. Alguien raspó con una uña:', '«Este cristal no cede a tajos ni a impulsos. Sólo la carga de hierro del daimyō lo rompe: Impulso apretando ↓. Se la ganás en la muralla.»'] },
 });
 OMAMORI.koori = { nombre: 'Escarcha de la montaña', kanji: '霜', color: '#9fd0f0', ranuras: 1, desc: 'Un copo que no se derrite. Pisás el hielo como si fuera roca: no resbalás.' };
+
+// ===== 69-economia.js =====
+/* ---------- Economía ----------
+   Parámetros únicos (ver docs/economia.md y tools/economia.py): cuánto mon cae por zona y cuánto cuestan las cosas.
+   Antes se juntaba ~800 mon sólo en la Aldea y todo el primer baúl costaba ~400: se compraba casi todo en un par de salas.
+   Ahora la Aldea da ~400 en total y los precios se multiplican por ECON.precios, así que hay que elegir y volver más adelante.
+   · Todo el mon que cae (enemigos, vasijas, jefes) pasa por soltarMon(): se multiplica por el factor de ingreso de la zona.
+   · Los precios de todas las tiendas pasan por precioDe() (44-tienda.js): se multiplican por ECON.precios y por mundo('precio'). */
+const ECON = {
+  precios: 3.5,
+  ingresoZona: { camino: .35, aldea: .40, bosque: .55, cuevas: .65, arrozales: .70, ciudad: .80, arena: 1, muralla: .90, paso: 1, santuario: 1.1, torii: 1, forja: 1, sumergida: 1, abismo: 1.2 },
+  ingreso(zona) { return this.ingresoZona[zid(zona)] ?? 1; },
+};
+const _soltarMon0 = soltarMon;
+soltarMon = function (x, y, cuanto, mult = 1) { return _soltarMon0(x, y, cuanto, mult * (cur ? ECON.ingreso(cur.zone) : 1)); };
 
 // ===== 99-init.js =====
 /* ---------- Inicio ---------- */
