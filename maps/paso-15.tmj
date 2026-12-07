@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 3,
+ "nextobjectid": 6,
  "properties": [
   {
    "name": "nombre",
@@ -2125,6 +2125,42 @@
      "type": "enemigo",
      "x": 152,
      "y": 464,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 3,
+     "name": "cabra-nieve",
+     "type": "enemigo",
+     "x": 360,
+     "y": 288,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 4,
+     "name": "cristal-vivo",
+     "type": "enemigo",
+     "x": 248,
+     "y": 432,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 5,
+     "name": "copo-ventisca",
+     "type": "enemigo",
+     "x": 392,
+     "y": 448,
      "width": 0,
      "height": 0,
      "rotation": 0,

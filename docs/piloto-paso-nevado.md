@@ -37,3 +37,8 @@ Con las 7 habilidades por jefe PERO SIN la embestida: paso-05, paso-06 y santuar
 - **Ventisca:** paso-08 (0,5), paso-09 (0,6).
 - Sigue pendiente: segundo muro de cristal en un atajo, salas de combinación explícitas antes del tengu, avalancha de paso-07, y densificar las salas 12–19 con criaturas propias.
 - Nota del mando de pruebas: `irt` ya cuenta el hielo y el cristal como sólidos (antes te dejaba incrustado).
+
+## Criaturas propias del Paso (ítem 23; 2026-12-07)
+`src/js/48b-bestias-paso.js` — cuatro bestias que reusan motores del bestiario, dibujo provisorio (procedural):
+- **Soplo de ventisca** (copo, 2 de vida, vuela y persigue en zigzag, luz cian) · **Cristal viviente** (gólem de hielo, 6, golpe lento con aviso) · **Cabra de las cumbres** (salta hacia vos, 3) · **Centinela de Kuroda** (samurái congelado con guardia, 5; los tajos de frente rebotan: lore de la guardia de Kuroda que subió al paso).
+- Repartidas 3 por sala en paso-12 a 19 (paso-19 estaba vacía). Falta: títeres definitivos (hoy se ven como siluetas simples), el yeti que deja hielo, y medir el daño/ritmo con una persona.
