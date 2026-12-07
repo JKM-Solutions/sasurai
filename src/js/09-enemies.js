@@ -319,6 +319,7 @@ function combat() {
       const castigo = CASTIGO.includes(e.st);
       let cuerpo = false;
       if (e.kind === 'oni') { if (e.st === 'embiste' && overlap(p, e)) { hurtPlayer(e.x + e.w / 2); break; } continue; }   // el onibi sólo lastima embistiendo
+      if (castigo && e.kind !== 'jefe' && overlap(p, e)) moveX(e, -(Math.sign((p.x + p.w / 2) - (e.x + e.w / 2)) || 1) * 1.5, false);   // clavado y encimado: se corre 1,5 px por cuadro
       if (!castigo && overlap(p, e)) {
         const lado = Math.sign((p.x + p.w / 2) - (e.x + e.w / 2)) || 1, viene = (e.vx || 0) * lado > (e.st === 'derrape' ? 120 : 15) && !(e.noViene > 0);   // recién salido de su ventana no te arrolla
         e.solape = (e.solape || 0) + 1 / 60;

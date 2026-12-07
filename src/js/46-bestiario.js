@@ -1217,7 +1217,7 @@ function drawBestia(g, e, t, mono) {
     const silueta = d.zona === 'aldea' && !flash && !mono;
     if (silueta) {
       const fil = tinted(spr, '#e2d6bc'), o = .5;
-      g.save(); g.globalAlpha *= .85;
+      g.save(); g.globalAlpha *= .7;
       for (const [ox, oy] of [[o, 0], [0, -o]]) g.drawImage(fil, sx + ox, sy + oy, sw, sh);
       g.restore();
     }

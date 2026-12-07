@@ -10,12 +10,26 @@ function camTarget() {
     const e = jefe.e, py = p.y + p.h / 2, piso = e.onGround ? e.y + e.h : p.y + p.h;
     return { x: mx - VW / 2, y: Math.max(py - VH * .8, Math.min(py - VH * .2, piso - VH * .75)) };
   }
-  return { x: px - VW / 2 + cam.look, y: p.y + p.h / 2 - VH * 0.56 };
+  return { x: px - VW / 2 + cam.look, y: p.y + p.h / 2 - VH * 0.56 - (cam.sube || 0) };
+}
+// amenaza de arriba (voladores, arqueros en altura) cerca y fuera del cuadro: cuánto subir la cámara (hasta 40 px, el ronin siempre en el 80 % de abajo)
+function subirPorAmenaza() {
+  if (typeof enemies === 'undefined') return 0;
+  const px = p.x + p.w / 2, y0 = p.y + p.h / 2 - VH * .56, techo = y0 + VH * .12;
+  let s = 0;
+  for (const e of enemies) {
+    if (!e.alive || !e.def || e.oculto) continue;
+    const d = e.def, volador = d.tipo === 'cuervo' || d.tipo === 'vuela' || d.vuela, arq = d.tipo === 'arquero';
+    if (!(volador || arq) || Math.abs(e.x + e.w / 2 - px) > 160 || e.y >= techo) continue;
+    s = Math.max(s, techo - e.y);
+  }
+  return Math.max(0, Math.min(40, s, (y0 + VH) - (p.y + p.h) - VH * .2));
 }
 function clampCam() { cam.x = Math.max(0, Math.min(W - VW, cam.x)); cam.y = Math.max(0, Math.min(H - VH, cam.y)); }
 function snapCam() { cam.look = p.face * Math.min(26, VW * 0.08); const t = camTarget(); cam.x = t.x; cam.y = t.y; clampCam(); }
 function updateCam(dt) {
   cam.look += (p.face * Math.min(26, VW * 0.08) - cam.look) * (1 - Math.exp(-dt * 2.2));
+  cam.sube = (cam.sube || 0) + (subirPorAmenaza() - (cam.sube || 0)) * (1 - Math.exp(-dt * 2.5));
   const t = camTarget();
   cam.x += (t.x - cam.x) * (1 - Math.exp(-dt * 6.5));
   cam.y += (t.y - cam.y) * (1 - Math.exp(-dt * (p.vy > 250 ? 9 : 4.5)));

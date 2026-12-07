@@ -2082,6 +2082,7 @@ function combat() {
       const castigo = CASTIGO.includes(e.st);
       let cuerpo = false;
       if (e.kind === 'oni') { if (e.st === 'embiste' && overlap(p, e)) { hurtPlayer(e.x + e.w / 2); break; } continue; }   // el onibi sólo lastima embistiendo
+      if (castigo && e.kind !== 'jefe' && overlap(p, e)) moveX(e, -(Math.sign((p.x + p.w / 2) - (e.x + e.w / 2)) || 1) * 1.5, false);   // clavado y encimado: se corre 1,5 px por cuadro
       if (!castigo && overlap(p, e)) {
         const lado = Math.sign((p.x + p.w / 2) - (e.x + e.w / 2)) || 1, viene = (e.vx || 0) * lado > (e.st === 'derrape' ? 120 : 15) && !(e.noViene > 0);   // recién salido de su ventana no te arrolla
         e.solape = (e.solape || 0) + 1 / 60;
@@ -2349,12 +2350,26 @@ function camTarget() {
     const e = jefe.e, py = p.y + p.h / 2, piso = e.onGround ? e.y + e.h : p.y + p.h;
     return { x: mx - VW / 2, y: Math.max(py - VH * .8, Math.min(py - VH * .2, piso - VH * .75)) };
   }
-  return { x: px - VW / 2 + cam.look, y: p.y + p.h / 2 - VH * 0.56 };
+  return { x: px - VW / 2 + cam.look, y: p.y + p.h / 2 - VH * 0.56 - (cam.sube || 0) };
+}
+// amenaza de arriba (voladores, arqueros en altura) cerca y fuera del cuadro: cuánto subir la cámara (hasta 40 px, el ronin siempre en el 80 % de abajo)
+function subirPorAmenaza() {
+  if (typeof enemies === 'undefined') return 0;
+  const px = p.x + p.w / 2, y0 = p.y + p.h / 2 - VH * .56, techo = y0 + VH * .12;
+  let s = 0;
+  for (const e of enemies) {
+    if (!e.alive || !e.def || e.oculto) continue;
+    const d = e.def, volador = d.tipo === 'cuervo' || d.tipo === 'vuela' || d.vuela, arq = d.tipo === 'arquero';
+    if (!(volador || arq) || Math.abs(e.x + e.w / 2 - px) > 160 || e.y >= techo) continue;
+    s = Math.max(s, techo - e.y);
+  }
+  return Math.max(0, Math.min(40, s, (y0 + VH) - (p.y + p.h) - VH * .2));
 }
 function clampCam() { cam.x = Math.max(0, Math.min(W - VW, cam.x)); cam.y = Math.max(0, Math.min(H - VH, cam.y)); }
 function snapCam() { cam.look = p.face * Math.min(26, VW * 0.08); const t = camTarget(); cam.x = t.x; cam.y = t.y; clampCam(); }
 function updateCam(dt) {
   cam.look += (p.face * Math.min(26, VW * 0.08) - cam.look) * (1 - Math.exp(-dt * 2.2));
+  cam.sube = (cam.sube || 0) + (subirPorAmenaza() - (cam.sube || 0)) * (1 - Math.exp(-dt * 2.5));
   const t = camTarget();
   cam.x += (t.x - cam.x) * (1 - Math.exp(-dt * 6.5));
   cam.y += (t.y - cam.y) * (1 - Math.exp(-dt * (p.vy > 250 ? 9 : 4.5)));
@@ -4861,7 +4876,8 @@ function drawPlayer(g, t) {
   g.save(); g.translate(p.x + p.w / 2, p.y + p.h); g.scale(p.face * o.sx, o.sy); g.rotate(o.lean); g.translate(0, o.bob);
   if (p.flip > 0) { g.translate(0, -7); g.rotate(Math.sin((1 - p.flip) * Math.PI) * .22); g.translate(0, 7); }
   const spr = prefs.sprite !== false ? playerSpriteFor(o) : null;
-  if (spr && spriteReady(spr)) { drawRoninSprite(g, spr); if (claro) { g.globalAlpha = .55; drawRoninSprite(g, tinted(spr, '#f2ead6')); g.globalAlpha = 1; } }
+  // invulnerable: parpadea al azul de la ropa
+  if (spr && spriteReady(spr)) { drawRoninSprite(g, spr); if (claro) { g.globalAlpha = .6; drawRoninSprite(g, tinted(spr, '#b8c4e8')); g.globalAlpha = 1; } }
   else drawRonin(g, o);
   g.restore(); g.globalAlpha = 1;
   if (p.atkT > 0) drawSlash(g, o.k);
@@ -7828,7 +7844,7 @@ function drawBestia(g, e, t, mono) {
     const silueta = d.zona === 'aldea' && !flash && !mono;
     if (silueta) {
       const fil = tinted(spr, '#e2d6bc'), o = .5;
-      g.save(); g.globalAlpha *= .85;
+      g.save(); g.globalAlpha *= .7;
       for (const [ox, oy] of [[o, 0], [0, -o]]) g.drawImage(fil, sx + ox, sy + oy, sw, sh);
       g.restore();
     }
@@ -9956,7 +9972,10 @@ JEFES.capitan = {
     }
     if (e.st === 'barrido' && !mono) {   // trazo de tinta del barrido
       g.save(); g.strokeStyle = 'rgba(250,246,232,.75)'; g.lineWidth = 2; g.lineCap = 'round';
-      const k = 1 - Math.max(0, e.stT) / .24; g.beginPath(); g.arc(x, y - 12, 26, e.dir > 0 ? -1.4 : Math.PI + 1.4, e.dir > 0 ? -1.4 + k * 2.2 : Math.PI + 1.4 - k * 2.2, e.dir < 0); g.stroke(); g.restore();
+      // media luna chata a ras del piso, del ancho de la caja de daño (de -14 atrás a +30 adelante)
+      const k = 1 - Math.max(0, e.stT) / .24, cx0 = x + e.dir * 8;
+      g.translate(cx0, y - 6); g.scale(1, .22); g.beginPath();
+      g.arc(0, 0, 30, e.dir > 0 ? Math.PI : 0, e.dir > 0 ? Math.PI + k * Math.PI : -k * Math.PI, e.dir < 0); g.stroke(); g.restore();
     }
   },
   *victoria(E) {

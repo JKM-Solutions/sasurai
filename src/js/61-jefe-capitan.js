@@ -214,7 +214,10 @@ JEFES.capitan = {
     }
     if (e.st === 'barrido' && !mono) {   // trazo de tinta del barrido
       g.save(); g.strokeStyle = 'rgba(250,246,232,.75)'; g.lineWidth = 2; g.lineCap = 'round';
-      const k = 1 - Math.max(0, e.stT) / .24; g.beginPath(); g.arc(x, y - 12, 26, e.dir > 0 ? -1.4 : Math.PI + 1.4, e.dir > 0 ? -1.4 + k * 2.2 : Math.PI + 1.4 - k * 2.2, e.dir < 0); g.stroke(); g.restore();
+      // media luna chata a ras del piso, del ancho de la caja de daño (de -14 atrás a +30 adelante)
+      const k = 1 - Math.max(0, e.stT) / .24, cx0 = x + e.dir * 8;
+      g.translate(cx0, y - 6); g.scale(1, .22); g.beginPath();
+      g.arc(0, 0, 30, e.dir > 0 ? Math.PI : 0, e.dir > 0 ? Math.PI + k * Math.PI : -k * Math.PI, e.dir < 0); g.stroke(); g.restore();
     }
   },
   *victoria(E) {

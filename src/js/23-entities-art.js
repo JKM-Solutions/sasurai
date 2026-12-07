@@ -276,7 +276,8 @@ function drawPlayer(g, t) {
   g.save(); g.translate(p.x + p.w / 2, p.y + p.h); g.scale(p.face * o.sx, o.sy); g.rotate(o.lean); g.translate(0, o.bob);
   if (p.flip > 0) { g.translate(0, -7); g.rotate(Math.sin((1 - p.flip) * Math.PI) * .22); g.translate(0, 7); }
   const spr = prefs.sprite !== false ? playerSpriteFor(o) : null;
-  if (spr && spriteReady(spr)) { drawRoninSprite(g, spr); if (claro) { g.globalAlpha = .55; drawRoninSprite(g, tinted(spr, '#f2ead6')); g.globalAlpha = 1; } }
+  // invulnerable: parpadea al azul de la ropa
+  if (spr && spriteReady(spr)) { drawRoninSprite(g, spr); if (claro) { g.globalAlpha = .6; drawRoninSprite(g, tinted(spr, '#b8c4e8')); g.globalAlpha = 1; } }
   else drawRonin(g, o);
   g.restore(); g.globalAlpha = 1;
   if (p.atkT > 0) drawSlash(g, o.k);
