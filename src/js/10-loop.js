@@ -118,11 +118,14 @@ function frame(now) {
   if (fpsBox) medirFps(now, dt);
   try { updateAudio(dt); } catch (e) {}   // 07b-ambiente-musica.js
   // __congelado: tools/jugar avanza el juego a mano (cuadro por cuadro)
-  if (state === 'play' && !window.__congelado) { acc += dt; while (acc >= STEP && state === 'play') { prevSnap = snapState(); step(STEP); acc -= STEP; } }
+  const _p0 = window.__prof ? performance.now() : 0; let _ns = 0;
+  if (state === 'play' && !window.__congelado) { acc += dt; while (acc >= STEP && state === 'play') { prevSnap = window.__lite ? null : snapState(); step(STEP); acc -= STEP; _ns++; } }
   else { acc = 0; prevSnap = null; clock += dt; if (cur) { updateAmb(dt); updateWorld(dt); updateScarf(); updateCam(dt); } }
   if (pixCola.length) pixTick(4);
+  const _p1 = window.__prof ? performance.now() : 0;
   try { if (state === 'play' && prevSnap) renderInterp(now / 1000, Math.min(1, acc / STEP)); else render(now / 1000); }
   catch (e) { if (!frame._err) { frame._err = 1; console.error('render', e); } }   // una excepción de dibujo no debe matar el bucle
+  if (window.__prof) { const q = window.__profAcc || (window.__profAcc = { n: 0, steps: 0, ms1: 0, ms2: 0 }); q.n++; q.steps += _ns; q.ms1 += _p1 - _p0; q.ms2 += performance.now() - _p1; if (q.n >= 120) { console.log('perfil: pasos/cuadro=' + (q.steps / q.n).toFixed(2) + '  lógica(+snap)=' + (q.ms1 / q.n).toFixed(1) + ' ms  dibujo=' + (q.ms2 / q.n).toFixed(1) + ' ms'); window.__profAcc = null; } }
   requestAnimationFrame(frame);
 }
 

@@ -316,7 +316,9 @@ function drawGhosts(g) {
   }
 }
 function drawParticles(g) {
-  for (const q of particles) {
+  const paso = window.__lite ? Math.max(1, Math.ceil(particles.length / 45)) : 1;   // modo R36S: como mucho ~45 partículas dibujadas
+  for (let pi = 0; pi < particles.length; pi += paso) {
+    const q = particles[pi];
     const a = Math.max(0, Math.min(1, q.life / (q.max || .6)));
     g.globalAlpha = a;
     if (q.a) { g.globalCompositeOperation = 'lighter'; }
@@ -331,12 +333,13 @@ function drawParticles(g) {
   g.globalAlpha = 1;
 }
 function drawAmb(g) {
-  const kind = TH[cur.theme].amb.kind;
-  for (const q of amb) {
+  const kind = TH[cur.theme].amb.kind, lite = window.__lite;
+  for (let ai = 0; ai < amb.length; ai += lite ? 2 : 1) {
+    const q = amb[ai];
     g.fillStyle = q.c;
     if (kind === 'ember' || kind === 'spore') {
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = .55 + Math.sin(q.ph * 2) * .3;
-      circle(g, q.x, q.y, q.s * .55 * q.z); softGlow(g, q.x, q.y, 3 * q.z, hexRgb(q.c), .25);
+      circle(g, q.x, q.y, q.s * .55 * q.z); if (!lite) softGlow(g, q.x, q.y, 3 * q.z, hexRgb(q.c), .25);
       g.globalCompositeOperation = 'source-over';
     } else {
       g.globalAlpha = .85; ellipse(g, q.x, q.y, 1.5 * q.s * q.z, .6 * q.s * q.z * Math.abs(Math.cos(q.rot)) + .15, q.rot * .5);

@@ -23,6 +23,9 @@ typedef struct { int radial, n, ref; double x0, y0, x1, y1, r0, r1, off[24]; flo
 struct Cv { int w, h; NVGLUframebuffer *fb; int img_lin, img_near, iw, ih; unsigned char *raw; size_t rawn; Ctx *ctx; };
 typedef struct { double fill[4], stroke[4]; Grad *fillG, *strokeG; double alpha, lw, m[6], fsize; int comp, cap, join, smooth, talign, tbase, bold, italic, serif; int hasClip; double clip[4], cm[6]; char compS[24], fontS[96], fillS[64], strokeS[64], filterS[48]; } St;
 struct Ctx { Cv *cv; St st; St stack[64]; int sp; int sync; };
+static int PROF = 0; static double t_paint, t_end, t_img, t_apply, t_misc; static long n_paint, n_end, n_img, n_apply, n_ops;
+static double gnow(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e3 + t.tv_nsec / 1e6; }
+static void end_frame(void);
 static Cv *cur = NULL; static Ctx *curctx = NULL; static int in_frame = 0;
 static int pend_img[512], npend = 0; static NVGLUframebuffer *pend_fb[256]; static int npfb = 0;
 
@@ -56,9 +59,9 @@ static int compcode(const char *s) {
 static void defer_img(int id) { if (id > 0 && npend < 512) pend_img[npend++] = id; }
 static void flush_all(void);
 static void cv_make_fb(Cv *cv) { flush_all(); cv->fb = nvgluCreateFramebuffer(vg, cv->w, cv->h, NVG_IMAGE_NEAREST * 0); if (cv->fb) { nvgluBindFramebuffer(cv->fb); glViewport(0, 0, cv->w, cv->h); glClearColor(0, 0, 0, 0); glClear(GL_COLOR_BUFFER_BIT | GL_STENCIL_BUFFER_BIT); nvgluBindFramebuffer(NULL); } }
-static void flush_all(void) { if (in_frame) { nvgEndFrame(vg); in_frame = 0; cur = NULL; curctx = NULL; } }
-static void cv_flush_if(Cv *cv) { if (in_frame && cur == cv) { nvgEndFrame(vg); in_frame = 0; cur = NULL; curctx = NULL; } }
-static void cv_free(JSRuntime *rt, JSValue v) { Cv *cv = JS_GetOpaque(v, cv_cid); if (!cv) return; if (cv->ctx) { cv->ctx->cv = NULL; } if (cur == cv) { nvgEndFrame(vg); in_frame = 0; cur = NULL; curctx = NULL; }
+static void flush_all(void) { if (in_frame) { end_frame(); in_frame = 0; cur = NULL; curctx = NULL; } }
+static void cv_flush_if(Cv *cv) { if (in_frame && cur == cv) { end_frame(); in_frame = 0; cur = NULL; curctx = NULL; } }
+static void cv_free(JSRuntime *rt, JSValue v) { Cv *cv = JS_GetOpaque(v, cv_cid); if (!cv) return; if (cv->ctx) { cv->ctx->cv = NULL; } if (cur == cv) { end_frame(); in_frame = 0; cur = NULL; curctx = NULL; }
   if (cv->fb) { if (npfb < 256) pend_fb[npfb++] = cv->fb; } defer_img(cv->img_lin); defer_img(cv->img_near); free(cv->raw); free(cv); }
 static JSClassDef cv_def = { "Cv", .finalizer = cv_free };
 Cv *cv_from_js(JSContext *c, JSValueConst v) { return JS_GetOpaque(v, cv_cid); }
@@ -114,7 +117,9 @@ static NVGpaint grad_paint(Grad *g) {
 // ---------- contexto ----------
 static void ctx_free(JSRuntime *rt, JSValue v) { Ctx *x = JS_GetOpaque(v, ctx_cid); if (!x) return; if (x->cv) x->cv->ctx = NULL; if (curctx == x) curctx = NULL; st_unref(&x->st); for (int i = 0; i < x->sp; i++) st_unref(&x->stack[i]); free(x); }
 static JSClassDef ctx_def = { "CanvasRenderingContext2D", .finalizer = ctx_free };
-static void apply(Ctx *x) {
+static void apply_i(Ctx *x);
+static void apply(Ctx *x) { if (!PROF) { apply_i(x); return; } double a = gnow(); apply_i(x); t_apply += gnow() - a; }
+static void apply_i(Ctx *x) {
   St *s = &x->st; nvgResetTransform(vg); nvgTransform(vg, (float)s->m[0], (float)s->m[1], (float)s->m[2], (float)s->m[3], (float)s->m[4], (float)s->m[5]);
   nvgGlobalAlpha(vg, (float)s->alpha); nvgStrokeWidth(vg, (float)s->lw); nvgLineCap(vg, s->cap == 1 ? NVG_ROUND : s->cap == 2 ? NVG_SQUARE : NVG_BUTT); nvgLineJoin(vg, s->join == 1 ? NVG_ROUND : s->join == 2 ? NVG_BEVEL : NVG_MITER);
   switch (s->comp) { case C_ADD: nvgGlobalCompositeBlendFunc(vg, NVG_ONE, NVG_ONE); break; case C_DOUT: nvgGlobalCompositeBlendFunc(vg, NVG_ZERO, NVG_ONE_MINUS_SRC_ALPHA); break; case C_MUL: nvgGlobalCompositeBlendFunc(vg, NVG_DST_COLOR, NVG_ONE_MINUS_SRC_ALPHA); break;
@@ -127,12 +132,13 @@ static void apply(Ctx *x) {
   x->sync = 1; }
 static Ctx *ensure(JSContext *c, JSValueConst t) {
   Ctx *x = JS_GetOpaque2(c, t, ctx_cid); if (!x || !x->cv || !x->cv->fb) return NULL; Cv *cv = x->cv;
-  if (cur != cv || !in_frame) { if (in_frame) nvgEndFrame(vg); nvgluBindFramebuffer(cv->fb); glViewport(0, 0, cv->w, cv->h); nvgBeginFrame(vg, (float)cv->w, (float)cv->h, 1.f); in_frame = 1; cur = cv; x->sync = 0; }
+  if (cur != cv || !in_frame) { if (in_frame) end_frame(); nvgluBindFramebuffer(cv->fb); glViewport(0, 0, cv->w, cv->h); nvgBeginFrame(vg, (float)cv->w, (float)cv->h, 1.f); in_frame = 1; cur = cv; x->sync = 0; }
   else if (curctx != x) x->sync = 0;
   curctx = x; if (!x->sync) apply(x); return x; }
 #define CTX Ctx *x = ensure(c, t); if (!x) return JS_UNDEFINED; St *s = &x->st; (void)s
 #define N(n) double a[12]; if (!nums(c, argc, argv, n, a)) return JS_UNDEFINED
 #define SKIP (s->comp == C_SKIP)
+static void end_frame(void) { if (!PROF) { nvgEndFrame(vg); return; } double a = gnow(); nvgEndFrame(vg); t_end += gnow() - a; n_end++; }
 static JSValue js_getctx(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
   Cv *cv = JS_GetOpaque(argv[0], cv_cid); if (!cv || cv->ctx || !cv->fb) return JS_NULL; Ctx *x = calloc(1, sizeof *x); x->cv = cv; st_reset(&x->st); cv->ctx = x; JSValue o = JS_NewObjectClass(c, ctx_cid); JS_SetOpaque(o, x); return o; }
 static JSValue m_save(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) { Ctx *x = JS_GetOpaque2(c, t, ctx_cid); if (!x) return JS_UNDEFINED; if (x->sp < 63) { x->stack[x->sp] = x->st; st_ref(&x->stack[x->sp]); x->sp++; } return JS_UNDEFINED; }
@@ -148,7 +154,9 @@ static JSValue m_arc(JSContext *c, JSValueConst t, int argc, JSValueConst *argv)
 static JSValue m_ellipse(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) { CTX; PATH_N += 2; N(7); if (a[2] < 0 || a[3] < 0) return JS_UNDEFINED; int acw = argc > 7 && JS_ToBool(c, argv[7]) > 0;
   nvgTranslate(vg, (float)a[0], (float)a[1]); nvgRotate(vg, (float)a[4]); nvgScale(vg, (float)(a[2] ? a[2] : 1e-6), (float)(a[3] ? a[3] : 1e-6)); nvgArc(vg, 0, 0, 1, (float)a[5], (float)a[6], acw ? NVG_CCW : NVG_CW); x->sync = 0; apply(x); return JS_UNDEFINED; }
 static JSValue m_rect(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) { CTX; N(4); nvgRect(vg, (float)a[0], (float)a[1], (float)a[2], (float)a[3]); if (PATH_N == 0) { PATH_RECT = 1; memcpy(PR, a, sizeof PR); } else PATH_RECT = 0; PATH_N++; return JS_UNDEFINED; }
-static void paint_path(Ctx *x, int stroke) {
+static void paint_path_i(Ctx *x, int stroke);
+static void paint_path(Ctx *x, int stroke) { if (!PROF) { paint_path_i(x, stroke); return; } double a = gnow(); paint_path_i(x, stroke); t_paint += gnow() - a; n_paint++; }
+static void paint_path_i(Ctx *x, int stroke) {
   St *s = &x->st; if (SKIP) return; Grad *g = stroke ? s->strokeG : s->fillG; double *col = stroke ? s->stroke : s->fill;
   if (g) { NVGpaint p = grad_paint(g); if (stroke) nvgStrokePaint(vg, p); else nvgFillPaint(vg, p); } else { NVGcolor cc = nvgRGBAf((float)col[0], (float)col[1], (float)col[2], (float)col[3]); if (stroke) nvgStrokeColor(vg, cc); else nvgFillColor(vg, cc); }
   if (stroke) nvgStroke(vg); else nvgFill(vg); }
@@ -181,7 +189,7 @@ static JSValue m_drawImage(JSContext *c, JSValueConst t, int argc, JSValueConst 
   if (src == x->cv) return JS_UNDEFINED;   // dibujar un canvas sobre sí mismo (no se puede leer y escribir la misma textura en GLES2)
   int img = cv_image(src, s->smooth); if (!img) return JS_UNDEFINED; double kx = dw / sw, ky = dh / sh;
   NVGpaint p = nvgImagePattern(vg, (float)(dx - sx * kx), (float)(dy - sy * ky), (float)(iw * kx), (float)(ih * ky), 0, img, 1.f);
-  nvgBeginPath(vg); nvgRect(vg, (float)dx, (float)dy, (float)dw, (float)dh); nvgFillPaint(vg, p); nvgFill(vg); return JS_UNDEFINED; }
+  double _a = PROF ? gnow() : 0; nvgBeginPath(vg); nvgRect(vg, (float)dx, (float)dy, (float)dw, (float)dh); nvgFillPaint(vg, p); nvgFill(vg); if (PROF) { t_img += gnow() - _a; n_img++; } return JS_UNDEFINED; }
 static JSValue m_fillText(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
   CTX; if (argc < 3 || SKIP) return JS_UNDEFINED; double a[2]; if (!nums(c, argc - 1, argv + 1, 2, a)) return JS_UNDEFINED; const char *tx = JS_ToCString(c, argv[0]); if (!tx) return JS_UNDEFINED;
   if (s->fillG) { double mid = 0; for (int i = 0; i < s->fillG->n; i++) mid += s->fillG->c[i][3]; (void)mid; } nvgFillColor(vg, nvgRGBAf((float)s->fill[0], (float)s->fill[1], (float)s->fill[2], (float)s->fill[3])); nvgText(vg, (float)a[0], (float)a[1], tx, NULL); JS_FreeCString(c, tx); return JS_UNDEFINED; }
@@ -189,7 +197,7 @@ static JSValue m_measureText(JSContext *c, JSValueConst t, int argc, JSValueCons
 static JSValue m_createPattern(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) { return JS_NULL; }
 static JSValue m_getImageData(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
   CTX; double a[4]; if (!nums(c, argc, argv, 4, a)) return JS_NULL; int sx = (int)a[0], sy = (int)a[1], w = (int)a[2], h = (int)a[3]; if (w < 1 || h < 1) return JS_NULL;
-  nvgEndFrame(vg); in_frame = 0; cur = NULL; curctx = NULL; Cv *cv = x->cv; nvgluBindFramebuffer(cv->fb); unsigned char *full = malloc((size_t)cv->w * cv->h * 4); glReadPixels(0, 0, cv->w, cv->h, GL_RGBA, GL_UNSIGNED_BYTE, full);
+  end_frame(); in_frame = 0; cur = NULL; curctx = NULL; Cv *cv = x->cv; nvgluBindFramebuffer(cv->fb); unsigned char *full = malloc((size_t)cv->w * cv->h * 4); glReadPixels(0, 0, cv->w, cv->h, GL_RGBA, GL_UNSIGNED_BYTE, full);
   uint8_t *buf = calloc((size_t)w * h, 4);
   for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) { int X = sx + i, Y = sy + j; if (X < 0 || Y < 0 || X >= cv->w || Y >= cv->h) continue; unsigned char *p = full + ((size_t)(cv->h - 1 - Y) * cv->w + X) * 4; int A = p[3], R = p[0], G = p[1], B = p[2]; if (A && A < 255) { R = R * 255 / A; G = G * 255 / A; B = B * 255 / A; if (R > 255) R = 255; if (G > 255) G = 255; if (B > 255) B = 255; } uint8_t *o = buf + ((size_t)j * w + i) * 4; o[0] = R; o[1] = G; o[2] = B; o[3] = A; }
   free(full); nvgluBindFramebuffer(NULL);
@@ -199,7 +207,7 @@ static JSValue m_putImageData(JSContext *c, JSValueConst t, int argc, JSValueCon
   CTX; if (argc < 3) return JS_UNDEFINED; double a[2]; if (!nums(c, argc - 1, argv + 1, 2, a)) return JS_UNDEFINED; int dx = (int)a[0], dy = (int)a[1];
   JSValue wv = JS_GetPropertyStr(c, argv[0], "width"), hv = JS_GetPropertyStr(c, argv[0], "height"), dv = JS_GetPropertyStr(c, argv[0], "data"); int w, h; JS_ToInt32(c, &w, wv); JS_ToInt32(c, &h, hv); JS_FreeValue(c, wv); JS_FreeValue(c, hv);
   JSValue bv = JS_GetPropertyStr(c, dv, "buffer"); size_t sz; uint8_t *buf = JS_GetArrayBuffer(c, &sz, bv); JS_FreeValue(c, bv); JS_FreeValue(c, dv);
-  if (buf && sz >= (size_t)w * h * 4) { Cv *cv = x->cv; nvgEndFrame(vg); in_frame = 0; cur = NULL; curctx = NULL; GLuint tex = cv->fb->texture; glBindTexture(GL_TEXTURE_2D, tex); unsigned char *rows = malloc((size_t)w * 4);
+  if (buf && sz >= (size_t)w * h * 4) { Cv *cv = x->cv; end_frame(); in_frame = 0; cur = NULL; curctx = NULL; GLuint tex = cv->fb->texture; glBindTexture(GL_TEXTURE_2D, tex); unsigned char *rows = malloc((size_t)w * 4);
     for (int j = 0; j < h; j++) { int Y = cv->h - 1 - (dy + j); if (Y < 0 || Y >= cv->h || dx < 0 || dx + w > cv->w) continue; for (int i = 0; i < w; i++) { unsigned A = buf[((size_t)j * w + i) * 4 + 3]; rows[i * 4] = buf[((size_t)j * w + i) * 4] * A / 255; rows[i * 4 + 1] = buf[((size_t)j * w + i) * 4 + 1] * A / 255; rows[i * 4 + 2] = buf[((size_t)j * w + i) * 4 + 2] * A / 255; rows[i * 4 + 3] = A; } glTexSubImage2D(GL_TEXTURE_2D, 0, dx, Y, w, 1, GL_RGBA, GL_UNSIGNED_BYTE, rows); }
     free(rows); glBindTexture(GL_TEXTURE_2D, 0); }
   return JS_UNDEFINED; }
@@ -239,17 +247,49 @@ static JSValue js_img_file(JSContext *c, JSValueConst t, int argc, JSValueConst 
 void gpu_shot(Cv *main, const char *path);
 static JSValue js_cv_png(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) { Cv *cv = JS_GetOpaque(argv[0], cv_cid); const char *p = JS_ToCString(c, argv[1]); if (cv && p) gpu_shot(cv, p); if (p) JS_FreeCString(c, p); return JS_UNDEFINED; }
 
+static double pt_ms[64]; static long pt_n[64]; static const char *pt_name[64];
+static JSValue m_save_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_save(c, t, ac, av); double a = gnow(); JSValue r = m_save(c, t, ac, av); pt_ms[0] += gnow() - a; pt_n[0]++; pt_name[0] = "m_save"; return r; }
+static JSValue m_restore_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_restore(c, t, ac, av); double a = gnow(); JSValue r = m_restore(c, t, ac, av); pt_ms[1] += gnow() - a; pt_n[1]++; pt_name[1] = "m_restore"; return r; }
+static JSValue m_begin_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_begin(c, t, ac, av); double a = gnow(); JSValue r = m_begin(c, t, ac, av); pt_ms[2] += gnow() - a; pt_n[2]++; pt_name[2] = "m_begin"; return r; }
+static JSValue m_close_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_close(c, t, ac, av); double a = gnow(); JSValue r = m_close(c, t, ac, av); pt_ms[3] += gnow() - a; pt_n[3]++; pt_name[3] = "m_close"; return r; }
+static JSValue m_move_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_move(c, t, ac, av); double a = gnow(); JSValue r = m_move(c, t, ac, av); pt_ms[4] += gnow() - a; pt_n[4]++; pt_name[4] = "m_move"; return r; }
+static JSValue m_line_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_line(c, t, ac, av); double a = gnow(); JSValue r = m_line(c, t, ac, av); pt_ms[5] += gnow() - a; pt_n[5]++; pt_name[5] = "m_line"; return r; }
+static JSValue m_quad_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_quad(c, t, ac, av); double a = gnow(); JSValue r = m_quad(c, t, ac, av); pt_ms[6] += gnow() - a; pt_n[6]++; pt_name[6] = "m_quad"; return r; }
+static JSValue m_bez_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_bez(c, t, ac, av); double a = gnow(); JSValue r = m_bez(c, t, ac, av); pt_ms[7] += gnow() - a; pt_n[7]++; pt_name[7] = "m_bez"; return r; }
+static JSValue m_arc_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_arc(c, t, ac, av); double a = gnow(); JSValue r = m_arc(c, t, ac, av); pt_ms[8] += gnow() - a; pt_n[8]++; pt_name[8] = "m_arc"; return r; }
+static JSValue m_ellipse_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_ellipse(c, t, ac, av); double a = gnow(); JSValue r = m_ellipse(c, t, ac, av); pt_ms[9] += gnow() - a; pt_n[9]++; pt_name[9] = "m_ellipse"; return r; }
+static JSValue m_rect_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_rect(c, t, ac, av); double a = gnow(); JSValue r = m_rect(c, t, ac, av); pt_ms[10] += gnow() - a; pt_n[10]++; pt_name[10] = "m_rect"; return r; }
+static JSValue m_fill_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_fill(c, t, ac, av); double a = gnow(); JSValue r = m_fill(c, t, ac, av); pt_ms[11] += gnow() - a; pt_n[11]++; pt_name[11] = "m_fill"; return r; }
+static JSValue m_stroke_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_stroke(c, t, ac, av); double a = gnow(); JSValue r = m_stroke(c, t, ac, av); pt_ms[12] += gnow() - a; pt_n[12]++; pt_name[12] = "m_stroke"; return r; }
+static JSValue m_clip_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_clip(c, t, ac, av); double a = gnow(); JSValue r = m_clip(c, t, ac, av); pt_ms[13] += gnow() - a; pt_n[13]++; pt_name[13] = "m_clip"; return r; }
+static JSValue m_fillRect_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_fillRect(c, t, ac, av); double a = gnow(); JSValue r = m_fillRect(c, t, ac, av); pt_ms[14] += gnow() - a; pt_n[14]++; pt_name[14] = "m_fillRect"; return r; }
+static JSValue m_strokeRect_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_strokeRect(c, t, ac, av); double a = gnow(); JSValue r = m_strokeRect(c, t, ac, av); pt_ms[15] += gnow() - a; pt_n[15]++; pt_name[15] = "m_strokeRect"; return r; }
+static JSValue m_clearRect_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_clearRect(c, t, ac, av); double a = gnow(); JSValue r = m_clearRect(c, t, ac, av); pt_ms[16] += gnow() - a; pt_n[16]++; pt_name[16] = "m_clearRect"; return r; }
+static JSValue m_translate_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_translate(c, t, ac, av); double a = gnow(); JSValue r = m_translate(c, t, ac, av); pt_ms[17] += gnow() - a; pt_n[17]++; pt_name[17] = "m_translate"; return r; }
+static JSValue m_rotate_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_rotate(c, t, ac, av); double a = gnow(); JSValue r = m_rotate(c, t, ac, av); pt_ms[18] += gnow() - a; pt_n[18]++; pt_name[18] = "m_rotate"; return r; }
+static JSValue m_scale_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_scale(c, t, ac, av); double a = gnow(); JSValue r = m_scale(c, t, ac, av); pt_ms[19] += gnow() - a; pt_n[19]++; pt_name[19] = "m_scale"; return r; }
+static JSValue m_transform_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_transform(c, t, ac, av); double a = gnow(); JSValue r = m_transform(c, t, ac, av); pt_ms[20] += gnow() - a; pt_n[20]++; pt_name[20] = "m_transform"; return r; }
+static JSValue m_setTransform_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_setTransform(c, t, ac, av); double a = gnow(); JSValue r = m_setTransform(c, t, ac, av); pt_ms[21] += gnow() - a; pt_n[21]++; pt_name[21] = "m_setTransform"; return r; }
+static JSValue m_resetTransform_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_resetTransform(c, t, ac, av); double a = gnow(); JSValue r = m_resetTransform(c, t, ac, av); pt_ms[22] += gnow() - a; pt_n[22]++; pt_name[22] = "m_resetTransform"; return r; }
+static JSValue m_drawImage_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_drawImage(c, t, ac, av); double a = gnow(); JSValue r = m_drawImage(c, t, ac, av); pt_ms[23] += gnow() - a; pt_n[23]++; pt_name[23] = "m_drawImage"; return r; }
+static JSValue m_fillText_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_fillText(c, t, ac, av); double a = gnow(); JSValue r = m_fillText(c, t, ac, av); pt_ms[24] += gnow() - a; pt_n[24]++; pt_name[24] = "m_fillText"; return r; }
+static JSValue m_measureText_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return m_measureText(c, t, ac, av); double a = gnow(); JSValue r = m_measureText(c, t, ac, av); pt_ms[25] += gnow() - a; pt_n[25]++; pt_name[25] = "m_measureText"; return r; }
+static JSValue js_lin_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return js_lin(c, t, ac, av); double a = gnow(); JSValue r = js_lin(c, t, ac, av); pt_ms[26] += gnow() - a; pt_n[26]++; pt_name[26] = "js_lin"; return r; }
+static JSValue js_rad_P(JSContext *c, JSValueConst t, int ac, JSValueConst *av) { if (!PROF) return js_rad(c, t, ac, av); double a = gnow(); JSValue r = js_rad(c, t, ac, av); pt_ms[27] += gnow() - a; pt_n[27]++; pt_name[27] = "js_rad"; return r; }
+static JSValue pg_P(JSContext *c, JSValueConst t, int m) { if (!PROF) return prop_get(c, t, m); double a = gnow(); JSValue r = prop_get(c, t, m); pt_ms[60] += gnow() - a; pt_n[60]++; pt_name[60] = "getter"; return r; }
+static JSValue ps_P(JSContext *c, JSValueConst t, JSValueConst v, int m) { if (!PROF) return prop_set(c, t, v, m); double a = gnow(); JSValue r = prop_set(c, t, v, m); pt_ms[61] += gnow() - a; pt_n[61]++; pt_name[61] = "setter"; return r; }
+static void prof_methods_dump(double f) { for (int i = 0; i < 64; i++) if (pt_n[i] && pt_ms[i] / f > 0.1) fprintf(stderr, "      nativo %-14s %6.2f ms/cuadro (%ld llamadas)\n", pt_name[i], pt_ms[i] / f, (long)(pt_n[i] / f)); memset(pt_ms, 0, sizeof pt_ms); memset(pt_n, 0, sizeof pt_n); }
 static const JSCFunctionListEntry ctx_methods[] = {
-  JS_CFUNC_DEF("save", 0, m_save), JS_CFUNC_DEF("restore", 0, m_restore), JS_CFUNC_DEF("beginPath", 0, m_begin), JS_CFUNC_DEF("closePath", 0, m_close), JS_CFUNC_DEF("moveTo", 2, m_move), JS_CFUNC_DEF("lineTo", 2, m_line),
-  JS_CFUNC_DEF("quadraticCurveTo", 4, m_quad), JS_CFUNC_DEF("bezierCurveTo", 6, m_bez), JS_CFUNC_DEF("arc", 5, m_arc), JS_CFUNC_DEF("ellipse", 7, m_ellipse), JS_CFUNC_DEF("rect", 4, m_rect), JS_CFUNC_DEF("fill", 0, m_fill), JS_CFUNC_DEF("stroke", 0, m_stroke),
-  JS_CFUNC_DEF("clip", 0, m_clip), JS_CFUNC_DEF("fillRect", 4, m_fillRect), JS_CFUNC_DEF("strokeRect", 4, m_strokeRect), JS_CFUNC_DEF("clearRect", 4, m_clearRect), JS_CFUNC_DEF("translate", 2, m_translate), JS_CFUNC_DEF("rotate", 1, m_rotate),
-  JS_CFUNC_DEF("scale", 2, m_scale), JS_CFUNC_DEF("transform", 6, m_transform), JS_CFUNC_DEF("setTransform", 6, m_setTransform), JS_CFUNC_DEF("getTransform", 0, m_getTransform), JS_CFUNC_DEF("resetTransform", 0, m_resetTransform), JS_CFUNC_DEF("setLineDash", 1, m_nop),
-  JS_CFUNC_DEF("drawImage", 3, m_drawImage), JS_CFUNC_DEF("fillText", 3, m_fillText), JS_CFUNC_DEF("strokeText", 3, m_nop), JS_CFUNC_DEF("measureText", 1, m_measureText), JS_CFUNC_DEF("createLinearGradient", 4, js_lin), JS_CFUNC_DEF("createRadialGradient", 6, js_rad),
+  JS_CFUNC_DEF("save", 0, m_save_P), JS_CFUNC_DEF("restore", 0, m_restore_P), JS_CFUNC_DEF("beginPath", 0, m_begin_P), JS_CFUNC_DEF("closePath", 0, m_close_P), JS_CFUNC_DEF("moveTo", 2, m_move_P), JS_CFUNC_DEF("lineTo", 2, m_line_P),
+  JS_CFUNC_DEF("quadraticCurveTo", 4, m_quad_P), JS_CFUNC_DEF("bezierCurveTo", 6, m_bez_P), JS_CFUNC_DEF("arc", 5, m_arc_P), JS_CFUNC_DEF("ellipse", 7, m_ellipse_P), JS_CFUNC_DEF("rect", 4, m_rect_P), JS_CFUNC_DEF("fill", 0, m_fill_P), JS_CFUNC_DEF("stroke", 0, m_stroke_P),
+  JS_CFUNC_DEF("clip", 0, m_clip_P), JS_CFUNC_DEF("fillRect", 4, m_fillRect_P), JS_CFUNC_DEF("strokeRect", 4, m_strokeRect_P), JS_CFUNC_DEF("clearRect", 4, m_clearRect_P), JS_CFUNC_DEF("translate", 2, m_translate_P), JS_CFUNC_DEF("rotate", 1, m_rotate_P),
+  JS_CFUNC_DEF("scale", 2, m_scale_P), JS_CFUNC_DEF("transform", 6, m_transform_P), JS_CFUNC_DEF("setTransform", 6, m_setTransform_P), JS_CFUNC_DEF("getTransform", 0, m_getTransform), JS_CFUNC_DEF("resetTransform", 0, m_resetTransform_P), JS_CFUNC_DEF("setLineDash", 1, m_nop),
+  JS_CFUNC_DEF("drawImage", 3, m_drawImage_P), JS_CFUNC_DEF("fillText", 3, m_fillText_P), JS_CFUNC_DEF("strokeText", 3, m_nop), JS_CFUNC_DEF("measureText", 1, m_measureText_P), JS_CFUNC_DEF("createLinearGradient", 4, js_lin_P), JS_CFUNC_DEF("createRadialGradient", 6, js_rad_P),
   JS_CFUNC_DEF("createPattern", 2, m_createPattern), JS_CFUNC_DEF("getImageData", 4, m_getImageData), JS_CFUNC_DEF("putImageData", 3, m_putImageData),
-  JS_CGETSET_MAGIC_DEF("fillStyle", prop_get, prop_set, 0), JS_CGETSET_MAGIC_DEF("strokeStyle", prop_get, prop_set, 1), JS_CGETSET_MAGIC_DEF("globalAlpha", prop_get, prop_set, 2), JS_CGETSET_MAGIC_DEF("globalCompositeOperation", prop_get, prop_set, 3),
-  JS_CGETSET_MAGIC_DEF("lineWidth", prop_get, prop_set, 4), JS_CGETSET_MAGIC_DEF("lineCap", prop_get, prop_set, 5), JS_CGETSET_MAGIC_DEF("lineJoin", prop_get, prop_set, 6), JS_CGETSET_MAGIC_DEF("font", prop_get, prop_set, 7),
-  JS_CGETSET_MAGIC_DEF("textAlign", prop_get, prop_set, 8), JS_CGETSET_MAGIC_DEF("textBaseline", prop_get, prop_set, 9), JS_CGETSET_MAGIC_DEF("imageSmoothingEnabled", prop_get, prop_set, 10), JS_CGETSET_MAGIC_DEF("filter", prop_get, prop_set, 13),
-  JS_CGETSET_MAGIC_DEF("shadowBlur", prop_get, prop_set, 11), JS_CGETSET_MAGIC_DEF("shadowColor", prop_get, prop_set, 12), JS_CGETSET_MAGIC_DEF("miterLimit", prop_get, prop_set, 14),
+  JS_CGETSET_MAGIC_DEF("fillStyle", pg_P, ps_P, 0), JS_CGETSET_MAGIC_DEF("strokeStyle", pg_P, ps_P, 1), JS_CGETSET_MAGIC_DEF("globalAlpha", pg_P, ps_P, 2), JS_CGETSET_MAGIC_DEF("globalCompositeOperation", pg_P, ps_P, 3),
+  JS_CGETSET_MAGIC_DEF("lineWidth", pg_P, ps_P, 4), JS_CGETSET_MAGIC_DEF("lineCap", pg_P, ps_P, 5), JS_CGETSET_MAGIC_DEF("lineJoin", pg_P, ps_P, 6), JS_CGETSET_MAGIC_DEF("font", pg_P, ps_P, 7),
+  JS_CGETSET_MAGIC_DEF("textAlign", pg_P, ps_P, 8), JS_CGETSET_MAGIC_DEF("textBaseline", pg_P, ps_P, 9), JS_CGETSET_MAGIC_DEF("imageSmoothingEnabled", pg_P, ps_P, 10), JS_CGETSET_MAGIC_DEF("filter", pg_P, ps_P, 13),
+  JS_CGETSET_MAGIC_DEF("shadowBlur", pg_P, ps_P, 11), JS_CGETSET_MAGIC_DEF("shadowColor", pg_P, ps_P, 12), JS_CGETSET_MAGIC_DEF("miterLimit", pg_P, ps_P, 14),
 };
 static const char *font_paths[][2] = { {"sans", "DejaVuSans.ttf"}, {"sansb", "DejaVuSans-Bold.ttf"}, {"serif", "DejaVuSerif.ttf"}, {"serifb", "DejaVuSerif-Bold.ttf"}, {0, 0} };
 void gpu_init(NVGcontext *ctxvg, const char *root) {
@@ -267,11 +307,11 @@ void canvas_init(JSContext *c) {
 // ---------- fin de cuadro y presentación ----------
 static void flush_deferred(void) { for (int i = 0; i < npend; i++) nvgDeleteImage(vg, pend_img[i]); npend = 0; for (int i = 0; i < npfb; i++) nvgluDeleteFramebuffer(pend_fb[i]); npfb = 0; }
 void gpu_present(Cv *main, int ww, int wh) {
-  if (in_frame) { nvgEndFrame(vg); in_frame = 0; cur = NULL; curctx = NULL; }
+  if (in_frame) { end_frame(); in_frame = 0; cur = NULL; curctx = NULL; }
   nvgluBindFramebuffer(NULL); glViewport(0, 0, ww, wh); glClearColor(0, 0, 0, 1); glClear(GL_COLOR_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
   if (main && main->fb) { double sc = fmin((double)ww / main->w, (double)wh / main->h), dw = main->w * sc, dh = main->h * sc, dx = (ww - dw) / 2, dy = (wh - dh) / 2;
     nvgBeginFrame(vg, (float)ww, (float)wh, 1.f); NVGpaint p = nvgImagePattern(vg, (float)dx, (float)dy, (float)dw, (float)dh, 0, main->fb->image, 1.f); nvgBeginPath(vg); nvgRect(vg, (float)dx, (float)dy, (float)dw, (float)dh); nvgFillPaint(vg, p); nvgFill(vg); nvgEndFrame(vg); }
   flush_deferred(); frame_no++; }
-void gpu_shot(Cv *main, const char *path) { if (!main || !main->fb) return; if (in_frame) { nvgEndFrame(vg); in_frame = 0; cur = NULL; curctx = NULL; } nvgluBindFramebuffer(main->fb); unsigned char *px = malloc((size_t)main->w * main->h * 4); glReadPixels(0, 0, main->w, main->h, GL_RGBA, GL_UNSIGNED_BYTE, px); nvgluBindFramebuffer(NULL);
+void gpu_shot(Cv *main, const char *path) { if (!main || !main->fb) return; if (in_frame) { end_frame(); in_frame = 0; cur = NULL; curctx = NULL; } nvgluBindFramebuffer(main->fb); unsigned char *px = malloc((size_t)main->w * main->h * 4); glReadPixels(0, 0, main->w, main->h, GL_RGBA, GL_UNSIGNED_BYTE, px); nvgluBindFramebuffer(NULL);
   FILE *f = fopen(path, "wb"); if (f) { fprintf(f, "P6\n%d %d\n255\n", main->w, main->h); for (int y = main->h - 1; y >= 0; y--) for (int x = 0; x < main->w; x++) { unsigned char *p = px + ((size_t)y * main->w + x) * 4; fwrite(p, 1, 3, f); } fclose(f); } free(px); }
-void canvas_set_filter(int mode) { (void)mode; } void canvas_set_lite(int v) { (void)v; } void canvas_prof(int on) { (void)on; } void canvas_set_nocv(int v) { (void)v; } void canvas_prof_dump(double f) { (void)f; }
+void canvas_set_filter(int mode) { (void)mode; } void canvas_set_lite(int v) { (void)v; } void canvas_prof(int on) { PROF = on; } void canvas_set_nocv(int v) { (void)v; } void canvas_prof_dump(double f) { if (!PROF || f < 1) return; fprintf(stderr, "    GPU/NanoVG: formas %.1f ms (%ld/cuadro) · drawImage %.1f ms (%ld) · EndFrame(envío a la GPU) %.1f ms (%ld) · apply %.1f ms\n", t_paint / f, (long)(n_paint / f), t_img / f, (long)(n_img / f), t_end / f, (long)(n_end / f), t_apply / f); prof_methods_dump(f); t_paint = t_end = t_img = t_apply = 0; n_paint = n_end = n_img = n_apply = 0; }

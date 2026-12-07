@@ -20,9 +20,16 @@ function enso(g, x, y, r) {   // círculo zen a pincel
     if (k > .45) { g.strokeStyle = 'rgba(239,230,210,.35)'; g.lineWidth = .5; g.beginPath(); g.arc(x, y, rr + 2.4 * (1 - k) + 1, a0, a1); g.stroke(); }
   }
 }
+// modo R36S (window.__lite): el HUD (≈150 formas) se redibuja a ~15 Hz en un lienzo aparte y el resto de los cuadros sólo se copia
+let hudCv = null, hudN = 0;
+function drawHUDLite(t) {
+  if (!hudCv || hudCv.width !== cv.width || hudCv.height !== cv.height) { hudCv = document.createElement('canvas'); hudCv.width = cv.width; hudCv.height = cv.height; hudN = 0; }
+  if (hudN++ % 4 === 0) { const hg = hudCv.getContext('2d'); hg.setTransform(1, 0, 0, 1, 0, 0); hg.clearRect(0, 0, hudCv.width, hudCv.height); window.__hudG = hg; try { drawHUD(t); } finally { window.__hudG = null; } }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(hudCv, 0, 0);
+}
 function drawHUD(t) {
   ui = Math.max(.7, Math.min(2.4, cv.height / 430));
-  const g = ctx; g.setTransform(ui, 0, 0, ui, 0, 0);
+  const g = window.__hudG || ctx; g.setTransform(ui, 0, 0, ui, 0, 0);
   const sw = cv.width / ui, sh = cv.height / ui;
   // emblema
   const ex = 36, ey = 36;

@@ -46,3 +46,13 @@ Hallazgos: (1) el etalonaje a pantalla completa (overlay/soft-light) cuesta ~7 m
 2. Un motor JS con JIT (node 14/16 arm64 + addon N-API): el JS pasaría de ~14 ms a ~3 ms en la Pi (~40 → ~10 ms en el A35).
 3. Recortar el trabajo del propio juego en un «modo R36S»: menos partículas/follaje/capas decorativas (hoy ~2.800 llamadas de canvas por cuadro).
 Con 1+2+3 el R36S podría rondar 25–30 fps; con solo 1+2 unos 15–20. Cada uno son días de trabajo y el A35 sigue siendo el techo. En un RK3566/A55 o una Raspberry ya iría bien con lo que hay.
+
+## Fase 3 — dónde se iba el tiempo de verdad (2026-12-07)
+Instrumentando el bucle (`window.__prof`, `R36_PROF=1`) apareció algo que ni Cairo ni la GPU explicaban: en la Pi **el dibujo costaba sólo ~8–13 ms y NanoVG+GPU ~6 ms; lo caro era la lógica a 60 Hz con su snapshot de interpolación**: ~13 ms por paso (step ≈ 4,5 ms + `snapState()` ≈ 8 ms) y, como el cuadro tardaba, el juego corría 2–3 pasos por cuadro para alcanzar el reloj (espiral de lentitud).
+**Arreglos del «modo R36S» (`window.__lite`, sólo lo activa el runtime nativo; el navegador no cambia):**
+- sin snapshot de interpolación (se dibuja el último estado): lógica 13 → ~5 ms por paso;
+- HUD en un lienzo aparte, redibujado a ~15 Hz (≈150 formas menos por cuadro);
+- partículas visibles ≤ ~45 y ambiente a la mitad sin resplandores (formas por cuadro 858 → ~210);
+- sin bloom ni etalonaje overlay/soft-light (−7 ms en x86), resolución inicial al 75 %, umbral de GC de QuickJS a 96 MB.
+**Resultado en la Pi (V3D real, régimen estable): 65–75 fps (12–14 ms por cuadro).** En el R36S (≈×3): **~40 ms → ~22–25 fps** estimados.
+**Pendiente importante — el arranque de cada sala:** el juego genera su arte (terreno y 4 capas de fondo) por trozos en los primeros segundos de cada sala; en la Pi esa ventana dura ~10 s a 15–25 fps, y en el A35 sería de 30 s o más. Solución propuesta: **hornear ese arte en PNG durante el build** (los 231 mapas son estáticos; ~230 MB en la SD) y que `ensureArt` lo cargue en vez de generarlo: de paso acelera la APK y la versión de Steam. Después: JIT (node) para bajar los ~12 ms de JS, y pasar a la lote GL si hace falta.

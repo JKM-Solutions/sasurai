@@ -38,9 +38,9 @@ static const char *btn_code(int b) {   // mando estándar SDL → teclas del jue
     case SDL_CONTROLLER_BUTTON_A: return "KeyZ"; case SDL_CONTROLLER_BUTTON_B: return "KeyX"; case SDL_CONTROLLER_BUTTON_X: return "KeyC"; case SDL_CONTROLLER_BUTTON_Y: return "KeyQ";
     case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: return "KeyF"; case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return "KeyM"; case SDL_CONTROLLER_BUTTON_START: return "Escape"; case SDL_CONTROLLER_BUTTON_BACK: return "Tab"; default: return NULL; } }
 int main(int argc, char **argv) {
-  int W = 640, H = 480, windowed = 0, frames_max = -1, shot = 0; const char *shotf = NULL; int autostart = 1, filter = 0, devmode = 0; const char *evalf = NULL;
+  int W = 640, H = 480, windowed = 0, frames_max = -1, shot = 0; const char *shotf = NULL; int autostart = 1, filter = 0, devmode = 0, lite_flag = 0; const char *evalf = NULL;
   for (int i = 1; i < argc; i++) { if (!strcmp(argv[i], "--root") && i + 1 < argc) strncpy(root, argv[++i], 511); else if (!strcmp(argv[i], "--save") && i + 1 < argc) strncpy(savedir, argv[++i], 511); else if (!strcmp(argv[i], "--size") && i + 2 < argc) { W = atoi(argv[++i]); H = atoi(argv[++i]); }
-    else if (!strcmp(argv[i], "--windowed")) windowed = 1; else if (!strcmp(argv[i], "--frames") && i + 1 < argc) frames_max = atoi(argv[++i]); else if (!strcmp(argv[i], "--shot") && i + 1 < argc) shotf = argv[++i]; else if (!strcmp(argv[i], "--filter") && i + 1 < argc) filter = atoi(argv[++i]); else if (!strcmp(argv[i], "--lite")) canvas_set_lite(1); else if (!strcmp(argv[i], "--dev")) devmode = 1; else if (!strcmp(argv[i], "--eval") && i + 1 < argc) evalf = argv[++i]; else if (!strcmp(argv[i], "--notitle")) autostart = 1; else if (!strcmp(argv[i], "--manual")) autostart = 0; }
+    else if (!strcmp(argv[i], "--windowed")) windowed = 1; else if (!strcmp(argv[i], "--frames") && i + 1 < argc) frames_max = atoi(argv[++i]); else if (!strcmp(argv[i], "--shot") && i + 1 < argc) shotf = argv[++i]; else if (!strcmp(argv[i], "--filter") && i + 1 < argc) filter = atoi(argv[++i]); else if (!strcmp(argv[i], "--lite")) { canvas_set_lite(1); lite_flag = 1; } else if (!strcmp(argv[i], "--dev")) devmode = 1; else if (!strcmp(argv[i], "--eval") && i + 1 < argc) evalf = argv[++i]; else if (!strcmp(argv[i], "--notitle")) autostart = 1; else if (!strcmp(argv[i], "--manual")) autostart = 0; }
   (void)shot; canvas_set_filter(filter); if (getenv("R36_PROF")) canvas_prof(1); if (getenv("R36_NOCV")) canvas_set_nocv(1);
   if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER | SDL_INIT_TIMER) < 0) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
   #ifdef GPU
@@ -56,11 +56,12 @@ int main(int argc, char **argv) {
   SDL_RenderSetLogicalSize(rend, W, H); SDL_ShowCursor(0);
 #endif
   for (int i = 0; i < SDL_NumJoysticks(); i++) if (SDL_IsGameController(i)) SDL_GameControllerOpen(i);
-  rt = JS_NewRuntime(); JS_SetMemoryLimit(rt, 400u << 20); JS_SetMaxStackSize(rt, 4u << 20); ctx = JS_NewContext(rt); canvas_init(ctx);
+  rt = JS_NewRuntime(); JS_SetMemoryLimit(rt, 600u << 20); JS_SetGCThreshold(rt, (size_t)getenv("R36_GC") ? (size_t)atoi(getenv("R36_GC")) * 1024 * 1024 : (size_t)96 << 20); JS_SetMaxStackSize(rt, 4u << 20); ctx = JS_NewContext(rt); canvas_init(ctx);
   { JSValue g = JS_GetGlobalObject(ctx); JS_SetPropertyStr(ctx, g, "__now", JS_NewCFunction(ctx, j_now, "__now", 0)); JS_SetPropertyStr(ctx, g, "__print", JS_NewCFunction(ctx, j_print, "__print", 1)); JS_SetPropertyStr(ctx, g, "__set_main", JS_NewCFunction(ctx, j_set_main, "__set_main", 1));
     JS_SetPropertyStr(ctx, g, "__asset_root", JS_NewCFunction(ctx, j_root, "__asset_root", 0)); JS_SetPropertyStr(ctx, g, "__file_read", JS_NewCFunction(ctx, j_fread, "__file_read", 1)); JS_SetPropertyStr(ctx, g, "__file_write", JS_NewCFunction(ctx, j_fwrite, "__file_write", 2)); JS_FreeValue(ctx, g); }
   char p[1024]; snprintf(p, sizeof p, "%s/shim.js", root); if (eval_file(p)) return 2;
-  { char js[160]; snprintf(js, sizeof js, "window.innerWidth=%d;window.innerHeight=%d;%s", W, H, devmode ? "location.search='?dev';" : ""); JS_FreeValue(ctx, JS_Eval(ctx, js, strlen(js), "<size>", 0)); }
+  { char js[200]; snprintf(js, sizeof js, "window.innerWidth=%d;window.innerHeight=%d;%s", W, H, devmode ? "location.search='?dev';" : "");
+    if (lite_flag) strcat(js, "window.__lite=1;"); if (getenv("R36_PROF")) strcat(js, "window.__prof=1;"); JS_FreeValue(ctx, JS_Eval(ctx, js, strlen(js), "<size>", 0)); }
   double t0 = now_ms(); snprintf(p, sizeof p, "%s/bundle.js", root); if (eval_file(p)) return 3; run_jobs(); fprintf(stderr, "bundle cargado en %.0f ms\n", now_ms() - t0);
   if (autostart) { call0("__autostart", 0, NULL); }
 #ifdef GPU
