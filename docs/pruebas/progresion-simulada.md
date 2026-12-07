@@ -18,12 +18,12 @@ Alcanzadas 228 de 231 salas.
 - ronda 1: jefe-halconero en muralla-07 → kaginawa (167 salas abiertas)
 - ronda 1: jefe-daimyo en muralla-12 → embestida (167 salas abiertas)
 - ronda 1: jefe-umibozu en sumergida-12 → sombra (167 salas abiertas)
-- ronda 2: jefe-sellado en abismo-04 → — (228 salas abiertas)
-- ronda 2: jefe-yuki-onna en paso-06 → grulla (228 salas abiertas)
-- ronda 2: jefe-gran-tengu en paso-11 → tengu (228 salas abiertas)
-- ronda 2: jefe-tetsu3 en santuario-04 → — (228 salas abiertas)
-- ronda 2: jefe-maestro en santuario-14 → — (228 salas abiertas)
-- ronda 2: jefe-kitsune en torii-11 → — (228 salas abiertas)
+- ronda 2: jefe-yuki-onna en paso-06 → grulla (192 salas abiertas)
+- ronda 2: jefe-gran-tengu en paso-11 → tengu (192 salas abiertas)
+- ronda 3: jefe-sellado en abismo-04 → — (228 salas abiertas)
+- ronda 3: jefe-tetsu3 en santuario-04 → — (228 salas abiertas)
+- ronda 3: jefe-maestro en santuario-14 → — (228 salas abiertas)
+- ronda 3: jefe-kitsune en torii-11 → — (228 salas abiertas)
 
 ## Salas no alcanzadas
 

@@ -14,7 +14,9 @@ function tocaTile(ch) {
 }
 function paredAl(lado) {   // ¿hay pared pegada a ese lado, a la altura del cuerpo?
   const x = lado > 0 ? p.x + p.w + 1 : p.x - 1;
-  return isSolid(Math.floor(x / TILE), Math.floor((p.y + 3) / TILE)) && isSolid(Math.floor(x / TILE), Math.floor((p.y + p.h - 3) / TILE));
+  const tx = Math.floor(x / TILE), ya = Math.floor((p.y + 3) / TILE), yb = Math.floor((p.y + p.h - 3) / TILE);
+  if ('IQ'.includes(tileAt(tx, ya)) || 'IQ'.includes(tileAt(tx, yb))) return false;   // el hielo y el cristal son resbalosos: no se trepan (los pasos del Paso exigen grulla y tengu)
+  return isSolid(tx, ya) && isSolid(tx, yb);
 }
 let gancho = null;   // { x, y, t }
 p.trepa = 0; p.paredLock = 0;

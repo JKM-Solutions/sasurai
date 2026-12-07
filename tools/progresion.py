@@ -43,8 +43,7 @@ for e in WORLD["maps"]:
     s.secreta = bool(s.prop.get("secreta"))
     SALAS[k] = s
 
-HAB_SALTO = lambda ab: ((14, 14) if ab & {"yamori", "kaginawa", "tengu"} else
-                        (6, 10) if ("grulla" in ab and "iai" in ab) else (6, 6) if "grulla" in ab else
+HAB_SALTO = lambda ab: ((6, 10) if ("grulla" in ab and "iai" in ab) else (6, 6) if "grulla" in ab else
                         (3, 6) if "iai" in ab else (3, 4))
 
 # ---------------------------------------------------------------- una sala bajo un estado
@@ -107,9 +106,9 @@ def estado_sala(s: Sala, ab: frozenset, vencidos: frozenset):
                 if not (0 <= xw < w): continue
                 y = 0
                 while y < h:
-                    if libre(xf, y) and G[y][xw] in SOL and G[y][xw] != 'Q':   # el cristal de hielo no se trepa
+                    if libre(xf, y) and G[y][xw] in SOL and G[y][xw] not in 'QI':   # el hielo y el cristal no se trepan
                         y0 = y
-                        while y < h and libre(xf, y) and G[y][xw] in SOL and G[y][xw] != 'Q': y += 1
+                        while y < h and libre(xf, y) and G[y][xw] in SOL and G[y][xw] not in 'QI': y += 1
                         if y - y0 >= 3:
                             cerca = {seg[q] for q in pies if abs(q[0] - xf) <= 2 and y0 - 3 <= q[1] <= y + 3}
                             for i in cerca: ady[i] |= (cerca - {i})
@@ -131,7 +130,7 @@ def estado_sala(s: Sala, ab: frozenset, vencidos: frozenset):
                 if G[vy][vx] == "V": cols[vx].append(vy)
         for vx, ys in cols.items():
             top, bot = min(ys), max(ys)
-            src = {seg[q] for q in pies if abs(q[0] - vx) <= 2 and q[1] >= top}
+            src = {seg[q] for q in pies if abs(q[0] - vx) <= 1 and bot - 1 <= q[1] <= bot + 3}   # la corriente se toma desde su base (un piso pegado a su fila de abajo), no desde cualquier piso más bajo
             dst = {seg[q] for q in pies if abs(q[0] - vx) <= 8 and top - 3 <= q[1] <= top + 4}
             for i in src: ady[i] |= (dst - {i})
     def caer(x, y):
@@ -140,6 +139,9 @@ def estado_sala(s: Sala, ab: frozenset, vencidos: frozenset):
                 return None
             y += 1
         return seg.get((x, y)) if y < h else None
+    def vista(x0, y0, x1, y1):   # línea de visión libre entre el piso y la boca (una pared de hielo/roca en medio la corta)
+        n = max(abs(x1 - x0), abs(y1 - y0)) or 1
+        return all(libre(round(x0 + (x1 - x0) * k / n), round(y0 + (y1 - y0) * k / n)) for k in range(n + 1))
     # bocas de cada lado y los segmentos en los que se entra
     entra: dict[str, set] = defaultdict(set)   # lado -> segmentos de entrada
     sale: dict[str, set] = defaultdict(set)    # lado -> segmentos desde los que se puede salir
@@ -153,7 +155,7 @@ def estado_sala(s: Sala, ab: frozenset, vencidos: frozenset):
                 if (x, y) in seg: sale[lado].add(seg[(x, y)])
                 # salida lateral en el aire: desde cualquier piso con el mismo y que alcance
                 for (px, py), sj in seg.items():
-                    if abs(py - y) <= alto and abs(px - x) <= hueco: sale[lado].add(sj)
+                    if abs(py - y) <= alto and abs(px - x) <= hueco and vista(px, py, x, y): sale[lado].add(sj)
     for x in range(w):
         if libre(x, 0):
             hay.add("U")
