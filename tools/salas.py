@@ -178,7 +178,7 @@ HAB = {  # (alto de salto, hueco horizontal en el aire)
 }
 
 
-def analizar_sala(sala: str, g: list[list[str]], objs: list[dict], sin_entrada: set = frozenset(), agua_libre: bool = False) -> list[str]:
+def analizar_sala(sala: str, g: list[list[str]], objs: list[dict], sin_entrada: set = frozenset(), agua_libre: bool = False, enemigos: list = ()) -> list[str]:
     """sin_entrada: bordes ('arriba', 'abajo', 'izquierda', 'derecha') que la PRIMERA vez sólo son salida.
     agua_libre: con el Aliento de kappa el agua honda (W) se atraviesa (sólo para la pasada «todas»)."""
     h, w = len(g), len(g[0])
@@ -299,7 +299,7 @@ def analizar_sala(sala: str, g: list[list[str]], objs: list[dict], sin_entrada: 
     entradas = [e for e in entradas if e in seg]
     for nombre, (alto, hueco) in HAB.items():
         if nombre == "todas" and not agua_libre and any("W" in f for f in g):
-            avisos += [a for a in analizar_sala(sala, g, objs, sin_entrada, agua_libre=True) if "✗" in a]
+            avisos += [a for a in analizar_sala(sala, g, objs, sin_entrada, agua_libre=True, enemigos=enemigos) if "✗" in a]
             continue
         vis = alcance(alto, hueco, desde=entradas)
         faltan = [f"{v}({x},{y})" for (x, y), v in interes.items() if v not in ("salida", "grieta") and (x, y) not in tocados(vis)]
@@ -357,19 +357,21 @@ def analizar_sala(sala: str, g: list[list[str]], objs: list[dict], sin_entrada: 
     # enemigos metidos en la roca (aparecen trabados o no aparecen)
     if not agua_libre:
         enterrados = []
-        for o in objs:
-            if (o.get("type") or o.get("class")) != "enemigo":
-                continue
+        for o in enemigos:
             tx, ty = int(o["x"] // 16), int((o["y"] - 1) // 16)
             if 0 <= ty < h and 0 <= tx < w and g[ty][tx] in SOLIDO:
                 enterrados.append(f"{o.get('name')}({tx},{ty})")
         if enterrados:
             avisos.append(f"  ✗ enemigo dentro de sólido: {', '.join(enterrados)}")
-    # salas con linterna: salaSegura (03-rooms.js) no hace aparecer enemigos; si el mapa los tiene, son letra muerta
-    if any("S" in fila for fila in g):
-        muertos = [o.get("name") for o in objs if (o.get("type") or o.get("class")) == "enemigo"] + [c for fila in g for c in fila if c in "ef"]
+    # salas con linterna: cercaDeLinterna (03-rooms.js) no hace aparecer enemigos a menos de 8 tiles de una S
+    luces = [(tx, ty) for ty, fila in enumerate(g) for tx, c in enumerate(fila) if c == "S"]
+    if luces:
+        def cerca(tx, ty):
+            return any(((tx - lx) ** 2 + (ty - ly) ** 2) ** .5 <= 8 for lx, ly in luces)
+        muertos = [f"{o.get('name')}({int(o['x'] // 16)},{int(o['y'] // 16)})" for o in enemigos if cerca(o["x"] / 16, o["y"] / 16)]
+        muertos += [f"{c}({tx},{ty})" for ty, fila in enumerate(g) for tx, c in enumerate(fila) if c in "ef" and cerca(tx + .5, ty + .5)]
         if muertos:
-            avisos.append(f"  ⚠ sala con linterna: estos enemigos no aparecen nunca: {' '.join(map(str, muertos))}")
+            avisos.append(f"  ⚠ enemigos a menos de 8 tiles de la linterna: no aparecen nunca: {' '.join(muertos)}")
     return avisos
 
 
@@ -381,7 +383,8 @@ def analizar(salas: list[str]) -> None:
         objs = [o for L in m["layers"] if L["type"] == "objectgroup" for o in L["objects"] if (o.get("type") or o.get("class")) in ("npc", "puerta", "lectura", "vasija", "omamori", "hierro")]
         prop = {q['name']: q['value'] for q in m.get('properties', [])}
         sin = set(filter(None, str(prop.get('analisis_sin_entrada', '')).split(',')))
-        avisos = analizar_sala(sala, grilla(m), objs, sin)
+        enem = [o for L in m["layers"] if L["type"] == "objectgroup" for o in L["objects"] if (o.get("type") or o.get("class")) == "enemigo"]
+        avisos = analizar_sala(sala, grilla(m), objs, sin, enemigos=enem)
         print(f"{sala}: {'ok' if not avisos else ''}")
         for a in avisos:
             print(a)

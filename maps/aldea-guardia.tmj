@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 3,
+ "nextobjectid": 4,
  "properties": [
   {
    "name": "nombre",
@@ -107,7 +107,7 @@
     0,
     0,
     0,
-    1,
+    0,
     0,
     0,
     0,
@@ -1098,17 +1098,6 @@
    "draworder": "topdown",
    "objects": [
     {
-     "id": 1,
-     "name": "jefe-sargento",
-     "type": "escena",
-     "x": 16,
-     "y": 128,
-     "width": 448,
-     "height": 128,
-     "rotation": 0,
-     "visible": true
-    },
-    {
      "id": 2,
      "name": "torre",
      "type": "hito",
@@ -1116,6 +1105,17 @@
      "y": 144,
      "width": 48,
      "height": 96,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 3,
+     "name": "jefe-sargento",
+     "type": "escena",
+     "x": 16,
+     "y": 0,
+     "width": 448,
+     "height": 256,
      "rotation": 0,
      "visible": true
     }

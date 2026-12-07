@@ -2158,6 +2158,18 @@
      "height": 48,
      "rotation": 0,
      "visible": true
+    },
+    {
+     "id": 6,
+     "name": "cuervo",
+     "type": "enemigo",
+     "x": 232,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
     }
    ],
    "opacity": 1,

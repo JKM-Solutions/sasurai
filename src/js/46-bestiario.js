@@ -46,7 +46,7 @@ function crearBestia(id, fx, fy, invocado) {   // fx, fy: donde pisa
 }
 function prepararBestias(room) {
   balas = [];
-  if (!salaSegura(room)) for (const o of room.objs || []) if (o.t === 'enemigo' && BESTIAS[o.id]) crearBestia(o.id, o.x, o.y);
+  for (const o of room.objs || []) if (o.t === 'enemigo' && BESTIAS[o.id] && !cercaDeLinterna(room, o.x, o.y)) crearBestia(o.id, o.x, o.y);
   prepararSalaJefe(room);   // 49-jefes-zonas.js: portones que ya abrió un jefe vencido
 }
 
