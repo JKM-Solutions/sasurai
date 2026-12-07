@@ -27,7 +27,13 @@ TEXTOS_JEFE['yuki-onna'] = {
   frase: ['Hace frío, ¿no? Quedate. Acá arriba nadie te va a echar.', 'Doce inviernos esperando a que alguien suba por mí… y vos subís por el monte.', 'No sé mi nombre. Sólo sé el de él, y se me escapa.'],
   get adios() { return _yuki() === 'perdonada' ? 'Se deshace en copos tibios. «Gen…» El viento del paso baja un tono.' : _yuki() === 'acabada' ? 'Se deshace en copos negros. El viento aúlla más fuerte.' : 'Se deshace en copos. En el aire queda un aliento tibio.'; },
 };
-PERDONES['yuki-onna'] = function* (E) {
+function* _arrodillar(E, j) {   // la deja en el suelo y la cámara sobre ella: se ve a quién perdonás
+  try { j.vx = j.vy = 0; j.y = Math.max(TILE, pisoBajo(j.x + j.w / 2, j.w) - j.h); } catch (e) { console.error(e); }
+  yield E.camara({ x: j.x + j.w / 2, y: Math.max(VH / 2, Math.min(H - VH / 2, j.y + j.h - VH * .14)) }, 1.5);
+  yield E.esperar(.5);
+}
+PERDONES['yuki-onna'] = function* (E, j) {
+  yield* _arrodillar(E, j);
   const sabe = (save.nombres || []).includes('paso-gen');
   yield E.decir(null, ['Yuki-onna cae de rodillas sobre el hielo. Ya no ataca.', 'Te mira como se mira a alguien que llega tarde.']);
   const op = sabe ? ['Decirle: «Gen»', 'Terminar con ella'] : ['Dejarla ir', 'Terminar con ella'];

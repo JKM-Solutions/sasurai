@@ -204,12 +204,22 @@ const RECETAS = {
   'paso:pasto': (o, t) => ruido(o, t, { filtro: 'highpass', f0: 2500, dur: .05, vol: .05 }),
   'paso:madera': (o, t) => { tono(o, t, { f0: azar(180, 220), f1: 120, dur: .05, vol: .07 }); ruido(o, t, { f0: 900, dur: .03, vol: .05, q: 3 }); },
   'paso:piedra': (o, t) => ruido(o, t, { f0: azar(1400, 1900), dur: .035, vol: .07, q: 2 }),
-  'paso:hielo': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2800, dur: .035, vol: .2 }); tono(o, t + .01, { f0: 2100, f1: 1300, dur: .06, tipo: 'triangle', vol: .04 }); },   // piso de hielo: un chasquido agudo
+  'paso:hielo': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 3200, f1: 1800, dur: .05, vol: .12 }); tono(o, t + .01, { f0: 2100, f1: 1300, dur: .06, tipo: 'triangle', vol: .04 }); },   // piso de hielo: un chasquido agudo
   'paso:nieve': (o, t) => ruido(o, t, { filtro: 'lowpass', f0: 2200, f1: 900, dur: .09, vol: .1 }),
   'paso:agua': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 1200, f1: 400, dur: .12, vol: .09 }); tono(o, t, { f0: 400, f1: 900, dur: .05, vol: .03 }); },
   aterriza: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 600, f1: 120, dur: .12, vol: .22 }); tono(o, t, { f0: 90, f1: 45, dur: .1, vol: .12 }); },
 };
 RECETAS.break = RECETAS.rompe;
+// cristal de hielo que cede a la embestida: golpe seco + campanillas que caen + esquirlas
+RECETAS['break:cristal'] = (o, t) => {
+  ruido(o, t, { f0: 900, f1: 200, dur: .18, vol: .3, q: 1 }); tono(o, t, { f0: 160, f1: 60, dur: .2, tipo: 'sine', vol: .22 });
+  [2637, 3322, 3951, 4699].forEach((f, i) => tono(o, t + .04 + i * .055, { f0: f, f1: f * .985, dur: .5, tipo: 'sine', vol: .07 }));
+  for (let i = 0; i < 5; i++) ruido(o, t + .05 + i * .04, { filtro: 'highpass', f0: azar(5000, 8000), dur: .03, vol: .08 });
+};
+// carga de hierro (embestida): impulso grave y metálico, distinto al impulso común
+RECETAS['dash:embestida'] = (o, t) => { ruido(o, t, { f0: 1800, f1: 250, dur: .26, vol: .3, q: 1.2 }); tono(o, t, { f0: 110, f1: 45, dur: .3, tipo: 'sawtooth', vol: .14 }); tono(o, t, { f0: 520, f1: 260, dur: .2, tipo: 'square', vol: .04 }); };
+// resbalón sobre hielo: siseo corto
+RECETAS.resbala = (o, t) => ruido(o, t, { filtro: 'bandpass', f0: 3800, f1: 2400, dur: .22, vol: .07, q: 3 });
 const ultimoSfx = {};
 const sfxLog = []; let ducComun = -9, gravCaz = -9;
 function sfx(name, pan) {   // pan opcional (-1 izquierda … 1 derecha): de qué lado viene el aviso

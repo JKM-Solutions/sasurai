@@ -34,7 +34,7 @@ function _romperAdelante(alcance) {   // la embestida rompe cristal (Q) y parede
     }
     if (cur.art) cur.art.terrain = null;
     for (const [a, b] of rotos) burst(a * TILE + 8, b * TILE + 8, 10, c === 'Q' ? ['#cfeeff', '#8fd0f0', '#ffffff'] : [C.take, C.takeHi, '#b89a62'], 200);
-    sfx('break'); shake = Math.max(shake, .22); hitstop = Math.max(hitstop, .05);
+    sfx(c === 'Q' ? 'break:cristal' : 'break'); shake = Math.max(shake, .22); hitstop = Math.max(hitstop, .05);
   }
 }
 
@@ -44,13 +44,14 @@ updatePlayer = function (dt) {
   // ---- embestida: Impulso apretando ↓ ----
   if (ab.embestida && pressed.dash && keys.down && p.dashCD <= 0 && !(p.dashT > 0) && state === 'play' && !escena && respawnT <= 0) {
     pressed.dash = false; p.emb = EMB_T; p.dashT = EMB_T; p.canDash = false; p.dashCD = .9; p.vy = 0; p.atkT = 0; p.dashHit = new Set(); p.face = p.face || 1;
-    sfx('dash'); shake = Math.max(shake, .12);
+    sfx('dash:embestida'); shake = Math.max(shake, .12);
   }
   if (p.emb > 0) _romperAdelante(EMB_V * dt + 3);
   // ---- hielo: poca tracción en el piso ----
   const pie = Math.floor((p.y + p.h + 1) / TILE), sobreHielo = p.onGround && (tileAt(Math.floor((p.x + 2) / TILE), pie) === 'I' || tileAt(Math.floor((p.x + p.w - 2) / TILE), pie) === 'I');
   const giro0 = GIRO.piso; if (sobreHielo && !om('koori')) GIRO.piso = 170;   // el amuleto de escarcha lo anula
   try { _updatePlayer68(dt); } finally { GIRO.piso = giro0; }
+  if (sobreHielo && Math.abs(p.vx) > 90 && (p._sisT = (p._sisT || 0) - dt) <= 0) { p._sisT = .45; sfx('resbala'); }
   if (sobreHielo && Math.random() < .12) particles.push({ x: p.x + p.w / 2, y: p.y + p.h, vx: (Math.random() - .5) * 20, vy: -10, life: .3, max: .3, c: '#eaf6ff', s: .8, g: 0, a: 1 });
   // ---- embestida: avanza más que el impulso común y se corta si choca con algo que no rompe ----
   if (p.emb > 0) {
