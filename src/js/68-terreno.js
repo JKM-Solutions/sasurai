@@ -61,11 +61,11 @@ updatePlayer = function (dt) {
   }
   // ---- viento: ráfagas que empujan sobre todo en el aire ----
   const v = cur && cur.viento ? Number(cur.viento) * mundo('vientoMult', 1) : 0;   // las decisiones del Paso (70-historia-paso.js) lo suben o lo bajan
-  if (!v && typeof ambSon !== 'undefined' && actx && ambSon.camas) for (const c of ambSon.camas) if (c.nombre === 'vientoFuerte' && c._ventiscaRest !== true) { c.g.gain.setTargetAtTime(CAMAS.vientoFuerte[3], actx.currentTime, .6); }
+  if (!v && !(cur && cur.ventisca) && typeof ambSon !== 'undefined' && actx && ambSon.camas) for (const c of ambSon.camas) if (c.nombre === 'vientoFuerte' && c._ventiscaRest !== true) { c.g.gain.setTargetAtTime(CAMAS.vientoFuerte[3], actx.currentTime, .6); }
   if (v && !(p.dashT > 0) && !escena && state === 'play') {
     const rafaga = .22 + .78 * Math.max(0, Math.sin(clock * .8 + (cur.x || 0) * .001)) ** 1.4;
     moveX(p, v * rafaga * dt * (p.onGround ? .4 : .7), false);
-    if (typeof ambSon !== 'undefined' && actx) for (const c of ambSon.camas) if (c.nombre === 'vientoFuerte') c.g.gain.setTargetAtTime(CAMAS.vientoFuerte[3] * (.45 + 1.5 * rafaga), actx.currentTime, .12);   // el sonido del viento sigue la ráfaga
+    if (typeof ambSon !== 'undefined' && actx) for (const c of ambSon.camas) if (c.nombre === 'vientoFuerte') c.g.gain.setTargetAtTime(CAMAS.vientoFuerte[3] * (.45 + 1.5 * rafaga) * (1 + .9 * (Number(cur.ventisca) || 0)), actx.currentTime, .12);   // el sonido del viento sigue la ráfaga
     if (Math.random() < .5) particles.push({ x: cam.x + Math.random() * VW, y: cam.y + Math.random() * VH, vx: v * (1.4 + rafaga), vy: 10 + Math.random() * 20, life: .7, max: .7, c: '#f0f8ff', s: .9, g: 0, a: 1 });
   }
 };

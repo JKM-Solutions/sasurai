@@ -120,12 +120,12 @@ const FIRMAS = {
       }
     } },
   // Yuki-onna: ventisca: el viento te empuja contra la pared mientras vuelan carámbanos
-  'yuki-onna': { n: 'ventisca', prep: .7, dur: 2.2, pausa: .7, peso: 1.5, magia: true,
+  'yuki-onna': { n: 'ventisca', prep: .8, dur: 2.0, pausa: 1.0, peso: 1.5, magia: true,
     inicio(e) { e.tT = 0; },
     tick(e, d, dt) {
-      const dir = Math.sign(p.x - e.x) || 1; empujarJugador(dir * 55 * dt); e.tT -= dt;
+      const dir = Math.sign(p.x - e.x) || 1; empujarJugador(dir * 45 * dt); e.tT -= dt;
       for (let i = 0; i < 2; i++) particles.push({ x: dir > 0 ? TILE : W - TILE, y: TILE * 2 + Math.random() * (H - TILE * 4), vx: dir * (220 + Math.random() * 80), vy: 10, life: 1.2, max: 1.2, c: '#e8f4ff', s: .7, g: 0, a: 1 });
-      if (e.tT <= 0) { e.tT = .22; const y = p.y + p.h / 2 + (Math.random() - .5) * 50; balas.push({ x: dir > 0 ? TILE + 2 : W - TILE - 2, y, vx: dir * 180, vy: 0, g: 0, r: 2.4, vida: 3, tipo: 'nieve', guiada: 0 }); }
+      if (e.tT <= 0) { e.tT = .36; const y = p.y + p.h / 2 + (Math.random() - .5) * 50; balas.push({ x: dir > 0 ? TILE + 2 : W - TILE - 2, y, vx: dir * 180, vy: 0, g: 0, r: 2.4, vida: 2, tipo: 'nieve', guiada: 0 }); }
     } },
   // Gran tengu: un tornado alto y lento que cruza la arena (se pasa con el impulso)
   'gran-tengu': { n: 'tornado', prep: .6, dur: .5, pausa: .6, peso: 1.5, magia: true,

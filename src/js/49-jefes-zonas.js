@@ -529,7 +529,7 @@ jefeG('oni-fragua', { nombre: 'El Oni de la fragua', kanji: '鍛冶鬼', sub: 'E
   dibujar(g, e, t, pose) { conBestia(g, 'oni-herrero', 1.9, e, t, { st: pose.startsWith('prep') ? 'prepara' : pose === 'tajo' || pose === 'onda' ? 'ataque' : 'base' }); } });
 
 // ================= Paso nevado =================
-jefeG('yuki-onna', { nombre: 'Yuki-onna', kanji: '雪女', sub: 'La mujer de la nieve', minijefe: true, hp: 26, w: 12, h: 26, mueve: 'vuela', vel: 50, dist: 90, altura: 40, luz: 80, luzRgb: '180,220,255', ondaRgb: '200,230,255',
+jefeG('yuki-onna', { nombre: 'Yuki-onna', kanji: '雪女', sub: 'La mujer de la nieve', minijefe: true, hp: 26, w: 12, h: 26, mueve: 'vuela', vel: 50, dist: 90, altura: 32, luz: 80, luzRgb: '180,220,255', ondaRgb: '200,230,255',
   frase: ['Hace frío, ¿no? Quedate. Acá arriba nadie te va a echar.', 'Sólo tenés que dormir un poco.'], adios: 'Se deshace en copos. En el aire queda un aliento tibio.',
   golpes: [M.disparo({ tipo: 'nieve', n: 5, abanico: .25, vel: 150, r: 3 }), M.lluvia({ tipo: 'nieve', vel: 40, g: 260, cada: .12, r: 3 }), M.teleporte({ w: 26 })],
   golpes2: [M.circulo({ n: 12, tipo: 'nieve', vel: 100, anillos: 2 }), M.picada({ vel: 260 })],
@@ -543,7 +543,7 @@ jefeG('yuki-onna', { nombre: 'Yuki-onna', kanji: '雪女', sub: 'La mujer de la 
 
 jefeG('gran-tengu', { nombre: 'El Gran tengu del paso', kanji: '大天狗', sub: 'Señor de los vientos', hp: 36, w: 20, h: 28, mueve: 'vuela', vel: 60, dist: 80, altura: 55, ondaRgb: '220,240,255',
   frase: ['Un discípulo de ese viejo testarudo. Tenés su misma cara de terco.', 'Si querés mi abanico, quitámelo.'], adios: '«Bien. Tomá: con esto el viento te va a llevar donde el maestro no quiso que fueras.»',
-  golpes: [M.disparo({ tipo: 'viento', n: 3, abanico: .35, vel: 200, r: 4 }), M.picada({ vel: 300 }), M.invocar({ ids: ['karasu'], n: 2, max: 2 })],
+  golpes: [M.disparo({ tipo: 'viento', n: 3, abanico: .35, vel: 200, r: 4 }), M.picada({ vel: 250, prep: .8 }), M.invocar({ ids: ['karasu'], n: 2, max: 2 })],
   golpes2: [M.lluvia({ tipo: 'viento', vel: 120, g: 120, cada: .1, r: 3.5 }), M.disparo({ tipo: 'viento', n: 5, abanico: .3, vel: 220, rafagas: 2, cada: .4, r: 4 })],
   dibujar(g, e, t, pose) {
     const a = Math.sin(e.anim * 5) * .5;
