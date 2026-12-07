@@ -22,9 +22,9 @@ B('cristal-vivo', { nombre: 'Cristal viviente', kanji: '氷晶', zona: 'paso', w
     g.fillStyle = '#a8d8f0'; g.beginPath(); g.moveTo(0, -2); g.lineTo(9, 0); g.lineTo(0, 2); g.fill(); g.restore();
   } });
 
-B('cabra-nieve', { nombre: 'Cabra de las cumbres', kanji: '岩羊', zona: 'paso', w: 14, h: 11, hp: 3, tipo: 'salta', vel: 95, salto: 350, vista: 150, cdSalto: 1.2, golpe: [6, 8], firme: true,
+B('cabra-nieve', { nombre: 'Cabra de las cumbres', kanji: '岩羊', zona: 'paso', w: 14, h: 11, hp: 3, tipo: 'salta', vel: 95, salto: 350, vista: 150, cdSalto: 1.6, prep: .3, golpe: [6, 8], firme: true,
   dibujar(g, e, t) {
-    const aire = e.aire;
+    const aire = e.aire; if (e.st === 'prepara') g.scale(1.08, .86);   // agachada: va a saltar
     g.fillStyle = '#9aa2ae'; g.fillRect(-5.5, -4.5, 1.6, 4.5); g.fillRect(-2.6, -4.5, 1.6, 4.5); g.fillRect(2, -4.5, 1.6, 4.5); g.fillRect(4.6, -4.5, 1.6, 4.5);
     if (aire) g.rotate(-.12);
     g.fillStyle = '#e8ecf2'; ellipse(g, 0, -6.5, 6.4, 3.4);

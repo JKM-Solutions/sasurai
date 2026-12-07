@@ -509,6 +509,11 @@ const MOVS = {
       if (e.kbT <= 0) e.vx = 0;
       if (e.cd <= 0 && respawnT <= 0) {
         const cerca = v.d < d.vista;
+        if (d.prep && cerca && !e.listo) {   // se agacha un momento antes de saltar (aviso)
+          if (!(e.prepT > 0)) { e.prepT = d.prep; e.st = 'prepara'; e.dir = Math.sign(v.dx) || e.dir; sfx('aviso:cazador'); }
+          e.prepT -= dt; if (e.prepT > 0) return; e.prepT = 0; e.listo = true; e.st = 'base';
+        }
+        e.listo = false;
         e.dir = cerca ? (Math.sign(v.dx) || e.dir) : (Math.random() < .5 ? -1 : 1);
         const fx = e.x + e.w / 2 + e.dir * 28;
         if (!cerca && !isSolid(Math.floor(fx / TILE), Math.floor((e.y + e.h + 4) / TILE))) e.dir *= -1;
