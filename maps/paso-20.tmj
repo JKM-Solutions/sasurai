@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 4,
+ "nextobjectid": 5,
  "properties": [
   {
    "name": "nombre",
@@ -1121,6 +1121,18 @@
      "name": "mame",
      "type": "npc",
      "x": 72,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 4,
+     "name": "cresta-mirador",
+     "type": "lectura",
+     "x": 392,
      "y": 240,
      "width": 0,
      "height": 0,

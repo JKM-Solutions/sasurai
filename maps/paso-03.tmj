@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 3,
+ "nextobjectid": 5,
  "properties": [
   {
    "name": "nombre",
@@ -2135,6 +2135,18 @@
      "type": "vasija",
      "x": 200,
      "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 4,
+     "name": "centinela-bitacora",
+     "type": "lectura",
+     "x": 104,
+     "y": 512,
      "width": 0,
      "height": 0,
      "rotation": 0,

@@ -42,3 +42,9 @@ Con las 7 habilidades por jefe PERO SIN la embestida: paso-05, paso-06 y santuar
 `src/js/48b-bestias-paso.js` — cuatro bestias que reusan motores del bestiario, dibujo provisorio (procedural):
 - **Soplo de ventisca** (copo, 2 de vida, vuela y persigue en zigzag, luz cian) · **Cristal viviente** (gólem de hielo, 6, golpe lento con aviso) · **Cabra de las cumbres** (salta hacia vos, 3) · **Centinela de Kuroda** (samurái congelado con guardia, 5; los tajos de frente rebotan: lore de la guardia de Kuroda que subió al paso).
 - Repartidas 3 por sala en paso-12 a 19 (paso-19 estaba vacía). Falta: títeres definitivos (hoy se ven como siluetas simples), el yeti que deja hielo, y medir el daño/ritmo con una persona.
+
+## Lore del Paso (ítem 22; 2026-12-07)
+`src/js/70b-lore-paso.js`: 16 lecturas nuevas (con las 8 anteriores, 24 en la zona), en paso-01/02/03/05/09/11/12/13/14/15/16/17/18/19/20/21. Cronología fija: el fuego fue hace diez años; Gen se perdió doce inviernos atrás; Sōgen subió después del fuego; Ume tenía ocho; la guardia de Kuroda cierra el paso desde esa noche.
+- Hilos: guardias que ya no saben qué custodian (edicto, bitácora, carta del guardia, ofrendas con huellas de botas), el rebaño de Gen/Tarō (campanillas, cartel del precio del heno con las ovejas tachadas), el maestro y el Gran tengu (nota del maestro en la arena), peregrinos y Sōgen (refugio), el copo que no se derrite (ermitaño tras el cristal).
+- **Sōgen y Ume atados a un evento jugable:** en el altar del Campo de nieve (paso-14), si ya recordás los dos nombres, rezar da huella +1, 40 mon y una línea en la Crónica (`decidir('paso-ofrenda')`); sin los nombres el altar sólo insinúa que faltan.
+- Falta: títeres/arte de los objetos (hoy formas genéricas jizō/pergamino/cartel) y voz de los NPC.

@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 8,
+ "nextobjectid": 9,
  "properties": [
   {
    "name": "nombre",
@@ -3209,6 +3209,18 @@
      "name": "centinela-kuroda",
      "type": "enemigo",
      "x": 1288,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 8,
+     "name": "refugio-libro",
+     "type": "lectura",
+     "x": 72,
      "y": 240,
      "width": 0,
      "height": 0,

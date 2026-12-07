@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 2,
+ "nextobjectid": 3,
  "properties": [
   {
    "name": "nombre",
@@ -3147,6 +3147,18 @@
      "height": 240,
      "rotation": 0,
      "visible": true
+    },
+    {
+     "id": 2,
+     "name": "maestro-nota",
+     "type": "lectura",
+     "x": 440,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
     }
    ],
    "opacity": 1,

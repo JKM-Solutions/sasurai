@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 6,
+ "nextobjectid": 7,
  "properties": [
   {
    "name": "nombre",
@@ -2161,6 +2161,18 @@
      "type": "enemigo",
      "x": 392,
      "y": 448,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 6,
+     "name": "pinos-cintas",
+     "type": "lectura",
+     "x": 328,
+     "y": 480,
      "width": 0,
      "height": 0,
      "rotation": 0,
