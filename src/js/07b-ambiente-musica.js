@@ -206,9 +206,14 @@ function pistaDeseada() {
   }
   if (enEmboscada()) return 'emboscada';   // taiko propio: el minijefe queda para los diez minijefes del mundo
   // interiores: la pista de afuera sigue, ahogada (pasabajos y -6 dB en updateAudio)
-  if (enInterior()) return mus.zona || null;
+  if (enInterior()) return mus.zona || (mus.zona = pistaDeZona(cur.zone));   // arrancar o cargar adentro: la pista de la zona
   const sub = PISTA_FONDO[cur.theme] && PISTA_FONDO[cur.theme][cur.fondo];
   return (mus.zona = sub || (PISTA_TEMA[cur.theme] !== undefined ? PISTA_TEMA[cur.theme] : 'aldea'));
+}
+// la pista de afuera de una zona (para un interior cuando todavía no sonó nada): la del tema de sus salas exteriores
+function pistaDeZona(zona) {
+  for (const k in rooms) { const r = rooms[k]; if (r.zone === zona && !r.interior && PISTA_TEMA[r.theme]) return PISTA_TEMA[r.theme]; }
+  return null;
 }
 const enInterior = () => !!(cur && (cur.interior || PISTA_TEMA[cur.theme] === null));
 const enEmboscada = () => typeof embo !== 'undefined' && !!embo && embo.key === cur.key;
@@ -225,7 +230,7 @@ function updateAudio(dt) {
   if (adentro && !(state === 'pause' || state === 'map')) bus.musFiltro.frequency.setTargetAtTime(600, t, .3);
   bus.musEntrada.gain.setTargetAtTime((escena ? .55 : 1) * (adentro ? .5 : 1), t, .3);
   bus.ambMezcla && bus.ambMezcla.gain.setTargetAtTime(enCombate() ? .4 : 1, t, .4);   // en pelea el ambiente se corre
-  if (bus.musGraves) { const gb = enCombate() ? -6 : 0; if (gb !== bus.gravesBase) { bus.gravesBase = gb; bus.musGraves.gain.setTargetAtTime(gb, t, .4); } }   // y la música, sus graves
+  if (bus.musGraves) { const gb = enCombate() ? -6 : 0; if (gb !== bus.gravesBase) { bus.gravesBase = gb; bus.musGraves.gain.cancelScheduledValues(t); bus.musGraves.gain.setTargetAtTime(gb, t, .4); } }   // y la música, sus graves
   ponerMusica(conRespaldo(pistaDeseada()), (jefe && jefe.fin) || (respawnT > 0 && respawnKind === 'shrine'));
   tickMusica();
   if (cur && (state === 'play' || state === 'pause' || state === 'map')) {

@@ -14,6 +14,15 @@ function moveX(o, dx, canBreak) {
   if (hit) o.x = dx > 0 ? tx * TILE - o.w : (tx + 1) * TILE;
   return hit;
 }
+// persiguiendo, un escalón de un tile se sube de un brinco (antes se trababan contra él: la emboscada del mercado)
+function saltaEscalon(e, dir) {
+  if (!e.onGround || !dir) return false;
+  const tx = Math.floor((dir > 0 ? e.x + e.w + 1 : e.x - 1) / TILE), pie = Math.floor((e.y + e.h - 1) / TILE);
+  if (!isSolid(tx, pie)) return false;
+  for (let y = e.y - TILE; y < e.y + e.h - TILE; y += 4) if (isSolid(tx, Math.floor(y / TILE))) return false;
+  if (isSolid(tx, pie - 1) || isSolid(Math.floor((e.x + e.w / 2) / TILE), Math.floor((e.y - TILE + 2) / TILE))) return false;
+  e.vy = -235; e.onGround = false; return true;
+}
 function moveY(o, dy) {
   o.onGround = false;
   if (!dy) return false;

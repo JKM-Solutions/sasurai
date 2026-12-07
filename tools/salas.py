@@ -365,6 +365,11 @@ def analizar_sala(sala: str, g: list[list[str]], objs: list[dict], sin_entrada: 
                 enterrados.append(f"{o.get('name')}({tx},{ty})")
         if enterrados:
             avisos.append(f"  ✗ enemigo dentro de sólido: {', '.join(enterrados)}")
+    # salas con linterna: salaSegura (03-rooms.js) no hace aparecer enemigos; si el mapa los tiene, son letra muerta
+    if any("S" in fila for fila in g):
+        muertos = [o.get("name") for o in objs if (o.get("type") or o.get("class")) == "enemigo"] + [c for fila in g for c in fila if c in "ef"]
+        if muertos:
+            avisos.append(f"  ⚠ sala con linterna: estos enemigos no aparecen nunca: {' '.join(map(str, muertos))}")
     return avisos
 
 

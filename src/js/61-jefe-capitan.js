@@ -67,7 +67,7 @@ JEFES.capitan = {
         e.vx = Math.abs(dx) > 64 ? e.dir * 42 * f : 0;
         e.cd -= dt;
         e.cerca = Math.abs(dx) < 26 && Math.abs(p.y + p.h - (e.y + e.h)) < 20 ? (e.cerca || 0) + dt : 0;
-        if (e.cerca > .35) { e.cerca = 0; ir('empujon-carga', .2); break; }   // te le pegaste: empujón de asta (aviso corto)
+        if (e.cerca > .35 && e.cd > 0) { e.cerca = 0; ir('empujon-carga', .2); break; }   // te le pegaste: empujón de asta (aviso corto)
         if (e.cd <= 0) {
           const dosBarridos = e.hist && e.hist[0] === 'barrido' && e.hist[1] === 'barrido';   // nunca 3 iguales seguidos
           if (Math.abs(dx) < 40 && Math.random() < .7 && !dosBarridos) ir('barrido-carga', .42 / f);
@@ -130,7 +130,11 @@ JEFES.capitan = {
       case 'empujon':   // el asta de costado: te saca de encima, sin lastimar
         e.vx = 0; e.golpeSuave = { x: e.dir > 0 ? e.x + e.w - 6 : e.x - 22, y: e.y + 2, w: 28, h: e.h - 2 };
         if (overlap(p, e.golpeSuave)) { p.vx = e.dir * 300; p.vy = Math.min(p.vy, -120); p.recoilT = Math.max(p.recoilT || 0, .22); }
-        if (e.stT <= 0) { e.golpeSuave = null; ir('guardia', 0); e.cd = .35 / f; }
+        if (e.stT <= 0) {
+          e.golpeSuave = null;
+          // arrinconado (el empujón no te separó): sigue con un barrido, no con otro empujón
+          if (Math.abs(dx) < 34) ir('barrido-carga', .42 / f); else { ir('guardia', 0); e.cd = .35 / f; }
+        }
         break;
       case 'alzada-carga': e.vx = 0; if (e.stT <= 0) { ir('alzada', .16); sfx('lunge'); } break;   // agachado, la lanza apunta al cielo
       case 'alzada':   // estocada vertical: castiga al que rebota encima

@@ -30,7 +30,7 @@
   {
    "name": "minijefe",
    "type": "string",
-   "value": "Sargento del tambor 太鼓"
+   "value": "Sargento del tambor \u592a\u9f13"
   },
   {
    "name": "tinte",
@@ -168,11 +168,11 @@
     0,
     0,
     0,
-    1,
-    1,
-    1,
-    1,
-    1,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     1,
     1,
@@ -1102,9 +1102,9 @@
      "name": "jefe-sargento",
      "type": "escena",
      "x": 16,
-     "y": 16,
+     "y": 128,
      "width": 448,
-     "height": 240,
+     "height": 128,
      "rotation": 0,
      "visible": true
     },

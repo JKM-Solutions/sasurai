@@ -40,6 +40,8 @@ function step(dt) {
   if (teclasReales) { keys.left = teclasReales.left; keys.right = teclasReales.right; }
   if (kiReal) Object.assign(keys, kiReal);
   updateNPCs(dt);
+  // el retroceso de un golpe no te cambia de sala (volvías y el enemigo tenía la vida llena): te frena en el borde
+  if (p.danoT > 0 && (p.x + p.w / 2 < 0 || p.x + p.w / 2 > W)) { p.x = Math.max(-p.w / 2 + 1, Math.min(W - p.w / 2 - 1, p.x)); p.vx = 0; }
   checkTransition();
   if (cur !== salaAntes) empezarSubida();
   updateScarf();

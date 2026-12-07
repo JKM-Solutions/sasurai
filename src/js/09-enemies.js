@@ -203,7 +203,7 @@ function updateEnemies(dt) {
     e.cd -= dt; e.noViene = Math.max(0, (e.noViene || 0) - dt);
     const dx = (p.x + p.w / 2) - (e.x + e.w / 2), dy = (p.y + p.h / 2) - (e.y + e.h / 2);
     // contra el que rebota encima (caminando, clavado o estirado): si estás sobre él 0,2 s, se agacha y alza la lanza
-    if (e.kbT <= 0) e.encima = (e.st === 'walk' || e.st === 'recover' || e.st === 'lunge') && Math.abs(dx) < 16 && dy < -14 && dy > -70 ? (e.encima || 0) + dt : 0;
+    if (e.kbT <= 0) e.encima = (e.st === 'walk' || e.st === 'recover' || e.st === 'lunge') && Math.abs(dx) < 16 && dy < -14 && dy > -70 && techoLibre(e, p.y + p.h) ? (e.encima || 0) + dt : 0;
     if (e.kbT > 0) { e.kbT -= dt; e.vx = e.kb; }
     else if (e.st === 'recover' && e.encima > .2 && respawnT <= 0) { e.encima = 0; e.st = 'alza'; e.stT = .2 + ASHI_ALZA_GOLPE; e.vx = 0; e.cortada = false; sfx('aviso:ashi:alza', dx / -160); }   // desde la ventana, aviso más corto
     else if (e.st === 'walk') {
@@ -246,7 +246,7 @@ function updateEnemies(dt) {
       if (Math.abs(e.x - e.x0) >= 70 || Math.abs(e.vx) < 10) { e.st = 'recover'; e.stT = 1.1; e.vx = 0; }
     } else if (e.st === 'alza') {
       e.vx = 0; e.stT -= dt;
-      if (e.stT <= ASHI_ALZA_GOLPE && e.stT > 0) { if (!e.alzo) { e.alzo = true; sfx('lunge'); } e.golpe = { x: e.x - 2, y: e.y - 40, w: e.w + 4, h: 40 }; }
+      if (e.stT <= ASHI_ALZA_GOLPE && e.stT > 0) { if (!e.alzo) { e.alzo = true; sfx('lunge'); } const alto = alzaAlto(e); e.golpe = { x: e.x - 2, y: e.y - alto, w: e.w + 4, h: alto }; }
       if (e.stT <= 0) { e.golpe = null; e.alzo = false; e.st = 'recover'; e.stT = .6; }   // queda estirado: la ventana
     } else if (e.st === 'aturdido') {   // el kiai le rompió la guardia
       e.vx = 0; e.stT -= dt; if (e.stT <= 0) { e.st = 'walk'; e.cd = .6; }
@@ -255,6 +255,7 @@ function updateEnemies(dt) {
     }
     e.vy = Math.min(e.vy + GRAV_E * dt, MAX_FALL);
     const hitWall = moveX(e, e.vx * dt, false);
+    if (hitWall && (e.st === 'walk' || e.st === 'lunge') && e.kbT <= 0 && Math.abs(dx) < 160) saltaEscalon(e, Math.sign(e.vx));
     moveY(e, e.vy * dt);
     e.x = Math.max(0, Math.min(W - e.w, e.x));
     pinchosEnemigo(e, dt); if (!e.alive) continue;
@@ -350,10 +351,23 @@ function hazards() {
   }
   if (p.onGround && p.knockT <= 0 && !peligroCerca(p.x + p.w / 2, p.y + p.h)) p.lastSafe = { x: p.x, y: p.y };   // no reaparecer al borde de pinchos
 }
+// ¿hay roca entre la cabeza del ashigaru y esa altura? (la alza no atraviesa plataformas)
+function techoLibre(e, hastaY) {
+  const tx = Math.floor((e.x + e.w / 2) / TILE);
+  for (let y = e.y - 1; y > hastaY; y -= 4) if (isSolid(tx, Math.floor(y / TILE))) return false;
+  return true;
+}
+// la caja de la alza: 40 px hacia arriba, cortada en el primer tile macizo
+function alzaAlto(e) {
+  const tx = Math.floor((e.x + e.w / 2) / TILE);
+  for (let h = 2; h <= 40; h += 2) if (isSolid(tx, Math.floor((e.y - h) / TILE))) return h - 2;
+  return 40;
+}
 // ¿hay pinchos o agua honda a menos de un tile y medio de este punto de los pies? (para lastSafe y los empujones)
 function peligroCerca(x, piesY, margen = 22) {
-  const ty = Math.floor((piesY + 2) / TILE);
-  for (const dx of [-margen, 0, margen]) { const c = tileAt(Math.floor((x + dx) / TILE), ty); if (c === '^' || (c === 'W' && !save.abilities.kappa)) return true; }
+  // la fila de abajo de los pies y también la de los pies (pinchos apoyados sobre el piso, como en el fondo del pozo seco)
+  const ty = Math.floor((piesY + 2) / TILE), tyP = Math.floor((piesY - 2) / TILE);
+  for (const dx of [-margen, 0, margen]) for (const fy of [ty, tyP]) { const c = tileAt(Math.floor((x + dx) / TILE), fy); if (c === '^' || (c === 'W' && !save.abilities.kappa && fy === ty)) return true; }
   return false;
 }
 // empujón de viento o succión: respeta paredes y no te tira a los pinchos

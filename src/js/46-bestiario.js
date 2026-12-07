@@ -59,6 +59,7 @@ function andar(e, dt, vel, girar = true) {
   if (e.kbT > 0) { e.kbT -= dt; e.vx = e.kb; } else if (vel !== undefined) e.vx = vel;
   e.vy = Math.min(e.vy + GRAV_E * dt, MAX_FALL);
   const pared = moveX(e, e.vx * dt, false);
+  if (pared && !girar && e.def && e.def.tipo !== 'vuela' && !e.def.vuela) saltaEscalon(e, Math.sign(e.vx));
   moveY(e, e.vy * dt);
   e.x = Math.max(0, Math.min(W - e.w, e.x));
   let borde = false;

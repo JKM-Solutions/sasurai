@@ -145,7 +145,7 @@ const RECETAS = {
   dash: (o, t) => { ruido(o, t, { f0: 2600, f1: 420, dur: .18, vol: .34, q: 1.4 }); tono(o, t, { f0: 140, f1: 70, dur: .12, tipo: 'sine', vol: .12 }); },
   slash: (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 3200, f1: 1400, dur: .09, vol: .26 }); metal(o, t + .01, { f: azar(2300, 2700), dur: .14, vol: .035, indice: 2 }); },
   hit: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 1400, f1: 200, dur: .09, vol: .5 }); tono(o, t, { f0: 160, f1: 55, dur: .12, tipo: 'square', vol: .12 }); metal(o, t, { f: azar(800, 1000), dur: .12, vol: .06 }); },
-  kill: (o, t) => { RECETAS.hit(o, t); ruido(o, t + .04, { filtro: 'lowpass', f0: 900, f1: 150, dur: .4, vol: .3 }); tono(o, t + .03, { f0: 90, f1: 40, dur: .3, vol: .2 }); },
+  kill: (o, t) => { if (!(ultimoSfx.remate && t - ultimoSfx.remate < .05)) RECETAS.hit(o, t); ruido(o, t + .04, { filtro: 'lowpass', f0: 900, f1: 150, dur: .4, vol: .3 }); tono(o, t + .03, { f0: 90, f1: 40, dur: .3, vol: .2 }); },
   hurt: (o, t) => { metal(o, t, { f: 1800, dur: .25, vol: .1, indice: 5, razon: 2.31 }); ruido(o, t, { filtro: 'highpass', f0: 2000, f1: 1200, dur: .16, vol: .35 }); for (let i = 0; i < 3; i++) ruido(o, t + .01 + i * .018, { f0: azar(3000, 5000), dur: .025, vol: .22, q: 8 }); tono(o, t, { f0: 90, f1: 45, dur: .16, vol: .18 }); },   // máscara que se quiebra: agudo, cerámico
   pogo: (o, t) => { metal(o, t, { f: 1500, dur: .2, vol: .08, indice: 1.5 }); tono(o, t, { f0: 300, f1: 720, dur: .1, tipo: 'triangle', vol: .08 }); },
   lunge: (o, t) => { ruido(o, t, { f0: 600, f1: 1900, dur: .22, vol: .28, q: 1.2 }); },
