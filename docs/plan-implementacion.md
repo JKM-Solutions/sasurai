@@ -130,7 +130,9 @@ Supuestos: ~1,5 min por sala en ruta; 2-2,5 min en salas densas; jefes ~6 min la
 | ~6-8 h | **Sólo F1-F2** (gates obligatorios + zonas con reglas): ruta de ~150 salas | 231 | 21 |
 | ~10-12 h | + historia viva + misiones + atajos + herramientas + densidad de enemigos 2,5/sala | ~270 | 26 |
 | ~15-20 h | + 3-4 zonas nuevas (60-100 salas) + 8 jefes + Panteón + 3 escuelas | ~340-380 | 29-30 |
-| 25+ h (nivel HK) | Rediseño de escala: zonas más grandes y más backtracking | 500+ | 35+ |
+| 25+ h (nivel HK) | Rediseño de escala: salas **más grandes y densas** (no sólo más salas), mucho más backtracking y dificultad | **~300-350 (≈ las ~295-307 de HK en el mapa)**, de 2-3 pantallas en promedio | 35+ |
+
+> Corrección (2026-12-07): el «500+» original era una extrapolación mía mal fundada. HK tiene ~295-307 salas en el mapa (422 archivos de sala en el juego). Lo que alarga el juego no es el número de salas sino el **tiempo por sala** (tamaño, densidad, combate, muertes) y el **backtracking** obligatorio.
 
 ## 8. Fases (con entregables y criterio de «hecho»)
 
