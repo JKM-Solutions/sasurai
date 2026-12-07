@@ -1264,7 +1264,8 @@ function drawBalas(g, t) {
   for (const b of balas) {
     const a = Math.atan2(b.vy, b.vx);
     g.save(); g.translate(b.x, b.y); g.rotate(a);
-    if (b.tipo === 'flecha') { g.strokeStyle = '#c8b088'; g.lineWidth = .9; g.beginPath(); g.moveTo(-9, 0); g.lineTo(3, 0); g.stroke(); g.fillStyle = '#d8d8e8'; g.beginPath(); g.moveTo(5, 0); g.lineTo(2, -1.6); g.lineTo(2, 1.6); g.fill(); g.fillStyle = '#e8e0d0'; g.fillRect(-9, -1.4, 2.5, 1); g.fillRect(-9, .4, 2.5, 1); }
+    if (b.tipo === 'teja') { g.rotate(-a + b.x * .3 + t * 6); g.fillStyle = '#1c1418'; g.fillRect(-3, -1.6, 6, 3.2); g.fillStyle = '#e2d6bc'; g.fillRect(-3, -1.6, 6, .8); }   // cascote de teja: oscuro con filo hueso
+    else if (b.tipo === 'flecha') { g.strokeStyle = '#c8b088'; g.lineWidth = .9; g.beginPath(); g.moveTo(-9, 0); g.lineTo(3, 0); g.stroke(); g.fillStyle = '#d8d8e8'; g.beginPath(); g.moveTo(5, 0); g.lineTo(2, -1.6); g.lineTo(2, 1.6); g.fill(); g.fillStyle = '#e8e0d0'; g.fillRect(-9, -1.4, 2.5, 1); g.fillRect(-9, .4, 2.5, 1); }
     else if (b.tipo === 'kunai') { g.fillStyle = '#2a2a38'; g.beginPath(); g.moveTo(5, 0); g.lineTo(-1, -1.8); g.lineTo(-1, 1.8); g.fill(); g.fillStyle = '#8a8aa0'; g.fillRect(-5, -.6, 4, 1.2); g.strokeStyle = '#c8303a'; g.lineWidth = .5; g.beginPath(); g.arc(-6, 0, 1.2, 0, TAU); g.stroke(); }
     else if (b.tipo === 'bala') { g.globalCompositeOperation = 'lighter'; softGlow(g, 0, 0, 7, '255,220,140', .7); g.fillStyle = '#fff0c0'; ellipse(g, 0, 0, 3, 1.2); g.fillStyle = 'rgba(255,200,120,.4)'; g.fillRect(-12, -.6, 10, 1.2); }
     else if (b.tipo === 'ofuda') { g.rotate(t * 3); g.fillStyle = '#efe4c8'; g.fillRect(-2.5, -4, 5, 8); g.fillStyle = C.shu; g.fillRect(-.5, -3, 1, 6); }

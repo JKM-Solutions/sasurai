@@ -1183,6 +1183,7 @@ const RECETAS = {
   'aviso:ashi': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2600, f1: 5200, dur: .28, vol: .12 }); metal(o, t, { f: 640, dur: .35, vol: .05, indice: 4, razon: 2.7 }); },
   'aviso:cazador': (o, t) => { tono(o, t, { f0: 95, f1: 72, dur: .34, tipo: 'sawtooth', vol: .1 }); ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 300, dur: .3, vol: .2 }); },
   // el Capitán: un aviso propio por ataque, para leerlo de oído (61-jefe-capitan.js, al entrar a cada estado)
+  'cap:suelta': (o, t) => { metal(o, t, { f: 2400, dur: .18, vol: .08, indice: 2, razon: 1.5 }); ruido(o, t, { filtro: 'highpass', f0: 5000, dur: .05, vol: .18 }); },   // el destello de la punta: ¡saltá!
   'cap:estocada-carga': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2800, f1: 7000, dur: .5, vol: .1 }); metal(o, t + .05, { f: 880, dur: .6, vol: .05, indice: 2, razon: 2.1 }); tono(o, t, { f0: 200, f1: 330, dur: .45, tipo: 'triangle', vol: .05 }); },
   'cap:barrido-carga': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 200, f1: 1100, dur: .42, vol: .32 }); tono(o, t, { f0: 70, f1: 120, dur: .4, tipo: 'sine', vol: .16 }); },
   'cap:barrido': (o, t) => { ruido(o, t, { f0: 1800, f1: 200, dur: .3, vol: .42, q: 1.1 }); tono(o, t, { f0: 95, f1: 45, dur: .22, tipo: 'sine', vol: .18 }); },
@@ -2072,7 +2073,7 @@ function combat() {
         const quieto = PASIVO.includes(e.st) || (e.kind === 'jefe' && e.mov && (e.mov.magia || ['invocar', 'disparo', 'lluvia', 'circulo'].includes(e.mov.n)))   // invocar o tirar magia no es atacar con el cuerpo
           || (e.st === 'estocada' && p.y + p.h < e.y + e.h - 12);   // le saltaste la estocada: pasa por debajo
         const saltada = e.st === 'estocada' && (e.saltada || p.y + p.h < e.y + e.h - 12);
-        const jefeQuieto = e.kind === 'jefe' && ['grito', 'guardia', 'pausa', 'base', 'amago'].includes(e.st);   // un jefe que grita, guarda o descansa nunca lastima por solape
+        const jefeQuieto = e.kind === 'jefe' && ['grito', 'guardia', 'pausa', 'base', 'amago', 'barrido-carga', 'estocada-carga', 'empujon-carga'].includes(e.st);   // un jefe que grita, guarda, descansa o carga clavado nunca lastima por solape (caer encima después de saltarle la estocada no es un golpe)
         if (!saltada && !jefeQuieto && (!quieto || viene || e.solape > .15)) cuerpo = true;
         else { const x0 = p.x; empujarJugador(lado * 180 / 60); if (Math.abs(p.x - x0) < .05) { moveX(e, -lado * 3, false); e.solape = 0; } }   // encajado contra una pared: se corre el enemigo   // te corre sin lastimar: en 0,15 s te saca de encima (los anchos suman ~22 px)
       } else e.solape = 0;
@@ -7859,7 +7860,8 @@ function drawBalas(g, t) {
   for (const b of balas) {
     const a = Math.atan2(b.vy, b.vx);
     g.save(); g.translate(b.x, b.y); g.rotate(a);
-    if (b.tipo === 'flecha') { g.strokeStyle = '#c8b088'; g.lineWidth = .9; g.beginPath(); g.moveTo(-9, 0); g.lineTo(3, 0); g.stroke(); g.fillStyle = '#d8d8e8'; g.beginPath(); g.moveTo(5, 0); g.lineTo(2, -1.6); g.lineTo(2, 1.6); g.fill(); g.fillStyle = '#e8e0d0'; g.fillRect(-9, -1.4, 2.5, 1); g.fillRect(-9, .4, 2.5, 1); }
+    if (b.tipo === 'teja') { g.rotate(-a + b.x * .3 + t * 6); g.fillStyle = '#1c1418'; g.fillRect(-3, -1.6, 6, 3.2); g.fillStyle = '#e2d6bc'; g.fillRect(-3, -1.6, 6, .8); }   // cascote de teja: oscuro con filo hueso
+    else if (b.tipo === 'flecha') { g.strokeStyle = '#c8b088'; g.lineWidth = .9; g.beginPath(); g.moveTo(-9, 0); g.lineTo(3, 0); g.stroke(); g.fillStyle = '#d8d8e8'; g.beginPath(); g.moveTo(5, 0); g.lineTo(2, -1.6); g.lineTo(2, 1.6); g.fill(); g.fillStyle = '#e8e0d0'; g.fillRect(-9, -1.4, 2.5, 1); g.fillRect(-9, .4, 2.5, 1); }
     else if (b.tipo === 'kunai') { g.fillStyle = '#2a2a38'; g.beginPath(); g.moveTo(5, 0); g.lineTo(-1, -1.8); g.lineTo(-1, 1.8); g.fill(); g.fillStyle = '#8a8aa0'; g.fillRect(-5, -.6, 4, 1.2); g.strokeStyle = '#c8303a'; g.lineWidth = .5; g.beginPath(); g.arc(-6, 0, 1.2, 0, TAU); g.stroke(); }
     else if (b.tipo === 'bala') { g.globalCompositeOperation = 'lighter'; softGlow(g, 0, 0, 7, '255,220,140', .7); g.fillStyle = '#fff0c0'; ellipse(g, 0, 0, 3, 1.2); g.fillStyle = 'rgba(255,200,120,.4)'; g.fillRect(-12, -.6, 10, 1.2); }
     else if (b.tipo === 'ofuda') { g.rotate(t * 3); g.fillStyle = '#efe4c8'; g.fillRect(-2.5, -4, 5, 8); g.fillStyle = C.shu; g.fillRect(-.5, -3, 1, 6); }
@@ -8703,9 +8705,12 @@ function tirarJ(e, o) {
   sfx('tiro');
 }
 function techoSobre(x) {
-  let y = Math.max(TILE, p.y - 60);
-  while (y > TILE && !isSolid(Math.floor(x / TILE), Math.floor((y - 4) / TILE))) y -= TILE;
-  return y + 4;
+  // sube fila por fila desde arriba del ronin hasta el primer tile macizo y nace justo debajo de él
+  // (antes podía nacer adentro del techo o de la primera fila y se rompía al instante)
+  const tx = Math.floor(x / TILE);
+  let ty = Math.floor(Math.max(TILE, p.y - 60) / TILE);
+  while (ty > 1 && !isSolid(tx, ty - 1)) ty--;
+  return ty * TILE + 4;
 }
 const M = {
   tajo: (o = {}) => ({ n: 'tajo', prep: o.prep || .45, dur: o.dur || .26, pausa: o.pausa || .55, cerca: o.cerca || 64, peso: o.peso || 2,
@@ -8732,7 +8737,7 @@ const M = {
   disparo: (o = {}) => ({ n: 'disparo', prep: o.prep || .6, dur: (o.rafagas || 1) * (o.cada || .25), pausa: o.pausa || .6, lejos: o.lejos || 0, peso: o.peso || 1.5,
     inicio(e) { e.tiros = 0; e.tT = 0; },
     tick(e, d, dt) { e.tT -= dt; if (e.tT <= 0 && e.tiros < (o.rafagas || 1)) { e.tT = o.cada || .25; e.tiros++; e.dir = Math.sign(p.x - e.x) || e.dir; tirarJ(e, o); } } }),
-  lluvia: (o = {}) => ({ n: 'lluvia', prep: o.prep || .75, dur: o.dur || 1.6, pausa: .6, peso: o.peso || 1,
+  lluvia: (o = {}) => ({ n: 'lluvia', prep: o.prep || .75, dur: o.dur || 1.6, pausa: .6, peso: o.peso || 1, cond: o.cond,
     inicio(e) { e.tT = 0; sfx('e:lluvia'); },
     tick(e, d, dt) {
       e.tT -= dt;
@@ -8867,9 +8872,11 @@ const ASP = {
 // ================= Aldea: Sargento del tambor (Puesto de guardia) =================
 jefeG('sargento', { nombre: 'Sargento del tambor', kanji: '太鼓', sub: 'Puesto de guardia', minijefe: true, hp: 26, w: 20, h: 30, vel: 34, dist: 50,
   // golpes de tambor antes de cada combinación: tajo 1, embestida 2, salto 3, invocar redoble de 4; el tambor (firma) ninguno
-  tamborAviso: { tajo: 1, embestida: 2, salto: 3, invocar: 4, tambor: 0 }, tamborRapido: { invocar: .08 }, pausaFallo: { tajo: 1.0, embestida: 1.1 },   // golpes de tambor antes de cada combinación (títere: sargento_puppet.py)
+  tamborAviso: { tajo: 1, embestida: 2, salto: 3, invocar: 4, tambor: 0, lluvia: 2 }, tamborRapido: { invocar: .08 }, pausaFallo: { tajo: 1.0, embestida: 1.1 },   // golpes de tambor antes de cada combinación (títere: sargento_puppet.py)
   frase: ['¡Un ronin! ¡A las armas!', 'El tambor llama, y la aldea entera contesta.'], adios: 'El tambor se rompe con el último golpe. Nadie más viene.',
-  golpes: [M.tajo({ w: 28, cerca: 58 }), M.embestida({ vel: 200, lejos: 60 }), M.invocar({ ids: ['arquero', 'perro'], n: 2, max: 2, peso: 1.2 })],
+  golpes: [M.tajo({ w: 28, cerca: 58 }), M.embestida({ vel: 200, lejos: 60 }), M.invocar({ ids: ['arquero', 'perro'], n: 2, max: 2, peso: 1.2 }),
+    // subido a un andamio: el tambor sacude la guardia y caen tejas sobre vos (los andamios dejan de ser refugio)
+    M.lluvia({ tipo: 'teja', cada: .13, dur: 1.3, ancho: 40, peso: 6, cond: e => p.y + p.h < e.y + e.h - 36 })],
   golpes2: [M.salto({ velOnda: 160 }), M.invocar({ ids: ['arquero', 'perro', 'aldeano'], n: 2, max: 3, peso: 1.4 })],
   dibujar(g, e, t, pose) {
     // tambor en la espalda
@@ -9790,7 +9797,7 @@ JEFES.capitan = {
           const dosBarridos = e.hist && e.hist[0] === 'barrido' && e.hist[1] === 'barrido';   // nunca 3 iguales seguidos
           if (Math.abs(dx) < 40 && Math.random() < .7 && !dosBarridos) ir('barrido-carga', .42 / f);
           else if ((Math.abs(dx) > 90 && Math.random() < .45) || (Math.abs(dx) > 60 && Math.random() < .3)) ir('garrocha-carga', .45 / f);   // también a media distancia
-          else if (e.fase === 2 && Math.random() < .45) ir('salto-carga', .38 / f);
+          else if (e.fase === 2 && Math.random() < .45 && !(e.hist && e.hist[0] === 'salto' && e.hist[1] === 'salto')) ir('salto-carga', .38 / f);
           else if ((e.seguidas || 0) >= 2) { e.seguidas = 0; ir(Math.abs(dx) > 60 ? 'garrocha-carga' : 'barrido-carga', .45 / f); }   // no más de dos estocadas seguidas
           else {   // la carga dura distinto cada vez (nunca 3 iguales seguidas): leerlo no es contar
             e.seguidas = (e.seguidas || 0) + 1;
@@ -9801,25 +9808,30 @@ JEFES.capitan = {
           }
         }
         break;
-      case 'estocada-carga': e.vx = 0; if (e.stT <= 0) { if (e.amaga) { e.amaga = false; ir('amago', .3); } else { ir('estocada', .42); sfx('lunge'); } } break;
-      case 'amago': e.vx = 0; if (e.stT <= 0) { ir('estocada', .42); sfx('lunge'); } break;   // afloja la guardia… y entra sin aviso
+      case 'estocada-carga':
+        e.vx = 0;
+        // la carga dura distinto, pero los últimos 0,25 s son siempre iguales: destello blanco en la punta y un chasquido (el aviso para saltar)
+        if (!e.amaga && e.stT <= CAP_SUELTA && !e.solto) { e.solto = true; sfx('cap:suelta'); }
+        if (e.stT <= 0) { e.solto = false; if (e.amaga) { e.amaga = false; ir('amago', .3); } else { ir('estocada', .42); sfx('lunge'); } }
+        break;
+      case 'amago': e.vx = 0; if (e.stT <= 0) { e.st = 'estocada-carga'; e.stT = CAP_SUELTA; } break;   // afloja la guardia sin destello… y vuelve a cargar, esta vez con el aviso
       case 'estocada':
-        e.vx = e.dir * 170 * f;   // ≈ 60 px: termina a tu alcance
+        e.vx = e.dir * 170 * f * Math.min(1, .6 + (.42 - e.stT) * 4);   // arranca a 100 y llega a 170 en 0,1 s (≈ 60 px: termina a tu alcance)
         if (p.y + p.h < e.y + e.h - 12) e.saltada = true;
         if (!e.saltada && p.onGround && Math.abs(p.x + p.w / 2 - (e.x + e.w / 2)) < e.w / 2 + 12 && p.y + p.h > e.y + e.h - 14) e.vx = 0;   // frena antes de pisarte
         // si lo saltaste, sigue de largo y termina al menos 24 px del otro lado (hasta 0,3 s más)
         if (e.saltada && e.stT <= 0 && (e.x + e.w / 2 - (p.x + p.w / 2)) * e.dir < 24 && e.stT > -.3) break;
         if (!e.saltada) e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 30, y: e.y + e.h - 14, w: 30, h: 5 };   // ya la saltaste: la punta no te alcanza al caer
         if (e.stT <= 0) {
-          if (e.fase === 2 && Math.abs(dx) < 50 && Math.random() < .5) ir('barrido-carga', .26 / f);   // fase 2: encadena el barrido (sin pausa)
-          else if (e.saltada && Math.abs(dx) < 50 && Math.random() < .4) { e.dir = dx < 0 ? -1 : 1; ir('barrido-carga', .3 / f); }   // lo saltaste: a veces se da vuelta con un barrido corto
+          if (e.fase === 2 && Math.abs(dx) < 50 && Math.random() < .5) ir('barrido-carga', .4 / f);   // fase 2: encadena el barrido (sin pausa, pero con 0,3 s de aviso: reaccionable)
+          else if (e.saltada && Math.abs(dx) < 50 && Math.random() < .4) { e.dir = dx < 0 ? -1 : 1; ir('barrido-carga', .4 / f); }   // lo saltaste: a veces se da vuelta con un barrido corto
           else ir('pausa', (e.fase === 2 ? 1.1 : 1.35) / f);   // clavado: la ventana para castigarlo (fase 1: entran 3 tajos)
           e.saltada = false;
         }
         break;
       case 'barrido-carga': e.acerto = false; e.vx = 0; if (e.stT <= 0) { ir('barrido', .24); } break;
       case 'barrido':
-        e.vx = 0; e.golpe = { x: e.x - 14, y: e.y + e.h - 20, w: e.w + 14 + 30, h: 16 };
+        e.vx = 0; e.golpe = { x: e.x - 14, y: e.y + e.h - 14, w: e.w + 14 + 30, h: 12 };   // a ras del piso: un salto a tiempo lo pasa
         if (e.dir < 0) e.golpe.x = e.x - 30;
         if (e.stT <= 0) { e.seguidas = 0; ir('pausa', (e.acerto ? .55 : .9) / f); }   // si no te tocó, queda más expuesto (el espaciado paga)
         break;
@@ -9894,7 +9906,14 @@ JEFES.capitan = {
       g.imageSmoothingEnabled = false;
       g.drawImage(flash ? tinted(spr, '#ffffff') : spr, -spr.naturalWidth / 2 * .375, -(spr.naturalHeight - 1.5) * .375, spr.naturalWidth * .375, spr.naturalHeight * .375);
       g.imageSmoothingEnabled = true;
-      if (e.st === 'estocada-carga' && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, 10, -22, 9, '255,90,60', .8 + Math.sin(t * 40) * .2); }   // en la punta de la lanza echada atrás
+      if (e.st === 'estocada-carga' && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, 10, -22, 9, '255,90,60', .8 + Math.sin(t * 40) * .2); }
+      if (e.st === 'estocada-carga' && !flash && !e.amaga && e.stT <= CAP_SUELTA) {   // el aviso final: destello blanco en cruz que crece
+        const k = 1 - Math.max(0, e.stT) / CAP_SUELTA;
+        g.globalCompositeOperation = 'lighter'; softGlow(g, 10, -22, 10 + k * 10, '255,250,235', .9);
+        g.fillStyle = 'rgba(255,255,245,.95)'; const L = 4 + k * 7;
+        g.beginPath(); g.moveTo(10 - L, -22); g.lineTo(10, -23); g.lineTo(10 + L, -22); g.lineTo(10, -21); g.fill();
+        g.beginPath(); g.moveTo(10, -22 - L); g.lineTo(11, -22); g.lineTo(10, -22 + L); g.lineTo(9, -22); g.fill();
+      }   // en la punta de la lanza echada atrás
       if (e.st === 'barrido-carga' && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, 14, -2, 14, '255,170,60', .75 + Math.sin(t * 40) * .2); g.fillStyle = 'rgba(255,220,150,.8)'; g.fillRect(-14, -1.2, 32, .9); }   // barrido: brillo ancho a ras del piso (no en la punta)
       if ((e.st === 'alzada-carga' || e.st === 'empujon-carga') && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, e.st === 'alzada-carga' ? 2 : 12, e.st === 'alzada-carga' ? -40 : -16, 9, '255,90,60', .8 + Math.sin(t * 40) * .2); }   // aviso: la punta brilla donde va a pegar
       g.restore();
@@ -9937,6 +9956,7 @@ JEFES.capitan = {
 };
 
 // estado del jefe → grupo del títere; los golpes avanzan según cuánto falta para terminar
+const CAP_SUELTA = .25;   // el aviso final de la estocada, siempre igual
 const CAP_POSE = { cae: 'salto', guardia: 'base', amago: 'base', 'estocada-carga': 'carga', estocada: 'estocada', 'barrido-carga': 'barre', barrido: 'barrido',
   'salto-carga': 'agacha', salto: 'salto', 'garrocha-carga': 'agacha', garrocha: 'garrocha', contra: 'estocada', grito: 'grito', pausa: 'pausa',
   'replica-carga': 'carga', replica: 'estocada', aturdido: 'pausa', 'alzada-carga': 'agacha', alzada: 'alza', 'empujon-carga': 'carga', empujon: 'estocada' };

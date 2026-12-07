@@ -122,6 +122,7 @@ const RECETAS = {
   'aviso:ashi': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2600, f1: 5200, dur: .28, vol: .12 }); metal(o, t, { f: 640, dur: .35, vol: .05, indice: 4, razon: 2.7 }); },
   'aviso:cazador': (o, t) => { tono(o, t, { f0: 95, f1: 72, dur: .34, tipo: 'sawtooth', vol: .1 }); ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 300, dur: .3, vol: .2 }); },
   // el Capitán: un aviso propio por ataque, para leerlo de oído (61-jefe-capitan.js, al entrar a cada estado)
+  'cap:suelta': (o, t) => { metal(o, t, { f: 2400, dur: .18, vol: .08, indice: 2, razon: 1.5 }); ruido(o, t, { filtro: 'highpass', f0: 5000, dur: .05, vol: .18 }); },   // el destello de la punta: ¡saltá!
   'cap:estocada-carga': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2800, f1: 7000, dur: .5, vol: .1 }); metal(o, t + .05, { f: 880, dur: .6, vol: .05, indice: 2, razon: 2.1 }); tono(o, t, { f0: 200, f1: 330, dur: .45, tipo: 'triangle', vol: .05 }); },
   'cap:barrido-carga': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 200, f1: 1100, dur: .42, vol: .32 }); tono(o, t, { f0: 70, f1: 120, dur: .4, tipo: 'sine', vol: .16 }); },
   'cap:barrido': (o, t) => { ruido(o, t, { f0: 1800, f1: 200, dur: .3, vol: .42, q: 1.1 }); tono(o, t, { f0: 95, f1: 45, dur: .22, tipo: 'sine', vol: .18 }); },

@@ -72,7 +72,7 @@ JEFES.capitan = {
           const dosBarridos = e.hist && e.hist[0] === 'barrido' && e.hist[1] === 'barrido';   // nunca 3 iguales seguidos
           if (Math.abs(dx) < 40 && Math.random() < .7 && !dosBarridos) ir('barrido-carga', .42 / f);
           else if ((Math.abs(dx) > 90 && Math.random() < .45) || (Math.abs(dx) > 60 && Math.random() < .3)) ir('garrocha-carga', .45 / f);   // también a media distancia
-          else if (e.fase === 2 && Math.random() < .45) ir('salto-carga', .38 / f);
+          else if (e.fase === 2 && Math.random() < .45 && !(e.hist && e.hist[0] === 'salto' && e.hist[1] === 'salto')) ir('salto-carga', .38 / f);
           else if ((e.seguidas || 0) >= 2) { e.seguidas = 0; ir(Math.abs(dx) > 60 ? 'garrocha-carga' : 'barrido-carga', .45 / f); }   // no más de dos estocadas seguidas
           else {   // la carga dura distinto cada vez (nunca 3 iguales seguidas): leerlo no es contar
             e.seguidas = (e.seguidas || 0) + 1;
@@ -83,25 +83,30 @@ JEFES.capitan = {
           }
         }
         break;
-      case 'estocada-carga': e.vx = 0; if (e.stT <= 0) { if (e.amaga) { e.amaga = false; ir('amago', .3); } else { ir('estocada', .42); sfx('lunge'); } } break;
-      case 'amago': e.vx = 0; if (e.stT <= 0) { ir('estocada', .42); sfx('lunge'); } break;   // afloja la guardia… y entra sin aviso
+      case 'estocada-carga':
+        e.vx = 0;
+        // la carga dura distinto, pero los últimos 0,25 s son siempre iguales: destello blanco en la punta y un chasquido (el aviso para saltar)
+        if (!e.amaga && e.stT <= CAP_SUELTA && !e.solto) { e.solto = true; sfx('cap:suelta'); }
+        if (e.stT <= 0) { e.solto = false; if (e.amaga) { e.amaga = false; ir('amago', .3); } else { ir('estocada', .42); sfx('lunge'); } }
+        break;
+      case 'amago': e.vx = 0; if (e.stT <= 0) { e.st = 'estocada-carga'; e.stT = CAP_SUELTA; } break;   // afloja la guardia sin destello… y vuelve a cargar, esta vez con el aviso
       case 'estocada':
-        e.vx = e.dir * 170 * f;   // ≈ 60 px: termina a tu alcance
+        e.vx = e.dir * 170 * f * Math.min(1, .6 + (.42 - e.stT) * 4);   // arranca a 100 y llega a 170 en 0,1 s (≈ 60 px: termina a tu alcance)
         if (p.y + p.h < e.y + e.h - 12) e.saltada = true;
         if (!e.saltada && p.onGround && Math.abs(p.x + p.w / 2 - (e.x + e.w / 2)) < e.w / 2 + 12 && p.y + p.h > e.y + e.h - 14) e.vx = 0;   // frena antes de pisarte
         // si lo saltaste, sigue de largo y termina al menos 24 px del otro lado (hasta 0,3 s más)
         if (e.saltada && e.stT <= 0 && (e.x + e.w / 2 - (p.x + p.w / 2)) * e.dir < 24 && e.stT > -.3) break;
         if (!e.saltada) e.golpe = { x: e.dir > 0 ? e.x + e.w : e.x - 30, y: e.y + e.h - 14, w: 30, h: 5 };   // ya la saltaste: la punta no te alcanza al caer
         if (e.stT <= 0) {
-          if (e.fase === 2 && Math.abs(dx) < 50 && Math.random() < .5) ir('barrido-carga', .26 / f);   // fase 2: encadena el barrido (sin pausa)
-          else if (e.saltada && Math.abs(dx) < 50 && Math.random() < .4) { e.dir = dx < 0 ? -1 : 1; ir('barrido-carga', .3 / f); }   // lo saltaste: a veces se da vuelta con un barrido corto
+          if (e.fase === 2 && Math.abs(dx) < 50 && Math.random() < .5) ir('barrido-carga', .4 / f);   // fase 2: encadena el barrido (sin pausa, pero con 0,3 s de aviso: reaccionable)
+          else if (e.saltada && Math.abs(dx) < 50 && Math.random() < .4) { e.dir = dx < 0 ? -1 : 1; ir('barrido-carga', .4 / f); }   // lo saltaste: a veces se da vuelta con un barrido corto
           else ir('pausa', (e.fase === 2 ? 1.1 : 1.35) / f);   // clavado: la ventana para castigarlo (fase 1: entran 3 tajos)
           e.saltada = false;
         }
         break;
       case 'barrido-carga': e.acerto = false; e.vx = 0; if (e.stT <= 0) { ir('barrido', .24); } break;
       case 'barrido':
-        e.vx = 0; e.golpe = { x: e.x - 14, y: e.y + e.h - 20, w: e.w + 14 + 30, h: 16 };
+        e.vx = 0; e.golpe = { x: e.x - 14, y: e.y + e.h - 14, w: e.w + 14 + 30, h: 12 };   // a ras del piso: un salto a tiempo lo pasa
         if (e.dir < 0) e.golpe.x = e.x - 30;
         if (e.stT <= 0) { e.seguidas = 0; ir('pausa', (e.acerto ? .55 : .9) / f); }   // si no te tocó, queda más expuesto (el espaciado paga)
         break;
@@ -176,7 +181,14 @@ JEFES.capitan = {
       g.imageSmoothingEnabled = false;
       g.drawImage(flash ? tinted(spr, '#ffffff') : spr, -spr.naturalWidth / 2 * .375, -(spr.naturalHeight - 1.5) * .375, spr.naturalWidth * .375, spr.naturalHeight * .375);
       g.imageSmoothingEnabled = true;
-      if (e.st === 'estocada-carga' && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, 10, -22, 9, '255,90,60', .8 + Math.sin(t * 40) * .2); }   // en la punta de la lanza echada atrás
+      if (e.st === 'estocada-carga' && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, 10, -22, 9, '255,90,60', .8 + Math.sin(t * 40) * .2); }
+      if (e.st === 'estocada-carga' && !flash && !e.amaga && e.stT <= CAP_SUELTA) {   // el aviso final: destello blanco en cruz que crece
+        const k = 1 - Math.max(0, e.stT) / CAP_SUELTA;
+        g.globalCompositeOperation = 'lighter'; softGlow(g, 10, -22, 10 + k * 10, '255,250,235', .9);
+        g.fillStyle = 'rgba(255,255,245,.95)'; const L = 4 + k * 7;
+        g.beginPath(); g.moveTo(10 - L, -22); g.lineTo(10, -23); g.lineTo(10 + L, -22); g.lineTo(10, -21); g.fill();
+        g.beginPath(); g.moveTo(10, -22 - L); g.lineTo(11, -22); g.lineTo(10, -22 + L); g.lineTo(9, -22); g.fill();
+      }   // en la punta de la lanza echada atrás
       if (e.st === 'barrido-carga' && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, 14, -2, 14, '255,170,60', .75 + Math.sin(t * 40) * .2); g.fillStyle = 'rgba(255,220,150,.8)'; g.fillRect(-14, -1.2, 32, .9); }   // barrido: brillo ancho a ras del piso (no en la punta)
       if ((e.st === 'alzada-carga' || e.st === 'empujon-carga') && !flash) { g.globalCompositeOperation = 'lighter'; softGlow(g, e.st === 'alzada-carga' ? 2 : 12, e.st === 'alzada-carga' ? -40 : -16, 9, '255,90,60', .8 + Math.sin(t * 40) * .2); }   // aviso: la punta brilla donde va a pegar
       g.restore();
@@ -219,6 +231,7 @@ JEFES.capitan = {
 };
 
 // estado del jefe → grupo del títere; los golpes avanzan según cuánto falta para terminar
+const CAP_SUELTA = .25;   // el aviso final de la estocada, siempre igual
 const CAP_POSE = { cae: 'salto', guardia: 'base', amago: 'base', 'estocada-carga': 'carga', estocada: 'estocada', 'barrido-carga': 'barre', barrido: 'barrido',
   'salto-carga': 'agacha', salto: 'salto', 'garrocha-carga': 'agacha', garrocha: 'garrocha', contra: 'estocada', grito: 'grito', pausa: 'pausa',
   'replica-carga': 'carga', replica: 'estocada', aturdido: 'pausa', 'alzada-carga': 'agacha', alzada: 'alza', 'empujon-carga': 'carga', empujon: 'estocada' };
