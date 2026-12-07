@@ -20,7 +20,7 @@ function enterRoom(key) {
     else if ('DHRM'.includes(e.t) && !save.got.includes(id)) pickups.push({ t: e.t, id, x: e.x * TILE + 2, y: e.y * TILE + 1, w: 12, h: 12, bob: Math.random() * 6 });
   }
   if (!save.visited.includes(key)) save.visited.push(key);
-  if (!cur.interior && cur.zone !== lastZone) { lastZone = cur.zone; roomLabel = { text: cur.zone, theme: cur.theme, t: 3.4, max: 3.4 }; }
+  if (!cur.interior && cur.zone !== lastZone && !window.__sinCartel) { lastZone = cur.zone; roomLabel = { text: cur.zone, theme: cur.theme, t: 3.4, max: 3.4 }; }
   amb = []; ambSeeded = false;
   p.lastSafe = { x: p.x, y: p.y };
   prepararObjetos(cur);   // NPCs y disparadores de escena (41-personajes.js)

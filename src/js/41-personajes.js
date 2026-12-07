@@ -57,7 +57,7 @@ function interaccionesNPC() {
   npcCerca = null;
   if (p.onGround) for (const n of npcs) if (!n.oculto && Math.abs(px - n.x) < 22 && Math.abs(p.y + p.h - n.y) < 6) { npcCerca = n; break; }
   puertaCerca = null;
-  if (p.onGround && !npcCerca) for (const d of puertas) if (Math.abs(px - d.x) < 12 && Math.abs(p.y + p.h - d.y) < 6) { puertaCerca = d; break; }
+  if (p.onGround && !npcCerca) for (const d of puertas) if (Math.abs(px - d.x) < (d.lectura ? 22 : 12) && Math.abs(p.y + p.h - d.y) < 6) { puertaCerca = d; break; }
   if (puertaCerca && pressed.up && !escena) { correrEscena(puertaCerca.lectura ? leer : atravesarPuerta, puertaCerca); return; }
   if (npcCerca && pressed.up && !escena) {
     const n = npcCerca;
