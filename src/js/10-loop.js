@@ -8,7 +8,7 @@ function step(dt) {
   if (banner) { banner.t -= dt; if (banner.t <= 0) banner = null; }
   if (roomLabel) { roomLabel.t -= dt; if (roomLabel.t <= 0) roomLabel = null; }
   fade = Math.max(0, fade - dt * 3); shake = Math.max(0, shake - dt);
-  updateParticles(dt); updateAmb(dt); updateWorld(dt);
+  updateParticles(dt); updateAmb(dt); updateWorld(dt); explorar(dt);   // explorar: revela el mapa (28-map.js)
   if (respawnT > 0) {
     respawnT -= dt;
     if (respawnT <= 0) {
