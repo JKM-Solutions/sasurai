@@ -162,6 +162,10 @@ html.app .menu{gap:.1em}
 html.app .menu-item{font-size:1.05rem;min-height:40px;padding:.3em 1.4em}
 html.app .bar .chip{min-height:40px;padding:0 14px;display:inline-flex;align-items:center;opacity:.75}
 html.app .pad-act [data-k="gancho"]{right:204px;bottom:84px}
+html.app .pad button.locked{opacity:.5;border-style:dashed}
+html.app .pad button.locked::after{content:'🔒';position:absolute;right:4px;top:2px;font-size:.7rem}
+html.app .pad button[data-k="dash"],html.app .pad button[data-k="gancho"]{font-weight:700;font-size:.74rem}
+html.app .pad button:not(.locked){opacity:1;background:rgba(10,11,22,.5)}
 html.app .joy.on .joy-base{opacity:.55}html.app .joy.on .joy-knob{opacity:.7}
 @media (orientation:landscape) and (pointer:coarse){
   .app{padding-top:2px;gap:4px}

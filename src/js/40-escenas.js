@@ -212,7 +212,7 @@ function drawEscenaUI(t) {
 }
 function drawCaja(g, sw, sh, t) {
   const c = ESC.caja, def = NPCS[c.quien];
-  const bw = Math.min(sw - 24, 540), x0 = (sw - bw) / 2;
+  const bw = Math.min(document.documentElement.classList.contains('app') ? sw * .5 : sw - 24, 540), x0 = (sw - bw) / 2;   // modo app: la caja ocupa la mitad central y no tapa Tajo ni Saltar (r11 ítem 4)
   const nOp = c.opciones ? c.opciones.length : 0;
   const bh = c.opciones ? 30 + nOp * 19 + (c.lista[0] ? 18 : 0) : 84;
   const y0 = ESC.franjas > .5 && !c.opciones ? 10 : sh - bh - Math.max(14, sh * .11 * ESC.franjas + 8);   // con franjas (presentaciones), arriba: no tapa a los que hablan

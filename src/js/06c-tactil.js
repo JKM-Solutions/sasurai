@@ -26,8 +26,9 @@
     if (d > RADIO * 1.35) { const k = (d - RADIO * 1.35) / d; ox += dx * k; oy += dy * k; dx = e.clientX - ox; dy = e.clientY - oy; ponerBase(ox - r.left, oy - r.top); }
     const dd = Math.hypot(dx, dy) || 1, kk = Math.min(1, RADIO / dd);
     knob.style.left = ox - r.left + dx * kk + 'px'; knob.style.top = oy - r.top + dy * kk + 'px';
-    const vert = Math.abs(dy) > Math.abs(dx) * .7, arr = dy < -VERT && vert, aba = dy > VERT && vert;
-    keys.left = dx < -MUERTA && !arr && !aba; keys.right = dx > MUERTA && !arr && !aba;
+    // r11 ítem 4: «arriba» y «abajo» por ángulo (más de ~27° sobre la horizontal) y sin anular el movimiento: se puede avanzar y apuntar a la vez
+    const arr = dy < -VERT && -dy > Math.abs(dx) * .5, aba = dy > VERT && dy > Math.abs(dx) * .5;
+    keys.left = dx < -MUERTA; keys.right = dx > MUERTA;
     if (arr && !keys.up) press('up'); keys.up = arr;
     if (aba && !keys.down) press('down'); keys.down = aba;
   });

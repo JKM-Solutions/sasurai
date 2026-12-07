@@ -134,7 +134,7 @@ Object.assign(LECTURAS, {
     '«El que baja no vuelve por el mismo camino. Las campanas de arriba ya no suenan.»'] },
   'salto-exilio': { forma: 'cartel', kanji: '跳', lineas: [
     'Un cartel de caminante, a la salida del acantilado:',
-    '«Los bloques de dos tiles no se saltan de un toque: MANTENÉ el salto (Z o espacio) hasta llegar arriba. Y no caigas en la fosa: tiene pinchos.»'] },
+    '«Los bloques de dos tiles no se saltan de un toque: MANTENÉ el salto (Z o espacio) hasta llegar arriba. Más allá del acantilado, el suelo del camino tiene pinchos: saltalos.»'] },
   'ruta-aldea': { forma: 'cartel', kanji: '東', lineas: [
     'Una flecha pintada con ceniza apunta al este:',
     '«Cementerio de la entrada. Pasado el cementerio, la aldea quemada. No hay otro camino.»'] },

@@ -99,7 +99,9 @@ function cama(nombre) {
   s.buffer = bus.ruidoCama || bus.ruido; s.loop = true; fi.type = tipo; fi.frequency.value = f; fi.Q.value = q;
   g.gain.value = 0; g.gain.setTargetAtTime(vol, actx.currentTime, 1.2);
   lfo.frequency.value = vel * azar(.8, 1.2); lg.gain.value = vol * resp; lfo.connect(lg); lg.connect(g.gain);   // respira
-  const lf2 = actx.createGain(); lf2.gain.value = f * resp * .15;   // (antes .4: el filtro barría tanto que la lluvia parecía cortada) lfo.connect(lf2); lf2.connect(fi.frequency);
+  // barrido suave del filtro (±15 % de la respiración): le da vida al viento y al agua. La lluvia va con el filtro quieto: barrerlo la hacía sonar cortada
+  // (r11 ítem 1: antes de esto un comentario «//» se comía las dos conexiones y NINGUNA cama barría; ahora es a propósito)
+  if (!/^lluvia/.test(nombre)) { const lf2 = actx.createGain(); lf2.gain.value = f * resp * .15; lfo.connect(lf2); lf2.connect(fi.frequency); }
   s.connect(fi); fi.connect(g); g.connect(bus.ambiente); s.start(0, Math.random() * (s.buffer.duration - .5)); lfo.start();
   return { s, g, lfo, nombre };
 }

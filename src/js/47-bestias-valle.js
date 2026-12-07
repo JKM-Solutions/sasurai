@@ -79,7 +79,7 @@ function dibujarCuervo(cuerpo, ala, ojo) {
 B('cuervo', { nombre: 'Cuervo de ceniza', kanji: '灰烏', zona: 'aldea', w: 12, h: 9, escala: 1.4, ojoHueso: true, hp: 1, tipo: 'cuervo', picada: true, vel: 30, vista: 120, velAtq: 210, cdAtq: 1.8, vuelaDibujo: true,
   dibujar: dibujarCuervo('#1a1820', '#2c2a36', '255,120,60') });
 
-B('aldeano', { nombre: 'Aldeano de ceniza', kanji: '灰人', zona: 'aldea', w: 10, h: 14, hp: 2, tipo: 'ceniza', vista: 140, vel: 16, persigue: true, oculto: true, despierta: 46, surge: .8, golpe: [10, 8], alcance: 22, prep: .5, atq: .25,
+B('aldeano', { nombre: 'Aldeano de ceniza', kanji: '灰人', zona: 'aldea', w: 10, h: 14, hp: 2, tipo: 'ceniza', vista: 140, vel: 16, persigue: true, oculto: true, despierta: 58, surge: .8, golpe: [10, 8], alcance: 22, prep: .5, atq: .25,
   dibujar(g, e, t) {
     if (e.st === 'oculto' || e.st === 'surge') {
       const k = e.st === 'surge' ? 1 - e.stT / .8 : 0;

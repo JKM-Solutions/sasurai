@@ -162,6 +162,10 @@ html.app .menu{gap:.1em}
 html.app .menu-item{font-size:1.05rem;min-height:40px;padding:.3em 1.4em}
 html.app .bar .chip{min-height:40px;padding:0 14px;display:inline-flex;align-items:center;opacity:.75}
 html.app .pad-act [data-k="gancho"]{right:204px;bottom:84px}
+html.app .pad button.locked{opacity:.5;border-style:dashed}
+html.app .pad button.locked::after{content:'🔒';position:absolute;right:4px;top:2px;font-size:.7rem}
+html.app .pad button[data-k="dash"],html.app .pad button[data-k="gancho"]{font-weight:700;font-size:.74rem}
+html.app .pad button:not(.locked){opacity:1;background:rgba(10,11,22,.5)}
 html.app .joy.on .joy-base{opacity:.55}html.app .joy.on .joy-knob{opacity:.7}
 @media (orientation:landscape) and (pointer:coarse){
   .app{padding-top:2px;gap:4px}
@@ -1138,8 +1142,9 @@ actualizarAyuda();
     if (d > RADIO * 1.35) { const k = (d - RADIO * 1.35) / d; ox += dx * k; oy += dy * k; dx = e.clientX - ox; dy = e.clientY - oy; ponerBase(ox - r.left, oy - r.top); }
     const dd = Math.hypot(dx, dy) || 1, kk = Math.min(1, RADIO / dd);
     knob.style.left = ox - r.left + dx * kk + 'px'; knob.style.top = oy - r.top + dy * kk + 'px';
-    const vert = Math.abs(dy) > Math.abs(dx) * .7, arr = dy < -VERT && vert, aba = dy > VERT && vert;
-    keys.left = dx < -MUERTA && !arr && !aba; keys.right = dx > MUERTA && !arr && !aba;
+    // r11 ítem 4: «arriba» y «abajo» por ángulo (más de ~27° sobre la horizontal) y sin anular el movimiento: se puede avanzar y apuntar a la vez
+    const arr = dy < -VERT && -dy > Math.abs(dx) * .5, aba = dy > VERT && dy > Math.abs(dx) * .5;
+    keys.left = dx < -MUERTA; keys.right = dx > MUERTA;
     if (arr && !keys.up) press('up'); keys.up = arr;
     if (aba && !keys.down) press('down'); keys.down = aba;
   });
@@ -1488,7 +1493,9 @@ function cama(nombre) {
   s.buffer = bus.ruidoCama || bus.ruido; s.loop = true; fi.type = tipo; fi.frequency.value = f; fi.Q.value = q;
   g.gain.value = 0; g.gain.setTargetAtTime(vol, actx.currentTime, 1.2);
   lfo.frequency.value = vel * azar(.8, 1.2); lg.gain.value = vol * resp; lfo.connect(lg); lg.connect(g.gain);   // respira
-  const lf2 = actx.createGain(); lf2.gain.value = f * resp * .15;   // (antes .4: el filtro barría tanto que la lluvia parecía cortada) lfo.connect(lf2); lf2.connect(fi.frequency);
+  // barrido suave del filtro (±15 % de la respiración): le da vida al viento y al agua. La lluvia va con el filtro quieto: barrerlo la hacía sonar cortada
+  // (r11 ítem 1: antes de esto un comentario «//» se comía las dos conexiones y NINGUNA cama barría; ahora es a propósito)
+  if (!/^lluvia/.test(nombre)) { const lf2 = actx.createGain(); lf2.gain.value = f * resp * .15; lfo.connect(lf2); lf2.connect(fi.frequency); }
   s.connect(fi); fi.connect(g); g.connect(bus.ambiente); s.start(0, Math.random() * (s.buffer.duration - .5)); lfo.start();
   return { s, g, lfo, nombre };
 }
@@ -6162,7 +6169,7 @@ function drawEscenaUI(t) {
 }
 function drawCaja(g, sw, sh, t) {
   const c = ESC.caja, def = NPCS[c.quien];
-  const bw = Math.min(sw - 24, 540), x0 = (sw - bw) / 2;
+  const bw = Math.min(document.documentElement.classList.contains('app') ? sw * .5 : sw - 24, 540), x0 = (sw - bw) / 2;   // modo app: la caja ocupa la mitad central y no tapa Tajo ni Saltar (r11 ítem 4)
   const nOp = c.opciones ? c.opciones.length : 0;
   const bh = c.opciones ? 30 + nOp * 19 + (c.lista[0] ? 18 : 0) : 84;
   const y0 = ESC.franjas > .5 && !c.opciones ? 10 : sh - bh - Math.max(14, sh * .11 * ESC.franjas + 8);   // con franjas (presentaciones), arriba: no tapa a los que hablan
@@ -8388,7 +8395,7 @@ function dibujarCuervo(cuerpo, ala, ojo) {
 B('cuervo', { nombre: 'Cuervo de ceniza', kanji: '灰烏', zona: 'aldea', w: 12, h: 9, escala: 1.4, ojoHueso: true, hp: 1, tipo: 'cuervo', picada: true, vel: 30, vista: 120, velAtq: 210, cdAtq: 1.8, vuelaDibujo: true,
   dibujar: dibujarCuervo('#1a1820', '#2c2a36', '255,120,60') });
 
-B('aldeano', { nombre: 'Aldeano de ceniza', kanji: '灰人', zona: 'aldea', w: 10, h: 14, hp: 2, tipo: 'ceniza', vista: 140, vel: 16, persigue: true, oculto: true, despierta: 46, surge: .8, golpe: [10, 8], alcance: 22, prep: .5, atq: .25,
+B('aldeano', { nombre: 'Aldeano de ceniza', kanji: '灰人', zona: 'aldea', w: 10, h: 14, hp: 2, tipo: 'ceniza', vista: 140, vel: 16, persigue: true, oculto: true, despierta: 58, surge: .8, golpe: [10, 8], alcance: 22, prep: .5, atq: .25,
   dibujar(g, e, t) {
     if (e.st === 'oculto' || e.st === 'surge') {
       const k = e.st === 'surge' ? 1 - e.stT / .8 : 0;
@@ -10177,7 +10184,7 @@ Object.assign(LECTURAS, {
     '«El que baja no vuelve por el mismo camino. Las campanas de arriba ya no suenan.»'] },
   'salto-exilio': { forma: 'cartel', kanji: '跳', lineas: [
     'Un cartel de caminante, a la salida del acantilado:',
-    '«Los bloques de dos tiles no se saltan de un toque: MANTENÉ el salto (Z o espacio) hasta llegar arriba. Y no caigas en la fosa: tiene pinchos.»'] },
+    '«Los bloques de dos tiles no se saltan de un toque: MANTENÉ el salto (Z o espacio) hasta llegar arriba. Más allá del acantilado, el suelo del camino tiene pinchos: saltalos.»'] },
   'ruta-aldea': { forma: 'cartel', kanji: '東', lineas: [
     'Una flecha pintada con ceniza apunta al este:',
     '«Cementerio de la entrada. Pasado el cementerio, la aldea quemada. No hay otro camino.»'] },
