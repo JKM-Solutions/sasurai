@@ -17,6 +17,35 @@ B('arquero', { nombre: 'Ashigaru arquero', kanji: '弓足軽', zona: 'aldea', w:
     g.fillStyle = '#5a3a1c'; g.fillRect(-5.5, -12, 2, 6); g.fillStyle = '#d8d0c0'; g.fillRect(-5.2, -13.5, .4, 2); g.fillRect(-4.3, -13.8, .4, 2);   // aljaba
   } });
 
+// paraguas viejo (kasa-obake): patrulla a saltitos y no persigue; sólo lastima si lo tocás. Enseña el rebote (como el crawlid)
+B('kasa', { nombre: 'Paraguas viejo', kanji: '唐傘', zona: 'aldea', w: 12, h: 14, hp: 2, tipo: 'salta', vista: 0, vel: 40, salto: 210, cdSalto: .7, contacto: true,
+  dibujar(g, e, t) {
+    const aire = !e.onGround, sq = aire ? 1.08 : 1 - Math.max(0, Math.sin(e.anim * 5)) * .06;
+    g.save(); g.scale(1, sq);
+    g.strokeStyle = '#3a2416'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(0, -1); g.lineTo(0, -6); g.stroke();   // la pata de madera
+    g.fillStyle = '#1c1418'; g.beginPath(); g.moveTo(-7, -6); g.quadraticCurveTo(-6.4, -14.5, 0, -16); g.quadraticCurveTo(6.4, -14.5, 7, -6);   // el papel aceitado, roto
+    g.lineTo(5, -7.2); g.lineTo(3.2, -6); g.lineTo(1, -7.4); g.lineTo(-1.6, -6); g.lineTo(-3.8, -7.3); g.lineTo(-5.6, -6); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(226,214,188,.75)'; g.lineWidth = .5; g.beginPath(); g.moveTo(-6.6, -7); g.quadraticCurveTo(-6, -14.2, 0, -15.6); g.quadraticCurveTo(4, -15, 5.8, -11); g.stroke();   // filo hueso del lado de la luz
+    for (const k of [-4, 0, 4]) { g.beginPath(); g.moveTo(0, -15.6); g.lineTo(k * 1.4, -6.6); g.strokeStyle = 'rgba(90,60,40,.6)'; g.stroke(); }   // varillas
+    g.fillStyle = '#efe6d2'; ellipse(g, 1.8, -11, 1.9, 1.5); g.fillStyle = '#120a08'; circle(g, 2.3, -11, .8);   // el ojo
+    g.fillStyle = '#a8322a'; g.beginPath(); g.moveTo(1, -8.2); g.quadraticCurveTo(4.5, -6.4 + Math.sin(t * 8) * .8, 6, -4.6); g.lineTo(2.6, -7.8); g.fill();   // la lengua
+    g.restore();
+  } });
+// polilla de brasa: vuela hacia vos en curva, con giro lento (como la vengefly): se esquiva cambiando de lado y se corta hacia arriba
+B('polilla', { nombre: 'Polilla de brasa', kanji: '火蛾', zona: 'aldea', w: 10, h: 8, hp: 2, tipo: 'vuela', vuelaDibujo: true, persigue: true, vel: 18, velP: 62, giro: 1.25, vista: 140, amp: 5, rango: 40, contacto: true,
+  luz: 22, luzRgb: '255,140,60',
+  dibujar(g, e, t) {
+    g.translate(0, -4);
+    const a = Math.sin(t * 26 + e.anim) * .55;
+    for (const s of [-1, 1]) {   // alas oscuras con el borde encendido
+      g.save(); g.scale(1, s); g.rotate(-a);
+      g.fillStyle = '#1a1214'; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-3, -7, -7.5, -5); g.quadraticCurveTo(-5, -1.5, 0, 0); g.fill();
+      g.strokeStyle = `rgba(255,${140 + Math.sin(t * 9) * 30 | 0},60,.85)`; g.lineWidth = .6; g.beginPath(); g.moveTo(-1, -2.6); g.quadraticCurveTo(-3.5, -6.6, -7.3, -5); g.stroke();
+      g.restore();
+    }
+    g.fillStyle = '#120a08'; ellipse(g, 0, 0, 3.4, 1.5); g.fillStyle = '#efe6d2'; circle(g, 2.6, -.3, .7);
+  } });
+
 function dibujarPerro(c1, c2) {
   return function (g, e, t) {
     const corre = e.st === 'ataque', ph = e.anim * (corre ? 22 : 10);

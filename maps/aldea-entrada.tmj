@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 4,
+ "nextobjectid": 5,
  "properties": [
   {
    "name": "nombre",
@@ -1115,6 +1115,18 @@
      "name": "12",
      "type": "vasija",
      "x": 144,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 4,
+     "name": "kasa",
+     "type": "enemigo",
+     "x": 104,
      "y": 240,
      "width": 0,
      "height": 0,

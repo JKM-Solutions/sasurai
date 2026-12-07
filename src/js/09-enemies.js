@@ -323,7 +323,7 @@ function combat() {
       if (!castigo && overlap(p, e)) {
         const lado = Math.sign((p.x + p.w / 2) - (e.x + e.w / 2)) || 1, viene = (e.vx || 0) * lado > (e.st === 'derrape' ? 120 : 15) && !(e.noViene > 0);   // recién salido de su ventana no te arrolla
         e.solape = (e.solape || 0) + 1 / 60;
-        const quieto = PASIVO.includes(e.st) || (e.kind === 'jefe' && e.mov && (e.mov.magia || ['invocar', 'disparo', 'lluvia', 'circulo'].includes(e.mov.n)))   // invocar o tirar magia no es atacar con el cuerpo
+        const quieto = (PASIVO.includes(e.st) && !(e.def && e.def.contacto)) || (e.kind === 'jefe' && e.mov && (e.mov.magia || ['invocar', 'disparo', 'lluvia', 'circulo'].includes(e.mov.n)))   // invocar o tirar magia no es atacar con el cuerpo
           || (e.st === 'estocada' && p.y + p.h < e.y + e.h - 12);   // le saltaste la estocada: pasa por debajo
         const saltada = e.st === 'estocada' && (e.saltada || p.y + p.h < e.y + e.h - 12);
         const jefeQuieto = e.kind === 'jefe' && ['grito', 'guardia', 'pausa', 'base', 'amago', 'barrido-carga', 'estocada-carga', 'empujon-carga'].includes(e.st);   // un jefe que grita, guarda, descansa o carga clavado nunca lastima por solape (caer encima después de saltarle la estocada no es un golpe)
