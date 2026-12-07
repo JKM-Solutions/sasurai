@@ -31,6 +31,11 @@
    "name": "viento",
    "type": "string",
    "value": "45"
+  },
+  {
+   "name": "ventisca",
+   "type": "string",
+   "value": "0.4"
   }
  ],
  "tilesets": [

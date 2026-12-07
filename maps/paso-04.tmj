@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Paso nevado"
+  },
+  {
+   "name": "ventisca",
+   "type": "string",
+   "value": "0.5"
   }
  ],
  "tilesets": [
