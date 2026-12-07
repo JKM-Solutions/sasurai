@@ -48,3 +48,8 @@ Con las 7 habilidades por jefe PERO SIN la embestida: paso-05, paso-06 y santuar
 - Hilos: guardias que ya no saben qué custodian (edicto, bitácora, carta del guardia, ofrendas con huellas de botas), el rebaño de Gen/Tarō (campanillas, cartel del precio del heno con las ovejas tachadas), el maestro y el Gran tengu (nota del maestro en la arena), peregrinos y Sōgen (refugio), el copo que no se derrite (ermitaño tras el cristal).
 - **Sōgen y Ume atados a un evento jugable:** en el altar del Campo de nieve (paso-14), si ya recordás los dos nombres, rezar da huella +1, 40 mon y una línea en la Crónica (`decidir('paso-ofrenda')`); sin los nombres el altar sólo insinúa que faltan.
 - Falta: títeres/arte de los objetos (hoy formas genéricas jizō/pergamino/cartel) y voz de los NPC.
+
+## Tintes y fondos por tramo (ítem 20; 2026-12-07)
+`src/js/21c-tintes-paso.js` (propiedad `tinte` por sala): subida de abajo hacia la cumbre.
+- `paso-crepusculo` (paso-00..03, violeta cálido) → `paso-ceniza` (04, 05, 07, 14: gris blanco; la ventisca de paso-05 baja a 0,65) → `paso-glaciar` (08..10, verde-cian) → `paso-cumbre` (11..13, 15..19, azul profundo) → `alba` (paso-20, la cresta con la primera luz) · `paso-hielo` + `fondo=cueva` en paso-06 (arena de Yuki-onna) y paso-21 (bajo el cristal): pintura de cueva con estalactitas y su ambiente de cueva (sin viento).
+- Falta: fondos propios pintados por el pipeline (hoy son el cielo nieve + tinte) y los hitos visuales (puente, torii, pagoda) para la sensación de ascenso.

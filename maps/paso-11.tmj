@@ -36,6 +36,11 @@
    "name": "habilidad",
    "type": "string",
    "value": "tengu"
+  },
+  {
+   "name": "tinte",
+   "type": "string",
+   "value": "paso-cumbre"
   }
  ],
  "tilesets": [

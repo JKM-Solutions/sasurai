@@ -36,6 +36,16 @@
    "name": "habilidad",
    "type": "string",
    "value": "grulla"
+  },
+  {
+   "name": "tinte",
+   "type": "string",
+   "value": "paso-hielo"
+  },
+  {
+   "name": "fondo",
+   "type": "string",
+   "value": "cueva"
   }
  ],
  "tilesets": [

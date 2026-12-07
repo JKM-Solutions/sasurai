@@ -36,6 +36,11 @@
    "name": "viento",
    "type": "string",
    "value": "-40"
+  },
+  {
+   "name": "tinte",
+   "type": "string",
+   "value": "paso-glaciar"
   }
  ],
  "tilesets": [

@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Paso nevado"
+  },
+  {
+   "name": "tinte",
+   "type": "string",
+   "value": "paso-ceniza"
   }
  ],
  "tilesets": [

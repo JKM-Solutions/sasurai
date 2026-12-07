@@ -36,6 +36,11 @@
    "name": "ventisca",
    "type": "string",
    "value": "0.4"
+  },
+  {
+   "name": "tinte",
+   "type": "string",
+   "value": "paso-crepusculo"
   }
  ],
  "tilesets": [

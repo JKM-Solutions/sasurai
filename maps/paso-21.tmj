@@ -31,6 +31,16 @@
    "name": "secreta",
    "type": "bool",
    "value": true
+  },
+  {
+   "name": "tinte",
+   "type": "string",
+   "value": "paso-hielo"
+  },
+  {
+   "name": "fondo",
+   "type": "string",
+   "value": "cueva"
   }
  ],
  "tilesets": [

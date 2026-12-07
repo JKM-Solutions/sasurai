@@ -31,6 +31,11 @@
    "name": "viento",
    "type": "string",
    "value": "45"
+  },
+  {
+   "name": "tinte",
+   "type": "string",
+   "value": "paso-crepusculo"
   }
  ],
  "tilesets": [
