@@ -1861,11 +1861,12 @@ function damageEnemy(e, dir, aim) {
   // la coraza suena a metal (tink, sin grave); el remate y el que mata tienen su propio sonido (no se apilan con 'hit')
   if (coraza) sfx('hit:coraza'); else if (!remate && e.hp > 0) sfx('hit');
   if (remate) {   // un cuadro más de congelado, empujón largo y un trazo grande: castigaste el error
-    e.remateHecho = true; hitstop = Math.max(hitstop, (e.hp <= 0 ? .07 : .03) + 1 / 60); shake = Math.max(shake, .14); sfx('remate');
+    e.remateHecho = true; hitstop = Math.max(hitstop, e.hp <= 0 ? .09 : .06); shake = Math.max(shake, .14); sfx('remate');
     strokes.push({ x: e.x + e.w / 2, y: e.y + e.h / 2, ang: dir > 0 ? -.2 : Math.PI + .2, len: 40, t: .3, max: .3, w: 2.6 });
   }
   if (e.kind === 'ashi') {
     if (e.st === 'wind' || e.st === 'barre' || e.st === 'alza') { }   // en el aviso aguanta clavado: pegarle ahí es animarse, y no se lo saca de tu alcance
+    else if (remate && e.st === 'recover') { e.kbT = .2; e.kb = dir * 140; e.vy = -70; e.st = 'walk'; e.cd = Math.max(e.cd, .6); e.cortada = false; }   // el remate lo despide: la ventana se cierra con él volando
     else if (e.st === 'recover' || e.st === 'lunge' || e.st === 'aturdido') { }   // clavado o aturdido por el kiai: recibe sin moverse (la ventana de castigo)
     else { e.kbT = remate ? .16 : 0.1; e.kb = dir * (remate ? 140 : 100); e.vy = aim === 'up' ? -200 : aim === 'down' ? 60 : -90; if (e.st !== 'gira') { e.st = 'walk'; e.cd = Math.max(e.cd, .5); } }
   }
@@ -2037,11 +2038,12 @@ function combat() {
     }
     for (const e of enemies) {
       if (!e.alive || p.hitSet.has(e) || !overlap(hb, e)) continue;
-      p.hitSet.add(e); const hpAntes = e.hp; damageEnemy(e, p.face, p.atkDir);
+      p.hitSet.add(e); const hpAntes = e.hp, remAntes = e.remateHecho; damageEnemy(e, p.face, p.atkDir);
+      const fueRemate = !remAntes && e.remateHecho;
       if (e.hp < hpAntes && !(e.sinKi && e.sinKi(e)) && (!e.invocado || e.kind === 'jefe')) ganarKi(KI_GOLPE + (CASTIGO.includes(e.st) || e.st === 'pausa' ? 5 : 0));   // castigar en la ventana paga más ki   // 08c-ki.js (las criaturas invocadas no dan ki)
       if (p.atkDir === 'down') { if (!p.pogoDone) pogo(); }
       else if (p.atkDir === 'side') {   // retroceso al pegar (como HK): chico, para poder encadenar 2-3 tajos
-        if (!p.recoil) { p.recoil = true; p.vx = -p.face * (p.onGround ? 110 : 90); p.recoilT = .07; }
+        if (!p.recoil) { p.recoil = true; p.vx = -p.face * (fueRemate ? 140 : p.onGround ? 110 : 90); p.recoilT = fueRemate ? .08 : .07; }   // el remate te empuja un poco más: se siente el golpe
         if (!p.onGround && !p.saltoTajo) { p.saltoTajo = true; p.vy = Math.min(p.vy, -40); }   // un respiro en el aire, una vez por salto
       }
     }
