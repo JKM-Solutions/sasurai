@@ -323,3 +323,22 @@ function dibujarKappa(piel, viejo) {
 }
 B('kappa', { nombre: 'Kappa', kanji: '河童', zona: 'arrozales', w: 12, h: 14, hp: 3, tipo: 'kappa', plato: true, vel: 22, vista: 150, cdAtq: 1.3,
   dibujar: dibujarKappa('#4a8a5a', false) });
+
+// ================= r7 ítem 1: escudero de la guardia (gramática nueva) =================
+// Un común que cambia el ritmo: avanza detrás de un tate (mampara de madera) que para TODO tajo de frente (chispa y nada de daño);
+// cuando está a tiro empuja con el escudo (aviso corto) y queda abierto .85 s. Se lo vence por encima (pogo ↓ o tajo ↑), por la espalda
+// (saltándole encima) o castigando la ventana después del empujón. Reusa el motor «samurai» sin el contragolpe.
+function dibujarEscudero(g, e, t) {
+  dibujarSamurai('#3a2d22', '#9a8460', false)(g, e, t);
+  const bash = e.st === 'ataque', baja = e.st === 'abierto', prep = e.st === 'prepara';
+  g.save();
+  const x = bash ? 7.5 : prep ? 4.6 : baja ? 1.5 : 5.2, y0 = baja ? -9 : -16, h = baja ? 8 : 15.5;
+  g.fillStyle = '#5a4026'; g.fillRect(x, y0, 3.6, h);
+  g.fillStyle = '#7a5a34'; for (let k = 0; k < 3; k++) g.fillRect(x + .4 + k * 1.1, y0 + .4, .8, h - .8);
+  g.fillStyle = '#1a1210'; g.fillRect(x, y0 + h * .33, 3.6, .7); g.fillRect(x, y0 + h * .66, 3.6, .7);   // travesaños
+  g.fillStyle = C.shu; if (!baja) { g.beginPath(); g.arc(x + 1.8, y0 + h * .5, 1.1, 0, TAU); g.fill(); }   // mon pintado
+  if (e.st === 'base' && !baja) { g.globalCompositeOperation = 'lighter'; softGlow(g, x + 2, y0 + h * .5, 6, '200,215,255', .12); }
+  g.restore();
+}
+B('escudero', { nombre: 'Escudero de la guardia', kanji: '盾', zona: 'aldea', w: 12, h: 15, hp: 4, tipo: 'samurai', vel: 18, vista: 150, guardia: true, contra: false, alcance: 28, prep: .65, cdAtq: 1.5,
+  dibujar: dibujarEscudero });

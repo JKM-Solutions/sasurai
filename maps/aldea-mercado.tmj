@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 9,
+ "nextobjectid": 10,
  "properties": [
   {
    "name": "nombre",
@@ -2151,6 +2151,18 @@
      "name": "porton-mercado",
      "type": "lectura",
      "x": 912,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 9,
+     "name": "escudero",
+     "type": "enemigo",
+     "x": 616,
      "y": 240,
      "width": 0,
      "height": 0,
