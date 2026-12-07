@@ -30,3 +30,10 @@ Con las 7 habilidades por jefe PERO SIN la embestida: paso-05, paso-06 y santuar
 - Generar la música del Paso y mezclarla.
 - Una ronda de evaluación (6 roles) de la zona y balance de la arena de hielo contra Yuki-onna con un humano.
 - Avalanchas y ventisca (reducción de visibilidad), previstas en el plan.
+
+## Reparto de mecánicas (ronda de evaluación, ítem 9; 2026-12-07)
+- **Hielo:** paso-08 (piso hasta el foso de pinchos), paso-09 (piso), paso-13 (entre los dos fosos) y paso-03 (zigzag de 6 plataformas de hielo hasta una vasija de 50 mon: sólo se llega con la grulla; secreto opcional).
+- **Viento:** paso-08 (−35), paso-09 (−40), paso-12 (50), paso-13 (45), paso-16 (−40).
+- **Ventisca:** paso-08 (0,5), paso-09 (0,6).
+- Sigue pendiente: segundo muro de cristal en un atajo, salas de combinación explícitas antes del tengu, avalancha de paso-07, y densificar las salas 12–19 con criaturas propias.
+- Nota del mando de pruebas: `irt` ya cuenta el hielo y el cristal como sólidos (antes te dejaba incrustado).

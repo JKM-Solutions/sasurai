@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Paso nevado"
+  },
+  {
+   "name": "viento",
+   "type": "string",
+   "value": "50"
   }
  ],
  "tilesets": [

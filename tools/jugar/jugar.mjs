@@ -102,7 +102,7 @@ try {
   else if (cmd === 'irt') {
     const [sala, col, fila] = [resto[0], +resto[1], +resto[2]];
     out = await ev(`(() => { const T = 16; dev.ir(${JSON.stringify(sala)}, 40, 40); const r = dev.cur, g = r.grid, nr = g.length, nc = g[0].length;
-      const sol = (c, f) => c < 0 || c >= nc || f >= nr || '#XG'.includes(g[f][c]);   // fuera por abajo cuenta como piso
+      const sol = (c, f) => c < 0 || c >= nc || f >= nr || '#XGIQ'.includes(g[f][c]);   // fuera por abajo cuenta como piso
       const sitio = c => { for (let f = Math.max(0, ${fila}); f < nr; f++) { if (g[f][c] === '^') return null; if (sol(c, f + 1) && !sol(c, f) && g[f + 1] && g[f + 1][c] !== '^') return f; if (sol(c, f)) return null; } return null; };
       let best = null; for (let d = 0; d <= 8 && best === null; d++) for (const c of d ? [${col} - d, ${col} + d] : [${col}]) { const f = c >= 0 && c < nc ? sitio(c) : null; if (f !== null) { best = [c, f]; break; } }
       if (!best) return { error: 'sin suelo cerca de ' + ${col} + ',' + ${fila} };
