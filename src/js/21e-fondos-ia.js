@@ -34,14 +34,21 @@ const FONDO_LUZ = { minas: 1, sumergida: 1, cueva: .5 };
 function colorearFondo(f, capa, T, tema) {
   const clave = tema + T.sky.join() + T.far + T.mid + T.fog;
   if (f.col[clave]) return f.col[clave];
-  const im = f.img, c = mk(im.naturalWidth, im.naturalHeight), g = c.getContext('2d');
-  g.drawImage(im, 0, 0);
+  // r8 ítem 3: la pintura se baja a ~208 px de alto, se cuantiza a 8 niveles con dither ordenado (Bayer 4×4) y se dibuja sin suavizar:
+  // cielos y pagodas dejan de verse casi fotográficos al lado de los sprites pixelados
+  const PIXH = 208, im = f.img, c = mk(Math.round(PIXH * im.naturalWidth / im.naturalHeight), PIXH), g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
   const d = g.getImageData(0, 0, c.width, c.height), px = d.data;
   const cielo = T.sky.map(rgbDe), fog = rgbDe(T.fog), luz = FONDO_LUZ[tema] || 0;
   const lut = capa === 'far'
     ? degradeLut([[0, mezclaRgb(rgbDe(T.far2 || T.far), cielo[0], .3)], [.45, mezclaRgb(rgbDe(T.far), fog, .12 + luz * .2)], [.75, mezclaRgb(cielo[2], fog, .18 + luz * .35)], [1, mezclaRgb(cielo[2], fog, .42 + luz * .45)]])
     : degradeLut([[0, rgbDe(T.mid)], [.6, rgbDe(T.far2 || T.far)], [1, rgbDe(T.far)]]);
-  for (let i = 0; i < px.length; i += 4) { const v = px[i]; px[i] = lut[v * 3]; px[i + 1] = lut[v * 3 + 1]; px[i + 2] = lut[v * 3 + 2]; }
+  const NIV = 8, BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  for (let i = 0, n = 0; i < px.length; i += 4, n++) {
+    const x = n % c.width, y = (n / c.width) | 0, u = (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16;
+    const v = Math.max(0, Math.min(255, Math.round(Math.floor(px[i] / 255 * (NIV - 1) + u) * 255 / (NIV - 1))));
+    px[i] = lut[v * 3]; px[i + 1] = lut[v * 3 + 1]; px[i + 2] = lut[v * 3 + 2];
+  }
   g.putImageData(d, 0, 0);
   return (f.col[clave] = c);
 }
@@ -54,7 +61,9 @@ function fondoIA(room, capa, T, g, w, h) {
   const alto = capa === 'far' ? h : h * .62, s = alto / c.height, ancho = c.width * s, y = h - alto;
   const x0 = -((Math.abs(room.seed | 0) % 97) / 97) * ancho;   // cada sala arranca en otro punto del paisaje
   if (capa === 'far') { g.fillStyle = T.sky[0]; g.fillRect(0, 0, w, y + 1); }
+  g.save(); g.imageSmoothingEnabled = false;
   for (let x = x0; x < w; x += ancho - .5) g.drawImage(c, x, y, ancho, alto);
+  g.restore();
   return true;
 }
 const fondoListo = (tema, capa) => !!fondoImg(tema, capa);

@@ -59,6 +59,18 @@ function buildTerrain(room) {
         g.strokeStyle = aclarar(T.rockHi, 2.2, 22); g.globalAlpha = .6; g.lineWidth = .7; g.beginPath(); g.moveTo(vx + 1, vy - .9); g.quadraticCurveTo(vx + len / 2, vy + cv - .9, vx + len - 2, vy + cv * .4 - .9); g.stroke();
         g.restore();
       }
+      // r8 ítem 4: grietas claras ramificadas, de orientación variada (diagonales), y hollín en la cara expuesta
+      if (rnd() < .16) {
+        const gx = X + 2 + rnd() * 12, gy = Y + 2 + rnd() * 12; let ang = rnd() * Math.PI;
+        g.save(); g.beginPath(); g.rect(X, Y, TILE, TILE); g.clip(); g.lineCap = 'round';
+        g.strokeStyle = aclarar(T.rockHi, 2.4, 26); g.globalAlpha = .55; g.lineWidth = .55;
+        let cx = gx, cy = gy;
+        for (let k = 0; k < 3; k++) { const nx = cx + Math.cos(ang) * (3 + rnd() * 3), ny = cy + Math.sin(ang) * (3 + rnd() * 3); g.beginPath(); g.moveTo(cx, cy); g.lineTo(nx, ny); g.stroke();
+          if (rnd() < .5) { const a2 = ang + (rnd() < .5 ? .8 : -.8); g.beginPath(); g.moveTo(nx, ny); g.lineTo(nx + Math.cos(a2) * 2.5, ny + Math.sin(a2) * 2.5); g.stroke(); }
+          cx = nx; cy = ny; ang += (rnd() - .5) * .9; }
+        g.restore(); g.globalAlpha = 1;
+      }
+      if (open(x, y - 1) && rnd() < .3) { g.fillStyle = 'rgba(8,6,10,.35)'; ellipse(g, X + 2 + rnd() * 12, Y + 1.5 + rnd() * 2, 2 + rnd() * 3, .9 + rnd() * .8, 0); }   // hollín bajo el filo
     }
   }
 
@@ -95,9 +107,15 @@ function buildTerrain(room) {
 
   // 4. sombra interior: oscurece lejos de las superficies
   // un solo path con coordenadas exactas y un único fill: sin solapes de alfa, no se ve la grilla
-  g.fillStyle = 'rgba(0,0,0,.32)'; g.beginPath();
-  for (const [x, y] of cells) if (sol(x, y - 1) && sol(x, y + 1) && sol(x - 1, y) && sol(x + 1, y)) g.rect(x * TILE, y * TILE, TILE, TILE);
-  g.fill();
+  // r8 ítem 4: la sombra se dibuja aparte, se desenfoca y se aplica sólo sobre la roca (source-atop): antes eran rectángulos de borde duro
+  {
+    const sh = mk(W * R, H * R), sg = sh.getContext('2d'); sg.scale(R, R);
+    sg.fillStyle = 'rgba(0,0,0,.42)'; sg.beginPath();
+    for (const [x, y] of cells) if (sol(x, y - 1) && sol(x, y + 1) && sol(x - 1, y) && sol(x + 1, y)) sg.rect(x * TILE, y * TILE, TILE, TILE);
+    sg.fill();
+    const bl = mk(W * R, H * R), bg = bl.getContext('2d'); bg.filter = `blur(${7 * R}px)`; bg.drawImage(sh, 0, 0);
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.drawImage(bl, 0, 0); g.restore();
+  }
 
   // 4b. contorno a pincel (sumi-e)
   for (const [x, y] of cells) {
