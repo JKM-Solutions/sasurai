@@ -55,10 +55,14 @@ function pullLever(lv) {
   lv.on = true; lv.swing = 1; save.levers.push(lv.id); sfx('lever'); shake = 0.25; hitstop = 0.06;
   const lx = cur.x + lv.x + 5, ly = cur.y + lv.y + 8;
   let opened = 0;
+  // los cierres de pelea (jefe o emboscada) son portones temporales: la palanca no los abre
+  const temporal = new Set();
+  if (jefe && jefe.celdas) for (const [x, y] of jefe.celdas) temporal.add((jefe.sala || cur.key) + ':' + x + ',' + y);
+  if (embo && embo.celdas) for (const [x, y] of embo.celdas) temporal.add(embo.key + ':' + x + ',' + y);
   for (const k in rooms) {
     const r = rooms[k];
     for (let y = 0; y < r.nr; y++) for (let x = 0; x < r.nc; x++) {
-      if (r.grid[y][x] !== 'G' || Math.hypot(r.x + x * TILE + 8 - lx, r.y + y * TILE + 8 - ly) > 200) continue;
+      if (r.grid[y][x] !== 'G' || temporal.has(k + ':' + x + ',' + y) || Math.hypot(r.x + x * TILE + 8 - lx, r.y + y * TILE + 8 - ly) > 200) continue;
       r.grid[y][x] = '.'; save.broken.push(k + ':' + x + ',' + y); opened++;
       if (r === cur) for (let i = 0; i < 4; i++) particles.push({ x: x * TILE + Math.random() * 16, y: y * TILE + 8, vx: (Math.random() - .5) * 80, vy: -40 - Math.random() * 60, life: .7, max: .7, c: '#6a4a2c', s: 1.2, g: 600 });
     }

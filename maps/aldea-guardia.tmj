@@ -30,7 +30,7 @@
   {
    "name": "minijefe",
    "type": "string",
-   "value": "Sargento del tambor \u592a\u9f13"
+   "value": "Sargento del tambor 太鼓"
   },
   {
    "name": "tinte",
@@ -1001,7 +1001,7 @@
     0,
     0,
     0,
-    0,
+    13,
     0,
     0,
     0,
