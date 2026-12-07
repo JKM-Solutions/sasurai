@@ -43,9 +43,13 @@ PISTAS = {
     "minas": (100, "industrial, heavy, metallic percussion, forge hammers rhythm, low taiko, deep drones, oppressive, 90 bpm"),
     "sumergida": (100, "underwater, dreamy, muffled koto, slow drones, drowned village, haunting, ambient, 55 bpm"),
     "tinta": (100, "surreal, dissonant, eerie ambient, reversed sounds, whispering drones, void, unsettling, 50 bpm"),
+    # subzonas de la aldea (r4 ítem 13): bajo tierra sin melodía, y la emboscada con su propio taiko
+    "aldea-bajo": (90, "dark drone ambient, sustained low drone only, no melody, no flute, no koto, very sparse distant muffled taiko heartbeat, dripping water, smoldering embers, underground cellar beneath a burned village, minimal, static, 60 bpm"),
+    "emboscada": (75, "ambush, tense, aggressive taiko ensemble ostinato, shime-daiko rolls, low shamisen stabs, shakuhachi cries, burning village, minor key, 140 bpm"),
     # jefes y pantallas
     "minijefe": (90, "intense battle, fast taiko drums, shamisen riffs, urgent, combat, samurai duel, 140 bpm"),
     "capitan": (90, "dark duel in a burning village, relentless low taiko ostinato, tsuzumi hits, distorted shamisen tremolo, shakuhachi cries, spear clashes, grief and fury, minor key, 128 bpm"),
+    "sargento": (90, "heavy war drum battle, o-daiko march, relentless taiko ostinato, horagai conch blasts, low shamisen, guard sergeant, martial and brutal, minor key, 94 bpm"),
     "jefe": (90, "epic boss battle, heavy taiko ensemble, shakuhachi screams, dramatic strings, powerful, 150 bpm"),
     "final": (90, "climactic final battle, massive taiko, choir drones, shakuhachi, tragic and heroic, master versus student, 145 bpm"),
     "titulo": (60, "main theme, wistful, solo shakuhachi over koto arpeggios, lone wandering ronin, hopeful melancholy, 72 bpm"),
@@ -90,7 +94,7 @@ def generar(pista: str, toma: int) -> Path:
     dst = TOMAS / f"{pista}-{toma}.mp3"
     crudo = dst.with_suffix(".crudo.mp3"); crudo.write_bytes(fetch_image(a["filename"], a.get("subfolder", ""), a["type"]))
     # volumen parejo entre pistas: zonas a -18 LUFS, peleas a -16
-    lufs = -16 if pista in ("minijefe", "jefe", "final") else -18
+    lufs = -16 if pista in ("minijefe", "jefe", "final", "emboscada", "sargento") else -18
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(crudo), "-af", f"loudnorm=I={lufs}:TP=-1.5:LRA=11",
                     "-ar", "44100", "-b:a", "128k", str(dst)], check=True)
     crudo.unlink()

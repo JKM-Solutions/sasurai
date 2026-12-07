@@ -8,7 +8,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 TOMAS, USO = RAIZ / "art-lab/outputs/musica", RAIZ / "audio/musica"
 NOMBRES = {"aldea": "Aldea quemada", "arrozal": "Arrozales", "bambu": "Bosque de bambú", "ciudad": "Ciudad del castillo", "castillo": "Muralla y castillo",
            "dojo": "Arena de los kenshi", "templo": "Santuario", "torii": "Mil torii", "nieve": "Paso nevado", "cueva": "Cuevas", "minas": "Forja de Kanemori",
-           "sumergida": "Aldea sumergida", "tinta": "Del otro lado", "minijefe": "Minijefes", "jefe": "Jefes", "final": "Pelea final", "titulo": "Pantalla de título"}
+           "sumergida": "Aldea sumergida", "tinta": "Del otro lado", "aldea-bajo": "Bajo la aldea (pozo, bodegas, desván)", "emboscada": "Emboscada del mercado", "sargento": "Sargento del tambor", "minijefe": "Minijefes", "jefe": "Jefes", "final": "Pelea final", "titulo": "Pantalla de título"}
 h = lambda p: hashlib.md5(p.read_bytes()).hexdigest()
 filas = []
 for pista, nombre in NOMBRES.items():
