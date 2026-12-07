@@ -11,7 +11,7 @@ const lineaAviso = (y, c) => { for (let i = 0; i < 6; i++) particles.push({ x: T
 
 const FIRMAS = {
   // Sargento: tres golpes de tambor, cada onda más rápida; la tropa invocada se pone alerta
-  sargento: { n: 'tambor', prep: .5, dur: 1.3, pausa: 1.0, peso: 1.6, magia: true,
+  sargento: { n: 'tambor', prep: .5, dur: 1.3, pausa: 1.0, peso: 1.1, magia: true,   // r9 ítem 5: de 1,6 a 1,1 (salía 1 de cada 3)
     inicio(e) { e.beat = 0; e.tT = 0; e.anillo = 0; },
     tick(e, d, dt) {
       e.vx = 0; e.tT -= dt; e.anillo -= dt;

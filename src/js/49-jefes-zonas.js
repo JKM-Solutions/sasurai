@@ -171,11 +171,13 @@ function elegirGolpe(e, d, f, v) {
   const vale = todos.filter(m => (!m.cerca || Math.abs(v.dx) < m.cerca) && (!m.lejos || v.d > m.lejos) && (!m.cond || m.cond(e)));
   const lista = vale.length ? vale : todos;
   let m = lista[0], tot = lista.reduce((s, q) => s + (q.peso || 1), 0);
-  for (let i = 0; i < 2; i++) {
+  const rec = e.recientes2 || [];   // r9 ítem 5: ningún golpe se repite hasta pasados dos
+  for (let i = 0; i < 5; i++) {
     let r = Math.random() * tot;
     for (const q of lista) { r -= q.peso || 1; if (r <= 0) { m = q; break; } }
-    if (m.n !== e.ultimo || lista.length === 1) break;
+    if (!rec.includes(m.n) || lista.length <= 2) break;
   }
+  e.recientes2 = [m.n, ...rec].slice(0, 2);
   e.mov = m; e.ultimo = m.n; e.st = 'prep'; e.stT = (m.prep || .5) / f; e.dir = Math.sign(v.dx) || e.dir;
   if (d.tamborAviso) {   // cada combinación arranca con 1-3 golpes de tambor (cuántos dice qué viene); la carga empieza después
     e.tambores = d.tamborAviso[m.n] ?? 1; e.tamborPaso = (d.tamborRapido && d.tamborRapido[m.n]) || 0; e.tamborN = 0; e.tamborT = 0; e.vozPend = false;

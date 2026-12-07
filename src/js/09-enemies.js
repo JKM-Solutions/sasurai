@@ -184,7 +184,9 @@ function updateEnemies(dt) {
         e.baseY = e.y;
       } else if (e.st === 'titila') {
         if (Math.random() < .7) particles.push({ x: e.x + e.w / 2, y: e.y + e.h / 2, vx: (Math.random() - .5) * 60, vy: (Math.random() - .5) * 60, life: .2, max: .2, c: '#fff4d0', s: .9, g: 0, a: 1 });
-        if (e.stT <= 0) {   // se lanza a donde vas a estar (te anticipa 0,25 s) y sigue hasta pasarte
+        if (e.stT <= 0 && !e.fintaOni && Math.random() < .3 && respawnT <= 0) { e.fintaOni = true; e.stT = .4; e.y -= 3; sfx('aviso:oni'); }   // r9 ítem 12: a veces titila dos veces (el segundo, más corto: no embiste al primer destello)
+        else if (e.stT <= 0) {   // se lanza a donde vas a estar (te anticipa 0,25 s) y sigue hasta pasarte
+          e.fintaOni = false;
           const tx = p.x + p.w / 2 + p.vx * .25 - (e.x + e.w / 2), ty = p.y + p.h / 2 - (e.y + e.h / 2), td = Math.hypot(tx, ty) || 1;
           e.ex = tx / td; e.ey = ty / td; e.dir = Math.sign(tx) || e.dir;
           e.st = 'embiste'; e.stT = Math.min(1, (td + 22) / 120); sfx('oni:lanza');
@@ -227,7 +229,7 @@ function updateEnemies(dt) {
       if ((atras || e.detras > .7) && respawnT <= 0) { e.detras = 0; e.st = 'gira'; e.stT = .22; e.vx = 0; }   // te siente atrás: se da vuelta con la lanza en alto
       else if (e.cd <= 0 && respawnT <= 0 && Math.sign(dx) === e.dir && Math.abs(dy) < 18) {
         if (Math.abs(dx) < 20) { e.st = 'barre'; e.stT = .45; sfx('aviso:ashi:barre', dx / -160); }   // pegado: barrido bajo (se esquiva saltando)
-        else if (Math.abs(dx) < 50 || e.lejos > 1.2) { e.largo = Math.abs(dx) >= 50; e.lejos = 0; e.st = 'wind'; e.stT = Math.abs(dx) > 40 ? .75 : .6;   // de lejos, aviso más largo: saltarlo llega a cortarlo
+        else if (Math.abs(dx) < 50 || e.lejos > 1.2) { e.largo = Math.abs(dx) >= 50; e.lejos = 0; e.brinca = Math.abs(dx) >= 52 && Math.abs(dx) < 100 && !e.brincoAntes && Math.random() < .4; e.brincoAntes = e.brinca; e.st = 'wind'; e.stT = Math.abs(dx) > 40 ? .75 : .6;   // de lejos, aviso más largo: saltarlo llega a cortarlo
         e.objX = p.x + p.w / 2; e.ladoW = Math.sign(dx); sfx('aviso:ashi', dx / -160); }
       }
       // te quedás a media distancia mirándolo: después de 1,2 s ataca igual (estocada larga)
@@ -244,7 +246,14 @@ function updateEnemies(dt) {
       e.vx = 0; e.stT -= dt;
       if (Math.sign(dx) === -e.ladoW && Math.abs(dx) > 4) { e.dir *= -1; e.st = 'recover'; e.stT = .85; e.vx = 0; e.cortada = true; }   // lo saltaste en el aviso: se le corta la estocada, gira y queda expuesto
       else if (e.stT <= 0 && !e.demora && Math.random() < .25 && respawnT <= 0) { e.demora = true; e.stT = .4; }   // r6 ítem 7: a veces retiene la estocada .4 s más (no siempre sale a tiempo: leer, no contar)
+      else if (e.stT <= 0 && e.brinca) {   // r9 ítem 12: tercer patrón — brinca y clava la lanza hacia abajo al caer (se lo esquiva quedándose quieto o pasando por debajo)
+        e.demora = false; e.brinca = false; e.salto = true; e.st = 'lunge'; e.stT = .6; e.x0 = e.x; e.vy = -250; e.vx = e.dir * Math.max(80, Math.min(170, Math.abs(dx) / .36)); e.onGround = false; sfx('e:salto');
+      }
       else if (e.stT <= 0) { e.demora = false; e.st = 'lunge'; e.stT = e.largo ? .5 : .26; e.x0 = e.x; sfx('e:estocada'); }
+    } else if (e.st === 'lunge' && e.salto) {   // el brinco: la punta golpea sólo bajando
+      e.stT -= dt;
+      e.golpe = e.vy > 30 ? { x: e.dir > 0 ? e.x + e.w - 3 : e.x - 9, y: e.y + e.h - 6, w: 12, h: 12 } : null;
+      if ((e.onGround && e.vy >= 0 && e.stT < .5) || e.stT <= 0) { e.salto = false; e.golpe = null; e.st = 'recover'; e.stT = 1.0; e.vx = 0; if (e.onGround) { sfx('e:pisa'); dust(e.x + e.w / 2, e.y + e.h, 4); } }
     } else if (e.st === 'lunge') {   // estocada que llega (≈ 2,7 tiles)
       e.vx = e.dir * 170; e.stT -= dt;
       // estocada con destino: la punta llega a 6 px de donde estabas al avisar (como mucho 44 px; 80 la larga)

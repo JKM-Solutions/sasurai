@@ -17,6 +17,8 @@
 //   node tools/jugar/jugar.mjs --tab A estados [segundos]      bot PASIVO: no toca nada y registra la secuencia de estados del jefe (o del
 //        enemigo más cercano) cada vez que cambia; sirve para ver cadenas repetidas (default 60 s de juego)
 //   node tools/jugar/jugar.mjs --tab A js "<expresión>"        evaluar en el juego (dev.* está disponible)
+//   NOTAS: dev.audio().log = los últimos 50 sfx {t, n, pan}; dev.audio().sonaron = los nombres distintos. 'nuevo' arranca la partida (el título es
+//   un menú). Para el Capitán: ir aldea-quemada 300 200, paso "right" 40 y mantener 'attack' 120 cuadros: recién cuando termina la escena dev.jefe se llena.
 //   SALTO COMPLETO (3 tiles): "jump,!jump:1 | jump:10 | up:30"  (el !jump arma el salto, mantener 'jump' 10 cuadros lo sostiene)
 //   Una escena se saltea manteniendo 'attack' 0,8 s (paso "attack" 60); 'dev.sinBanner()' limpia el cartel de zona antes de una foto.
 import fs from 'fs';

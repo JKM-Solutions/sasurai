@@ -141,7 +141,7 @@ const MOVS = {
       andar(e, dt, Math.abs(v.dx) > 40 ? e.dir * d.vel : 0);
       if (e.cd <= 0 && v.d < d.vista && Math.abs(v.dy) < 30 && respawnT <= 0) { e.st = 'prepara'; e.stT = .7; }
     } else if (e.st === 'prepara') {
-      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .75; e.picos = 0; e.picoT = 0; shake = Math.max(shake, .15); sfx('hit'); }
+      andar(e, dt, 0, false); e.stT -= dt; if (e.stT <= 0) { e.st = 'ataque'; e.stT = .75; e.picos = 0; e.picoT = 0; shake = Math.max(shake, .15); sfx('e:choque'); }
     } else if (e.st === 'ataque') {
       andar(e, dt, 0, false); e.stT -= dt; e.picoT -= dt;
       if (e.stT > .3) e.golpe = golpeDe(e, { golpe: [12, 8] });
@@ -166,7 +166,7 @@ const MOVS = {
       const dx = p.x + p.w / 2 - (e.x + e.w / 2);
       andar(e, dt, Math.sign(dx) * 95, false); e.stT -= dt;
       if (Math.random() < dt * 14) particles.push({ x: e.x + e.w / 2 + (Math.random() - .5) * 8, y: e.y + e.h - 1, vx: 0, vy: -25, life: .4, max: .4, c: '#9ad0e0', s: .7, g: 0, a: 1 });
-      if (Math.abs(dx) < 6 || e.stT <= 0) { e.st = 'ataque'; e.oculto = false; e.stT = .5; e.dir = Math.sign(dx) || e.dir; sfx('hit'); }
+      if (Math.abs(dx) < 6 || e.stT <= 0) { e.st = 'ataque'; e.oculto = false; e.stT = .5; e.dir = Math.sign(dx) || e.dir; sfx('e:zarpazo'); }
     } else if (e.st === 'ataque') {   // sale con los brazos arriba
       andar(e, dt, 0, false);
       if (e.stT > .15) e.golpe = { x: e.x - 4, y: e.y - 6, w: e.w + 8, h: e.h + 4 };
@@ -233,7 +233,7 @@ const MOVS = {
     } else if (e.st === 'prepara') {
       andar(e, dt, 0, false); e.stT -= dt;
       if (e.stT <= 0) {
-        e.st = 'ataque'; e.stT = .4; shake = Math.max(shake, .3); sfx('hit');
+        e.st = 'ataque'; e.stT = .4; shake = Math.max(shake, .3); sfx('e:choque');
         const x = e.x + e.w / 2 + e.dir * 16, y = e.y + e.h - 3;
         for (let k = 0; k < 4; k++) balas.push({ x, y: y - 4, vx: e.dir * (40 + k * 35) * (k % 2 ? 1 : -.6), vy: -190 - k * 20, g: 480, r: 2, vida: 1.4, tipo: 'fuego', guiada: 0 });
         balas.push({ x, y: y - 1, vx: 0, vy: 0, g: 0, r: 3.5, vida: 1.6, tipo: 'fuego', guiada: 0 });   // el piso ardiendo
@@ -334,7 +334,7 @@ const MOVS = {
     } else if (e.st === 'prepara') {
       andar(e, dt, 0, false); e.stT -= dt;
       if (e.stT <= 0) {
-        e.st = 'ataque'; e.stT = .35; shake = Math.max(shake, .2); sfx('hit');
+        e.st = 'ataque'; e.stT = .35; shake = Math.max(shake, .2); sfx('e:choque');
         if (e.derrumbe) {   // piedras desde el techo, alrededor del jugador
           for (let k = 0; k < 4; k++) {
             const x = Math.max(TILE * 2, Math.min(W - TILE * 2, p.x + p.w / 2 + (k - 1.5) * 22 + (Math.random() - .5) * 10));
@@ -702,7 +702,7 @@ const MOVS = {
     } else if (e.st === 'aire') {
       andar(e, dt, undefined, false); if (e.vy > 0) e.golpe = { x: e.x, y: e.y + 2, w: e.w, h: e.h };
       if (e.onGround) {
-        e.vx = 0; e.st = 'aterriza'; e.stT = .5; shake = Math.max(shake, .3); sfx('hit');
+        e.vx = 0; e.st = 'aterriza'; e.stT = .5; shake = Math.max(shake, .3); sfx('e:pisa');
         for (const s of [-1, 1]) for (let k = 0; k < 2; k++) balas.push({ x: e.x + e.w / 2 + s * 8, y: e.y + e.h - 4, vx: s * (70 + k * 50), vy: -160 - k * 60, g: 600, r: 2, vida: 1.2, tipo: 'semilla', guiada: 0 });
       }
     } else if (e.st === 'aterriza') {
@@ -718,7 +718,7 @@ const MOVS = {
     } else if (e.st === 'prepara') {
       andar(e, dt, 0, false); e.stT -= dt;
       if (e.stT <= 0) {
-        if (e.cerca) { e.st = 'ataque'; e.stT = .35; sfx('hit'); shake = Math.max(shake, .15); }
+        if (e.cerca) { e.st = 'ataque'; e.stT = .35; sfx('e:zarpazo'); shake = Math.max(shake, .15); }
         else { e.st = 'tira'; e.stT = .35; balas.push({ x: e.x + e.w / 2 + e.dir * 12, y: e.y + e.h - 5, vx: e.dir * 120, vy: 0, g: 0, r: 4.5, vida: 3.5, tipo: 'nieve', guiada: 0, rueda: true, crece: true }); sfx('tiro'); }
       }
     } else if (e.st === 'ataque') {
@@ -736,7 +736,7 @@ const MOVS = {
     } else if (e.st === 'prepara') {
       andar(e, dt, 0, false); e.stT -= dt;
       if (e.stT <= 0) {
-        e.st = 'ataque'; e.stT = .4; shake = Math.max(shake, .3); sfx('hit');
+        e.st = 'ataque'; e.stT = .4; shake = Math.max(shake, .3); sfx('e:pisa');
         let y = p.y + p.h; for (let k = 0; k < 6 && !isSolid(Math.floor((p.x + p.w / 2) / TILE), Math.floor((y + 2) / TILE)); k++) y += TILE;
         y = Math.floor((y + 2) / TILE) * TILE;
         for (const dx of [-6, 0, 6]) balas.push({ x: p.x + p.w / 2 + dx, y: y - 3, vx: 0, vy: -250, g: 620, r: 3.2, vida: .9, espera: .55, tipo: 'pilar', guiada: 0 });
@@ -815,7 +815,7 @@ const MOVS = {
       volar(e, dt); e.golpe = { x: e.x - 1, y: e.y - 1, w: e.w + 2, h: e.h + 2 }; e.stT -= dt;
       if (e.stT <= 0 || Math.hypot(p.x + p.w / 2 - e.x - e.w / 2, p.y + p.h / 2 - e.y - e.h / 2) < 12) {
         for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; balas.push({ x: e.x + e.w / 2, y: e.y + e.h / 2, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120 - 40, g: 260, r: 1.8, vida: .7, tipo: 'fuego', guiada: 0 }); }
-        shake = Math.max(shake, .1); sfx('hit'); e.st = 'esconde'; e.oculto = true; e.stT = 2;
+        shake = Math.max(shake, .1); sfx('e:salto'); e.st = 'esconde'; e.oculto = true; e.stT = 2;
       }
     } else if (e.st === 'esconde') {   // apagada: vuelve a su lugar sin que se vea
       e.x = e.x0; e.y = e.y0; e.stT -= dt; if (e.stT <= 0) { e.oculto = false; e.st = 'base'; e.cd = 1; }
@@ -1018,7 +1018,7 @@ const MOVS = {
     } else if (e.st === 'ataque') {   // en picada vertical, acelera hasta tocar algo
       e.vy = Math.min(e.vy + 900 * dt, 420); const y0 = e.y; moveY(e, e.vy * dt);
       e.golpe = { x: e.x - 2, y: e.y, w: e.w + 4, h: e.h + 2 };
-      if (e.y === y0 || e.onGround || e.y > H - e.h - 2) { e.st = 'clavado'; e.stT = 1.0; shake = Math.max(shake, .15); sfx('hit'); }
+      if (e.y === y0 || e.onGround || e.y > H - e.h - 2) { e.st = 'clavado'; e.stT = 1.0; shake = Math.max(shake, .15); sfx('e:clava'); }
     } else if (e.st === 'clavado') {   // aturdido en el piso: la ventana
       e.stT -= dt; if (e.stT <= 0) { e.st = 'sube'; e.stT = 1.4; }
     } else if (e.st === 'sube') {

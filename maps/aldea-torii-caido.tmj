@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 9,
+ "nextobjectid": 10,
  "properties": [
   {
    "name": "nombre",
@@ -1132,6 +1132,18 @@
      "type": "vasija",
      "x": 352,
      "y": 208,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 9,
+     "name": "ruta-aldea",
+     "type": "lectura",
+     "x": 460,
+     "y": 240,
      "width": 0,
      "height": 0,
      "rotation": 0,
