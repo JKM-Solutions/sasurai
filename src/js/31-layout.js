@@ -1,6 +1,7 @@
 /* ---------- Tamaño ---------- */
 const stage = document.getElementById('stage'), bar = document.querySelector('.bar'), hint = document.getElementById('keysHint');
 function fit() {
+  if (document.documentElement.classList.contains('app')) { const w = window.innerWidth, h = window.innerHeight; stage.style.width = w + 'px'; stage.style.height = h + 'px'; resizeCanvas(w, h); return; }   // modo app: toda la pantalla, sin recuadro
   const rs = getComputedStyle(document.documentElement);
   const padFixed = getComputedStyle(pad).position === 'fixed';
   const used = bar.offsetHeight + (padFixed ? 0 : pad.offsetHeight) + (hint.offsetParent ? hint.offsetHeight : 0) + 36;

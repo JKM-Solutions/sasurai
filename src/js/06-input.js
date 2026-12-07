@@ -37,4 +37,4 @@ pad.querySelectorAll('[data-k]').forEach(b => {
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, up));
   b.addEventListener('contextmenu', e => e.preventDefault());
 });
-function updatePadLocks() { pad.querySelector('[data-k="dash"]').classList.toggle('locked', !save.abilities.dash); }
+function updatePadLocks() { pad.querySelector('[data-k="dash"]').classList.toggle('locked', !save.abilities.dash); const gb = pad.querySelector('[data-k="gancho"]'); if (gb) gb.classList.toggle('locked', !save.abilities.kaginawa); }
