@@ -31,6 +31,11 @@
    "name": "jefe",
    "type": "string",
    "value": "El señor del castillo 殿 (daimyō)"
+  },
+  {
+   "name": "habilidad",
+   "type": "string",
+   "value": "embestida"
   }
  ],
  "tilesets": [

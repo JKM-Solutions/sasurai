@@ -7,7 +7,7 @@
    Y acciones de una vez: todas las habilidades, vida llena, una máscara más, monedas, ganar la pelea
    del jefe, volver a la linterna e ir a cualquier sala de la lista. */
 const dios = Object.assign({ inv: false, vuelo: false, mapa: false, tp: false }, prefs.dios || {});
-const HABILIDADES = ['double', 'dash', 'kaginawa', 'yamori', 'tengu', 'kappa', 'sombra', 'farol'];
+const HABILIDADES = ['double', 'dash', 'kaginawa', 'yamori', 'tengu', 'kappa', 'sombra', 'farol', 'embestida'];
 
 // el daño pasa por hurtPlayer (08-player.js): con invencible no hace nada
 {

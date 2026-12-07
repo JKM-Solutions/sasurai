@@ -3,6 +3,12 @@
 const salaSegura = r => r.segura !== undefined ? r.segura : (r.segura = r.ents.some(e => e.t === 'S'));
 // ¿(px, py) cae a menos de 8 tiles de una linterna (S)? Sólo ahí la sala es segura: más lejos puede haber enemigos (r6, ítem 2).
 const cercaDeLinterna = (r, px, py) => r.ents.some(e => e.t === 'S' && Math.hypot(e.x * TILE + TILE / 2 - px, e.y * TILE + TILE / 2 - py) <= 8 * TILE);
+// Enemigos que mataste: no reaparecen al salir y volver a la sala (como en Hollow Knight). Vuelven todos al descansar en una linterna o al morir.
+const yaMurio = (key, sid) => !!(save.muertos && save.muertos[key] && save.muertos[key].includes(sid));
+function enemigosVuelven() {
+  const hubo = save.muertos && Object.keys(save.muertos).length > 0; save.muertos = {};
+  return hubo;
+}
 function enterRoom(key) {
   if (cur && cur.key !== key) cur.art = null;   // liberar memoria del arte de la sala anterior
   cur = rooms[key];
@@ -13,11 +19,13 @@ function enterRoom(key) {
   for (const hg of cur.deco.hangs) { hg.ang = (Math.random() - .5) * .2; hg.angV = 0; }
   for (const e of cur.ents) {
     const id = key + ':' + e.x + ',' + e.y;
-    if (e.t === 'e' && !cercaDeLinterna(cur, e.x * TILE + 8, e.y * TILE + 8)) enemies.push({ kind: 'ashi', x: e.x * TILE + 2, y: e.y * TILE + 2, w: 12, h: 14, vx: 0, vy: 0, dir: Math.random() < 0.5 ? -1 : 1, speed: 22, hp: 4, hurt: 0, kbT: 0, kb: 0, alive: true, onGround: false, anim: Math.random() * 3, st: 'walk', stT: 0, cd: 0 });
-    else if (e.t === 'f' && !cercaDeLinterna(cur, e.x * TILE + 8, e.y * TILE + 8)) enemies.push({ kind: 'oni', x: e.x * TILE + 3, y: e.y * TILE + 3, baseY: e.y * TILE + 3, w: 10, h: 10, dir: Math.random() < 0.5 ? -1 : 1, speed: 34, hp: 4, hurt: 0, alive: true, anim: Math.random() * 6 });
+    const nAntes = enemies.length;
+    if (e.t === 'e' && !yaMurio(key, id) && !cercaDeLinterna(cur, e.x * TILE + 8, e.y * TILE + 8)) enemies.push({ kind: 'ashi', x: e.x * TILE + 2, y: e.y * TILE + 2, w: 12, h: 14, vx: 0, vy: 0, dir: Math.random() < 0.5 ? -1 : 1, speed: 22, hp: 4, hurt: 0, kbT: 0, kb: 0, alive: true, onGround: false, anim: Math.random() * 3, st: 'walk', stT: 0, cd: 0 });
+    else if (e.t === 'f' && !yaMurio(key, id) && !cercaDeLinterna(cur, e.x * TILE + 8, e.y * TILE + 8)) enemies.push({ kind: 'oni', x: e.x * TILE + 3, y: e.y * TILE + 3, baseY: e.y * TILE + 3, w: 10, h: 10, dir: Math.random() < 0.5 ? -1 : 1, speed: 34, hp: 4, hurt: 0, alive: true, anim: Math.random() * 6 });
     else if (e.t === 'S') shrines.push({ tx: e.x, ty: e.y, box: { x: e.x * TILE + 1, y: e.y * TILE - 2, w: 14, h: 18 } });
     else if (e.t === 'L') levers.push({ id, x: e.x * TILE + 3, y: e.y * TILE, w: 10, h: 16, on: save.levers.includes(id), swing: 0 });
     else if ('DHRM'.includes(e.t) && !save.got.includes(id)) pickups.push({ t: e.t, id, x: e.x * TILE + 2, y: e.y * TILE + 1, w: 12, h: 12, bob: Math.random() * 6 });
+    if (enemies.length > nAntes) enemies[nAntes].sid = id;   // para que, si lo matás, no vuelva hasta que descanses en una linterna o mueras
   }
   if (!save.visited.includes(key)) save.visited.push(key);
   if (!cur.interior && cur.zone !== lastZone && !window.__sinCartel) { lastZone = cur.zone; roomLabel = { text: cur.zone, theme: cur.theme, t: 3.4, max: 3.4 }; }

@@ -134,6 +134,7 @@ function damageEnemy(e, dir, aim) {
 const CADAVER_T = 3.2;
 function matarEnemigo(e, dir) {
   const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+  if (e.sid && !e.invocado && e.kind !== 'jefe') ((save.muertos ||= {})[cur.key] ||= []).push(e.sid);   // no reaparece hasta descansar o morir
   {
     e.alive = false; sfx('kill'); if (e.kind === 'jefe' || (e.def && e.def.firme)) flashT = 0.1; shake = Math.max(shake, 0.16);   // el destello de pantalla, sólo para los grandes
     const vuela = e.kind === 'oni';
@@ -414,7 +415,7 @@ function interactions() {
       save.shrine = { room: cur.key, tx: s.tx, ty: s.ty };
       p.hp = p.maxHp; writeSave(); sfx('save');
       burst(s.tx * TILE + 8, s.ty * TILE + 4, 14, [C.kin, C.washi], 90, -60);
-      showBanner('灯', 'Linterna encendida', 'Progreso guardado. Vida restaurada.', 2.2);
+      showBanner('灯', 'Linterna encendida', enemigosVuelven() ? 'Descansaste: vida restaurada y los enemigos vuelven.' : 'Progreso guardado. Vida restaurada.', 2.6);
     }
   }
   p.atShrine = atAny;

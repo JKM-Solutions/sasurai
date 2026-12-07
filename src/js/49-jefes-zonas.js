@@ -15,6 +15,7 @@ const HAB_INFO = {
   kaginawa: ['鉤', 'Kaginawa', 'F cerca de una argolla: el garfio te tira hacia ella y te lanza.'],
   tengu: ['扇', 'Abanico del tengu', 'Mantené saltar en el aire para planear; en las corrientes, subís.'],
   sombra: ['影', 'Paso de sombra', 'El impulso atraviesa la tinta negra.'],
+  embestida: ['鉄', 'Embestida de hierro', 'Impulso apretando ↓: una carga larga que rompe el cristal de hielo y los muros frágiles.'],
 };
 
 function jefeG(id, d) {

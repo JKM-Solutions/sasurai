@@ -15,10 +15,10 @@ function buildTerrain(room) {
   const rnd = seeded(room.seed + 99);
   const tap = tapado(room);   // tiles con arte propio (21f-hitos.js): se pisan pero no se pintan como roca
   const at = (x, y) => (x < 0 || x >= COLS || y < 0 || y >= ROWS) ? '#' : tap.has(x + ',' + y) ? '.' : room.grid[y][x];
-  const sol = (x, y) => '#X'.includes(at(x, y));
-  const open = (x, y) => !'#BX'.includes(at(x, y));
+  const sol = (x, y) => '#XIQ'.includes(at(x, y));
+  const open = (x, y) => !'#BXIQ'.includes(at(x, y));
   const cells = [];
-  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if ('#X'.includes(room.grid[y][x]) && !tap.has(x + ',' + y)) cells.push([x, y]);
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if ('#XIQ'.includes(room.grid[y][x]) && !tap.has(x + ',' + y)) cells.push([x, y]);
 
   if (room.interior) pintarInterior(g, T, rnd, cells, sol, open);
   else {
@@ -164,6 +164,8 @@ function buildTerrain(room) {
     if (ch === 'B') barricade(g, x * TILE, y * TILE, at(x, y - 1) !== 'B', at(x, y + 1) !== 'B', rnd);
     else if (ch === 'X' && open(x, y - 1) && (at(x - 1, y) === 'X' || at(x + 1, y) === 'X')) tablones(g, x * TILE, y * TILE, rnd, at(x - 1, y) !== 'X', at(x + 1, y) !== 'X');
     else if (ch === 'X') cracks(g, x * TILE, y * TILE, rnd, open(x - 1, y) || open(x + 1, y) || open(x, y - 1) || open(x, y + 1));
+    else if (ch === 'I') hielo(g, x * TILE, y * TILE, rnd, open(x, y - 1));
+    else if (ch === 'Q') cristal(g, x * TILE, y * TILE, rnd);
     else if (ch === 'G') gate(g, x * TILE, y * TILE, at(x - 1, y) === 'G' || at(x + 1, y) === 'G');
     else if (ch === '^') stakes(g, x * TILE, y * TILE, rnd, room.theme, room.puntas);
     else if (ch === 'W') agua(g, x * TILE, y * TILE, at(x, y - 1) !== 'W');
@@ -562,7 +564,7 @@ function suavizarTerreno(c, room, R, T, at) {
   const k = .5, u = TILE * R * k, pad = 2, mw = Math.ceil((COLS + pad * 2) * u), mh = Math.ceil((ROWS + pad * 2) * u);
   const m = mk(mw, mh), mg = m.getContext('2d');
   mg.fillStyle = '#fff';
-  const solido = (x, y) => '#X'.includes(at(Math.max(0, Math.min(COLS - 1, x)), Math.max(0, Math.min(ROWS - 1, y))));   // afuera: como el borde
+  const solido = (x, y) => '#XIQ'.includes(at(Math.max(0, Math.min(COLS - 1, x)), Math.max(0, Math.min(ROWS - 1, y))));   // afuera: como el borde
   for (let y = -pad; y < ROWS + pad; y++) for (let x = -pad; x < COLS + pad; x++) if (solido(x, y)) mg.fillRect((x + pad) * u, (y + pad) * u, u + .6, u + .6);
   const b = mk(mw, mh), bg = b.getContext('2d');
   bg.filter = `blur(${(u * .42).toFixed(1)}px)`; bg.drawImage(m, 0, 0); bg.filter = 'none';

@@ -16,7 +16,7 @@ Alcanzadas 228 de 231 salas.
 - ronda 1: jefe-madre-onibi en cuevas-12 → — (167 salas abiertas)
 - ronda 1: jefe-oni-fragua en forja-09 → — (167 salas abiertas)
 - ronda 1: jefe-halconero en muralla-07 → kaginawa (167 salas abiertas)
-- ronda 1: jefe-daimyo en muralla-12 → — (167 salas abiertas)
+- ronda 1: jefe-daimyo en muralla-12 → embestida (167 salas abiertas)
 - ronda 1: jefe-umibozu en sumergida-12 → sombra (167 salas abiertas)
 - ronda 2: jefe-sellado en abismo-04 → — (228 salas abiertas)
 - ronda 2: jefe-yuki-onna en paso-06 → grulla (228 salas abiertas)

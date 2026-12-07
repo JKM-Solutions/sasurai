@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = p => fs.readFileSync(path.join(root, p), 'utf8');
 const TILE = 16;
 const THEMES = ['aldea', 'bambu', 'castillo', 'cueva', 'templo', 'casa', 'arrozal', 'ciudad', 'dojo', 'minas', 'nieve', 'sumergida', 'tinta', 'torii'];   // casa: interiores (21c-casa.js)
-const CHAR = { terreno: '#', estacas: '^', barricada: 'B', inicio: 'p', linterna: 'S', grulla: 'D', iai: 'H', espada: 'R', ashigaru: 'e', onibi: 'f', agrietada: 'X', porton: 'G', palanca: 'L', agua: 'W', tinta: 'K', argolla: 'A', corriente: 'V', fragmento: 'M', reja: 'T' };
+const CHAR = { terreno: '#', estacas: '^', barricada: 'B', inicio: 'p', linterna: 'S', grulla: 'D', iai: 'H', espada: 'R', ashigaru: 'e', onibi: 'f', agrietada: 'X', porton: 'G', palanca: 'L', agua: 'W', tinta: 'K', argolla: 'A', corriente: 'V', fragmento: 'M', reja: 'T', hielo: 'I', cristal: 'Q' };
 const errors = [], warnings = [];
 
 // ---- Tileset: id de tile → carácter del juego ----
@@ -40,7 +40,7 @@ for (const m of world.maps) {
   const prop = n => (map.properties || []).find(q => q.name === n)?.value;
   const name = prop('nombre') || key, theme = prop('tema') || 'aldea', zone = prop('zona') || name;
   const interior = !!prop('interior'), estilo = prop('estilo') || '', secreta = !!prop('secreta'), oscuro = !!prop('oscuro');
-  const extra = { fondo: prop('fondo'), tinte: prop('tinte'), habilidad: prop('habilidad'), jefe: prop('jefe'), minijefe: prop('minijefe') };   // fichas del armado (las muestra el visor)   // secreta: el mapa comprado no la revela   // interiores: se entra por puertas, no por los bordes
+  const extra = { fondo: prop('fondo'), tinte: prop('tinte'), habilidad: prop('habilidad'), jefe: prop('jefe'), minijefe: prop('minijefe'), viento: prop('viento'), ventisca: prop('ventisca') };   // fichas del armado (las muestra el visor)   // secreta: el mapa comprado no la revela   // interiores: se entra por puertas, no por los bordes
   if (!THEMES.includes(theme)) errors.push(`${where}: tema "${theme}" desconocido (usá ${THEMES.join(', ')})`);
   const ts = map.tilesets[0], tmap = loadTileset(ts.source);
   const w = map.width, h = map.height;
@@ -87,7 +87,7 @@ for (let i = 0; i < rooms.length; i++) for (let j = i + 1; j < rooms.length; j++
 
 // ---- Salidas sin destino: celdas abiertas en el borde que no dan a otra sala ----
 // las barricadas (B) cuentan como paso: se rompen con el impulso
-const open = (r, tx, ty) => { const c = r.rows[ty]?.[tx]; return c !== undefined && c !== '#'; };
+const open = (r, tx, ty) => { const c = r.rows[ty]?.[tx]; return c !== undefined && c !== '#' && c !== 'I'; };
 function roomAt(wx, wy) { return rooms.find(r => wx >= r.x && wx < r.x + r.rows[0].length * TILE && wy >= r.y && wy < r.y + r.rows.length * TILE); }
 for (const r of rooms) {
   const w = r.rows[0].length, h = r.rows.length;

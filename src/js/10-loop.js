@@ -12,7 +12,7 @@ function step(dt) {
   if (respawnT > 0) {
     respawnT -= dt;
     if (respawnT <= 0) {
-      if (respawnKind === 'shrine') { perderBolsa(); perderKi(); spawnAtShrine(); sfx('renace'); }   // 43-moneda.js · 08c-ki.js
+      if (respawnKind === 'shrine') { perderBolsa(); perderKi(); enemigosVuelven(); spawnAtShrine(); sfx('renace'); }   // 43-moneda.js · 08c-ki.js
       else {
         p.x = p.lastSafe.x; p.y = p.lastSafe.y; p.vx = p.vy = 0; p.inv = 0.8; p.dashT = 0;
         const pie = p.y + p.h, lado = [-1, 1].find(s => [8, 20, 36, 52, 64].some(dd => peligroCerca(p.x + p.w / 2 + s * dd, pie, 0)));

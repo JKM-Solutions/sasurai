@@ -93,5 +93,5 @@ function tileAt(tx, ty) {
   const wx = cur.x + tx * TILE + 8, wy = cur.y + ty * TILE + 8, r = roomAt(wx, wy);
   return r ? r.grid[Math.floor((wy - r.y) / TILE)][Math.floor((wx - r.x) / TILE)] : '.';
 }
-const SOLID = '#BXGK';   // K: barrera de tinta (la atraviesa el Paso de sombra)
+const SOLID = '#BXGKIQ';   // I: hielo (resbala) · Q: cristal de hielo (sólo lo rompe la embestida) ·   // K: barrera de tinta (la atraviesa el Paso de sombra)
 const isSolid = (tx, ty) => { const c = tileAt(tx, ty); return c === 'K' ? !(save.abilities.sombra && p.dashT > 0) : SOLID.includes(c); };   // la tinta se atraviesa con el paso de sombra

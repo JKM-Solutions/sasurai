@@ -62,9 +62,10 @@ def estado_sala(s: Sala, ab: frozenset, vencidos: frozenset):
         if c == "G": return "." if jefe_ok else "G"
         if c == "W": return "." if "kappa" in ab else "W"
         if c == "T": return "."
+        if c == "Q": return "." if "embestida" in ab else "Q"
         return c
     G = [[tr(c) for c in fila] for fila in g]
-    SOL = set("#BGK")
+    SOL = set("#BGKIQ")
     libre = lambda x, y: 0 <= x < w and 0 <= y < h and G[y][x] not in SOL and G[y][x] not in "^W"
     piso = lambda x, y: libre(x, y) and (y + 1 >= h or G[y + 1][x] in SOL)
     pies = [(x, y) for y in range(h) for x in range(w) if piso(x, y)]
@@ -90,8 +91,14 @@ def estado_sala(s: Sala, ab: frozenset, vencidos: frozenset):
                 if dy < 0 and abs(dx) > hueco - (1 if -dy >= alto else 0):
                     continue
                 top = min(y, y + dy)
-                if col_libre(x, top, y) and col_libre(x + dx, top, y + dy):
-                    ady[i].add(j)
+                if dx == 0:
+                    if col_libre(x, top, y) and col_libre(x + dx, top, y + dy): ady[i].add(j)
+                    continue
+                # un salto en horizontal necesita un «pasillo» libre a algún nivel hasta `alto` filas sobre el piso más alto (los muros altos bloquean)
+                lo, hi = min(x, x + dx), max(x, x + dx)
+                for r in range(top, max(-1, top - alto) - 1, -1):
+                    if all(libre(xx, r) for xx in range(lo, hi + 1)) and col_libre(x, r, y) and col_libre(x + dx, r, y + dy):
+                        ady[i].add(j); break
     # yamori: se trepa por cualquier pared (cara vertical continua de roca junto a aire): todos los pisos pegados a esa cara, a cualquier altura de ella, quedan unidos
     if "yamori" in ab:
         for dx_w in (-1, 1):                   # la pared está a dx_w del aire
@@ -179,7 +186,7 @@ def sala_bajo(s, ab, vencidos):
     jefe_ok = s.key in vencidos or s.jefe is None
     tiene = set("BKGWXT")
     usado = {c for fila in s.g for c in fila} & tiene
-    clave = (s.key, HAB_SALTO(ab), frozenset(ab & {'yamori', 'kaginawa', 'tengu', 'grulla', 'iai'}), ("B" in usado and "iai" in ab, "K" in usado and "sombra" in ab, "W" in usado and "kappa" in ab, "G" in usado and jefe_ok))
+    clave = (s.key, HAB_SALTO(ab), frozenset(ab & {'yamori', 'kaginawa', 'tengu', 'grulla', 'iai', 'embestida', 'sombra'}), ("B" in usado and "iai" in ab, "K" in usado and "sombra" in ab, "W" in usado and "kappa" in ab, "G" in usado and jefe_ok))
     if clave not in CACHE:
         CACHE[clave] = estado_sala(s, ab, vencidos)[0]
     return CACHE[clave]
@@ -317,7 +324,7 @@ if __name__ == "__main__" and "--informe" not in sys.argv:
 # =====================================================================================================
 import heapq, itertools
 
-HABS = ["iai", "yamori", "kappa", "kaginawa", "grulla", "tengu", "sombra"]
+HABS = ["iai", "yamori", "kappa", "kaginawa", "grulla", "tengu", "sombra", "embestida"]
 JEFE_HAB = {s.key: s.hab for s in SALAS.values() if s.hab}
 
 def alcanzable_sala(sala, ab, venc, inicio):
