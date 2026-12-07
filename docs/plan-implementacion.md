@@ -23,7 +23,7 @@
 | Zonas con reglas propias | Cada bioma cambia la física, la visibilidad, los enemigos | Sólo cambia el color/fondo | Hielo, viento, calor, barro, aguas, sellos, oscuridad, sin piso | F1-F2 | L |
 | Música por zona y jefe | Tema por zona, capas de combate, jefes con leitmotiv | 21 pistas, varias parecidas | Paleta instrumental por zona + capas + leitmotiv de cada jefe | F3 | M |
 | Atajos y viaje rápido | Estaciones de Stag; Bellways en SS; atajos que se abren desde un lado | Algunos portones G | **Kagos** (palanquines): estaciones de viaje; atajos con palanca en todas las zonas | F4 | M |
-| Mapa y marcadores | Cornifer vende mapa; Iselda pins; brújula | Mapa dibujado, sin marcadores | Kōsuke vende mapas por zona; sellos/pins; brújula (omamori) | F4 | M |
+| Mapa y marcadores | Cornifer vende mapa; Iselda pins; brújula | **HECHO (2026-12-07):** el mapa se revela caminando, se recorre/zoom/centra, 5 tipos de marcador, flechas en salidas sin visitar, % explorado. Falta: mapas de zona de Kōsuke con arte propio y brújula | Falta sólo la compra por zona y la brújula (omamori) | F4 | S |
 | Amuletos | 40 charms con muescas | 8 omamori | 28-32 omamori con muescas y combos | F4 | M |
 | Mejoras de arma | Nail 5 niveles + Nail Arts | 4 hierros = 1 mejora | 5 niveles de espada + 3 **artes** (círculo, carga, gran tajo) | F4 | M |
 | Curar y recursos | Soul/Focus; en SS Silk/Bind | Ki: curar con Q | Mantener ki/curar + «hilo» como recurso de herramientas | F4 | S |
