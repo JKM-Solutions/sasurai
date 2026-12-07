@@ -113,7 +113,7 @@ try {
     for (let k = 0; k < seg * 60; k++) {
       await ev(`dev.step(1 / 60)`);
       if (k % 3) continue;
-      const st = await ev(`(() => { const j = dev.jefe && dev.jefe.e && dev.jefe.e.alive ? dev.jefe.e : dev.enemies.find(e => e.alive && !e.oculto); return j ? (j.id || j.kind) + ':' + j.st : '-'; })()`);
+      const st = await ev(`(() => { const j = dev.jefe && dev.jefe.e && dev.jefe.e.alive ? dev.jefe.e : dev.enemies.find(e => e.alive && !e.oculto); return j ? (j.id || j.kind) + ':' + j.st + (j.mov && /prep|golpe/.test(j.st) ? '/' + j.mov.n : '') : '-'; })()`);
       if (st !== ant) { regs.push(((k / 60).toFixed(1)) + 's ' + st); ant = st; }
     }
     out = { segundos: seg, cambios: regs.length, secuencia: regs.slice(0, 400), estado: await ev(ESTADO) };

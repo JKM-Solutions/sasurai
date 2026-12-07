@@ -461,7 +461,7 @@ const MOVS = {
     const k = e.alerta ? 1.4 : 1;
     if (e.st === 'base') {
       andar(e, dt, e.dir * d.vel * k);
-      if (respawnT <= 0 && v.d < (d.vista || 150) && Math.abs(v.dy) < 30) { e.st = 'acecha'; e.dir = Math.sign(v.dx) || e.dir; }
+      if (respawnT <= 0 && v.d < (d.vista || 150) && Math.abs(v.dy) < 56) { e.st = 'acecha'; e.dir = Math.sign(v.dx) || e.dir; }   // r7 ítem 4: también desde repisas de hasta 3 tiles de desnivel
     } else if (e.st === 'acecha') {   // se acerca despacio, agachado, hasta la distancia de salto
       e.dir = Math.sign(v.dx) || e.dir;
       andar(e, dt, Math.abs(v.dx) > (d.salta || 58) ? e.dir * d.vel * 1.2 * k : 0, false);
