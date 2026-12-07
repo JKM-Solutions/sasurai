@@ -12,7 +12,7 @@
        *vacia(E) },                          // opcional: qué dice cuando no le queda nada
    Desde una charla: yield* abrirTienda(E, 'kosuke'). ↑/↓ elige, saltar compra, tajo o impulso cierra. */
 const TIENDAS = {};
-const precioDe = a => om('kitsune') ? Math.ceil(a.precio * .75) : a.precio;   // cola de zorro (50-objetos.js)
+const precioDe = a => Math.max(1, Math.ceil((om('kitsune') ? Math.ceil(a.precio * .75) : a.precio) * mundo('precio', 1)));   // mundo('precio'): las decisiones lo suben o lo bajan (67-mundo.js)   // cola de zorro (50-objetos.js)
 
 function* abrirTienda(E, id) {
   const def = TIENDAS[id];

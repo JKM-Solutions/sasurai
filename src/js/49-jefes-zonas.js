@@ -64,6 +64,7 @@ function prepararSalaJefe(room) {
 
 // ---------------- escena de presentación y victoria ----------------
 function* escenaJefeG(E, id, d) {
+  if (typeof TEXTOS_JEFE !== 'undefined' && TEXTOS_JEFE[id]) d = Object.assign({}, d, TEXTOS_JEFE[id]);
   if (save.flags['jefe:' + id]) return;
   JEFES[id].arena = arenaDeSala();
   // a media pantalla tuya, hacia el centro de la sala: los dos en cuadro desde el primer momento
@@ -92,6 +93,7 @@ function* escenaJefeG(E, id, d) {
   if (d.alEmpezar) d.alEmpezar(e);
 }
 function* victoriaJefeG(E, j, d) {
+  if (typeof TEXTOS_JEFE !== 'undefined' && TEXTOS_JEFE[j.id]) d = Object.assign({}, d, TEXTOS_JEFE[j.id]);   // textos reescritos por la historia (7x-historia-*.js)
   for (const o of enemies) if (o.invocado && o.alive) { o.alive = false; humoNinja(o.x + o.w / 2, o.y + o.h / 2); }
   balas = [];
   if (d.adios) yield E.decir(d.adiosQuien === undefined ? d.quien : d.adiosQuien, d.adios);
@@ -565,9 +567,8 @@ jefeG('tetsu3', { nombre: 'Tetsu', kanji: '鉄', sub: 'El otro discípulo · due
 jefeG('maestro', { nombre: 'El maestro', kanji: '師', sub: 'Lo que queda de él', hp: 46, w: 12, h: 24, vel: 60, dist: 56, saltoV: 470, f2: 1.4,
   frase: ['Te eché de la montaña para que no vieras esto.', 'Y volviste igual. Siempre fuiste el más terco.'],
   adios: ['La máscara del maestro se parte en dos.', '«…Gracias. Debajo del santuario hay una puerta. No la abras si no estás seguro.»'], adiosQuien: null,
-  *alGanar(E) {   // la espada del maestro: fin de la demo (antes era el pickup R en el piso de la sala)
-    yield E.aviso('刀', 'La espada del maestro', 'La recuperaste.', 3.2);
-    setTimeout(() => { sfx('pick'); win(); }, 900);
+  *alGanar(E) {   // el pozo: tres finales (67-mundo.js). Antes era «la espada del maestro» y se terminaba la demo.
+    yield* finalDelPozo(E);
   },
   golpes: [M.tajo({ w: 30, prep: .35 }), M.teleporte({ w: 30 }), M.disparo({ tipo: 'ofuda', n: 3, abanico: .4, vel: 90, guiada: 1.4, r: 3, vida: 5 }), M.barrido({ w: 30 })],
   golpes2: [M.circulo({ n: 12, tipo: 'ofuda', vel: 90, anillos: 2 }), M.invocar({ ids: ['sombra'], n: 2, max: 2 }), M.onda({ velOnda: 200 })],
@@ -594,6 +595,7 @@ jefeG('umibozu', { nombre: 'Umibōzu', kanji: '海坊主', sub: 'El monje del fo
 // ================= Del otro lado =================
 jefeG('sellado', { nombre: 'Lo que sellaba el maestro', kanji: '無', sub: 'Sin nombre', hp: 50, w: 30, h: 30, mueve: 'vuela', vel: 40, dist: 60, altura: 40, ondaRgb: '200,40,50', f2: 1.45,
   frase: null, adios: ['La tinta se derrama sobre la nada y se queda quieta.', 'Por primera vez, el valle duerme sin miedo.'], adiosQuien: null,
+  *alGanar(E) { if (mundo('final:nombres')) yield* finalNombres(E); },   // sólo es el final verdadero si se llegó por el camino de los nombres
   golpes: [M.circulo({ n: 14, tipo: 'ofuda', vel: 90 }), M.lluvia({ tipo: 'semilla', vel: 50, cada: .1, r: 3 }), M.invocar({ ids: ['eco', 'nada'], n: 2, max: 3 }), M.teleporte({ w: 40, h: 24 })],
   golpes2: [M.circulo({ n: 18, tipo: 'fuego', vel: 120, anillos: 3 }), M.picada({ vel: 320, ondas: true }), M.disparo({ tipo: 'ofuda', n: 7, abanico: .35, vel: 100, guiada: 1, r: 3 })],
   dibujar(g, e, t, pose) {
