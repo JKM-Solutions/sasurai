@@ -11,6 +11,7 @@ registrarNombre('paso-taro', 'Paso nevado', 'Tarō', 'El último pastor del paso
 
 const _yuki = () => decidido('yuki'), _taro = () => decidido('taro');
 Object.assign(LECTURAS, {
+  'cayado-gen': { forma: 'lapida', kanji: '杖', nombre: 'paso-gen', lineas: ['Un cayado de pastor, clavado en la nieve como un aviso. Tiene un nombre tallado en el mango: «Gen».', 'Alguien lo dejó donde ella pudiera encontrarlo. Nadie vino a buscarlo.'] },
   'lapida-gen': { forma: 'lapida', kanji: '玄', nombre: 'paso-gen', lineas: () => _yuki() === 'perdonada'
     ? ['«Gen, pastor. Volvió con su mujer.»', 'Alguien pasó un dedo por la piedra: la escarcha ya no la cubre.']
     : ['«Gen, pastor del paso. Salió a buscar una oveja y la ventisca lo trajo de vuelta… en pedazos de hielo.»', 'Debajo, con otra letra, casi borrada: «Ella no deja de buscarlo.»'] },
@@ -59,14 +60,14 @@ NPCS.taro = {
     extra(g, h, t) { g.save(); g.translate(5, -h * .5); g.rotate(Math.sin(t * 1.4) * .04); g.strokeStyle = '#5a3c20'; g.lineWidth = .9; g.beginPath(); g.moveTo(0, h * .5); g.lineTo(0, -4); g.stroke(); g.restore(); } },
   esta: () => _taro() !== 'ignorado',
   *hablar(E, n, vez) {
-    if (_taro() === 'ayudado') { yield E.decir('taro', ['El rebaño aguantó gracias a vos.', 'Si vas al Nevero, buscá en el cristal que nadie rompió: ahí guardan un copo que no se derrite.']); return; }
-    yield E.decir('taro', ['Soy Tarō. El último pastor del paso: las ovejas ya no suben, y yo tampoco puedo bajar.', 'Con 60 monedas compro heno en el pueblo y las salvo. No te las pido regaladas: te cuento a cambio lo que sé de la montaña.']);
+    if (_taro() === 'ayudado') { yield E.decir('taro', ['El rebaño aguantó gracias a vos.', 'Si vas al Nevero, en el Campo de nieve hay un muro de cristal que nadie rompió: detrás guardan un copo que no se derrite.']); return; }
+    yield E.decir('taro', ['Soy Tarō. El último pastor del paso: las ovejas ya no suben, y yo tampoco puedo bajar.', 'Con 60 monedas (juntalas y volvé, acá me quedo) compro heno en el pueblo y las salvo. No te las pido regaladas: te cuento a cambio lo que sé de la montaña.']);
     const i = yield E.elegir([`Darle 60 mon (tenés ${save.mon || 0})`, 'Decirle que no podés'], 'Tarō espera.');
     if (i === 0 && (save.mon || 0) >= 60) {
       decidir('taro', 'ayudado', { mon: -60, huella: 2, nombres: ['paso-taro'], zona: 'paso', cronica: 'Le diste 60 mon al pastor Tarō: su rebaño pasó el invierno y te contó dónde buscar el copo que no se derrite.' });
-      yield E.decir('taro', ['Que la nieve te sea leve. Si vas al Nevero, buscá un muro de cristal: detrás hay algo que no se derrite.']);
+      yield E.decir('taro', ['Que la nieve te sea leve. En el Campo de nieve, buscá un muro de cristal: detrás hay algo que no se derrite.']);
     } else {
-      if (i === 0) yield E.decir('taro', ['No te alcanza. Está bien. No te preocupes.']);
+      if (i === 0) { yield E.decir('taro', ['No te alcanza. Está bien. Volvé cuando puedas: el heno no se va a ir a ningún lado… el invierno sí viene.']); return; }   // sin monedas NO se decide nada: el pastor espera
       decidir('taro', 'ignorado', { huella: -1, zona: 'paso', cronica: 'No pudiste o no quisiste ayudar a Tarō: se quedó sin heno y el invierno se llevó su rebaño.' });
       yield E.decir('taro', ['Entiendo. Cada uno carga con lo suyo.']);
       yield E.npcIrse('taro');

@@ -25,8 +25,15 @@ function _romperAdelante(alcance) {   // la embestida rompe cristal (Q) y parede
   for (const dy of [3, p.h / 2, p.h - 3]) {
     const tx = Math.floor(x / TILE), ty = Math.floor((p.y + dy) / TILE), c = tileAt(tx, ty);
     if (c !== 'Q' && c !== 'X') continue;
-    cur.grid[ty][tx] = '.'; save.broken.push(cur.key + ':' + tx + ',' + ty); if (cur.art) cur.art.terrain = null;
-    burst(tx * TILE + 8, ty * TILE + 8, 14, c === 'Q' ? ['#cfeeff', '#8fd0f0', '#ffffff'] : [C.take, C.takeHi, '#b89a62'], 200);
+    // un golpe rompe TODO el cristal conectado (si no, quedaba un hueco que trababa el paso)
+    const pila = [[tx, ty]], rotos = [];
+    while (pila.length && rotos.length < 48) {
+      const [a, b] = pila.pop(); if (tileAt(a, b) !== c || (c === 'X' && rotos.length)) continue;
+      cur.grid[b][a] = '.'; rotos.push([a, b]); save.broken.push(cur.key + ':' + a + ',' + b);
+      if (c === 'Q') pila.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]);
+    }
+    if (cur.art) cur.art.terrain = null;
+    for (const [a, b] of rotos) burst(a * TILE + 8, b * TILE + 8, 10, c === 'Q' ? ['#cfeeff', '#8fd0f0', '#ffffff'] : [C.take, C.takeHi, '#b89a62'], 200);
     sfx('break'); shake = Math.max(shake, .22); hitstop = Math.max(hitstop, .05);
   }
 }
@@ -54,6 +61,7 @@ updatePlayer = function (dt) {
   }
   // ---- viento: ráfagas que empujan sobre todo en el aire ----
   const v = cur && cur.viento ? Number(cur.viento) * mundo('vientoMult', 1) : 0;   // las decisiones del Paso (70-historia-paso.js) lo suben o lo bajan
+  if (!v && typeof ambSon !== 'undefined' && actx && ambSon.camas) for (const c of ambSon.camas) if (c.nombre === 'vientoFuerte' && c._ventiscaRest !== true) { c.g.gain.setTargetAtTime(CAMAS.vientoFuerte[3], actx.currentTime, .6); }
   if (v && !(p.dashT > 0) && !escena && state === 'play') {
     const rafaga = .22 + .78 * Math.max(0, Math.sin(clock * .8 + (cur.x || 0) * .001)) ** 1.4;
     moveX(p, v * rafaga * dt * (p.onGround ? .4 : .7), false);
@@ -65,6 +73,6 @@ updatePlayer = function (dt) {
 /* ---- contenido del piloto: carteles y el amuleto de escarcha ---- */
 Object.assign(LECTURAS, {
   'hielo-paso': { forma: 'lapida', kanji: '氷', lineas: ['Una piedra cubierta de escarcha, con letras que el viento va borrando:', '«El hielo no perdona al apurado. Soltá la dirección con tiempo: el suelo tarda en frenarte.»'] },
-  'cristal-paso': { forma: 'cartel', kanji: '晶', lineas: ['Un cartel clavado frente a un muro de cristal azul. Alguien raspó con una uña:', '«Este cristal no cede a tajos ni a impulsos. Sólo la carga de hierro del daimyō lo rompe: Impulso apretando ↓. Se la ganás en la muralla.»'] },
+  'cristal-paso': { forma: 'cartel', kanji: '晶', lineas: ['Un cartel clavado frente a un muro de cristal azul, lleno de grietas finas. Alguien raspó con una uña:', '«Ni a tajos ni a impulsos. Sólo cede a una carga de hierro, y esa fuerza la guarda el daimyō de la muralla.»'] },
 });
 OMAMORI.koori = { nombre: 'Escarcha de la montaña', kanji: '霜', color: '#9fd0f0', ranuras: 1, desc: 'Un copo que no se derrite. Pisás el hielo como si fuera roca: no resbalás.' };
