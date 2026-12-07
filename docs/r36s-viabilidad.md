@@ -33,3 +33,16 @@ Viable pero justo: ~20–30 fps. Trabajo estimado: varios días (shim de Canvas2
 | R36S (A35 ≈ ×3 más lento) | **~8–10 (estimado)** | ~40 ms | ~75–90 ms |
 Hallazgos: (1) el etalonaje a pantalla completa (overlay/soft-light) cuesta ~7 ms por cuadro en x86 y es inviable en software → se omite; (2) el bloom ya lo apaga el juego solo, pero hay que arrancar sin él; (3) QuickJS gasta ~14 ms/cuadro en la Pi (el arnés daba 6,8: faltaba el costo de pasar argumentos a C); (4) el rasterizador de Cairo domina en el A35.
 **Conclusión:** con CPU pura el R36S (RK3326) queda en ~8–10 fps: no jugable. Para llegar a 30 fps hacen falta DOS cosas: render 2D por GPU (GLES: NanoVG o similar, las ~3.000 formas por cuadro tesseladas en CPU y rellenadas por la Mali) y un motor JS con JIT (node 14/16 arm64 con addon N-API) o recortar mucho el JS. En equipos con RK3566/A55 o una Pi sí iría con lo que hay. Alternativa inmediata: streaming con dongle WiFi.
+
+## Fase 2 — render por GPU (2026-12-07)
+`r36s/src/glcanvas.c`: el mismo Canvas 2D sobre NanoVG/GLES2; el juego se ve idéntico (fondos, terreno, HUD, PJ, textos).
+| Máquina | Cairo (CPU) | GPU (NanoVG) |
+|---|---|---|
+| mleis (Intel UHD 730) | 122 fps (7,5 ms) | 106 fps (9,3 ms) |
+| Raspberry (V3D real, EGL sin pantalla) | ~20 fps (41–50 ms) | ~15–22 fps (39–62 ms) |
+**La GPU no ayudó:** el cuello de botella no es rasterizar sino la CPU. En la Pi el JavaScript solo (QuickJS) son ~14 ms/cuadro y el resto (~30–45 ms) es NanoVG + el controlador de Mesa: ~3.000 formas por cuadro → varios miles de llamadas de dibujo (NanoVG emite 1–3 por forma, con stencil para las cóncavas). En el A35 del R36S (×3) eso es ~40 ms de JS + ~100 ms de dibujo: **~7–10 fps**, igual que con Cairo.
+**Qué haría falta de verdad (en orden de impacto):**
+1. Un renderizador GLES2 propio **con lotes** (triangular en CPU, un vértice por color, una llamada por cientos de formas): el dibujo bajaría de ~35 ms a ~5 ms en la Pi.
+2. Un motor JS con JIT (node 14/16 arm64 + addon N-API): el JS pasaría de ~14 ms a ~3 ms en la Pi (~40 → ~10 ms en el A35).
+3. Recortar el trabajo del propio juego en un «modo R36S»: menos partículas/follaje/capas decorativas (hoy ~2.800 llamadas de canvas por cuadro).
+Con 1+2+3 el R36S podría rondar 25–30 fps; con solo 1+2 unos 15–20. Cada uno son días de trabajo y el A35 sigue siendo el techo. En un RK3566/A55 o una Raspberry ya iría bien con lo que hay.
