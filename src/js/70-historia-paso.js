@@ -35,7 +35,12 @@ function* _arrodillar(E, j) {   // la deja en el suelo y la cámara sobre ella: 
   yield E.esperar(.5);
 }
 PERDONES['yuki-onna'] = function* (E, j) {
+  const e = (j && j.e) || j;
   yield* _arrodillar(E, j);
+  if (e && Number.isFinite(e.x)) { e.alive = true; e.golpe = null; e.st = 'base'; e.vx = e.vy = 0; }   // vuelve a verse arrodillada mientras decidís
+  try { yield* _perdonYuki(E); } finally { if (e) { e.alive = false; e.golpe = null; } }
+};
+function* _perdonYuki(E) {
   const sabe = (save.nombres || []).includes('paso-gen');
   yield E.decir(null, ['Yuki-onna cae de rodillas sobre el hielo. Ya no ataca.', 'Te mira como se mira a alguien que llega tarde.']);
   const op = sabe ? ['Decirle: «Gen»', 'Terminar con ella'] : ['Dejarla ir', 'Terminar con ella'];
@@ -50,7 +55,7 @@ PERDONES['yuki-onna'] = function* (E, j) {
     decidido('yuki') || decidir('yuki', 'acabada', { huella: -3, mon: 40, mundo: { 'amenaza:paso': 1, vientoMult: 1.35 }, zona: 'paso', cronica: 'Acabaste con Yuki-onna sin escucharla: el paso se llenó de espíritus helados y el viento arrecia.' });
     yield E.decir(null, ['No espera. No pide nada.', 'Cuando se deshace, la ventisca no se va: se queda sin dueña.']);
   }
-};
+}
 TEXTOS_JEFE['gran-tengu'] = {
   frase: ['Un discípulo de ese viejo testarudo. Tenés su misma cara de terco.', 'No tenés nombre, ¿no? El viento tampoco. Por eso nos entendemos.', 'Si querés mi abanico, quitámelo.'],
   adios: '«Bien. Tomá: con esto el viento te va a llevar donde el maestro no quiso que fueras.»',
