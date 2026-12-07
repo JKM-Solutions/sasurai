@@ -204,6 +204,7 @@ const RECETAS = {
   'paso:pasto': (o, t) => ruido(o, t, { filtro: 'highpass', f0: 2500, dur: .05, vol: .05 }),
   'paso:madera': (o, t) => { tono(o, t, { f0: azar(180, 220), f1: 120, dur: .05, vol: .07 }); ruido(o, t, { f0: 900, dur: .03, vol: .05, q: 3 }); },
   'paso:piedra': (o, t) => ruido(o, t, { f0: azar(1400, 1900), dur: .035, vol: .07, q: 2 }),
+  'paso:hielo': (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 2800, dur: .035, vol: .2 }); tono(o, t + .01, { f0: 2100, f1: 1300, dur: .06, tipo: 'triangle', vol: .04 }); },   // piso de hielo: un chasquido agudo
   'paso:nieve': (o, t) => ruido(o, t, { filtro: 'lowpass', f0: 2200, f1: 900, dur: .09, vol: .1 }),
   'paso:agua': (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 1200, f1: 400, dur: .12, vol: .09 }); tono(o, t, { f0: 400, f1: 900, dur: .05, vol: .03 }); },
   aterriza: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 600, f1: 120, dur: .12, vol: .22 }); tono(o, t, { f0: 90, f1: 45, dur: .1, vol: .12 }); },

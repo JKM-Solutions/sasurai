@@ -43,7 +43,7 @@ const AMBIENTE = {
   dojo: [['brisa'], ['grillos', 'campana'], 'afuera'],
   templo: [['viento'], ['campana', 'campanitas'], 'afuera'],
   torii: [['brisa'], ['campanitas', 'cuervo'], 'afuera'],
-  nieve: [['vientoFuerte'], [], 'afuera'],
+  nieve: [['vientoFuerte', 'brisa'], ['cruje', 'campanitas'], 'afuera'],   // el viento fuerte sigue las ráfagas de 68-terreno.js; cruje = el hielo; campanitas = algo lejos
   cueva: [['hueco'], ['goteo'], 'cueva'],
   minas: [['fragua'], ['martillo', 'brasas', 'goteo'], 'cueva'],
   sumergida: [['agua'], ['burbujas'], 'agua'],
@@ -136,6 +136,7 @@ const PISO_HITO = { tablado: 'madera', puente: 'madera', tejas: 'madera', barand
 function pisoBajoPies() {   // lo que pisa: un hito (tablado, puente, lápida…) o el agua
   const fx = p.x + p.w / 2, fy = p.y + p.h + 2;
   if (tileAt(Math.floor(fx / TILE), Math.floor((p.y + p.h - 2) / TILE)) === 'W') return 'agua';
+  if (tileAt(Math.floor(fx / TILE), Math.floor((p.y + p.h + 2) / TILE)) === 'I') return 'hielo';
   for (const o of cur.objs || []) if (o.t === 'hito' && PISO_HITO[o.id] && fx >= o.x && fx <= o.x + (o.w || 0) && fy >= o.y - 4 && fy <= o.y + (o.h || 0) + 4) return PISO_HITO[o.id];
   return null;
 }

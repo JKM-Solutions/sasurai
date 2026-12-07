@@ -60,7 +60,7 @@ function ajustarZona(room) {
   if (!calma && !amenaza) return;
   const comunes = enemies.filter(e => e.kind !== 'jefe' && !e.invocado && e.alive !== false);
   if (calma > 0) {   // la gente de la zona se defiende: 25 % menos de comunes por nivel de calma (nunca todos)
-    let quitar = Math.floor(comunes.length * Math.min(.5, .25 * calma));
+    let quitar = Math.min(comunes.length - 1, Math.ceil(comunes.length * Math.min(.5, .25 * calma)));
     for (let i = comunes.length - 1; i >= 0 && quitar > 0; i--, quitar--) enemies.splice(enemies.indexOf(comunes[i]), 1);
   }
   if (amenaza > 0) {   // más comunes: duplica uno de cada cuatro por nivel de amenaza (máx. el doble)
@@ -204,7 +204,7 @@ function fin(id) {
   show('win'); document.getElementById('btnAgain').focus();
 }
 
-if (/[?&]dev\b/.test(location.search)) window.devMundo = { correr: f => correrEscena(f), finalDelPozo, finalNombres, finalDesenvainar, finalDejarla, iniciarFinalNombres, fin, ganarNombre, decidir, mundo, mundoSet, NOMBRES, ajustarZona, huella, nombresNecesarios, get cronica() { return save.cronica; }, get estado() { return state; } };
+if (/[?&]dev\b/.test(location.search)) window.devMundo = { PERDONES, TEXTOS_JEFE, ENTRADAS, NPCS, LECTURAS, correr: f => correrEscena(f), finalDelPozo, finalNombres, finalDesenvainar, finalDejarla, iniciarFinalNombres, fin, ganarNombre, decidir, mundo, mundoSet, NOMBRES, ajustarZona, huella, nombresNecesarios, get cronica() { return save.cronica; }, get estado() { return state; } };
 
 /* Prueba de escenas (sólo ?dev): corre una escena con TODAS las ramas de sus elecciones y devuelve los errores.
    devMundo.probar(fn)  → { corridas, errores: [...], elecciones } (restaura el guardado entre corridas). */

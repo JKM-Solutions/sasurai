@@ -111,7 +111,7 @@ def estado_sala(s: Sala, ab: frozenset, vencidos: frozenset):
                         y0 = y
                         while y < h and libre(xf, y) and G[y][xw] in SOL: y += 1
                         if y - y0 >= 3:
-                            cerca = {seg[q] for q in pies if abs(q[0] - xf) <= 2 and y0 - 3 <= q[1] <= y + 3}
+                            cerca = {seg[q] for q in pies if abs(q[0] - xf) <= 2 and (q[0] - xf) * dx_w <= 0 and y0 - 3 <= q[1] <= y + 3}   # del mismo lado de la pared (no del otro lado del muro)
                             for i in cerca: ady[i] |= (cerca - {i})
                     else:
                         y += 1

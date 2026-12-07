@@ -1,0 +1,42 @@
+/* ---------- Carga de sprites del jugador ----------
+   SPRITES.player[name] puede ser:
+     - string (data URI): un solo sprite estático
+     - array de strings: ciclo de animación (frame_0.png, frame_1.png, ...)
+   Para cada entrada se crean Image() y se exponen en PLAYER_SPRITES[name] (array siempre).
+   Mientras una imagen no esté cargada, se devuelve null y el llamador cae al procedural. */
+const PLAYER_SPRITES = {};
+const PLAYER_SPRITE_SIZE = { w: 48, h: 64 };
+const PLAYER_SPRITE_DRAW = { w: 18, h: 24 };
+const PLAYER_SPRITE_FOOT_Y = 2;
+
+// FPS por ciclo (frames por segundo del ciclo de animación)
+const PLAYER_ANIM_FPS = { idle: 2, run: 10, air: 6, slash: 8 };
+
+(function loadPlayerSprites() {
+  const src = (SPRITES && SPRITES.player) || {};
+  for (const name of Object.keys(src)) {
+    const val = src[name];
+    const uris = Array.isArray(val) ? val : [val];
+    PLAYER_SPRITES[name] = uris.map(u => { const i = new Image(); i.src = u; return i; });
+  }
+})();
+
+function spriteReady(img) { return img && img.complete && img.naturalWidth > 0; }
+
+function pickFrame(frames, fps, clock) {
+  if (!frames || !frames.length) return null;
+  const idx = Math.floor(clock * fps) % frames.length;
+  const img = frames[idx];
+  return spriteReady(img) ? img : (spriteReady(frames[0]) ? frames[0] : null);
+}
+
+function playerSpriteFor(o) {
+  // Elige el conjunto de frames según estado y toma el frame según el reloj del PJ.
+  // o.phase viene de playerPose (p.anim * 0.24) — lo usamos como clock para run.
+  if (o.dash) return pickFrame(PLAYER_SPRITES.slash_side, PLAYER_ANIM_FPS.slash, o.phase);
+  if (o.drawn && o.aim === 'side') return pickFrame(PLAYER_SPRITES.slash_side, PLAYER_ANIM_FPS.slash, o.phase);
+  if (o.air) return pickFrame(PLAYER_SPRITES.jump_up, PLAYER_ANIM_FPS.air, o.t);
+  if (o.run) return pickFrame(PLAYER_SPRITES.run, PLAYER_ANIM_FPS.run, o.phase)
+          || pickFrame(PLAYER_SPRITES.run_mid, PLAYER_ANIM_FPS.run, o.phase);
+  return pickFrame(PLAYER_SPRITES.idle, PLAYER_ANIM_FPS.idle, o.t);
+}

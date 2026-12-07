@@ -38,7 +38,7 @@ PISTAS = {
     "dojo": (100, "focused, disciplined, sparse taiko hits, shakuhachi, wooden percussion, training hall, calm intensity, 80 bpm"),
     "templo": (100, "sacred, peaceful, temple bells, low chanting drone, koto harp, incense, spiritual, 60 bpm"),
     "torii": (100, "ethereal, otherworldly, kagura bells, ryuteki flute, fox spirits, mysterious shrine path, 70 bpm"),
-    "nieve": (100, "cold, lonely, sparse koto, wind, shakuhachi, snowy mountain pass, desolate, 60 bpm"),
+    "nieve": (100, "cold vast snowy mountain pass, sparse female choir humming, glass harmonics, distant shakuhachi, wind textures, a slow taiko heartbeat far away, long silences, desolate and beautiful, 50 bpm"),   # r11 piloto: coro, vidrio y silencio (antes: koto)
     "cueva": (100, "dark ambient, deep drones, distant water drops, low biwa notes, underground, eerie, 55 bpm"),
     "minas": (100, "industrial, heavy, metallic percussion, forge hammers rhythm, low taiko, deep drones, oppressive, 90 bpm"),
     "sumergida": (100, "underwater, dreamy, muffled koto, slow drones, drowned village, haunting, ambient, 55 bpm"),

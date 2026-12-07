@@ -1,0 +1,29 @@
+# Piloto: Paso nevado (2026-12-07)
+
+Objetivo: validar el método (terreno con reglas + habilidad obligatoria + decisiones con consecuencias + audio) en UNA zona antes de repetirlo en las otras doce.
+
+## Hecho
+**Terreno y habilidad** (`src/js/68-terreno.js`, tiles `I` y `Q` en `tools/build.mjs` y `maps/tiles.tsj`)
+- Hielo (`I`): sólido y resbaloso (arranque y frenado lentos). Probado: se desliza 24 px al soltar la dirección contra 0 en suelo normal.
+- Cristal de hielo (`Q`): sólido; sólo lo rompe la **Embestida de hierro** (Impulso apretando ↓, 0,5 s a 560 px/s, ~280 px). Probado: el impulso común no lo rompe y la embestida sí.
+- Viento por sala (propiedad `viento`) con ráfagas; el sonido del viento sigue la ráfaga.
+- La embestida la da el **Daimyō** (`muralla-12`, propiedad `habilidad=embestida`; texto en `HAB_INFO`).
+- Amuleto «Escarcha de la montaña» (anula el resbalón), en la sala secreta `paso-14` cerrada con cristal.
+
+**Salas** (`maps/paso-*.tmj`): hielo en paso-01/04/05 y la arena de Yuki-onna (paso-06); viento en paso-02/03/05; **muro de cristal en paso-04** que bloquea el camino principal; carteles de enseñanza (`hielo-paso`, `cristal-paso`).
+
+**Historia** (`src/js/70-historia-paso.js`): 4 nombres (Gen, Sōgen, Ume, Tarō) en lápidas; 3 decisiones con efecto real:
+| Decisión | Bien | Mal |
+|---|---|---|
+| Yuki-onna | Devolverle el nombre «Gen»: calma del paso (−enemigos), viento ×0,6, huella +3 | Acabarla: amenaza (+enemigos), viento ×1,35, huella −3, +40 mon |
+| Gran tengu | Aceptar la pluma: viento ×0,5 pero los karasu vigilan | Rechazarla: ofendés a la bandada (amenaza) |
+| Pastor Tarō | Darle 60 mon: nombre, pista del copo que no se derrite, huella +2 | Negarte: muere en el invierno (su tumba aparece y te da el nombre), huella −1 |
+Todas aparecen en la Crónica del menú de pausa. Probadas con `devMundo.probar` (todas las ramas, sin errores) y medido el efecto en enemigos (base 16 → amenaza 21).
+
+**Audio:** ambiente de nieve con viento fuerte + brisa + crujidos + campanitas, paso de hielo propio. **Música propia: NO generada** (el ComfyUI del .22 no responde); el nuevo prompt (coro, vidrio, silencio) quedó en `art-lab/workflows/musica.py`.
+
+## Falta del piloto
+- Confirmar con la simulación que la embestida (y por lo tanto el Daimyō) es obligatoria para llegar al final; el modelo se corrigió dos veces y la medición final estaba en curso.
+- Generar la música del Paso y mezclarla.
+- Una ronda de evaluación (6 roles) de la zona y balance de la arena de hielo contra Yuki-onna con un humano.
+- Avalanchas y ventisca (reducción de visibilidad), previstas en el plan.

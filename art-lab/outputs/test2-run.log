@@ -1,0 +1,22 @@
+
+=== idle (seed 8001) ===
+  pose subida: pose-idle.png
+  queued da2f8c9b-f897-4eb1-b086-8811fc34e51d
+  -> /home/admin-lnx/Proyectos/sasurai/art-lab/outputs/test2-ronin-posed/idle-seed8001-0.png
+
+=== run_mid (seed 8002) ===
+  pose subida: pose-run_mid.png
+  queued a29f8f55-8140-4df2-8c80-893e30d809e7
+  -> /home/admin-lnx/Proyectos/sasurai/art-lab/outputs/test2-ronin-posed/run_mid-seed8002-0.png
+
+=== jump_up (seed 8003) ===
+  pose subida: pose-jump_up.png
+  queued 000b49b3-712f-4d28-a995-439c3dbcb624
+  -> /home/admin-lnx/Proyectos/sasurai/art-lab/outputs/test2-ronin-posed/jump_up-seed8003-0.png
+
+=== slash_side (seed 8004) ===
+  pose subida: pose-slash_side.png
+  queued 1b95fd70-6408-43b6-abf2-2e619388f31b
+  -> /home/admin-lnx/Proyectos/sasurai/art-lab/outputs/test2-ronin-posed/slash_side-seed8004-0.png
+
+Todo en /home/admin-lnx/Proyectos/sasurai/art-lab/outputs/test2-ronin-posed

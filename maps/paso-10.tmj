@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 2,
+ "nextobjectid": 4,
  "properties": [
   {
    "name": "nombre",
@@ -2113,6 +2113,30 @@
      "type": "enemigo",
      "x": 232,
      "y": 144,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 2,
+     "name": "lapida-ume",
+     "type": "lectura",
+     "x": 328,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 3,
+     "name": "tumba-taro",
+     "type": "lectura",
+     "x": 728,
+     "y": 208,
      "width": 0,
      "height": 0,
      "rotation": 0,
