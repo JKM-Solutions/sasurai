@@ -4287,9 +4287,10 @@ function buildTerrain(room) {
   g.fillStyle = T.rock;
   for (const [x, y] of cells) g.fillRect(x * TILE - .4, y * TILE - .4, TILE + .8, TILE + .8);
   // r6 ítem 4: subir el valor de la masa (la roca estaba en 3-5 % de luminosidad y se leía como un agujero negro)
-  g.fillStyle = aclarar(T.rockHi, 1.5, 10); g.globalAlpha = .6;
-  for (const [x, y] of cells) g.fillRect(x * TILE - .4, y * TILE - .4, TILE + .8, TILE + .8);
-  g.globalAlpha = 1;
+  // (un solo path y un solo fill: con un fill por tile el alfa se doblaba en el solape de .8 px y salían costuras cada tile)
+  g.fillStyle = aclarar(T.rockHi, 1.7, 14); g.globalAlpha = .7; g.beginPath();
+  for (const [x, y] of cells) g.rect(x * TILE, y * TILE, TILE, TILE);
+  g.fill(); g.globalAlpha = 1;
 
   // 2. textura interior según estilo
   for (const [x, y] of cells) {
@@ -4315,12 +4316,12 @@ function buildTerrain(room) {
       if (rnd() < .3) { const cx = X + rnd() * 16, cy = Y + rnd() * 16; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + (rnd() - .5) * 6, cy + 2 + rnd() * 3); g.lineTo(cx + (rnd() - .5) * 6, cy + 5 + rnd() * 3); g.stroke(); }
       g.globalAlpha = 1;
       // vetas a pincel: estratos largos y apenas curvos (no losas lisas); recortados a la roca de esta fila
-      if (rnd() < .4) {
+      if (rnd() < .5) {
         const L = sol(x - 1, y) ? 16 : 0, R = sol(x + 1, y) ? 16 : 0, vy = Y + 3 + rnd() * 10, vx = X - L * .5 + rnd() * 6, len = 12 + rnd() * (10 + (L + R) * .4), cv = (rnd() - .5) * 3;
         g.save(); g.beginPath(); g.rect(X - L, Y, TILE + L + R, TILE); g.clip();
         g.lineCap = 'round';
         g.strokeStyle = 'rgba(0,0,0,.42)'; g.lineWidth = .7 + rnd() * .6; g.beginPath(); g.moveTo(vx, vy); g.quadraticCurveTo(vx + len / 2, vy + cv, vx + len, vy + cv * .4); g.stroke();
-        g.strokeStyle = T.rockHi; g.globalAlpha = .45; g.lineWidth = .55; g.beginPath(); g.moveTo(vx + 1, vy - .9); g.quadraticCurveTo(vx + len / 2, vy + cv - .9, vx + len - 2, vy + cv * .4 - .9); g.stroke();
+        g.strokeStyle = aclarar(T.rockHi, 2.2, 22); g.globalAlpha = .6; g.lineWidth = .7; g.beginPath(); g.moveTo(vx + 1, vy - .9); g.quadraticCurveTo(vx + len / 2, vy + cv - .9, vx + len - 2, vy + cv * .4 - .9); g.stroke();
         g.restore();
       }
     }
