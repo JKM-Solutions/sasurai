@@ -44,7 +44,10 @@ static JSValue j_audio_init(JSContext *c, JSValueConst t, int n, JSValueConst *a
   if (SDL_InitSubSystem(SDL_INIT_AUDIO) < 0) { fprintf(stderr, "audio: %s\n", SDL_GetError()); return JS_NewInt32(c, 0); }
   int flags = MIX_INIT_MP3 | MIX_INIT_OGG; if ((Mix_Init(flags) & flags) != flags) fprintf(stderr, "Mix_Init parcial: %s\n", Mix_GetError());
   if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 1024) < 0) { fprintf(stderr, "Mix_OpenAudio: %s\n", Mix_GetError()); return JS_NewInt32(c, 0); }
-  audio_ok = 1; return JS_NewInt32(c, 1);
+  audio_ok = 1;
+  extern void sfx_hook_up(void);   // definida después junto al synth: prende ns_buf y engancha Mix_RegisterEffect sobre POST
+  sfx_hook_up();
+  return JS_NewInt32(c, 1);
 }
 static JSValue j_mus_load(JSContext *c, JSValueConst t, int n, JSValueConst *a) {
   if (!audio_ok) return JS_NewInt32(c, -1);
@@ -99,6 +102,83 @@ static JSValue j_pcm_queued(JSContext *c, JSValueConst t, int n, JSValueConst *a
   return JS_NewInt32(c, SDL_GetQueuedAudioSize(pcm_dev) / (sizeof(float) * PCM_CH));   // frames
 }
 static JSValue j_pcm_rate(JSContext *c, JSValueConst t, int n, JSValueConst *a) { return JS_NewInt32(c, PCM_RATE); }
+// --- Synth propio de SFX: tono/ruido/metal hechos en C y sumados a la salida del mixer (Mix_RegisterEffect sobre MIX_CHANNEL_POST).
+//     El bundle del juego llama a window.tono/ruido/metal (sedeado en pack.sh) que redirige a __sfx_tono/ruido/metal cuando __lite.
+#include <math.h>
+#define SR 44100
+#define VOICES 48
+#define NOISE_N 88200
+typedef struct { int act, type; double t0, t1, f0, f1, vol, atk, pan, ph, ph2; int ftype; double ff0, ff1, fq, zL1, zL2, zR1, zR2, nidx, nrate; int metal; double razon, idx0, idx1; } Vc;
+static Vc vc[VOICES]; static double synth_clk = 0; static float ns_buf[NOISE_N]; static int synth_on = 0;
+static void synth_mix(int chan, void *stream, int len, void *udata);   // fwd
+static double env_at(Vc *v, double t) { double s = t - v->t0, d = v->t1 - v->t0; if (s < 0) return 0; if (s < v->atk) return (s / v->atk) * v->vol; double k = (s - v->atk) / (d - v->atk); if (k >= 1) return 0; double a = v->vol > 0 ? v->vol : 0.0001; return a * pow(0.0001 / a, k); }
+static double freq_at(Vc *v, double t) { if (v->f1 == v->f0) return v->f0; double d = v->t1 - v->t0, s = t - v->t0, k = s / d; if (k < 0) k = 0; if (k > 1) k = 1; double a = v->f0 > 0 ? v->f0 : 0.00001, b = v->f1 > 0 ? v->f1 : 0.00001; return a * pow(b / a, k); }
+static int alloc_vc() { for (int i = 0; i < VOICES; i++) if (!vc[i].act) return i; int ol = 0; double ot = vc[0].t1; for (int i = 1; i < VOICES; i++) if (vc[i].t1 < ot) { ol = i; ot = vc[i].t1; } return ol; }
+static int type_of(const char *s) { if (!s) return 0; if (!strcmp(s, "square")) return 1; if (!strcmp(s, "sawtooth")) return 2; if (!strcmp(s, "triangle")) return 3; return 0; }
+static int ft_of(const char *s) { if (!s) return 1; if (!strcmp(s, "lowpass")) return 1; if (!strcmp(s, "highpass")) return 2; if (!strcmp(s, "bandpass")) return 3; return 1; }
+static JSValue j_sfx_init(JSContext *c, JSValueConst t, int n, JSValueConst *a) { if (!synth_on) { for (int i = 0; i < NOISE_N; i++) ns_buf[i] = (rand() / (float)RAND_MAX) * 2 - 1; synth_on = 1; } return JS_NewInt32(c, 1); }
+static JSValue j_sfx_tono(JSContext *c, JSValueConst t, int n, JSValueConst *a) {
+  if (!synth_on) return JS_UNDEFINED; double f0, f1, dur, vol, atk, pan; const char *tp = NULL;
+  JS_ToFloat64(c, &f0, a[0]); JS_ToFloat64(c, &f1, a[1]); JS_ToFloat64(c, &dur, a[2]); tp = JS_ToCString(c, a[3]); JS_ToFloat64(c, &vol, a[4]); JS_ToFloat64(c, &atk, a[5]); JS_ToFloat64(c, &pan, a[6]);
+  int vi = alloc_vc(); Vc *v = &vc[vi]; memset(v, 0, sizeof *v); v->act = 1; v->type = type_of(tp); v->t0 = synth_clk + 0.005; v->t1 = v->t0 + dur; v->f0 = f0; v->f1 = f1; v->vol = vol; v->atk = atk > 0 ? atk : 0.004; v->pan = pan; v->metal = 0;
+  if (tp) JS_FreeCString(c, tp); return JS_UNDEFINED;
+}
+static JSValue j_sfx_ruido(JSContext *c, JSValueConst t, int n, JSValueConst *a) {
+  if (!synth_on) return JS_UNDEFINED; double f0, f1, dur, vol, q, atk, pan; const char *flt = NULL;
+  JS_ToFloat64(c, &f0, a[0]); JS_ToFloat64(c, &f1, a[1]); JS_ToFloat64(c, &dur, a[2]); JS_ToFloat64(c, &vol, a[3]); flt = JS_ToCString(c, a[4]); JS_ToFloat64(c, &q, a[5]); JS_ToFloat64(c, &atk, a[6]); JS_ToFloat64(c, &pan, a[7]);
+  int vi = alloc_vc(); Vc *v = &vc[vi]; memset(v, 0, sizeof *v); v->act = 1; v->type = 4; v->t0 = synth_clk + 0.005; v->t1 = v->t0 + dur; v->vol = vol; v->atk = atk > 0 ? atk : 0.003; v->pan = pan;
+  v->ftype = ft_of(flt); v->ff0 = f0; v->ff1 = f1; v->fq = q > 0.1 ? q : 1; v->nrate = 0.9 + (rand() / (double)RAND_MAX) * 0.2; v->nidx = (rand() / (double)RAND_MAX) * (NOISE_N - 1000);
+  if (flt) JS_FreeCString(c, flt); return JS_UNDEFINED;
+}
+static JSValue j_sfx_metal(JSContext *c, JSValueConst t, int n, JSValueConst *a) {
+  if (!synth_on) return JS_UNDEFINED; double f, dur, vol, razon, indice, pan;
+  JS_ToFloat64(c, &f, a[0]); JS_ToFloat64(c, &dur, a[1]); JS_ToFloat64(c, &vol, a[2]); JS_ToFloat64(c, &razon, a[3]); JS_ToFloat64(c, &indice, a[4]); JS_ToFloat64(c, &pan, a[5]);
+  int vi = alloc_vc(); Vc *v = &vc[vi]; memset(v, 0, sizeof *v); v->act = 1; v->type = 0; v->t0 = synth_clk + 0.005; v->t1 = v->t0 + dur; v->f0 = f; v->f1 = f; v->vol = vol; v->atk = 0.002; v->pan = pan;
+  v->metal = 1; v->razon = razon; v->idx0 = f * indice; v->idx1 = f * 0.05; return JS_UNDEFINED;
+}
+static void biq_coefs(int ft, double f, double q, double sr, double *b0, double *b1, double *b2, double *a1, double *a2) {
+  if (f < 10) f = 10; if (f > sr * 0.49) f = sr * 0.49;
+  double w = 2 * M_PI * f / sr, cw = cos(w), sw = sin(w), al = sw / (2 * q), a0;
+  switch (ft) { case 1: *b0 = (1 - cw) / 2; *b1 = 1 - cw; *b2 = (1 - cw) / 2; a0 = 1 + al; *a1 = -2 * cw; *a2 = 1 - al; break;
+    case 2: *b0 = (1 + cw) / 2; *b1 = -(1 + cw); *b2 = (1 + cw) / 2; a0 = 1 + al; *a1 = -2 * cw; *a2 = 1 - al; break;
+    default: *b0 = al; *b1 = 0; *b2 = -al; a0 = 1 + al; *a1 = -2 * cw; *a2 = 1 - al; break; }
+  *b0 /= a0; *b1 /= a0; *b2 /= a0; *a1 /= a0; *a2 /= a0;
+}
+static void synth_mix(int chan, void *stream, int len, void *udata) {
+  (void)chan; (void)udata; if (!synth_on) return;
+  int nf = len / (sizeof(short) * 2); short *s = (short *)stream;
+  for (int i = 0; i < nf; i++) {
+    double t = synth_clk + (double)i / SR, aL = 0, aR = 0;
+    for (int k = 0; k < VOICES; k++) {
+      Vc *v = &vc[k]; if (!v->act) continue; if (t >= v->t1 + 0.03) { v->act = 0; continue; } if (t < v->t0) continue;
+      double samp = 0; double e = env_at(v, t);
+      if (v->type == 4) {   // ruido filtrado
+        int ni = (int)v->nidx; if (ni >= NOISE_N) { v->nidx -= NOISE_N; ni = (int)v->nidx; } samp = ns_buf[ni]; v->nidx += v->nrate;
+        if (v->ftype) { double ff = v->ff1 == v->ff0 ? v->ff0 : v->ff0 * pow((v->ff1 > 0 ? v->ff1 : 0.00001) / (v->ff0 > 0 ? v->ff0 : 0.00001), (t - v->t0) / (v->t1 - v->t0));
+          double b0, b1, b2, a1, a2; biq_coefs(v->ftype, ff, v->fq, SR, &b0, &b1, &b2, &a1, &a2);
+          double y = b0 * samp + v->zL1; v->zL1 = b1 * samp + v->zL2 - a1 * y; v->zL2 = b2 * samp - a2 * y; samp = y; }
+      } else if (v->metal) {
+        double fc = v->f0, k = (t - v->t0) / (v->t1 - v->t0); if (k < 0) k = 0; if (k > 1) k = 1;
+        double idx = v->idx0 * pow((v->idx1 > 0 ? v->idx1 : 0.00001) / (v->idx0 > 0 ? v->idx0 : 0.00001), k);
+        double mod_s = sin(v->ph2 * 2 * M_PI) * idx;
+        v->ph2 += (fc * v->razon) / SR; if (v->ph2 >= 1) v->ph2 -= 1;
+        v->ph += (fc + mod_s) / SR; if (v->ph >= 1) v->ph -= 1; if (v->ph < 0) v->ph += 1;
+        samp = sin(v->ph * 2 * M_PI);
+      } else {
+        double fr = freq_at(v, t); v->ph += fr / SR; if (v->ph >= 1) v->ph -= 1;
+        switch (v->type) { case 0: samp = sin(v->ph * 2 * M_PI); break; case 1: samp = v->ph < 0.5 ? 1 : -1; break; case 2: samp = v->ph * 2 - 1; break; case 3: samp = v->ph < 0.5 ? v->ph * 4 - 1 : 3 - v->ph * 4; break; }
+      }
+      samp *= e; double gL = v->pan < 0 ? 1 : 1 - v->pan, gR = v->pan < 0 ? 1 + v->pan : 1;
+      aL += samp * gL; aR += samp * gR;
+    }
+    int oL = s[i * 2] + (int)(aL * 12000), oR = s[i * 2 + 1] + (int)(aR * 12000);
+    if (oL > 32767) oL = 32767; if (oL < -32768) oL = -32768; if (oR > 32767) oR = 32767; if (oR < -32768) oR = -32768;
+    s[i * 2] = oL; s[i * 2 + 1] = oR;
+  }
+  synth_clk += (double)nf / SR;
+}
+static JSValue j_sfx_attach(JSContext *c, JSValueConst t, int n, JSValueConst *a) { if (!synth_on) return JS_NewInt32(c, 0); return JS_NewInt32(c, Mix_RegisterEffect(MIX_CHANNEL_POST, synth_mix, NULL, NULL) ? 1 : 0); }
+void sfx_hook_up(void) { if (!synth_on) { for (int i = 0; i < NOISE_N; i++) ns_buf[i] = (rand() / (float)RAND_MAX) * 2 - 1; synth_on = 1; } if (Mix_RegisterEffect(MIX_CHANNEL_POST, synth_mix, NULL, NULL) == 0) fprintf(stderr, "RegisterEffect: %s\n", Mix_GetError()); }
 static void run_jobs(void) { JSContext *c2; int r; while ((r = JS_ExecutePendingJob(rt, &c2)) > 0) {} if (r < 0) { JSValue e = JS_GetException(c2); const char *s = JS_ToCString(c2, e); fprintf(stderr, "job: %s\n", s); JS_FreeCString(c2, s); JS_FreeValue(c2, e); } }
 static void dump_exc(JSContext *c) { JSValue e = JS_GetException(c); const char *s = JS_ToCString(c, e); fprintf(stderr, "EXC: %s\n", s ? s : "?"); if (s) JS_FreeCString(c, s); JSValue st = JS_GetPropertyStr(c, e, "stack"); const char *ss = JS_IsUndefined(st) ? NULL : JS_ToCString(c, st); if (ss) { fprintf(stderr, "%s\n", ss); JS_FreeCString(c, ss); } JS_FreeValue(c, st); JS_FreeValue(c, e); }
 static char *slurp(const char *p, size_t *n) { FILE *f = fopen(p, "rb"); if (!f) return NULL; fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET); char *b = malloc(sz + 1); *n = fread(b, 1, sz, f); b[*n] = 0; fclose(f); return b; }
@@ -149,7 +229,12 @@ int main(int argc, char **argv) {
     JS_SetPropertyStr(ctx, g, "__pcm_init", JS_NewCFunction(ctx, j_pcm_init, "__pcm_init", 0));
     JS_SetPropertyStr(ctx, g, "__pcm_queue", JS_NewCFunction(ctx, j_pcm_queue, "__pcm_queue", 1));
     JS_SetPropertyStr(ctx, g, "__pcm_queued", JS_NewCFunction(ctx, j_pcm_queued, "__pcm_queued", 0));
-    JS_SetPropertyStr(ctx, g, "__pcm_rate", JS_NewCFunction(ctx, j_pcm_rate, "__pcm_rate", 0)); JS_SetPropertyStr(ctx, g, "__save_dir", JS_NewCFunction(ctx, j_savedir, "__save_dir", 0)); JS_SetPropertyStr(ctx, g, "__mkdir", JS_NewCFunction(ctx, j_mkdir, "__mkdir", 1)); JS_SetPropertyStr(ctx, g, "__asset_read", JS_NewCFunction(ctx, j_aread, "__asset_read", 1)); JS_SetPropertyStr(ctx, g, "__asset_root", JS_NewCFunction(ctx, j_root, "__asset_root", 0)); JS_SetPropertyStr(ctx, g, "__file_read", JS_NewCFunction(ctx, j_fread, "__file_read", 1)); JS_SetPropertyStr(ctx, g, "__file_write", JS_NewCFunction(ctx, j_fwrite, "__file_write", 2)); JS_FreeValue(ctx, g); }
+    JS_SetPropertyStr(ctx, g, "__pcm_rate", JS_NewCFunction(ctx, j_pcm_rate, "__pcm_rate", 0));
+    JS_SetPropertyStr(ctx, g, "__sfx_init", JS_NewCFunction(ctx, j_sfx_init, "__sfx_init", 0));
+    JS_SetPropertyStr(ctx, g, "__sfx_tono", JS_NewCFunction(ctx, j_sfx_tono, "__sfx_tono", 7));
+    JS_SetPropertyStr(ctx, g, "__sfx_ruido", JS_NewCFunction(ctx, j_sfx_ruido, "__sfx_ruido", 8));
+    JS_SetPropertyStr(ctx, g, "__sfx_metal", JS_NewCFunction(ctx, j_sfx_metal, "__sfx_metal", 6));
+    JS_SetPropertyStr(ctx, g, "__sfx_attach", JS_NewCFunction(ctx, j_sfx_attach, "__sfx_attach", 0)); JS_SetPropertyStr(ctx, g, "__save_dir", JS_NewCFunction(ctx, j_savedir, "__save_dir", 0)); JS_SetPropertyStr(ctx, g, "__mkdir", JS_NewCFunction(ctx, j_mkdir, "__mkdir", 1)); JS_SetPropertyStr(ctx, g, "__asset_read", JS_NewCFunction(ctx, j_aread, "__asset_read", 1)); JS_SetPropertyStr(ctx, g, "__asset_root", JS_NewCFunction(ctx, j_root, "__asset_root", 0)); JS_SetPropertyStr(ctx, g, "__file_read", JS_NewCFunction(ctx, j_fread, "__file_read", 1)); JS_SetPropertyStr(ctx, g, "__file_write", JS_NewCFunction(ctx, j_fwrite, "__file_write", 2)); JS_FreeValue(ctx, g); }
   char p[1024]; snprintf(p, sizeof p, "%s/shim.js", root); if (eval_file(p)) return 2;
   snprintf(p, sizeof p, "%s/audio.js", root); eval_file(p);   // motor Web Audio (si falta, el juego juega mudo)
   { char js[200]; snprintf(js, sizeof js, "window.innerWidth=%d;window.innerHeight=%d;%s", W, H, devmode ? "location.search='?dev';" : "");
