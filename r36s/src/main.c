@@ -63,6 +63,35 @@ static JSValue j_mus_volume(JSContext *c, JSValueConst t, int n, JSValueConst *a
 static JSValue j_mus_pos(JSContext *c, JSValueConst t, int n, JSValueConst *a) { if (!audio_ok) return JS_NewFloat64(c, 0); return JS_NewFloat64(c, Mix_GetMusicPosition(NULL)); }
 static JSValue j_mus_dur(JSContext *c, JSValueConst t, int n, JSValueConst *a) { int idx; JS_ToInt32(c, &idx, a[0]); if (!audio_ok || idx < 0 || idx >= 32 || !musics[idx]) return JS_NewFloat64(c, 0); return JS_NewFloat64(c, Mix_MusicDuration(musics[idx])); }
 static JSValue j_mus_playing(JSContext *c, JSValueConst t, int n, JSValueConst *a) { return JS_NewInt32(c, audio_ok ? Mix_PlayingMusic() : 0); }
+// --- SFX: segundo SDL_AudioDevice en modo cola.  Paralelo a SDL_mixer (que se queda con la música).
+//     JS genera PCM estéreo F32 cada tick con el motor de WebAudio (shim.js) y se lo pasa acá.
+#define PCM_RATE 44100
+#define PCM_CH 2
+static SDL_AudioDeviceID pcm_dev = 0;
+static JSValue j_pcm_init(JSContext *c, JSValueConst t, int n, JSValueConst *a) {
+  if (pcm_dev) return JS_NewInt32(c, 1);
+  if (SDL_WasInit(SDL_INIT_AUDIO) == 0) if (SDL_InitSubSystem(SDL_INIT_AUDIO) < 0) { fprintf(stderr, "pcm init: %s\n", SDL_GetError()); return JS_NewInt32(c, 0); }
+  SDL_AudioSpec want = {0}, have = {0};
+  want.freq = PCM_RATE; want.format = AUDIO_F32SYS; want.channels = PCM_CH; want.samples = 1024;
+  pcm_dev = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
+  if (!pcm_dev) { fprintf(stderr, "pcm open: %s\n", SDL_GetError()); return JS_NewInt32(c, 0); }
+  SDL_PauseAudioDevice(pcm_dev, 0);
+  return JS_NewInt32(c, 1);
+}
+static JSValue j_pcm_queue(JSContext *c, JSValueConst t, int n, JSValueConst *a) {
+  if (!pcm_dev) return JS_UNDEFINED;
+  size_t off, len; JSValue buf = JS_GetTypedArrayBuffer(c, a[0], &off, &len, NULL);
+  if (JS_IsException(buf)) { return JS_UNDEFINED; }
+  size_t bsz; uint8_t *bytes = JS_GetArrayBuffer(c, &bsz, buf);
+  if (bytes) SDL_QueueAudio(pcm_dev, bytes + off, len);
+  JS_FreeValue(c, buf);
+  return JS_UNDEFINED;
+}
+static JSValue j_pcm_queued(JSContext *c, JSValueConst t, int n, JSValueConst *a) {
+  if (!pcm_dev) return JS_NewInt32(c, 0);
+  return JS_NewInt32(c, SDL_GetQueuedAudioSize(pcm_dev) / (sizeof(float) * PCM_CH));   // frames
+}
+static JSValue j_pcm_rate(JSContext *c, JSValueConst t, int n, JSValueConst *a) { return JS_NewInt32(c, PCM_RATE); }
 static void run_jobs(void) { JSContext *c2; int r; while ((r = JS_ExecutePendingJob(rt, &c2)) > 0) {} if (r < 0) { JSValue e = JS_GetException(c2); const char *s = JS_ToCString(c2, e); fprintf(stderr, "job: %s\n", s); JS_FreeCString(c2, s); JS_FreeValue(c2, e); } }
 static void dump_exc(JSContext *c) { JSValue e = JS_GetException(c); const char *s = JS_ToCString(c, e); fprintf(stderr, "EXC: %s\n", s ? s : "?"); if (s) JS_FreeCString(c, s); JSValue st = JS_GetPropertyStr(c, e, "stack"); const char *ss = JS_IsUndefined(st) ? NULL : JS_ToCString(c, st); if (ss) { fprintf(stderr, "%s\n", ss); JS_FreeCString(c, ss); } JS_FreeValue(c, st); JS_FreeValue(c, e); }
 static char *slurp(const char *p, size_t *n) { FILE *f = fopen(p, "rb"); if (!f) return NULL; fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET); char *b = malloc(sz + 1); *n = fread(b, 1, sz, f); b[*n] = 0; fclose(f); return b; }
@@ -109,8 +138,13 @@ int main(int argc, char **argv) {
     JS_SetPropertyStr(ctx, g, "__mus_volume", JS_NewCFunction(ctx, j_mus_volume, "__mus_volume", 1));
     JS_SetPropertyStr(ctx, g, "__mus_pos", JS_NewCFunction(ctx, j_mus_pos, "__mus_pos", 0));
     JS_SetPropertyStr(ctx, g, "__mus_dur", JS_NewCFunction(ctx, j_mus_dur, "__mus_dur", 1));
-    JS_SetPropertyStr(ctx, g, "__mus_playing", JS_NewCFunction(ctx, j_mus_playing, "__mus_playing", 0)); JS_SetPropertyStr(ctx, g, "__save_dir", JS_NewCFunction(ctx, j_savedir, "__save_dir", 0)); JS_SetPropertyStr(ctx, g, "__mkdir", JS_NewCFunction(ctx, j_mkdir, "__mkdir", 1)); JS_SetPropertyStr(ctx, g, "__asset_read", JS_NewCFunction(ctx, j_aread, "__asset_read", 1)); JS_SetPropertyStr(ctx, g, "__asset_root", JS_NewCFunction(ctx, j_root, "__asset_root", 0)); JS_SetPropertyStr(ctx, g, "__file_read", JS_NewCFunction(ctx, j_fread, "__file_read", 1)); JS_SetPropertyStr(ctx, g, "__file_write", JS_NewCFunction(ctx, j_fwrite, "__file_write", 2)); JS_FreeValue(ctx, g); }
+    JS_SetPropertyStr(ctx, g, "__mus_playing", JS_NewCFunction(ctx, j_mus_playing, "__mus_playing", 0));
+    JS_SetPropertyStr(ctx, g, "__pcm_init", JS_NewCFunction(ctx, j_pcm_init, "__pcm_init", 0));
+    JS_SetPropertyStr(ctx, g, "__pcm_queue", JS_NewCFunction(ctx, j_pcm_queue, "__pcm_queue", 1));
+    JS_SetPropertyStr(ctx, g, "__pcm_queued", JS_NewCFunction(ctx, j_pcm_queued, "__pcm_queued", 0));
+    JS_SetPropertyStr(ctx, g, "__pcm_rate", JS_NewCFunction(ctx, j_pcm_rate, "__pcm_rate", 0)); JS_SetPropertyStr(ctx, g, "__save_dir", JS_NewCFunction(ctx, j_savedir, "__save_dir", 0)); JS_SetPropertyStr(ctx, g, "__mkdir", JS_NewCFunction(ctx, j_mkdir, "__mkdir", 1)); JS_SetPropertyStr(ctx, g, "__asset_read", JS_NewCFunction(ctx, j_aread, "__asset_read", 1)); JS_SetPropertyStr(ctx, g, "__asset_root", JS_NewCFunction(ctx, j_root, "__asset_root", 0)); JS_SetPropertyStr(ctx, g, "__file_read", JS_NewCFunction(ctx, j_fread, "__file_read", 1)); JS_SetPropertyStr(ctx, g, "__file_write", JS_NewCFunction(ctx, j_fwrite, "__file_write", 2)); JS_FreeValue(ctx, g); }
   char p[1024]; snprintf(p, sizeof p, "%s/shim.js", root); if (eval_file(p)) return 2;
+  snprintf(p, sizeof p, "%s/audio.js", root); eval_file(p);   // motor Web Audio (si falta, el juego juega mudo)
   { char js[200]; snprintf(js, sizeof js, "window.innerWidth=%d;window.innerHeight=%d;%s", W, H, devmode ? "location.search='?dev';" : "");
     if (lite_flag) strcat(js, "window.__lite=1;"); if (getenv("R36_PROF")) strcat(js, "window.__prof=1;"); JS_FreeValue(ctx, JS_Eval(ctx, js, strlen(js), "<size>", 0)); }
   double t0 = now_ms(); snprintf(p, sizeof p, "%s/bundle.js", root); if (eval_file(p)) return 3; run_jobs(); fprintf(stderr, "bundle cargado en %.0f ms\n", now_ms() - t0);

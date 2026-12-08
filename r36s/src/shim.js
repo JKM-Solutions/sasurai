@@ -14,6 +14,7 @@ function __tick(now) {
   var due = []; for (var i = 0; i < __timers.length; i++) if (__timers[i].at <= now) due.push(__timers[i]);
   for (var j = 0; j < due.length; j++) { var t = due[j]; if (t.every) t.at = now + t.every; else clearTimeout(t.id); try { t.f(); } catch (e) { console.error('timer', e && e.stack || e); } }
   var rs = __rafs; __rafs = []; for (var k = 0; k < rs.length; k++) { try { rs[k].f(now); } catch (e) { console.error('raf', e && e.stack || e); } }
+  if (window.__audioPump) try { window.__audioPump(); } catch (e) { console.error('audio', e && e.stack || e); }
 }
 // ---------- eventos ----------
 var __handlers = {};
@@ -104,45 +105,7 @@ Audio.prototype.removeAttribute = function (a) { if (a === 'src') { this._src = 
 Audio.prototype.setAttribute = function () {};
 Object.defineProperty(Audio.prototype, 'loop', { get: function () { return this._loops !== 0; }, set: function (v) { this._loops = v ? -1 : 0; } });
 
-// --- AudioContext (stub): el motor de WebAudio no está portado, pero el bundle arma una cadena de nodos
-//     para ambiente/sfx.  Les damos objetos que respondan a .connect/.disconnect y AudioParam con los setters
-//     que usa el juego.  La única ruta "útil" es createMediaElementSource(audio).connect(gain): el gain fin
-//     ajusta __mus_volume en vivo.
-function __param(init, onSet) { var p = { value: init, _v: init };
-  p.setValueAtTime = function (v) { this.value = this._v = v; onSet && onSet(v); return this; };
-  p.linearRampToValueAtTime = function (v) { this.value = this._v = v; onSet && onSet(v); return this; };
-  p.exponentialRampToValueAtTime = function (v) { this.value = this._v = v; onSet && onSet(v); return this; };
-  p.setTargetAtTime = function (v) { this.value = this._v = v; onSet && onSet(v); return this; };
-  p.setValueCurveAtTime = function (curve) { var f = +curve[curve.length - 1] || 0; this.value = this._v = f; onSet && onSet(f); return this; };
-  p.cancelScheduledValues = function () { return this; };
-  p.cancelAndHoldAtTime = function () { return this; };
-  return p;
-}
-function __mkNode(kind) { var n = { _n: kind, _dst: null, _srcAudio: null };
-  n.connect = function (t) { n._dst = t; if (n._srcAudio && t && t._n === 'gain') t._audio = n._srcAudio; return t; };
-  n.disconnect = function () { n._dst = null; };
-  return n;
-}
-function AudioContext() {
-  var self = this; self.sampleRate = 44100; self.state = 'running';
-  var t0 = __now(); Object.defineProperty(self, 'currentTime', { get: function () { return (__now() - t0) / 1000; } });
-  self.destination = __mkNode('dest');
-  self.resume = function () { self.state = 'running'; return Promise.resolve(); };
-  self.suspend = function () { self.state = 'suspended'; return Promise.resolve(); };
-  self.close = function () { return Promise.resolve(); };
-  self.createGain = function () { var n = __mkNode('gain'); n.gain = __param(1, function (v) { if (n._audio && n._audio === __musActivo) __mus_volume(v * n._audio._vol); }); return n; };
-  self.createOscillator = function () { var n = __mkNode('osc'); n.type = 'sine'; n.frequency = __param(440); n.detune = __param(0); n.start = function () {}; n.stop = function () {}; return n; };
-  self.createBiquadFilter = function () { var n = __mkNode('biquad'); n.type = 'lowpass'; n.frequency = __param(1000); n.Q = __param(1); n.gain = __param(0); return n; };
-  self.createConvolver = function () { var n = __mkNode('conv'); n.buffer = null; return n; };
-  self.createDynamicsCompressor = function () { var n = __mkNode('comp'); n.threshold = __param(-24); n.ratio = __param(12); n.attack = __param(.003); n.release = __param(.25); n.knee = __param(30); return n; };
-  self.createDelay = function () { var n = __mkNode('delay'); n.delayTime = __param(0); return n; };
-  self.createWaveShaper = function () { var n = __mkNode('shaper'); n.curve = null; return n; };
-  self.createStereoPanner = function () { var n = __mkNode('pan'); n.pan = __param(0); return n; };
-  self.createBufferSource = function () { var n = __mkNode('bs'); n.buffer = null; n.playbackRate = __param(1); n.start = function () {}; n.stop = function () {}; n.loop = false; return n; };
-  self.createMediaElementSource = function (audio) { var n = __mkNode('mes'); n._srcAudio = audio; return n; };
-  self.createBuffer = function (ch, len, sr) { return { numberOfChannels: ch, length: len, sampleRate: sr, duration: len / sr, getChannelData: function () { return new Float32Array(len); }, copyFromChannel: function () {}, copyToChannel: function () {} }; };
-}
-var webkitAudioContext = AudioContext;
+// AudioContext real está en audio.js (motor de Web Audio sobre PCM queue de SDL).  Se carga después del shim.
 if (typeof URLSearchParams === 'undefined') var URLSearchParams = function (s) { this.get = function () { return null; }; this.has = function () { return false; }; };
 if (typeof structuredClone === 'undefined') var structuredClone = function (o) { return JSON.parse(JSON.stringify(o)); };
 if (typeof TextEncoder === 'undefined') var TextEncoder = function () { this.encode = function () { return []; }; };
