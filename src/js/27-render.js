@@ -114,6 +114,7 @@ function render(t) {
   if (typeof drawBrasasActivas === 'function') drawBrasasActivas(ctx, t);      // chispas de brasas (68e-fuego.js)
   if (typeof drawFragilesActivas === 'function') drawFragilesActivas(ctx);     // tablas que crujen (68g-plataformas.js)
   if (typeof drawSierras === 'function') drawSierras(ctx, t);                   // sierras oscilantes (68h-sierras.js)
+  if (typeof drawAlarmas === 'function') drawAlarmas(ctx, t);                   // gong-centinelas (68i-alarma.js)
   drawParticles(ctx);
   drawStrokes(ctx);
   drawRain(ctx);
