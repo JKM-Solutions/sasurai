@@ -65,6 +65,7 @@ def estado_sala(s: Sala, ab: frozenset, vencidos: frozenset):
         if c == "Q": return "." if "embestida" in ab else "Q"
         if c == "J": return "." if "iai" in ab else "J"                               # espinas de bambú: se cortan con el impulso iai
         if c == "U": return "."                                                        # barro: frena, pero se cruza (el modelo lo trata como aire)
+        if c == "Y": return "#"                                                        # plataformas frágiles: el modelo las trata como piso (se pisan una vez; no bloquean una ruta larga)
         if c == "O": return "." if ("shakuhachi" in ab and tiene_patron) else "O"
         if c == "P": return "." if "shakuhachi" in ab else "P"
         if c == "E": return "^" if "ceniza" not in ab else "."

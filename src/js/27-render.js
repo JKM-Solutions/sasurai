@@ -112,6 +112,7 @@ function render(t) {
   drawHangs(ctx, t);
   if (typeof drawFantasmasActivas === 'function') drawFantasmasActivas(ctx);   // pisos que aparecen con la flauta (68d-flauta.js)
   if (typeof drawBrasasActivas === 'function') drawBrasasActivas(ctx, t);      // chispas de brasas (68e-fuego.js)
+  if (typeof drawFragilesActivas === 'function') drawFragilesActivas(ctx);     // tablas que crujen (68g-plataformas.js)
   drawParticles(ctx);
   drawStrokes(ctx);
   drawRain(ctx);
