@@ -1,6 +1,12 @@
 // r36s: corre el bundle de Sasurai con QuickJS + Cairo + SDL2 (prueba de concepto del port al R36S).
 #include <SDL.h>
 #include <SDL_mixer.h>
+#if !SDL_MIXER_VERSION_ATLEAST(2,6,0)
+// SDL2_mixer < 2.6 (Debian Buster, el firmware del R36S) no expone pos/duration de la música.
+// Las stubeamos: el shim lo acepta y la música suena, sólo no sabemos en qué segundo va.
+static inline double Mix_GetMusicPosition(Mix_Music *m) { (void)m; return 0.0; }
+static inline double Mix_MusicDuration(Mix_Music *m) { (void)m; return 0.0; }
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
