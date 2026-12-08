@@ -5,10 +5,10 @@
  "name": "sasurai",
  "tilewidth": 16,
  "tileheight": 16,
- "tilecount": 27,
- "columns": 27,
+ "tilecount": 28,
+ "columns": 28,
  "image": "tiles.png",
- "imagewidth": 432,
+ "imagewidth": 448,
  "imageheight": 16,
  "margin": 0,
  "spacing": 0,
@@ -120,6 +120,10 @@
   {
    "id": 26,
    "type": "fragil"
+  },
+  {
+   "id": 27,
+   "type": "sierra"
   }
  ]
 }

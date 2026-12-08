@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = p => fs.readFileSync(path.join(root, p), 'utf8');
 const TILE = 16;
 const THEMES = ['aldea', 'bambu', 'castillo', 'cueva', 'templo', 'casa', 'arrozal', 'ciudad', 'dojo', 'minas', 'nieve', 'sumergida', 'tinta', 'torii'];   // casa: interiores (21c-casa.js)
-const CHAR = { terreno: '#', estacas: '^', barricada: 'B', inicio: 'p', linterna: 'S', grulla: 'D', iai: 'H', espada: 'R', ashigaru: 'e', onibi: 'f', agrietada: 'X', porton: 'G', palanca: 'L', agua: 'W', tinta: 'K', argolla: 'A', corriente: 'V', fragmento: 'M', reja: 'T', hielo: 'I', cristal: 'Q', ofuda: 'O', fantasma: 'P', brasa: 'E', 'espinas-bambu': 'J', barro: 'U', fragil: 'Y' };
+const CHAR = { terreno: '#', estacas: '^', barricada: 'B', inicio: 'p', linterna: 'S', grulla: 'D', iai: 'H', espada: 'R', ashigaru: 'e', onibi: 'f', agrietada: 'X', porton: 'G', palanca: 'L', agua: 'W', tinta: 'K', argolla: 'A', corriente: 'V', fragmento: 'M', reja: 'T', hielo: 'I', cristal: 'Q', ofuda: 'O', fantasma: 'P', brasa: 'E', 'espinas-bambu': 'J', barro: 'U', fragil: 'Y', sierra: 'C' };
 const errors = [], warnings = [];
 
 // ---- Tileset: id de tile → carácter del juego ----
@@ -40,7 +40,7 @@ for (const m of world.maps) {
   const prop = n => (map.properties || []).find(q => q.name === n)?.value;
   const name = prop('nombre') || key, theme = prop('tema') || 'aldea', zone = prop('zona') || name;
   const interior = !!prop('interior'), estilo = prop('estilo') || '', secreta = !!prop('secreta'), oscuro = !!prop('oscuro');
-  const extra = { fondo: prop('fondo'), tinte: prop('tinte'), habilidad: prop('habilidad'), jefe: prop('jefe'), minijefe: prop('minijefe'), viento: prop('viento'), ventisca: prop('ventisca'), avalancha: prop('avalancha'), ofuda: prop('ofuda'), calor: prop('calor') };   // fichas del armado (las muestra el visor)   // ofuda: patrón de notas de la flauta; calor: daño/segundo si no tenés ceniza
+  const extra = { fondo: prop('fondo'), tinte: prop('tinte'), habilidad: prop('habilidad'), jefe: prop('jefe'), minijefe: prop('minijefe'), viento: prop('viento'), ventisca: prop('ventisca'), avalancha: prop('avalancha'), ofuda: prop('ofuda'), calor: prop('calor'), sierras: prop('sierras') };   // fichas del armado (las muestra el visor)   // ofuda: patrón de notas de la flauta; calor: daño/segundo si no tenés ceniza
   if (!THEMES.includes(theme)) errors.push(`${where}: tema "${theme}" desconocido (usá ${THEMES.join(', ')})`);
   const ts = map.tilesets[0], tmap = loadTileset(ts.source);
   const w = map.width, h = map.height;
