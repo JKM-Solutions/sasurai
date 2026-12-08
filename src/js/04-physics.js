@@ -7,7 +7,7 @@ function moveX(o, dx, canBreak) {
   let hit = false;
   for (let ty = y0; ty <= y1; ty++) {
     if (isSolid(tx, ty)) {
-      if (canBreak && tileAt(tx, ty) === 'B') { breakWall(tx, ty); continue; }
+      if (canBreak && 'BJ'.includes(tileAt(tx, ty))) { breakWall(tx, ty); continue; }   // J: espinas de bambú (se cortan con iai como las barricadas)
       hit = true;
     }
   }
@@ -44,15 +44,16 @@ function moveY(o, dy) {
 }
 
 function breakWall(tx, ty) {
+  const kind = tileAt(tx, ty); if (!'BJ'.includes(kind)) return;
   const stack = [[tx, ty]];
   while (stack.length) {
     const [x, y] = stack.pop();
-    if (tileAt(x, y) !== 'B') continue;
+    if (tileAt(x, y) !== kind) continue;
     cur.grid[y][x] = '.';
     save.broken.push(cur.key + ':' + x + ',' + y);
-    burst(x * TILE + 8, y * TILE + 8, 10, [C.take, C.takeHi, '#b89a62'], 170);
+    burst(x * TILE + 8, y * TILE + 8, 10, kind === 'J' ? ['#8fb04a', '#c8d87a', '#5a6a30'] : [C.take, C.takeHi, '#b89a62'], 170);
     stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
   }
   if (cur.art) cur.art.terrain = null;
-  shake = 0.25; hitstop = 0.06; sfx('break'); writeSave();
+  shake = 0.25; hitstop = 0.06; sfx(kind === 'J' ? 'break:bambu' : 'break'); writeSave();
 }

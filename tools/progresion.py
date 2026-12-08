@@ -63,12 +63,14 @@ def estado_sala(s: Sala, ab: frozenset, vencidos: frozenset):
         if c == "W": return "." if "kappa" in ab else "W"
         if c == "T": return "."
         if c == "Q": return "." if "embestida" in ab else "Q"
-        if c == "O": return "." if ("shakuhachi" in ab and tiene_patron) else "O"   # sello de ofuda: se abre con la flauta
-        if c == "P": return "." if "shakuhachi" in ab else "P"                       # piso fantasma: sólo se cruza con la flauta (el modelo lo deja pisable)
-        if c == "E": return "^" if "ceniza" not in ab else "."                        # brasas: estacas (daño por contacto) hasta que tengas la ceniza
+        if c == "J": return "." if "iai" in ab else "J"                               # espinas de bambú: se cortan con el impulso iai
+        if c == "U": return "."                                                        # barro: frena, pero se cruza (el modelo lo trata como aire)
+        if c == "O": return "." if ("shakuhachi" in ab and tiene_patron) else "O"
+        if c == "P": return "." if "shakuhachi" in ab else "P"
+        if c == "E": return "^" if "ceniza" not in ab else "."
         return c
     G = [[tr(c) for c in fila] for fila in g]
-    SOL = set("#BGKIQOP")   # O y P actúan como pared sólo si no se cumple la condición (ya reducidos por tr)
+    SOL = set("#BGKIQOPJ")   # J: se queda sólido hasta que tengas iai (ya reducido por tr); O y P idem
     libre = lambda x, y: 0 <= x < w and 0 <= y < h and G[y][x] not in SOL and G[y][x] not in "^W"
     piso = lambda x, y: libre(x, y) and (y + 1 >= h or G[y + 1][x] in SOL)
     pies = [(x, y) for y in range(h) for x in range(w) if piso(x, y)]

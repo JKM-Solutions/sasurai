@@ -5,10 +5,10 @@
  "name": "sasurai",
  "tilewidth": 16,
  "tileheight": 16,
- "tilecount": 24,
- "columns": 24,
+ "tilecount": 26,
+ "columns": 26,
  "image": "tiles.png",
- "imagewidth": 384,
+ "imagewidth": 416,
  "imageheight": 16,
  "margin": 0,
  "spacing": 0,
@@ -108,6 +108,14 @@
   {
    "id": 23,
    "type": "brasa"
+  },
+  {
+   "id": 24,
+   "type": "espinas-bambu"
+  },
+  {
+   "id": 25,
+   "type": "barro"
   }
  ]
 }

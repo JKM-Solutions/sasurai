@@ -93,7 +93,7 @@ function tileAt(tx, ty) {
   const wx = cur.x + tx * TILE + 8, wy = cur.y + ty * TILE + 8, r = roomAt(wx, wy);
   return r ? r.grid[Math.floor((wy - r.y) / TILE)][Math.floor((wx - r.x) / TILE)] : '.';
 }
-const SOLID = '#BXGKIQOP';   // I: hielo (resbala) · Q: cristal (sólo lo rompe la embestida) · K: tinta (la atraviesa sombra)   // O: sello de ofuda (abre con la flauta) · P: piso fantasma (sólido sólo mientras suena una nota)
+const SOLID = '#BJXGKIQOP';   // I: hielo (resbala) · Q: cristal (sólo lo rompe la embestida) · K: tinta (la atraviesa sombra)   // O: sello de ofuda (abre con la flauta) · P: piso fantasma (sólido sólo mientras suena una nota) · J: espinas de bambú (se cortan con iai, como las barricadas B)
 const _ofudaAbierto = (tx, ty) => save.ofudaOpen && (save.ofudaOpen[(cur && cur.key) + ':' + tx + ',' + ty] || save.ofudaOpen[cur.key + ':' + tx + ',' + ty]);
 const isSolid = (tx, ty) => {
   const c = tileAt(tx, ty);
