@@ -70,6 +70,7 @@ static JSValue j_mus_playing(JSContext *c, JSValueConst t, int n, JSValueConst *
 static SDL_AudioDeviceID pcm_dev = 0;
 static JSValue j_pcm_init(JSContext *c, JSValueConst t, int n, JSValueConst *a) {
   if (pcm_dev) return JS_NewInt32(c, 1);
+  if (!getenv("R36_SFX")) return JS_NewInt32(c, 0);   // SFX procedural desactivado por defecto: el motor en JS es lento (QuickJS sin JIT) y choca con Mix_OpenAudio
   if (SDL_WasInit(SDL_INIT_AUDIO) == 0) if (SDL_InitSubSystem(SDL_INIT_AUDIO) < 0) { fprintf(stderr, "pcm init: %s\n", SDL_GetError()); return JS_NewInt32(c, 0); }
   SDL_AudioSpec want = {0}, have = {0};
   want.freq = PCM_RATE; want.format = AUDIO_F32SYS; want.channels = PCM_CH; want.samples = 1024;
