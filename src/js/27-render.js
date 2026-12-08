@@ -110,6 +110,8 @@ function render(t) {
   drawPlayer(ctx, t);
   drawHabilidades(ctx, t);   // garfio y abanico (64-habilidades.js)
   drawHangs(ctx, t);
+  if (typeof drawFantasmasActivas === 'function') drawFantasmasActivas(ctx);   // pisos que aparecen con la flauta (68d-flauta.js)
+  if (typeof drawBrasasActivas === 'function') drawBrasasActivas(ctx, t);      // chispas de brasas (68e-fuego.js)
   drawParticles(ctx);
   drawStrokes(ctx);
   drawRain(ctx);
@@ -151,6 +153,7 @@ function render(t) {
   if (flashT > 0 && !REDUCED) { ctx.fillStyle = `rgba(255,248,230,${flashT * 1.6})`; ctx.fillRect(0, 0, pw, ph); }
 
   if ((state === 'play' || state === 'pause') && ESC.franjas < .02 && !ESC.recuerdo && !window.__cine) (window.__lite ? drawHUDLite : drawHUD)(t);   // __cine: grabación del tráiler (?dev)
+  if (typeof drawFlautaHUD === 'function' && state === 'play' && !ESC.recuerdo && !window.__cine) drawFlautaHUD(ctx);
   if (state === 'play' || state === 'pause') drawEscenaUI(t);
   if (state === 'map') drawMapScreen(t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);

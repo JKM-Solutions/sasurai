@@ -33,6 +33,11 @@
    "value": "El Capitán de lanceros 槍"
   },
   {
+   "name": "habilidad",
+   "type": "string",
+   "value": "shakuhachi"
+  },
+  {
    "name": "tinte",
    "type": "string",
    "value": "brasa"

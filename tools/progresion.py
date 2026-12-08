@@ -54,6 +54,7 @@ def estado_sala(s: Sala, ab: frozenset, vencidos: frozenset):
     alto, hueco = HAB_SALTO(ab)
     g, h, w = s.g, s.h, s.w
     jefe_ok = s.key in vencidos or s.jefe is None
+    tiene_patron = bool(s.prop.get("ofuda"))
     def tr(c):  # tile bajo el estado: puertas abiertas se vuelven aire
         if c == "B": return "." if "iai" in ab else "B"
         if c == "K": return "." if "sombra" in ab else "K"
@@ -62,9 +63,12 @@ def estado_sala(s: Sala, ab: frozenset, vencidos: frozenset):
         if c == "W": return "." if "kappa" in ab else "W"
         if c == "T": return "."
         if c == "Q": return "." if "embestida" in ab else "Q"
+        if c == "O": return "." if ("shakuhachi" in ab and tiene_patron) else "O"   # sello de ofuda: se abre con la flauta
+        if c == "P": return "." if "shakuhachi" in ab else "P"                       # piso fantasma: sólo se cruza con la flauta (el modelo lo deja pisable)
+        if c == "E": return "^" if "ceniza" not in ab else "."                        # brasas: estacas (daño por contacto) hasta que tengas la ceniza
         return c
     G = [[tr(c) for c in fila] for fila in g]
-    SOL = set("#BGKIQ")
+    SOL = set("#BGKIQOP")   # O y P actúan como pared sólo si no se cumple la condición (ya reducidos por tr)
     libre = lambda x, y: 0 <= x < w and 0 <= y < h and G[y][x] not in SOL and G[y][x] not in "^W"
     piso = lambda x, y: libre(x, y) and (y + 1 >= h or G[y + 1][x] in SOL)
     pies = [(x, y) for y in range(h) for x in range(w) if piso(x, y)]
@@ -188,7 +192,7 @@ def sala_bajo(s, ab, vencidos):
     jefe_ok = s.key in vencidos or s.jefe is None
     tiene = set("BKGWXT")
     usado = {c for fila in s.g for c in fila} & tiene
-    clave = (s.key, HAB_SALTO(ab), frozenset(ab & {'yamori', 'kaginawa', 'tengu', 'grulla', 'iai', 'embestida', 'sombra'}), ("B" in usado and "iai" in ab, "K" in usado and "sombra" in ab, "W" in usado and "kappa" in ab, "G" in usado and jefe_ok))
+    clave = (s.key, HAB_SALTO(ab), frozenset(ab & {'yamori', 'kaginawa', 'tengu', 'grulla', 'iai', 'embestida', 'sombra', 'shakuhachi', 'ceniza'}), ("B" in usado and "iai" in ab, "K" in usado and "sombra" in ab, "W" in usado and "kappa" in ab, "G" in usado and jefe_ok))
     if clave not in CACHE:
         CACHE[clave] = estado_sala(s, ab, vencidos)[0]
     return CACHE[clave]
@@ -326,7 +330,7 @@ if __name__ == "__main__" and "--informe" not in sys.argv:
 # =====================================================================================================
 import heapq, itertools
 
-HABS = ["iai", "yamori", "kappa", "kaginawa", "grulla", "tengu", "sombra", "embestida"]
+HABS = ["iai", "yamori", "kappa", "kaginawa", "grulla", "tengu", "sombra", "embestida", "shakuhachi", "ceniza"]
 JEFE_HAB = {s.key: s.hab for s in SALAS.values() if s.hab}
 
 def alcanzable_sala(sala, ab, venc, inicio):

@@ -16,6 +16,8 @@ const HAB_INFO = {
   tengu: ['扇', 'Abanico del tengu', 'Mantené saltar en el aire para planear; en las corrientes, subís.'],
   sombra: ['影', 'Paso de sombra', 'El impulso atraviesa la tinta negra.'],
   embestida: ['鉄', 'Embestida de hierro', 'Impulso apretando ↓: una carga larga que rompe el cristal de hielo y los muros frágiles.'],
+  shakuhachi: ['尺', 'Flauta del maestro', 'Mantené la tecla de flauta y tocá con las flechas: ← 商 ↑ 角 → 徵 ↓ 羽. Los sellos de papel escuchan.'],
+  ceniza: ['灰', 'Cuerpo de ceniza', 'Las brasas no te queman y el calor no te drena.'],
 };
 
 function jefeG(id, d) {

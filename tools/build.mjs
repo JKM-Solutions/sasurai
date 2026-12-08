@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = p => fs.readFileSync(path.join(root, p), 'utf8');
 const TILE = 16;
 const THEMES = ['aldea', 'bambu', 'castillo', 'cueva', 'templo', 'casa', 'arrozal', 'ciudad', 'dojo', 'minas', 'nieve', 'sumergida', 'tinta', 'torii'];   // casa: interiores (21c-casa.js)
-const CHAR = { terreno: '#', estacas: '^', barricada: 'B', inicio: 'p', linterna: 'S', grulla: 'D', iai: 'H', espada: 'R', ashigaru: 'e', onibi: 'f', agrietada: 'X', porton: 'G', palanca: 'L', agua: 'W', tinta: 'K', argolla: 'A', corriente: 'V', fragmento: 'M', reja: 'T', hielo: 'I', cristal: 'Q' };
+const CHAR = { terreno: '#', estacas: '^', barricada: 'B', inicio: 'p', linterna: 'S', grulla: 'D', iai: 'H', espada: 'R', ashigaru: 'e', onibi: 'f', agrietada: 'X', porton: 'G', palanca: 'L', agua: 'W', tinta: 'K', argolla: 'A', corriente: 'V', fragmento: 'M', reja: 'T', hielo: 'I', cristal: 'Q', ofuda: 'O', fantasma: 'P', brasa: 'E' };
 const errors = [], warnings = [];
 
 // ---- Tileset: id de tile → carácter del juego ----
@@ -40,7 +40,7 @@ for (const m of world.maps) {
   const prop = n => (map.properties || []).find(q => q.name === n)?.value;
   const name = prop('nombre') || key, theme = prop('tema') || 'aldea', zone = prop('zona') || name;
   const interior = !!prop('interior'), estilo = prop('estilo') || '', secreta = !!prop('secreta'), oscuro = !!prop('oscuro');
-  const extra = { fondo: prop('fondo'), tinte: prop('tinte'), habilidad: prop('habilidad'), jefe: prop('jefe'), minijefe: prop('minijefe'), viento: prop('viento'), ventisca: prop('ventisca'), avalancha: prop('avalancha') };   // fichas del armado (las muestra el visor)   // secreta: el mapa comprado no la revela   // interiores: se entra por puertas, no por los bordes
+  const extra = { fondo: prop('fondo'), tinte: prop('tinte'), habilidad: prop('habilidad'), jefe: prop('jefe'), minijefe: prop('minijefe'), viento: prop('viento'), ventisca: prop('ventisca'), avalancha: prop('avalancha'), ofuda: prop('ofuda'), calor: prop('calor') };   // fichas del armado (las muestra el visor)   // ofuda: patrón de notas de la flauta; calor: daño/segundo si no tenés ceniza
   if (!THEMES.includes(theme)) errors.push(`${where}: tema "${theme}" desconocido (usá ${THEMES.join(', ')})`);
   const ts = map.tilesets[0], tmap = loadTileset(ts.source);
   const w = map.width, h = map.height;
@@ -72,7 +72,7 @@ for (const m of world.maps) {
   // lecturas y vasijas se leen/rompen sólo si pisás: |pies − y| < 6 → el objeto tiene que apoyarse sobre piso sólido, con aire encima
   for (const o of objs) {
     if (!['lectura', 'vasija', 'omamori', 'npc'].includes(o.t)) continue;
-    const tx = Math.floor(o.x / 16), ty = Math.round(o.y / 16), sol = (c, f) => f >= grid.length || c < 0 || c >= w || '#IQXG'.includes(grid[f]?.[c] ?? '.');
+    const tx = Math.floor(o.x / 16), ty = Math.round(o.y / 16), sol = (c, f) => f >= grid.length || c < 0 || c >= w || '#IQXGOP'.includes(grid[f]?.[c] ?? '.');
     if (!(sol(tx, ty) && !sol(tx, ty - 1))) warnings.push(`${where}: «${o.id}» (${o.t}) en (${o.x},${o.y}) no se apoya sobre un piso sólido (¿flota o está enterrado? el piso empieza en y=${(() => { for (let f = Math.max(0, ty - 4); f < Math.min(grid.length, ty + 6); f++) if (sol(tx, f) && !sol(tx, f - 1)) return f * 16; return '?'; })()})`);
   }
   if (!rows.some(r => /[pSDHRefLM]/.test(r)) && !rows.some(r => r.includes('.'))) warnings.push(`${where}: está vacía`);

@@ -5,10 +5,10 @@
  "name": "sasurai",
  "tilewidth": 16,
  "tileheight": 16,
- "tilecount": 21,
- "columns": 21,
+ "tilecount": 24,
+ "columns": 24,
  "image": "tiles.png",
- "imagewidth": 336,
+ "imagewidth": 384,
  "imageheight": 16,
  "margin": 0,
  "spacing": 0,
@@ -96,6 +96,18 @@
   {
    "id": 20,
    "type": "cristal"
+  },
+  {
+   "id": 21,
+   "type": "ofuda"
+  },
+  {
+   "id": 22,
+   "type": "fantasma"
+  },
+  {
+   "id": 23,
+   "type": "brasa"
   }
  ]
 }

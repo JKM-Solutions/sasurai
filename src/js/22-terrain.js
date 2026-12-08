@@ -166,6 +166,7 @@ function buildTerrain(room) {
     else if (ch === 'X') cracks(g, x * TILE, y * TILE, rnd, open(x - 1, y) || open(x + 1, y) || open(x, y - 1) || open(x, y + 1));
     else if (ch === 'I') hielo(g, x * TILE, y * TILE, rnd, open(x, y - 1));
     else if (ch === 'Q') cristal(g, x * TILE, y * TILE, rnd);
+    else if (window.TILE_DRAWERS && window.TILE_DRAWERS[ch]) window.TILE_DRAWERS[ch](g, x * TILE, y * TILE, rnd);   // tiles de otros módulos: ofuda, fantasma, brasa (68d/68e)
     else if (ch === 'G') gate(g, x * TILE, y * TILE, at(x - 1, y) === 'G' || at(x + 1, y) === 'G');
     else if (ch === '^') stakes(g, x * TILE, y * TILE, rnd, room.theme, room.puntas);
     else if (ch === 'W') agua(g, x * TILE, y * TILE, at(x, y - 1) !== 'W');

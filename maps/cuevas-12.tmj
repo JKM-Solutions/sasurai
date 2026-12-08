@@ -31,6 +31,11 @@
    "name": "jefe",
    "type": "string",
    "value": "La Madre de los onibi 鬼火母 (fuego que se divide)"
+  },
+  {
+   "name": "habilidad",
+   "type": "string",
+   "value": "ceniza"
   }
  ],
  "tilesets": [

@@ -247,6 +247,13 @@ JEFES.capitan = {
     yield E.decir(null, 'Del cuello del capitán cuelga un omamori manchado de óxido. Te lo da sin decir nada.');
     darOmamori('hoja', true);
     yield E.aviso(OMAMORI.hoja.kanji, OMAMORI.hoja.nombre, 'Omamori: cada tajo pega doble. Se equipa en una linterna (↑).', 4);
+    // la flauta del maestro queda clavada bajo la lanza del capitán (primer recuerdo)
+    if (!save.abilities.shakuhachi) {
+      save.abilities.shakuhachi = true;
+      yield E.decir(null, 'Entre las tablas del puente brilla un bambú partido: el shakuhachi del maestro.');
+      const [k, n, txt] = HAB_INFO.shakuhachi;
+      yield E.aviso(k, n, txt, 5);
+    }
     yield E.aviso('橋', 'El puente quedó libre', 'El camino al Bosque de bambú está abierto.', 3.6);
   },
 };

@@ -5,7 +5,7 @@ Alcanzadas 228 de 231 salas.
 ## Orden de habilidades y jefes (simulación)
 
 - ronda 0: jefe-sargento en aldea-guardia → — (94 salas abiertas)
-- ronda 0: capitan en aldea-quemada → — (94 salas abiertas)
+- ronda 0: capitan en aldea-quemada → shakuhachi (94 salas abiertas)
 - ronda 0: jefe-maestro-armas en arena-01 → — (94 salas abiertas)
 - ronda 0: jefe-kappa-dique en arrozales-09 → kappa (94 salas abiertas)
 - ronda 0: jefe-gran-tanuki en bosque-06 → iai (94 salas abiertas)
@@ -13,7 +13,7 @@ Alcanzadas 228 de 231 salas.
 - ronda 0: jefe-hermanos-ninja en ciudad-05 → — (94 salas abiertas)
 - ronda 0: jefe-capitan-arcabuces en ciudad-21 → — (94 salas abiertas)
 - ronda 1: jefe-tsuchigumo en cuevas-05 → yamori (167 salas abiertas)
-- ronda 1: jefe-madre-onibi en cuevas-12 → — (167 salas abiertas)
+- ronda 1: jefe-madre-onibi en cuevas-12 → ceniza (167 salas abiertas)
 - ronda 1: jefe-oni-fragua en forja-09 → — (167 salas abiertas)
 - ronda 1: jefe-halconero en muralla-07 → kaginawa (167 salas abiertas)
 - ronda 1: jefe-daimyo en muralla-12 → embestida (167 salas abiertas)

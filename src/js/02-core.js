@@ -54,7 +54,7 @@ function buildRooms() {
       if ('pSDHRefLM'.includes(ch)) { ents.push({ t: ch, x, y }); grid[y][x] = '.'; }
     }
     rooms[d.key] = { key: d.key, name: d.name, zone: d.zone || d.name, theme: d.theme === 'casa' && TH['casa-' + d.estilo] ? 'casa-' + d.estilo : d.theme,   // cada interior con su paleta (21c-casa.js)
-      x: d.x, y: d.y, nc, nr, w: nc * TILE, h: nr * TILE, grid, ents, objs: d.objs || [], secreta: !!d.secreta, oscuro: !!d.oscuro, ficha: { jefe: d.jefe, minijefe: d.minijefe, habilidad: d.habilidad }, viento: d.viento || 0, ventisca: d.ventisca || 0, avalancha: d.avalancha || 0, interior: !!d.interior, estilo: d.estilo || '', fondo: d.fondo || '', tinte: d.tinte || '', art: null,
+      x: d.x, y: d.y, nc, nr, w: nc * TILE, h: nr * TILE, grid, ents, objs: d.objs || [], secreta: !!d.secreta, oscuro: !!d.oscuro, ficha: { jefe: d.jefe, minijefe: d.minijefe, habilidad: d.habilidad }, viento: d.viento || 0, ventisca: d.ventisca || 0, avalancha: d.avalancha || 0, ofuda: d.ofuda || '', calor: d.calor || 0, interior: !!d.interior, estilo: d.estilo || '', fondo: d.fondo || '', tinte: d.tinte || '', art: null,
       seed: Math.round(d.x / 480 * 7919 + d.y / 272 * 104729) + 13 };
   }
   for (const b of save.broken) {
@@ -93,5 +93,12 @@ function tileAt(tx, ty) {
   const wx = cur.x + tx * TILE + 8, wy = cur.y + ty * TILE + 8, r = roomAt(wx, wy);
   return r ? r.grid[Math.floor((wy - r.y) / TILE)][Math.floor((wx - r.x) / TILE)] : '.';
 }
-const SOLID = '#BXGKIQ';   // I: hielo (resbala) · Q: cristal de hielo (sólo lo rompe la embestida) ·   // K: barrera de tinta (la atraviesa el Paso de sombra)
-const isSolid = (tx, ty) => { const c = tileAt(tx, ty); return c === 'K' ? !(save.abilities.sombra && p.dashT > 0) : SOLID.includes(c); };   // la tinta se atraviesa con el paso de sombra
+const SOLID = '#BXGKIQOP';   // I: hielo (resbala) · Q: cristal (sólo lo rompe la embestida) · K: tinta (la atraviesa sombra)   // O: sello de ofuda (abre con la flauta) · P: piso fantasma (sólido sólo mientras suena una nota)
+const _ofudaAbierto = (tx, ty) => save.ofudaOpen && (save.ofudaOpen[(cur && cur.key) + ':' + tx + ',' + ty] || save.ofudaOpen[cur.key + ':' + tx + ',' + ty]);
+const isSolid = (tx, ty) => {
+  const c = tileAt(tx, ty);
+  if (c === 'K') return !(save.abilities.sombra && p.dashT > 0);   // tinta: la atraviesa el paso de sombra
+  if (c === 'O') return !_ofudaAbierto(tx, ty);                      // sello: cede si ya fue abierto en esta partida
+  if (c === 'P') return !!window.__flautaNota;                       // piso fantasma: sólido sólo mientras suena una nota
+  return SOLID.includes(c);
+};
