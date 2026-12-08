@@ -17,6 +17,9 @@ addEventListener('keydown', e => {
   dispositivo('teclado');
   if ((e.code === 'KeyM' || e.code === 'Tab') && !e.repeat) { if (state === 'play' || state === 'map') { toggleMap(); e.preventDefault(); } return; }
   if (e.code === 'Escape' || e.code === 'KeyP') { if (state === 'map') toggleMap(); else if (state === 'play' || state === 'pause') togglePause(); e.preventDefault(); return; }
+  if (window.__lite && !e.repeat && (state === 'title' || state === 'win')) {   // runtime r36s: en título y final no hay botones DOM, A o Start arrancan slot 1
+    if (e.code === 'KeyZ' || e.code === 'Space' || e.code === 'Enter') { if (typeof __autostart === 'function' && __autostart()) { e.preventDefault(); return; } }
+  }
   if (e.code === 'KeyV' && !e.repeat) { prefs.pixelEsc = !pixelEsc(); savePrefs(); artGen++; e.preventDefault(); return; }   // escenarios pixelados / lisos
   if (e.code === 'KeyG' && !e.repeat) { prefs.sprite = prefs.sprite === false ? true : false; savePrefs(); if (cur && cur.art) cur.art.terrain = null; e.preventDefault(); return; }
   const k = KEYMAP[e.code]; if (!k || (state !== 'play' && state !== 'map')) return;   // en el mapa las teclas navegan (28-map.js)

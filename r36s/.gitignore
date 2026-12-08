@@ -1,4 +1,11 @@
 r36s
+r36s-gpu
+r36s.bak-*
 game/
 third_party/
-r36s-gpu
+bake-out/
+fontcache/
+arkos/dist/
+arkos/r36s-aarch64
+fonts/sasurai.ttc
+fonts/fontcache/

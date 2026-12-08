@@ -155,4 +155,17 @@ function render(t) {
   if (state === 'map') drawMapScreen(t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (fade > 0 && state !== 'title') { ctx.fillStyle = `rgba(2,2,8,${Math.min(1, fade)})`; ctx.fillRect(0, 0, pw, ph); }
+  if (window.__lite && state !== 'play' && state !== 'map' && !window.__cine) drawOverlayLite(t);   // runtime r36s: el DOM es inerte; dibujamos título/pausa/final en el canvas
+}
+function drawOverlayLite(t) {   // title, pause, win: fondo oscuro, título y una pista; el input ya está mapeado a los mismos botones del DOM
+  const pw = cv.width, ph = cv.height; ctx.fillStyle = 'rgba(2,2,8,' + (state === 'title' ? .94 : .66) + ')'; ctx.fillRect(0, 0, pw, ph);
+  const cx = pw / 2; let cy = ph * .38; const kanji = state === 'title' ? '浪' : state === 'pause' ? '間' : '果';
+  ctx.fillStyle = 'rgba(232,224,208,.92)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `700 ${Math.round(ph * .18)}px ${SERIF}`; ctx.fillText(kanji, cx, cy); cy += ph * .14;
+  ctx.font = `700 ${Math.round(ph * .06)}px ${SERIF}`; ctx.fillText(state === 'title' ? 'Sasurai' : state === 'pause' ? 'Pausa' : 'Fin de camino', cx, cy); cy += ph * .07;
+  ctx.fillStyle = 'rgba(200,192,176,.85)'; ctx.font = `400 ${Math.round(ph * .035)}px ${SERIF}`;
+  const pistas = state === 'title' ? ['A: empezar / seguir', 'Start: pausa en el juego'] :
+                 state === 'pause' ? ['Start: seguir', 'R: mapa', 'Select+Start: volver al título'] :
+                 ['A: una partida nueva', 'Select+Start: volver al título'];
+  for (const l of pistas) { ctx.fillText(l, cx, cy); cy += ph * .048; }
 }

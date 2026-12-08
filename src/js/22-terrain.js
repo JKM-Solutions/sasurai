@@ -531,17 +531,21 @@ let artMs = 0;   // cuánto tardó en armarse el arte de la última sala (lo mue
 function ensureArt(room) {
   const t0 = performance.now(), habia = room.art && room.art.gen === artGen && room.art.far && room.art.terrain;
   ensureArt0(room);
-  if (!habia) artMs = performance.now() - t0;
+  if (!habia) { artMs = performance.now() - t0; if (window.__prof) console.log('arte de ' + room.key + ' generado en ' + artMs.toFixed(0) + ' ms (artGen ' + artGen + ', S ' + S.toFixed(2) + ')'); }
 }
 function ensureArt0(room) {
   if (!room.art || room.art.gen !== artGen) room.art = { gen: artGen };
   const A = room.art, Tn = room.tinte && TINTES[room.tinte], T = Tn ? Object.assign({}, TH[room.theme], Tn) : TH[room.theme];   // tinte y hora por sala
   if (!A.far) {
+    const bk = window.__bakeLoad && window.__bakeLoad(room, 'capas', { S, VW, VH, W, H });   // arte horneado (r36s/bake.js): evita generar las capas en el aparato
+    if (bk) { A.far = bk.far; A.back = bk.back; A.mid = bk.mid; A.fg = bk.fg; }
+    else {
     A.far = makeLayer(0.25, (g, w, h) => drawFar(room, T, g, w, h));
     const B = BIOMA[room.theme];
     A.back = B && B.back && !fondoListo(room.theme, 'mid') ? makeLayer(0.4, (g, w, h) => B.back(room, T, g, w, h)) : null;   // plano intermedio (sólo biomas rediseñados)
     A.mid = makeLayer(0.55, (g, w, h) => drawMid(room, T, g, w, h));
     A.fg = makeLayer(1.3, (g, w, h) => drawFg(room, T, g, w, h));
+    }
     const sky = ctx.createLinearGradient(0, 0, 0, cv.height);
     sky.addColorStop(0, T.sky[0]); sky.addColorStop(.55, T.sky[1]); sky.addColorStop(1, T.sky[2]);
     A.sky = sky;
@@ -552,7 +556,7 @@ function ensureArt0(room) {
     gd.addColorStop(0, G[0]); gd.addColorStop(.5, 'rgb(128,128,128)'); gd.addColorStop(1, G[1]);
     A.grade = gd;
   }
-  if (!A.terrain) A.terrain = buildTerrain(room);
+  if (!A.terrain) A.terrain = (window.__bakeLoad && window.__bakeLoad(room, 'terreno', { S, VW, VH, W, H, broken: (save && save.broken) || [] })) || buildTerrain(room);
 }
 
 /* Silueta orgánica (como Hollow Knight): máscara de lo sólido → desenfoque → corte al 50 %.

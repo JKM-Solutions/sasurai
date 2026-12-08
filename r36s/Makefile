@@ -3,7 +3,7 @@ SYS ?= /tmp/claude-1000/s/022387316351/scratchpad/deb/sysroot/usr/include
 QJS = third_party/quickjs-ng
 CFLAGS = -O2 -std=gnu11 -D_GNU_SOURCE -I$(QJS) -Isrc -I$(SYS) -I$(SYS)/cairo -I$(SYS)/SDL2 -I$(SYS)/x86_64-linux-gnu -DNDEBUG -Wno-unused-result
 ifdef PI
-CFLAGS = -O2 -std=gnu11 -D_GNU_SOURCE -I$(QJS) -Isrc -I$(SYS) -I$(SYS)/cairo -I$(SYS)/SDL2 -I$(SYS)/aarch64-linux-gnu/SDL2 -DNDEBUG -Wno-unused-result
+CFLAGS = -O2 -std=gnu11 -D_GNU_SOURCE -I$(QJS) -Isrc -I$(SYS) -I$(SYS)/cairo -I$(SYS)/SDL2 -I$(SYS)/aarch64-linux-gnu -I$(SYS)/aarch64-linux-gnu/SDL2 -DNDEBUG -Wno-unused-result
 LIBDIR = /usr/lib/aarch64-linux-gnu
 else
 LIBDIR = /usr/lib/x86_64-linux-gnu

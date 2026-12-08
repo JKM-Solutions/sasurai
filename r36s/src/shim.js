@@ -78,3 +78,16 @@ var localStorage = (function () { var d = {}, dirty = 0; try { var raw = __file_
   return { getItem: function (k) { return d[k] === undefined ? null : d[k]; }, setItem: function (k, v) { d[k] = String(v); flush(); }, removeItem: function (k) { delete d[k]; flush(); }, clear: function () { d = {}; flush(); }, key: function (i) { return Object.keys(d)[i] || null; }, get length() { return Object.keys(d).length; } }; })();
 function __autostart() { // pulsa la primera ranura de partida (la UI de títulos todavía no existe en este runtime)
   for (var i = 0; i < __created.length; i++) { var e = __created[i]; if (e.className === 'slot-main') { e.onclick({ preventDefault: function () {} }); return true; } } return false; }
+
+// ---------- arte horneado ----------
+var __bakeIdx = null;
+function __loadPng(rel) { var cv = __img_file(__asset_root() + '/' + rel); if (!cv) return null; var sz = __cv_size(cv); return { _cv: cv, width: sz[0], height: sz[1], style: {}, getContext: function () { return null; } }; }
+function __bakeInit() { var raw = __asset_read('art/manifest.json'); if (!raw) return false; try { __bakeIdx = JSON.parse(raw); __print('arte horneado: ' + Object.keys(__bakeIdx.rooms).length + ' salas'); return true; } catch (e) { return false; } }
+window.__bakeLoad = function (room, kind, i) {
+  if (!__bakeIdx) return null; var e = __bakeIdx.rooms[room.key]; if (!e) return null;
+  if (Math.abs(i.VW - __bakeIdx.VW) > 0.05 || Math.abs(i.VH - __bakeIdx.VH) > 0.05 || e.W !== i.W || e.H !== i.H) return null;   // otra relación de aspecto o sala cambiada
+  if (kind === 'terreno') { var b = i.broken || []; for (var k = 0; k < b.length; k++) if (String(b[k]).indexOf(room.key + ':') === 0) return null; return __loadPng('art/' + room.key + '-t.png'); }
+  var out = {}; var names = ['far', 'back', 'mid', 'fg'];
+  for (var n = 0; n < names.length; n++) { var L = e.layers[names[n]]; if (!L) { out[names[n]] = null; continue; } var c = __loadPng('art/' + room.key + '-' + names[n] + '.png'); if (!c) return null; out[names[n]] = { c: c, f: L.f, R: L.R }; }
+  return out;
+};
