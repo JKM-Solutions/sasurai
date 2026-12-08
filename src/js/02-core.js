@@ -10,7 +10,7 @@ const hash = (x, y) => { let h = x * 374761393 + y * 668265263; h = (h ^ (h >> 1
 let prefs = { sound: true };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
 const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} };
-const defaultSave = () => ({ abilities: { double: false, dash: false }, got: [], broken: [], visited: [], levers: [], frags: 0, shrine: null, time: 0, deaths: 0, done: false, flags: {}, charlas: {}, mon: 0, bolsa: null, mapas: {}, omamori: [], equipados: [], ranuras: 3 });
+const defaultSave = () => ({ abilities: { double: false, dash: false }, got: [], broken: [], visited: [], levers: [], frags: 0, shrine: null, time: 0, deaths: 0, done: false, flags: {}, charlas: {}, mon: 0, bolsa: null, mapas: {}, omamori: [], equipados: [], ranuras: 3, kagos: [] });
 const maxHpFor = s => 5 + Math.floor((s.frags || 0) / 4);
 let slot = 1;
 const slotKey = n => SAVE_KEY + '-' + n;
@@ -54,7 +54,7 @@ function buildRooms() {
       if ('pSDHRefLM'.includes(ch)) { ents.push({ t: ch, x, y }); grid[y][x] = '.'; }
     }
     rooms[d.key] = { key: d.key, name: d.name, zone: d.zone || d.name, theme: d.theme === 'casa' && TH['casa-' + d.estilo] ? 'casa-' + d.estilo : d.theme,   // cada interior con su paleta (21c-casa.js)
-      x: d.x, y: d.y, nc, nr, w: nc * TILE, h: nr * TILE, grid, ents, objs: d.objs || [], secreta: !!d.secreta, oscuro: !!d.oscuro, ficha: { jefe: d.jefe, minijefe: d.minijefe, habilidad: d.habilidad }, viento: d.viento || 0, ventisca: d.ventisca || 0, avalancha: d.avalancha || 0, ofuda: d.ofuda || '', calor: d.calor || 0, sierras: d.sierras || '', alarmaRefuerzos: d.alarmaRefuerzos || '', compuertas: d.compuertas || '', interior: !!d.interior, estilo: d.estilo || '', fondo: d.fondo || '', tinte: d.tinte || '', art: null,
+      x: d.x, y: d.y, nc, nr, w: nc * TILE, h: nr * TILE, grid, ents, objs: d.objs || [], secreta: !!d.secreta, oscuro: !!d.oscuro, ficha: { jefe: d.jefe, minijefe: d.minijefe, habilidad: d.habilidad }, viento: d.viento || 0, ventisca: d.ventisca || 0, avalancha: d.avalancha || 0, ofuda: d.ofuda || '', calor: d.calor || 0, sierras: d.sierras || '', alarmaRefuerzos: d.alarmaRefuerzos || '', compuertas: d.compuertas || '', kagoNombre: d.kagoNombre || '', interior: !!d.interior, estilo: d.estilo || '', fondo: d.fondo || '', tinte: d.tinte || '', art: null,
       seed: Math.round(d.x / 480 * 7919 + d.y / 272 * 104729) + 13 };
   }
   for (const b of save.broken) {

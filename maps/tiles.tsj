@@ -5,10 +5,10 @@
  "name": "sasurai",
  "tilewidth": 16,
  "tileheight": 16,
- "tilecount": 29,
- "columns": 29,
+ "tilecount": 30,
+ "columns": 30,
  "image": "tiles.png",
- "imagewidth": 464,
+ "imagewidth": 480,
  "imageheight": 16,
  "margin": 0,
  "spacing": 0,
@@ -128,6 +128,10 @@
   {
    "id": 28,
    "type": "alarma"
+  },
+  {
+   "id": 29,
+   "type": "kago"
   }
  ]
 }
