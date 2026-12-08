@@ -8,9 +8,13 @@ const BRASA_COOLDOWN = .6;
 p._brasaT = 0; p._calorT = 0;
 
 function _enBrasa() {
-  const ty = Math.floor((p.y + p.h + 1) / TILE);
-  if (ty < 0 || ty >= ROWS) return false;
-  return tileAt(Math.floor((p.x + 2) / TILE), ty) === 'E' || tileAt(Math.floor((p.x + p.w - 2) / TILE), ty) === 'E';
+  // la brasa se dibuja al pie del tile y le quema al ronin si su cuerpo pasa por encima:
+  // chequeamos todos los tiles que superpone la caja del ronin
+  const x0 = Math.floor((p.x + 2) / TILE), x1 = Math.floor((p.x + p.w - 2) / TILE);
+  const y0 = Math.floor((p.y + 2) / TILE), y1 = Math.floor((p.y + p.h - 1) / TILE);
+  for (let y = Math.max(0, y0); y <= Math.min(ROWS - 1, y1); y++)
+    for (let x = x0; x <= x1; x++) if (tileAt(x, y) === 'E') return true;
+  return false;
 }
 
 const _updatePlayerFuego = updatePlayer;
