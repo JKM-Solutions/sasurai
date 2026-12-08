@@ -9,8 +9,9 @@ else
 LIBDIR = /usr/lib/x86_64-linux-gnu
 endif
 QSRC = $(QJS)/quickjs.c $(QJS)/dtoa.c $(QJS)/libregexp.c $(QJS)/libunicode.c
+LIBDIR_MIXER = $(shell ls $(LIBDIR)/libSDL2_mixer-2.0.so.0 2>/dev/null >/dev/null && echo $(LIBDIR) || echo $(dir $(SYS))/lib/$(notdir $(LIBDIR)))
 r36s: src/main.c src/canvas.c $(QSRC)
-	gcc $(CFLAGS) -o $@ $^ -l:$(shell ls $(LIBDIR) | grep -E '^libSDL2-2.0.so.0$$' | head -1) -l:libcairo.so.2 -lm -lpthread
+	gcc $(CFLAGS) -o $@ $^ -l:$(shell ls $(LIBDIR) | grep -E '^libSDL2-2.0.so.0$$' | head -1) -l:libcairo.so.2 -L$(LIBDIR_MIXER) -Wl,--allow-shlib-undefined -l:libSDL2_mixer-2.0.so.0 -lm -lpthread
 
 # render por GPU (GLES2 + NanoVG):  make gpu            (en la Pi: make gpu PI=1 SYS=...)
 NVG = third_party/nanovg/src

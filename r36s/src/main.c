@@ -1,5 +1,6 @@
 // r36s: corre el bundle de Sasurai con QuickJS + Cairo + SDL2 (prueba de concepto del port al R36S).
 #include <SDL.h>
+#include <SDL_mixer.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,6 +30,39 @@ static JSValue j_mkdir(JSContext *c, JSValueConst t, int n, JSValueConst *a) { c
 static JSValue j_aread(JSContext *c, JSValueConst t, int n, JSValueConst *a) { const char *nm = JS_ToCString(c, a[0]); char p[1024]; snprintf(p, sizeof p, "%s/%s", root, nm); JS_FreeCString(c, nm); FILE *f = fopen(p, "rb"); if (!f) return JS_NULL; fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET); char *b = malloc(sz + 1); size_t r = fread(b, 1, sz, f); fclose(f); JSValue v = JS_NewStringLen(c, b, r); free(b); return v; }
 static JSValue j_fread(JSContext *c, JSValueConst t, int n, JSValueConst *a) { const char *nm = JS_ToCString(c, a[0]); char p[1024]; snprintf(p, sizeof p, "%s/%s", savedir, nm); JS_FreeCString(c, nm); FILE *f = fopen(p, "rb"); if (!f) return JS_NULL; fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET); char *b = malloc(sz + 1); size_t r = fread(b, 1, sz, f); fclose(f); JSValue v = JS_NewStringLen(c, b, r); free(b); return v; }
 static JSValue j_fwrite(JSContext *c, JSValueConst t, int n, JSValueConst *a) { const char *nm = JS_ToCString(c, a[0]); size_t len; const char *d = JS_ToCStringLen(c, &len, a[1]); char p[1024], tmp[1030]; snprintf(p, sizeof p, "%s/%s", savedir, nm); snprintf(tmp, sizeof tmp, "%s.tmp", p); FILE *f = fopen(tmp, "wb"); if (f) { fwrite(d, 1, len, f); fclose(f); rename(tmp, p); } JS_FreeCString(c, nm); JS_FreeCString(c, d); return JS_UNDEFINED; }
+// --- audio (sólo música, con SDL2_mixer).  El SFX procedural del juego es Web Audio puro: no se puede portar sin reescribir
+// el motor, así que lo dejamos silenciado en el shim.  Cada pista de audio/musica/*.mp3 ocupa un slot en `musics[]`.
+static Mix_Music *musics[32]; static int audio_ok = 0;
+static JSValue j_audio_init(JSContext *c, JSValueConst t, int n, JSValueConst *a) {
+  if (audio_ok) return JS_NewInt32(c, 1);
+  if (SDL_InitSubSystem(SDL_INIT_AUDIO) < 0) { fprintf(stderr, "audio: %s\n", SDL_GetError()); return JS_NewInt32(c, 0); }
+  int flags = MIX_INIT_MP3 | MIX_INIT_OGG; if ((Mix_Init(flags) & flags) != flags) fprintf(stderr, "Mix_Init parcial: %s\n", Mix_GetError());
+  if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 1024) < 0) { fprintf(stderr, "Mix_OpenAudio: %s\n", Mix_GetError()); return JS_NewInt32(c, 0); }
+  audio_ok = 1; return JS_NewInt32(c, 1);
+}
+static JSValue j_mus_load(JSContext *c, JSValueConst t, int n, JSValueConst *a) {
+  if (!audio_ok) return JS_NewInt32(c, -1);
+  const char *rel = JS_ToCString(c, a[0]); char p[1024]; snprintf(p, sizeof p, "%s/%s", root, rel); JS_FreeCString(c, rel);
+  Mix_Music *m = Mix_LoadMUS(p); if (!m) { fprintf(stderr, "LoadMUS %s: %s\n", p, Mix_GetError()); return JS_NewInt32(c, -1); }
+  for (int i = 0; i < 32; i++) if (!musics[i]) { musics[i] = m; return JS_NewInt32(c, i); }
+  Mix_FreeMusic(m); return JS_NewInt32(c, -1);
+}
+static JSValue j_mus_play(JSContext *c, JSValueConst t, int n, JSValueConst *a) {
+  if (!audio_ok) return JS_NewInt32(c, -1);
+  int idx = -1, loops = -1, fade_ms = 0; double from = 0;
+  if (n >= 1) JS_ToInt32(c, &idx, a[0]); if (n >= 2) JS_ToInt32(c, &loops, a[1]); if (n >= 3) JS_ToInt32(c, &fade_ms, a[2]); if (n >= 4) JS_ToFloat64(c, &from, a[3]);
+  if (idx < 0 || idx >= 32 || !musics[idx]) return JS_NewInt32(c, -1);
+  int r = fade_ms > 0 ? Mix_FadeInMusicPos(musics[idx], loops, fade_ms, from) : Mix_PlayMusic(musics[idx], loops);
+  if (r == 0 && from > 0 && fade_ms == 0) Mix_SetMusicPosition(from);
+  return JS_NewInt32(c, r);
+}
+static JSValue j_mus_stop(JSContext *c, JSValueConst t, int n, JSValueConst *a) { if (!audio_ok) return JS_UNDEFINED; int fade_ms = 0; if (n >= 1) JS_ToInt32(c, &fade_ms, a[0]); if (fade_ms > 0) Mix_FadeOutMusic(fade_ms); else Mix_HaltMusic(); return JS_UNDEFINED; }
+static JSValue j_mus_pause(JSContext *c, JSValueConst t, int n, JSValueConst *a) { if (audio_ok) Mix_PauseMusic(); return JS_UNDEFINED; }
+static JSValue j_mus_resume(JSContext *c, JSValueConst t, int n, JSValueConst *a) { if (audio_ok) Mix_ResumeMusic(); return JS_UNDEFINED; }
+static JSValue j_mus_volume(JSContext *c, JSValueConst t, int n, JSValueConst *a) { if (!audio_ok) return JS_UNDEFINED; double v; JS_ToFloat64(c, &v, a[0]); int v128 = (int)(v * 128.0); if (v128 < 0) v128 = 0; if (v128 > 128) v128 = 128; Mix_VolumeMusic(v128); return JS_UNDEFINED; }
+static JSValue j_mus_pos(JSContext *c, JSValueConst t, int n, JSValueConst *a) { if (!audio_ok) return JS_NewFloat64(c, 0); return JS_NewFloat64(c, Mix_GetMusicPosition(NULL)); }
+static JSValue j_mus_dur(JSContext *c, JSValueConst t, int n, JSValueConst *a) { int idx; JS_ToInt32(c, &idx, a[0]); if (!audio_ok || idx < 0 || idx >= 32 || !musics[idx]) return JS_NewFloat64(c, 0); return JS_NewFloat64(c, Mix_MusicDuration(musics[idx])); }
+static JSValue j_mus_playing(JSContext *c, JSValueConst t, int n, JSValueConst *a) { return JS_NewInt32(c, audio_ok ? Mix_PlayingMusic() : 0); }
 static void run_jobs(void) { JSContext *c2; int r; while ((r = JS_ExecutePendingJob(rt, &c2)) > 0) {} if (r < 0) { JSValue e = JS_GetException(c2); const char *s = JS_ToCString(c2, e); fprintf(stderr, "job: %s\n", s); JS_FreeCString(c2, s); JS_FreeValue(c2, e); } }
 static void dump_exc(JSContext *c) { JSValue e = JS_GetException(c); const char *s = JS_ToCString(c, e); fprintf(stderr, "EXC: %s\n", s ? s : "?"); if (s) JS_FreeCString(c, s); JSValue st = JS_GetPropertyStr(c, e, "stack"); const char *ss = JS_IsUndefined(st) ? NULL : JS_ToCString(c, st); if (ss) { fprintf(stderr, "%s\n", ss); JS_FreeCString(c, ss); } JS_FreeValue(c, st); JS_FreeValue(c, e); }
 static char *slurp(const char *p, size_t *n) { FILE *f = fopen(p, "rb"); if (!f) return NULL; fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET); char *b = malloc(sz + 1); *n = fread(b, 1, sz, f); b[*n] = 0; fclose(f); return b; }
@@ -65,7 +99,17 @@ int main(int argc, char **argv) {
   for (int i = 0; i < SDL_NumJoysticks(); i++) if (SDL_IsGameController(i)) SDL_GameControllerOpen(i);
   rt = JS_NewRuntime(); JS_SetMemoryLimit(rt, 600u << 20); JS_SetGCThreshold(rt, (size_t)getenv("R36_GC") ? (size_t)atoi(getenv("R36_GC")) * 1024 * 1024 : (size_t)96 << 20); JS_SetMaxStackSize(rt, 4u << 20); ctx = JS_NewContext(rt); canvas_init(ctx);
   { JSValue g = JS_GetGlobalObject(ctx); JS_SetPropertyStr(ctx, g, "__now", JS_NewCFunction(ctx, j_now, "__now", 0)); JS_SetPropertyStr(ctx, g, "__print", JS_NewCFunction(ctx, j_print, "__print", 1)); JS_SetPropertyStr(ctx, g, "__set_main", JS_NewCFunction(ctx, j_set_main, "__set_main", 1));
-    JS_SetPropertyStr(ctx, g, "__quit", JS_NewCFunction(ctx, j_quit, "__quit", 0)); JS_SetPropertyStr(ctx, g, "__gc", JS_NewCFunction(ctx, j_gc, "__gc", 0)); JS_SetPropertyStr(ctx, g, "__save_dir", JS_NewCFunction(ctx, j_savedir, "__save_dir", 0)); JS_SetPropertyStr(ctx, g, "__mkdir", JS_NewCFunction(ctx, j_mkdir, "__mkdir", 1)); JS_SetPropertyStr(ctx, g, "__asset_read", JS_NewCFunction(ctx, j_aread, "__asset_read", 1)); JS_SetPropertyStr(ctx, g, "__asset_root", JS_NewCFunction(ctx, j_root, "__asset_root", 0)); JS_SetPropertyStr(ctx, g, "__file_read", JS_NewCFunction(ctx, j_fread, "__file_read", 1)); JS_SetPropertyStr(ctx, g, "__file_write", JS_NewCFunction(ctx, j_fwrite, "__file_write", 2)); JS_FreeValue(ctx, g); }
+    JS_SetPropertyStr(ctx, g, "__quit", JS_NewCFunction(ctx, j_quit, "__quit", 0)); JS_SetPropertyStr(ctx, g, "__gc", JS_NewCFunction(ctx, j_gc, "__gc", 0));
+    JS_SetPropertyStr(ctx, g, "__audio_init", JS_NewCFunction(ctx, j_audio_init, "__audio_init", 0));
+    JS_SetPropertyStr(ctx, g, "__mus_load", JS_NewCFunction(ctx, j_mus_load, "__mus_load", 1));
+    JS_SetPropertyStr(ctx, g, "__mus_play", JS_NewCFunction(ctx, j_mus_play, "__mus_play", 4));
+    JS_SetPropertyStr(ctx, g, "__mus_stop", JS_NewCFunction(ctx, j_mus_stop, "__mus_stop", 1));
+    JS_SetPropertyStr(ctx, g, "__mus_pause", JS_NewCFunction(ctx, j_mus_pause, "__mus_pause", 0));
+    JS_SetPropertyStr(ctx, g, "__mus_resume", JS_NewCFunction(ctx, j_mus_resume, "__mus_resume", 0));
+    JS_SetPropertyStr(ctx, g, "__mus_volume", JS_NewCFunction(ctx, j_mus_volume, "__mus_volume", 1));
+    JS_SetPropertyStr(ctx, g, "__mus_pos", JS_NewCFunction(ctx, j_mus_pos, "__mus_pos", 0));
+    JS_SetPropertyStr(ctx, g, "__mus_dur", JS_NewCFunction(ctx, j_mus_dur, "__mus_dur", 1));
+    JS_SetPropertyStr(ctx, g, "__mus_playing", JS_NewCFunction(ctx, j_mus_playing, "__mus_playing", 0)); JS_SetPropertyStr(ctx, g, "__save_dir", JS_NewCFunction(ctx, j_savedir, "__save_dir", 0)); JS_SetPropertyStr(ctx, g, "__mkdir", JS_NewCFunction(ctx, j_mkdir, "__mkdir", 1)); JS_SetPropertyStr(ctx, g, "__asset_read", JS_NewCFunction(ctx, j_aread, "__asset_read", 1)); JS_SetPropertyStr(ctx, g, "__asset_root", JS_NewCFunction(ctx, j_root, "__asset_root", 0)); JS_SetPropertyStr(ctx, g, "__file_read", JS_NewCFunction(ctx, j_fread, "__file_read", 1)); JS_SetPropertyStr(ctx, g, "__file_write", JS_NewCFunction(ctx, j_fwrite, "__file_write", 2)); JS_FreeValue(ctx, g); }
   char p[1024]; snprintf(p, sizeof p, "%s/shim.js", root); if (eval_file(p)) return 2;
   { char js[200]; snprintf(js, sizeof js, "window.innerWidth=%d;window.innerHeight=%d;%s", W, H, devmode ? "location.search='?dev';" : "");
     if (lite_flag) strcat(js, "window.__lite=1;"); if (getenv("R36_PROF")) strcat(js, "window.__prof=1;"); JS_FreeValue(ctx, JS_Eval(ctx, js, strlen(js), "<size>", 0)); }

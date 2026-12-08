@@ -20,6 +20,9 @@ elif [ -f "$ROOT/r36s" ]; then echo 'AVISO: usando binario x86 (no corre en R36S
 else echo 'ERROR: no hay binario (ni arkos/r36s-aarch64 ni r36s/r36s)'; exit 1; fi
 chmod +x $DIST/sasurai/r36s $DIST/Sasurai.sh
 
+# .so del audio (SDL2_mixer + decoders): no viene pre-instalado en todos los firmwares, lo bundleamos
+if [ -d lib-aarch64 ]; then mkdir -p $DIST/sasurai/lib && cp lib-aarch64/*.so.* $DIST/sasurai/lib/ && echo "  bundled $(ls $DIST/sasurai/lib | wc -l) libs de audio"; else echo "ADVERTENCIA: lib-aarch64/ falta; el R36S tiene que tener SDL2_mixer instalado"; fi
+
 # game/ (shim, bundle, art horneado, fondos, audio) — el pack.sh ya dejó game/ listo
 rsync -a --copy-links $ROOT/game/ $DIST/sasurai/game/
 

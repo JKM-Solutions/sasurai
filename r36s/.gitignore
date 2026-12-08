@@ -7,5 +7,7 @@ bake-out/
 fontcache/
 arkos/dist/
 arkos/r36s-aarch64
+arkos/lib-aarch64/
+r36s.bak-antes-audio
 fonts/sasurai.ttc
 fonts/fontcache/

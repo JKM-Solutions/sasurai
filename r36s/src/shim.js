@@ -68,7 +68,81 @@ var location = { search: '', href: 'r36s://game', hash: '', origin: 'r36s://', p
 window.innerWidth = 640; window.innerHeight = 480; window.devicePixelRatio = 1; window.matchMedia = function () { return { matches: false, addEventListener: function () {}, addListener: function () {} }; };
 window.getComputedStyle = function () { return { position: 'static', paddingTop: '0', paddingBottom: '0' }; };
 var ResizeObserver = function () { return { observe: function () {}, disconnect: function () {} }; }; var MutationObserver = ResizeObserver; var Path2D = function () {};
-var Audio = function () { return mk('audio'); }; var AudioContext = undefined; var webkitAudioContext = undefined;
+/* ---------- Audio: música con SDL2_mixer, SFX silenciado (Web Audio no portado) ----------
+   El juego trata la música como `new Audio('audio/musica/x.mp3')` + `actx.createMediaElementSource(a).connect(g)`.
+   Acá:
+     - Audio arranca con `__mus_init` perezoso, carga por path a un slot, y usa Mix_FadeInMusicPos / Mix_FadeOutMusic.
+     - AudioContext y sus nodos (Oscillator, Biquad, Gain, Buffer, Convolver, Compressor, MediaElementSource)
+       quedan como stubs que no rompen la cadena pero no suenan.  La única señal útil que propagamos es el
+       volumen final que llega al MediaElementSource: lo mapeamos a Mix_VolumeMusic. */
+function __audioEnsure() { if (!window.__audio_ok) { window.__audio_ok = __audio_init() ? 1 : 0; } return window.__audio_ok; }
+function Audio(src) {
+  var self = this; self._handle = -1; self._vol = 1; self.paused = true; self.ended = false; self.duration = 0; self._seek = 0; self.preload = 'auto'; self.crossOrigin = '';
+  self._loops = -1; self._listeners = {}; self.onerror = null; self.onended = null; self.onplay = null;
+  Object.defineProperty(self, 'currentTime', { get: function () { return self === __musActivo ? (__mus_pos() || self._seek) : self._seek; }, set: function (v) { self._seek = +v || 0; } });
+  Object.defineProperty(self, 'src', { get: function () { return self._src || ''; }, set: function (v) {
+    self._src = v; if (!__audioEnsure()) { if (self.onerror) setTimeout(function () { self.onerror(); }, 0); return; }
+    self._handle = __mus_load(v); if (self._handle < 0) { if (self.onerror) setTimeout(function () { self.onerror(); }, 0); }
+    else { self.duration = __mus_dur(self._handle); }
+  } });
+  Object.defineProperty(self, 'volume', { get: function () { return self._vol; }, set: function (v) { self._vol = Math.max(0, Math.min(1, +v || 0)); if (self === __musActivo) __mus_volume(self._vol); } });
+  if (src) self.src = src;
+}
+var __musActivo = null;
+Audio.prototype.play = function () {
+  var self = this; if (self._handle < 0) return Promise.reject(new Error('audio sin handle'));
+  __musActivo = self; __mus_play(self._handle, self._loops, 0, self.currentTime || 0); __mus_volume(self._vol); self.paused = false;
+  if (self.onplay) setTimeout(function () { self.onplay && self.onplay(); }, 0); return Promise.resolve();
+};
+Audio.prototype.pause = function () { if (this === __musActivo) { __mus_stop(0); __musActivo = null; } this.paused = true; };
+Audio.prototype.load = function () {};
+Audio.prototype.canPlayType = function () { return 'probably'; };
+Audio.prototype.cloneNode = function () { return new Audio(this._src); };
+Audio.prototype.addEventListener = function (ev, fn) { (this._listeners[ev] = this._listeners[ev] || []).push(fn); };
+Audio.prototype.removeEventListener = function (ev, fn) { var l = this._listeners[ev]; if (!l) return; var i = l.indexOf(fn); if (i >= 0) l.splice(i, 1); };
+Audio.prototype.removeAttribute = function (a) { if (a === 'src') { this._src = ''; this._handle = -1; } };
+Audio.prototype.setAttribute = function () {};
+Object.defineProperty(Audio.prototype, 'loop', { get: function () { return this._loops !== 0; }, set: function (v) { this._loops = v ? -1 : 0; } });
+
+// --- AudioContext (stub): el motor de WebAudio no está portado, pero el bundle arma una cadena de nodos
+//     para ambiente/sfx.  Les damos objetos que respondan a .connect/.disconnect y AudioParam con los setters
+//     que usa el juego.  La única ruta "útil" es createMediaElementSource(audio).connect(gain): el gain fin
+//     ajusta __mus_volume en vivo.
+function __param(init, onSet) { var p = { value: init, _v: init };
+  p.setValueAtTime = function (v) { this.value = this._v = v; onSet && onSet(v); return this; };
+  p.linearRampToValueAtTime = function (v) { this.value = this._v = v; onSet && onSet(v); return this; };
+  p.exponentialRampToValueAtTime = function (v) { this.value = this._v = v; onSet && onSet(v); return this; };
+  p.setTargetAtTime = function (v) { this.value = this._v = v; onSet && onSet(v); return this; };
+  p.setValueCurveAtTime = function (curve) { var f = +curve[curve.length - 1] || 0; this.value = this._v = f; onSet && onSet(f); return this; };
+  p.cancelScheduledValues = function () { return this; };
+  p.cancelAndHoldAtTime = function () { return this; };
+  return p;
+}
+function __mkNode(kind) { var n = { _n: kind, _dst: null, _srcAudio: null };
+  n.connect = function (t) { n._dst = t; if (n._srcAudio && t && t._n === 'gain') t._audio = n._srcAudio; return t; };
+  n.disconnect = function () { n._dst = null; };
+  return n;
+}
+function AudioContext() {
+  var self = this; self.sampleRate = 44100; self.state = 'running';
+  var t0 = __now(); Object.defineProperty(self, 'currentTime', { get: function () { return (__now() - t0) / 1000; } });
+  self.destination = __mkNode('dest');
+  self.resume = function () { self.state = 'running'; return Promise.resolve(); };
+  self.suspend = function () { self.state = 'suspended'; return Promise.resolve(); };
+  self.close = function () { return Promise.resolve(); };
+  self.createGain = function () { var n = __mkNode('gain'); n.gain = __param(1, function (v) { if (n._audio && n._audio === __musActivo) __mus_volume(v * n._audio._vol); }); return n; };
+  self.createOscillator = function () { var n = __mkNode('osc'); n.type = 'sine'; n.frequency = __param(440); n.detune = __param(0); n.start = function () {}; n.stop = function () {}; return n; };
+  self.createBiquadFilter = function () { var n = __mkNode('biquad'); n.type = 'lowpass'; n.frequency = __param(1000); n.Q = __param(1); n.gain = __param(0); return n; };
+  self.createConvolver = function () { var n = __mkNode('conv'); n.buffer = null; return n; };
+  self.createDynamicsCompressor = function () { var n = __mkNode('comp'); n.threshold = __param(-24); n.ratio = __param(12); n.attack = __param(.003); n.release = __param(.25); n.knee = __param(30); return n; };
+  self.createDelay = function () { var n = __mkNode('delay'); n.delayTime = __param(0); return n; };
+  self.createWaveShaper = function () { var n = __mkNode('shaper'); n.curve = null; return n; };
+  self.createStereoPanner = function () { var n = __mkNode('pan'); n.pan = __param(0); return n; };
+  self.createBufferSource = function () { var n = __mkNode('bs'); n.buffer = null; n.playbackRate = __param(1); n.start = function () {}; n.stop = function () {}; n.loop = false; return n; };
+  self.createMediaElementSource = function (audio) { var n = __mkNode('mes'); n._srcAudio = audio; return n; };
+  self.createBuffer = function (ch, len, sr) { return { numberOfChannels: ch, length: len, sampleRate: sr, duration: len / sr, getChannelData: function () { return new Float32Array(len); }, copyFromChannel: function () {}, copyToChannel: function () {} }; };
+}
+var webkitAudioContext = AudioContext;
 if (typeof URLSearchParams === 'undefined') var URLSearchParams = function (s) { this.get = function () { return null; }; this.has = function () { return false; }; };
 if (typeof structuredClone === 'undefined') var structuredClone = function (o) { return JSON.parse(JSON.stringify(o)); };
 if (typeof TextEncoder === 'undefined') var TextEncoder = function () { this.encode = function () { return []; }; };

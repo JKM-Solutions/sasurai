@@ -45,8 +45,11 @@ En el R36S queda `Sasurai` en Ports de EmulationStation y guarda partida en `sas
 ## Render por GPU (GLES2 + NanoVG)
 `make gpu` → `r36s-gpu`.  El mismo JS, `src/glcanvas.c` en lugar de `canvas.c`.  Medido: NO mejora porque el cuello de botella es la CPU (JS + llamadas de dibujo).  No se empaqueta para el R36S.
 
+## Audio
+Música sí (SDL2_mixer: toca los mp3 de `audio/musica/`), SFX no (el bundle sintetiza todos los efectos con Web Audio: osciladores, biquad, buffers, convolver, compressor).  El shim porta la cadena para la música: `new Audio('mp3')` + `actx.createMediaElementSource(a).connect(gain)` → Mix_FadeInMusicPos / Mix_FadeOutMusic con el volumen final del gain.  SFX queda mudo (sus nodos existen pero no suenan).  El dist bundlea `lib/` con `libSDL2_mixer`, `libmpg123` y los decoders por si el firmware no los tiene; el launcher pone `LD_LIBRARY_PATH=lib`.
+
 ## Falta / limitaciones del port
-- **Audio**: el juego usa Web Audio (AudioContext, osciladores, biquad, buffers, reverb).  El shim lo stubea; se juega en silencio.  Portarlo bien requiere mapear el bus a SDL2_audio, trabajo aparte.
+- **SFX procedural**: no portado (ver arriba).  Portarlo requiere reescribir el generador Web Audio como un mixer propio, mucho trabajo.
 - **Interfaz DOM**: `--lite` dibuja título, pausa y final en el canvas con un overlay de kanji + pistas.  No hay menú de controles ni ajustes de volumen dentro del aparato; se ajustan editando `save/save.json` (claves `prefs.*`).
 - **Fuente**: embebe NotoSansCJK-Regular (via `fonts.conf` + `FONTCONFIG_FILE`).  Sin esa fuente el HUD quedaba en tofu.
 - **Rendimiento**: en la Pi con arte horneado 28-30 fps estables sin stalls al entrar a salas (antes había picos de 4 s por sala).  En el R36S se estima mitad de eso; alcanza para jugar pero conviene medir en el aparato real.
