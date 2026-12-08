@@ -40,7 +40,7 @@ for (const m of world.maps) {
   const prop = n => (map.properties || []).find(q => q.name === n)?.value;
   const name = prop('nombre') || key, theme = prop('tema') || 'aldea', zone = prop('zona') || name;
   const interior = !!prop('interior'), estilo = prop('estilo') || '', secreta = !!prop('secreta'), oscuro = !!prop('oscuro');
-  const extra = { fondo: prop('fondo'), tinte: prop('tinte'), habilidad: prop('habilidad'), jefe: prop('jefe'), minijefe: prop('minijefe'), viento: prop('viento'), ventisca: prop('ventisca'), avalancha: prop('avalancha'), ofuda: prop('ofuda'), calor: prop('calor'), sierras: prop('sierras'), alarmaRefuerzos: prop('alarma-refuerzos') };   // fichas del armado (las muestra el visor)   // ofuda: patrón de notas de la flauta; calor: daño/segundo si no tenés ceniza
+  const extra = { fondo: prop('fondo'), tinte: prop('tinte'), habilidad: prop('habilidad'), jefe: prop('jefe'), minijefe: prop('minijefe'), viento: prop('viento'), ventisca: prop('ventisca'), avalancha: prop('avalancha'), ofuda: prop('ofuda'), calor: prop('calor'), sierras: prop('sierras'), alarmaRefuerzos: prop('alarma-refuerzos'), compuertas: prop('compuertas') };   // fichas del armado (las muestra el visor)   // ofuda: patrón de notas de la flauta; calor: daño/segundo si no tenés ceniza
   if (!THEMES.includes(theme)) errors.push(`${where}: tema "${theme}" desconocido (usá ${THEMES.join(', ')})`);
   const ts = map.tilesets[0], tmap = loadTileset(ts.source);
   const w = map.width, h = map.height;
