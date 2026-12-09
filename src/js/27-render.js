@@ -168,6 +168,7 @@ function render(t) {
   if (typeof drawOmamoriEquipadosHUD === 'function' && state === 'play') drawOmamoriEquipadosHUD(ctx);
   if (typeof drawPanteonHUD === 'function' && state === 'play') drawPanteonHUD(ctx);
   if (typeof drawHitfeelOverlay === 'function') drawHitfeelOverlay(ctx);
+  if (typeof drawEspadaNivelHUD === 'function' && state === 'play') drawEspadaNivelHUD(ctx);
   if (state === 'play' || state === 'pause') drawEscenaUI(t);
   if (state === 'map') drawMapScreen(t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);

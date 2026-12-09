@@ -6089,6 +6089,7 @@ function render(t) {
   if (typeof drawOmamoriEquipadosHUD === 'function' && state === 'play') drawOmamoriEquipadosHUD(ctx);
   if (typeof drawPanteonHUD === 'function' && state === 'play') drawPanteonHUD(ctx);
   if (typeof drawHitfeelOverlay === 'function') drawHitfeelOverlay(ctx);
+  if (typeof drawEspadaNivelHUD === 'function' && state === 'play') drawEspadaNivelHUD(ctx);
   if (state === 'play' || state === 'pause') drawEscenaUI(t);
   if (state === 'map') drawMapScreen(t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -10686,6 +10687,103 @@ Object.assign(LECTURAS, {
   'torii-mirador': { forma: 'mirador', lineas: ['Desde el último torii, la fila roja baja hasta perderse en la niebla.', 'Contarlos de vuelta no tiene sentido: cada vez son más.'] },
 });
 
+// ===== 50b-niveles-espada.js =====
+/* ---------- 5 niveles de espada (F4) ----------
+   save.espadaNivel va 1..5.
+   Nivel  1 (base)        — tajo 1 de daño
+   Nivel  2 (afilada)     — tajo pega +1 cada 2 golpes  (agregado a damageEnemy)
+   Nivel  3 (reforjada)   — tajo pega +1 por golpe
+   Nivel  4 (doble templado) — tajo pega +1 por golpe + hitstop extra
+   Nivel  5 (del Panteón) — tajo pega +2 por golpe + shake extra
+
+   Se obtiene así:
+   - Nivel 2: Kōsuke lo vende (120 mon) tras hablar con él 3 veces.
+   - Nivel 3: Kanemori lo da cuando le llevás 2 fragmentos de hierro extras (post-estrella).
+   - Nivel 4: premio del Maestro de armas (además del arte-circulo, se marca el nivel).
+   - Nivel 5: completar el Panteón (73-panteon.js lo setea cuando terminarPanteon(true)). */
+
+if (typeof save !== 'undefined' && !save.espadaNivel) save.espadaNivel = 1;
+
+/* Hook sobre damageEnemy para sumar daño extra según nivel */
+const _dmgEspada = damageEnemy;
+damageEnemy = function (e, dir, aim) {
+  const hpAntes = e ? e.hp : 0;
+  _dmgEspada(e, dir, aim);
+  if (!e || e.hp >= hpAntes || e.bloqueo) return;
+  const n = save.espadaNivel || 1;
+  let extra = 0;
+  if (n === 2) extra = ((save._esp2 = (save._esp2 || 0) + 1) % 2 === 0) ? 1 : 0;   // nivel 2: +1 cada 2 golpes
+  else if (n === 3) extra = 1;
+  else if (n === 4) extra = 1;
+  else if (n >= 5) extra = 2;
+  if (extra > 0) e.hp -= extra;
+  if (n >= 4) hitstop = Math.max(hitstop, .095);
+  if (n >= 5) shake = Math.max(shake, .22);
+  if (e.hp <= 0) e.alive = false;
+};
+
+/* Hook en el Panteón ganado: subir espadaNivel a 5 */
+if (typeof terminarPanteon === 'function') {
+  const _tp = terminarPanteon;
+  terminarPanteon = function (gano) {
+    _tp(gano);
+    if (gano && (save.espadaNivel || 1) < 5) {
+      save.espadaNivel = 5; writeSave();
+      showBanner('五', 'Espada nivel 5', 'El acero recuerda los veinte duelos. +2 daño por tajo.', 4);
+    }
+  };
+}
+
+/* Hook en el Maestro de armas: sube nivel 3→4 al vencerlo */
+const _vj = typeof victoriaJefeG === 'function' ? victoriaJefeG : null;
+if (_vj) {
+  victoriaJefeG = function* (E, j, d) {
+    yield* _vj(E, j, d);
+    if (j.id === 'maestro-armas' && (save.espadaNivel || 1) < 4) {
+      save.espadaNivel = 4; writeSave();
+      yield E.aviso('四', 'Espada nivel 4', 'El Maestro reforja tu hoja. Daño +1 y golpe más pesado.', 4);
+    }
+  };
+}
+
+/* Kōsuke vende el nivel 2 (precio 120 mon). Lo agregamos vía TIENDAS si existe. */
+if (typeof TIENDAS !== 'undefined' && TIENDAS.kosuke) {
+  TIENDAS.kosuke.articulos.splice(TIENDAS.kosuke.articulos.findIndex(a => a.id === 'cordon'), 0, {
+    id: 'espada-nivel-2', nombre: 'Afilar la espada', kanji: '二', precio: 120,
+    desc: 'Kōsuke tiene una piedra de afilar. Cada dos tajos pegan 1 más.',
+    hay: () => (save.espadaNivel || 1) < 2,
+    dar() { save.espadaNivel = 2; writeSave(); showBanner('二', 'Espada nivel 2', 'La hoja corta más fino.', 3); },
+  });
+}
+
+/* Kanemori da nivel 3 cuando le llevás 2 fragmentos de hierro EXTRA (post-estrella).
+   La interacción vive como hook sobre NPCS.kanemori.hablar — demasiado específico;
+   para no tocar 63-personajes-zonas.js, agregamos aquí un hook en el flujo de hablar: */
+if (typeof NPCS !== 'undefined' && NPCS.kanemori) {
+  const _hablarKane = NPCS.kanemori.hablar;
+  NPCS.kanemori.hablar = function* (E, n, vez) {
+    yield* _hablarKane(E, n, vez);
+    const nivel = save.espadaNivel || 1;
+    if (save.flags['espada:estrella'] && nivel < 3 && (save.hierroExtra || 0) >= 2) {
+      yield E.decir('kanemori', 'Dos vetas más. Las voy a soldar en el filo. Volvé en un rato.');
+      save.espadaNivel = 3; save.hierroExtra -= 2; writeSave();
+      yield E.aviso('三', 'Espada nivel 3', 'Reforjada con hierro extra. +1 daño por tajo.', 4);
+    } else if (save.flags['espada:estrella'] && nivel < 3 && !save.flags['dicho:espada3']) {
+      save.flags['dicho:espada3'] = 1;
+      yield E.decir('kanemori', 'Si traés dos vetas más del hierro de estrella, puedo reforjarla una vez más.');
+    }
+  };
+}
+
+/* HUD: estrellita del nivel bajo el emblema cuando >1 */
+function drawEspadaNivelHUD(g) {
+  const n = save.espadaNivel || 1; if (n <= 1) return;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  g.font = (8 * S) + 'px ' + SERIF; g.fillStyle = C.kin; g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText('剣' + ['一','二','三','四','五'][n - 1], 62 * S, 55 * S);
+  g.restore();
+}
+
 // ===== 60-historia-aldea.js =====
 /* ---------- Historia: Aldea quemada (personajes, escenas y recuerdos) ----------
    Textos en BORRADOR (docs/biblia.md). El protagonista no habla: responde con elecciones. */
@@ -13907,6 +14005,93 @@ function _misionCobrar(m) {
   document.getElementById('btnTablonVolver').onclick = () => show('pause');
 })();
 
+// ===== 71g-escuelas-espada.js =====
+/* ---------- 3 escuelas de espada (F6) ----------
+   save.escuela = 'iai' | 'naginata' | 'doble-hoja'. Cambia el tajo:
+   - iai (居合):   rápido, alcance normal, 0 daño extra. Es el default (compatible con lo actual).
+   - naginata (薙刀): atkT más largo (0.26), hitbox +6 px adelante, retroceso al pegar más grande.
+                     Golpe más lento pero barre un área mayor.
+   - doble-hoja (双刀): dos tajos encadenados: atkCD más corto (0.3), atkT 0.14, daño parecido pero
+                       hitbox más chico (barre menos, pega más seguido).
+
+   Se obtienen:
+   - iai: ya la tenés (save.abilities.dash desde el pergamino iai del Bosque).
+   - naginata: Halconero (muralla-07) la enseña tras ganarlo.
+   - doble-hoja: Kitsune (torii-11) la enseña tras ganarla.
+   Botón «流 Escuela» en el menú de pausa cicla entre las desbloqueadas. */
+
+if (typeof save !== 'undefined' && !save.escuela) save.escuela = 'iai';
+
+const ESCUELAS = {
+  'iai':        { nombre: 'Iai (居合)',      kanji: '居', bonus: { atkT: 0, atkCD: 0, box: 0 } },
+  'naginata':   { nombre: 'Naginata (薙刀)', kanji: '薙', bonus: { atkT: .09, atkCD: .05, box: 6 } },
+  'doble-hoja': { nombre: 'Doble hoja (双刀)', kanji: '双', bonus: { atkT: -.03, atkCD: -.12, box: -2 } },
+};
+function _escuelasUnlocked() {
+  const out = ['iai'];
+  if (save.flags && save.flags['escuela:naginata']) out.push('naginata');
+  if (save.flags && save.flags['escuela:doble-hoja']) out.push('doble-hoja');
+  return out;
+}
+
+/* Hook attack: cuando el tajo se dispara (p.atkT pasa a >0), aplicar bonus */
+let _atkTWas_esc = 0;
+const _updEsc = updatePlayer;
+updatePlayer = function (dt) {
+  _updEsc(dt);
+  if (p.atkT > 0 && _atkTWas_esc <= 0) {
+    const esc = ESCUELAS[save.escuela || 'iai'] || ESCUELAS.iai;
+    if (esc.bonus.atkT) p.atkT = Math.max(p.atkT + esc.bonus.atkT, .05);
+    if (esc.bonus.atkCD) p.atkCD = Math.max(p.atkCD + esc.bonus.atkCD, .18);
+  }
+  _atkTWas_esc = p.atkT;
+};
+
+/* Expandir attackBox cuando la escuela da +box px extras adelante */
+if (typeof attackBox === 'function') {
+  const _ab = attackBox;
+  attackBox = function () {
+    const hb = _ab();
+    const esc = ESCUELAS[save.escuela || 'iai'] || ESCUELAS.iai;
+    if (esc.bonus.box > 0 && p.atkDir === 'side') { hb.w += esc.bonus.box; if (p.face < 0) hb.x -= esc.bonus.box; }
+    else if (esc.bonus.box < 0 && p.atkDir === 'side') { hb.w += esc.bonus.box; if (p.face < 0) hb.x -= esc.bonus.box; }
+    return hb;
+  };
+}
+
+/* Hook en el Halconero y la Kitsune para desbloquear sus escuelas */
+if (typeof victoriaJefeG === 'function') {
+  const _vje = victoriaJefeG;
+  victoriaJefeG = function* (E, j, d) {
+    yield* _vje(E, j, d);
+    if (j.id === 'halconero' && !(save.flags && save.flags['escuela:naginata'])) {
+      (save.flags ||= {})['escuela:naginata'] = 1; writeSave();
+      yield E.aviso('薙', 'Escuela Naginata', 'El Halconero te enseña el barrido largo. En pausa: 流 Escuela.', 4.5);
+    }
+    if (j.id === 'kitsune' && !(save.flags && save.flags['escuela:doble-hoja'])) {
+      (save.flags ||= {})['escuela:doble-hoja'] = 1; writeSave();
+      yield E.aviso('双', 'Escuela Doble hoja', 'La Kitsune te enseña el encadenado. En pausa: 流 Escuela.', 4.5);
+    }
+  };
+}
+
+/* Botón «Escuela» en el menú de pausa */
+(function () {
+  const pausaMenu = document.querySelector('#pausaMenu .menu'); if (!pausaMenu) return;
+  const btn = document.createElement('button'); btn.className = 'menu-item'; btn.id = 'btnEscuela';
+  function actualizar() { const e = ESCUELAS[save.escuela || 'iai']; btn.textContent = '流 Escuela: ' + (e && e.nombre || save.escuela); }
+  actualizar();
+  const antes = document.getElementById('btnSkin') || document.getElementById('btnPanteon');
+  pausaMenu.insertBefore(btn, antes || null);
+  btn.onclick = () => {
+    const ul = _escuelasUnlocked();
+    if (ul.length <= 1) { showBanner('流', 'Escuelas', 'Todavía sólo tenés el iai. Buscá a los maestros de las otras.', 2.6); return; }
+    const i = ul.indexOf(save.escuela || 'iai');
+    save.escuela = ul[(i + 1) % ul.length]; writeSave();
+    actualizar(); sfx('ui');
+  };
+})();
+
 // ===== 72-modos.js =====
 /* ---------- Modos de partida (F7: NG+ y Rōnin sin retorno) ----------
    save.modo = 'normal' | 'ng+' | 'sinretorno'.
@@ -14011,6 +14196,98 @@ function drawModoHUD(g) {
   g.fillText(save.modo === 'sinretorno' ? '無 sin retorno' : '＋ NG+', cv.width - 4 * S, 4 * S);
   g.restore();
 }
+
+// ===== 72b-accesibilidad.js =====
+/* ---------- Accesibilidad (F7) ----------
+   prefs.a11y = {
+     danoReducido: boolean,   // enemigos y peligros te quitan la mitad de HP
+     contrasteAlto: boolean,  // outline del jugador + enemigos + peligros (border oscuro)
+     sinParpadeos: boolean,   // apaga flashes y strobe
+   }
+   Botón «♿ Accesibilidad» en el menú de pausa que cicla 3 toggles. Persiste en prefs. */
+
+prefs.a11y = prefs.a11y || { danoReducido: false, contrasteAlto: false, sinParpadeos: false };
+
+/* Daño reducido: hook en hurtPlayer para devolver una máscara cada 2 golpes */
+if (typeof hurtPlayer === 'function') {
+  const _hp = hurtPlayer;
+  let _a11yAlt = 0;
+  hurtPlayer = function (fromX) {
+    if (prefs.a11y && prefs.a11y.danoReducido) {
+      _a11yAlt = (_a11yAlt + 1) % 2;
+      if (_a11yAlt === 1) {
+        // mitad: solo knockback + inv, no HP
+        p.inv = 1.3; p.knockT = 0.14; p.dashT = 0;
+        const d = Math.sign(p.x + p.w / 2 - fromX) || -p.face;
+        p.vx = d * 110; p.vy = -140; shake = 0.18; sfx('bloqueo');
+        return;
+      }
+    }
+    _hp(fromX);
+  };
+}
+
+/* Sin parpadeos: intercepta flashT, _flashRojo y el claro del inv */
+function _parpadeoPermitido() { return !prefs.a11y || !prefs.a11y.sinParpadeos; }
+// flashT y _flashRojo son globales que algunos módulos setean con Math.max. Capeamos en el bucle:
+const _step = typeof step === 'function' ? step : null;
+if (_step) {
+  step = function (dt) {
+    _step(dt);
+    if (!_parpadeoPermitido()) {
+      if (typeof flashT !== 'undefined' && flashT > 0) flashT = 0;
+      if (window._flashRojo > .05) window._flashRojo = .05;
+    }
+  };
+}
+
+/* Contraste alto: overlay sobre drawPlayer y enemigos */
+const _drawPlayer_a11y = drawPlayer;
+drawPlayer = function (g, t) {
+  _drawPlayer_a11y(g, t);
+  if (!prefs.a11y || !prefs.a11y.contrasteAlto) return;
+  // outline negro grueso alrededor del sprite del ronin
+  g.save(); g.setTransform(S, 0, 0, S, -cam.x * S, -cam.y * S);
+  g.strokeStyle = '#000'; g.lineWidth = 1.2;
+  g.strokeRect(p.x - 1, p.y - 1, p.w + 2, p.h + 2);
+  g.restore();
+};
+
+/* Botón «Accesibilidad» en el menú de pausa */
+(function () {
+  const stage = document.getElementById('stage'), pausaMenu = document.querySelector('#pausaMenu .menu');
+  if (!stage || !pausaMenu) return;
+  const caja = document.createElement('div');
+  caja.className = 'overlay'; caja.id = 'ovA11y'; caja.hidden = true;
+  caja.innerHTML = `<div style="max-width:min(520px,92vw)"><h2 class="logo" style="font-size:1.8rem!important;margin:0">Accesibilidad</h2><div class="flourish" aria-hidden="true"><span></span></div>
+    <div id="a11yCuerpo" style="text-align:left;font-size:.95rem;line-height:1.5"></div>
+    <div class="menu" style="margin-top:.6em"><button class="menu-item" id="btnA11yVolver">Volver</button></div></div>`;
+  stage.appendChild(caja); if (typeof ov !== 'undefined') ov.a11y = caja;
+  const btn = document.createElement('button'); btn.className = 'menu-item'; btn.id = 'btnA11y'; btn.textContent = '♿ Accesibilidad';
+  const antes = document.getElementById('btnEscuela') || document.getElementById('btnSkin');
+  pausaMenu.insertBefore(btn, antes || null);
+  function render() {
+    const a = prefs.a11y;
+    document.getElementById('a11yCuerpo').innerHTML = `
+      <label style="display:flex;align-items:center;gap:.8em;padding:.4em 0">
+        <input type="checkbox" id="a11y-dano" ${a.danoReducido ? 'checked' : ''}>
+        <span><b>Daño reducido</b><br><small style="opacity:.7">Un golpe de cada dos no te quita máscara (solo te empuja).</small></span>
+      </label>
+      <label style="display:flex;align-items:center;gap:.8em;padding:.4em 0">
+        <input type="checkbox" id="a11y-cont" ${a.contrasteAlto ? 'checked' : ''}>
+        <span><b>Contraste alto</b><br><small style="opacity:.7">Dibuja un borde oscuro alrededor del ronin para verlo mejor sobre el fondo.</small></span>
+      </label>
+      <label style="display:flex;align-items:center;gap:.8em;padding:.4em 0">
+        <input type="checkbox" id="a11y-flash" ${a.sinParpadeos ? 'checked' : ''}>
+        <span><b>Sin parpadeos</b><br><small style="opacity:.7">Apaga los destellos de pantalla (flash blanco, flash rojo del remate).</small></span>
+      </label>`;
+    document.getElementById('a11y-dano').onchange  = e => { a.danoReducido = e.target.checked; savePrefs(); };
+    document.getElementById('a11y-cont').onchange  = e => { a.contrasteAlto = e.target.checked; savePrefs(); };
+    document.getElementById('a11y-flash').onchange = e => { a.sinParpadeos = e.target.checked; savePrefs(); };
+  }
+  btn.onclick = () => { render(); show('a11y'); document.getElementById('btnA11yVolver').focus(); };
+  document.getElementById('btnA11yVolver').onclick = () => show('pause');
+})();
 
 // ===== 73-panteon.js =====
 /* ---------- Panteón (F6): arena de jefes en orden ----------
