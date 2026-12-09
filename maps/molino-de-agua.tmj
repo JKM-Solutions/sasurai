@@ -25,7 +25,7 @@
   {
    "name": "zona",
    "type": "string",
-   "value": "Aldea quemada"
+   "value": "Arrozales anegados"
   },
   {
    "name": "analisis_sin_entrada",
@@ -40,7 +40,7 @@
   {
    "name": "compuertas",
    "type": "string",
-   "value": "molino-palanca 18,29,29,32"
+   "value": "molino-de-agua:12,31 18,29,29,32"
   }
  ],
  "tilesets": [
@@ -1003,7 +1003,7 @@
     0,
     0,
     0,
-    0,
+    13,
     0,
     0,
     1,
