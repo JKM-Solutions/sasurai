@@ -17,8 +17,10 @@ const HERRAMIENTAS = {
   abanico:  { kanji: '扇', nombre: 'Abanico de viento', hilo: 1 },
   'ofuda-luz': { kanji: '光', nombre: 'Ofuda de luz', hilo: 2 },
   trampa:   { kanji: '罠', nombre: 'Trampa', hilo: 2 },
+  cuerda:   { kanji: '縄', nombre: 'Cuerda', hilo: 1 },
+  tintero:  { kanji: '墨', nombre: 'Tintero', hilo: 2 },
 };
-const _herrOrden = ['kunai', 'humo', 'shuriken', 'abanico', 'ofuda-luz', 'trampa'];
+const _herrOrden = ['kunai', 'humo', 'shuriken', 'abanico', 'ofuda-luz', 'trampa', 'cuerda', 'tintero'];
 const _trampas = window._trampas = [];
 function _cicloHerramienta() {
   const i = _herrOrden.indexOf(save.herramientaSel);
@@ -26,6 +28,25 @@ function _cicloHerramienta() {
   sfx('ui');
   const h = HERRAMIENTAS[save.herramientaSel];
   showBanner(h.kanji, h.nombre, 'Seleccionada. Costo ' + h.hilo + ' hilo.', 1.8);
+}
+function _lanzarCuerda() {
+  if ((save.hilo || 0) < 1) { sfx('nop'); return false; }
+  save.hilo--; p._cuerdaT = 2.5;   // 2,5 s de caída lenta
+  sfx('cuerda'); return true;
+}
+function _lanzarTintero() {
+  if ((save.hilo || 0) < 2) { sfx('nop'); return false; }
+  save.hilo -= 2;
+  const cx = p.x + p.w / 2, cy = p.y + p.h / 2, R = 40;
+  let n = 0;
+  for (const e of enemies) {
+    if (!e.alive) continue;
+    if (Math.hypot((e.x + e.w / 2) - cx, (e.y + e.h / 2) - cy) > R) continue;
+    e._tintaT = 2; e.vx = 0; e.vy = Math.min(e.vy, 0);
+    n++;
+  }
+  for (let k = 0; k < 24; k++) particles.push({ x: cx + (Math.random() - .5) * 60, y: cy + (Math.random() - .5) * 40, vx: (Math.random() - .5) * 60, vy: 40 + Math.random() * 60, life: 1.4, max: 1.4, c: k % 3 === 0 ? '#1a141e' : '#0a090c', s: 1.4, g: 80, a: 1 });
+  sfx('tinta'); return true;
 }
 function _lanzarOfudaLuz() {
   if ((save.hilo || 0) < 2) { sfx('nop'); return false; }
@@ -123,6 +144,8 @@ updatePlayer = function (dt) {
     else if (save.herramientaSel === 'abanico') _lanzarAbanico();
     else if (save.herramientaSel === 'ofuda-luz') _lanzarOfudaLuz();
     else if (save.herramientaSel === 'trampa') _lanzarTrampa();
+    else if (save.herramientaSel === 'cuerda') _lanzarCuerda();
+    else if (save.herramientaSel === 'tintero') _lanzarTintero();
     else _lanzarKunai();
   }
   // tick kunais / shurikens
@@ -155,6 +178,17 @@ updatePlayer = function (dt) {
   }
   // tick ofuda de luz
   if (p._luzOfuda > 0) p._luzOfuda -= dt;
+  // tick cuerda: caída lenta mientras dure (como el abanico del tengu pero sin maniobrar)
+  if (p._cuerdaT > 0) {
+    p._cuerdaT -= dt;
+    if (p.vy > 30) p.vy = 30;
+  }
+  // tick tintero: enemigos con _tintaT>0 quedan quietos
+  for (const e of enemies) {
+    if (!e.alive || !(e._tintaT > 0)) continue;
+    e._tintaT -= dt; e.vx = 0;
+    if (e.onGround) e.vy = 0;
+  }
   // tick trampas
   for (const tr of _trampas) {
     if (tr.vida <= 0) continue;
