@@ -6956,13 +6956,30 @@ function drawVasija(g, v, t) {
   if (v.golpes >= 2) { g.beginPath(); g.moveTo(-5, -10); g.lineTo(-3.2, -6); g.lineTo(-5.4, -2); g.stroke(); }
   g.restore();
 }
-function drawBolsa(g, b, t) {   // kinchaku con fuegos fatuos azules: tu mon perdido
+function drawBolsa(g, b, t) {   // kinchaku con fuegos fatuos azules + silueta fantasmal del ronin
   const x = b.x + b.w / 2, y = b.y + b.h + Math.sin(t * 2) * 1.2 - 2;
-  softGlow(g, x, y - 5, 24, '110,150,255', .45 + Math.sin(t * 3) * .1);
+  softGlow(g, x, y - 5, 28, '110,150,255', .5 + Math.sin(t * 3) * .1);
+  // sombra del ronin: silueta azul traslúcida flotando sobre la bolsa
+  const sy = y - 24 + Math.sin(t * 1.6) * 1.5;
+  g.save(); g.globalAlpha = .35 + Math.sin(t * 3) * .08;
+  g.fillStyle = '#5a7ecc';
+  // cabeza
+  g.beginPath(); g.arc(x, sy - 6, 2.4, 0, TAU); g.fill();
+  // kasa (sombrero plano del rōnin)
+  g.fillStyle = '#4a6ab8'; g.beginPath(); g.ellipse(x, sy - 8, 4.2, 1.1, 0, 0, TAU); g.fill();
+  // cuerpo (kimono que se disuelve hacia abajo)
+  g.fillStyle = '#5a7ecc';
+  g.beginPath(); g.moveTo(x - 2.5, sy - 4); g.lineTo(x + 2.5, sy - 4); g.lineTo(x + 3.2, sy + 6); g.lineTo(x - 3.2, sy + 6); g.closePath(); g.fill();
+  // bufanda flotante
+  g.strokeStyle = 'rgba(200,56,42,.4)'; g.lineWidth = .8;
+  g.beginPath(); g.moveTo(x - 2, sy - 2); g.quadraticCurveTo(x - 6 + Math.sin(t * 2) * 2, sy, x - 3, sy + 3); g.stroke();
+  g.restore();
+  // fuegos fatuos
   for (let i = 0; i < 3; i++) {
     const a = t * 1.4 + i * TAU / 3, fx = x + Math.cos(a) * 8, fy = y - 6 + Math.sin(a) * 3;
     g.fillStyle = `rgba(150,190,255,${.55 + Math.sin(t * 6 + i) * .2})`; ellipse(g, fx, fy, 1.1, 1.8);
   }
+  // el kinchaku en el piso
   g.fillStyle = '#3a3c6a'; g.beginPath(); g.moveTo(x - 3, y - 9); g.quadraticCurveTo(x - 7, y - 4, x - 5, y); g.lineTo(x + 5, y); g.quadraticCurveTo(x + 7, y - 4, x + 3, y - 9); g.closePath(); g.fill();
   g.fillStyle = '#5a5e9a'; g.fillRect(x - 3.6, y - 9.6, 7.2, 1.4);
   g.strokeStyle = C.shu; g.lineWidth = .6; g.beginPath(); g.moveTo(x - 2, y - 9); g.quadraticCurveTo(x, y - 12, x + 2, y - 9); g.stroke();
