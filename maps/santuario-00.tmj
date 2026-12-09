@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Santuario del maestro"
+  },
+  {
+   "name": "kago-nombre",
+   "type": "string",
+   "value": "Santuario · torii"
   }
  ],
  "tilesets": [
@@ -471,7 +476,7 @@
     0,
     0,
     0,
-    0,
+    30,
     0,
     0,
     0,

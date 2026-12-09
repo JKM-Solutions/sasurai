@@ -41,6 +41,11 @@
    "name": "ventisca",
    "type": "string",
    "value": "0.4"
+  },
+  {
+   "name": "kago-nombre",
+   "type": "string",
+   "value": "Paso · cumbre"
   }
  ],
  "tilesets": [
@@ -911,7 +916,7 @@
     0,
     0,
     0,
-    0,
+    30,
     0,
     0,
     0,

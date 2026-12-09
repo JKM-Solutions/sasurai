@@ -41,6 +41,11 @@
    "name": "tinte",
    "type": "string",
    "value": "brasa"
+  },
+  {
+   "name": "kago-nombre",
+   "type": "string",
+   "value": "Aldea · plaza"
   }
  ],
  "tilesets": [
@@ -911,6 +916,7 @@
     0,
     0,
     0,
+    30,
     0,
     0,
     0,
@@ -955,9 +961,8 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
+    24,
+    24,
     0,
     0,
     0,

@@ -36,6 +36,11 @@
    "name": "tinte",
    "type": "string",
    "value": "rio"
+  },
+  {
+   "name": "compuertas",
+   "type": "string",
+   "value": "molino-palanca 18,29,29,32"
   }
  ],
  "tilesets": [

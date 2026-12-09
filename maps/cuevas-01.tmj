@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Cuevas del pozo"
+  },
+  {
+   "name": "kago-nombre",
+   "type": "string",
+   "value": "Cuevas · boca"
   }
  ],
  "tilesets": [
@@ -891,7 +896,7 @@
     0,
     0,
     0,
-    0,
+    30,
     0,
     0,
     0,

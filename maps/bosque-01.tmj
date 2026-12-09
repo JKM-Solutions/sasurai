@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Bosque de bambú"
+  },
+  {
+   "name": "kago-nombre",
+   "type": "string",
+   "value": "Bosque · entrada"
   }
  ],
  "tilesets": [
@@ -894,7 +899,7 @@
     0,
     0,
     0,
-    0,
+    30,
     0,
     0,
     0,
