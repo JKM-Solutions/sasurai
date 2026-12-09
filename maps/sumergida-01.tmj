@@ -31,6 +31,11 @@
    "name": "oscuro",
    "type": "bool",
    "value": true
+  },
+  {
+   "name": "kago-nombre",
+   "type": "string",
+   "value": "Sumergida · superficie"
   }
  ],
  "tilesets": [
@@ -901,7 +906,7 @@
     0,
     0,
     0,
-    0,
+    30,
     0,
     0,
     1,

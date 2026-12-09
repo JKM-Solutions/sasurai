@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Muralla y torre del castillo"
+  },
+  {
+   "name": "sierras",
+   "type": "string",
+   "value": "h 2 1.4"
   }
  ],
  "tilesets": [
@@ -491,7 +496,7 @@
     0,
     0,
     0,
-    0,
+    28,
     0,
     0,
     0,

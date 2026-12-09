@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Mil torii"
+  },
+  {
+   "name": "kago-nombre",
+   "type": "string",
+   "value": "Torii · entrada"
   }
  ],
  "tilesets": [
@@ -471,7 +476,7 @@
     0,
     0,
     0,
-    0,
+    30,
     0,
     0,
     0,
