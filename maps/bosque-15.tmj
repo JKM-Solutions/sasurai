@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Bosque de bambú"
+  },
+  {
+   "name": "viento",
+   "type": "int",
+   "value": 25
   }
  ],
  "tilesets": [
@@ -904,7 +909,7 @@
     0,
     0,
     0,
-    0,
+    25,
     0,
     0,
     0,
@@ -936,7 +941,7 @@
     0,
     0,
     0,
-    0,
+    25,
     0,
     0,
     0,
