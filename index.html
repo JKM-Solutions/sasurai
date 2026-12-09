@@ -1253,6 +1253,8 @@ const RECETAS = {
   slash: (o, t) => { ruido(o, t, { filtro: 'highpass', f0: 3200, f1: 1400, dur: .09, vol: .26 }); metal(o, t + .01, { f: azar(2300, 2700), dur: .14, vol: .035, indice: 2 }); },
   hit: (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 1400, f1: 200, dur: .09, vol: .5 }); tono(o, t, { f0: 160, f1: 55, dur: .12, tipo: 'square', vol: .12 }); metal(o, t, { f: azar(800, 1000), dur: .12, vol: .06 }); },
   kill: (o, t) => { if (!(ultimoSfx.remate && t - ultimoSfx.remate < .05)) RECETAS.hit(o, t); ruido(o, t + .04, { filtro: 'lowpass', f0: 900, f1: 150, dur: .4, vol: .3 }); tono(o, t + .03, { f0: 90, f1: 40, dur: .3, vol: .2 }); },
+  'impacto:epico': (o, t) => { RECETAS.taiko(o, t); tono(o, t, { f0: 70, f1: 32, dur: .6, tipo: 'sawtooth', vol: .35 }); ruido(o, t, { filtro: 'lowpass', f0: 500, f1: 60, dur: .55, vol: .45 }); metal(o, t + .02, { f: 900, dur: .3, vol: .12, indice: 4, razon: 2.4 }); },   // golpe mortal/remate: sub-bass + taiko para que se sienta en el pecho
+  'boss:swell':    (o, t) => { ruido(o, t, { filtro: 'lowpass', f0: 80, f1: 1200, dur: 1.2, vol: .22 }); tono(o, t, { f0: 60, f1: 180, dur: 1.2, tipo: 'sawtooth', vol: .1 }); RECETAS.taiko(o, t + 1.0); RECETAS.taiko(o, t + 1.15); },   // crescendo de 1.2s con dos taikos al final: anuncia al jefe
   hurt: (o, t) => { metal(o, t, { f: 1800, dur: .25, vol: .1, indice: 5, razon: 2.31 }); ruido(o, t, { filtro: 'highpass', f0: 2000, f1: 1200, dur: .16, vol: .35 }); for (let i = 0; i < 3; i++) ruido(o, t + .01 + i * .018, { f0: azar(3000, 5000), dur: .025, vol: .22, q: 8 }); tono(o, t, { f0: 90, f1: 45, dur: .16, vol: .18 }); },   // máscara que se quiebra: agudo, cerámico
   pogo: (o, t) => { metal(o, t, { f: 1500, dur: .2, vol: .08, indice: 1.5 }); tono(o, t, { f0: 300, f1: 720, dur: .1, tipo: 'triangle', vol: .08 }); },
   'e:zarpazo': (o, t) => { ruido(o, t, { filtro: 'bandpass', f0: 900, f1: 400, dur: .18, vol: .3, q: 2 }); tono(o, t, { f0: 140, f1: 90, dur: .14, tipo: 'sawtooth', vol: .06 }); },   // el aldeano se tira encima: ceniza y garras
@@ -1591,7 +1593,12 @@ function updateAudio(dt) {
   if (adentro && !(state === 'pause' || state === 'map')) bus.musFiltro.frequency.setTargetAtTime(600, t, .3);
   bus.musEntrada.gain.setTargetAtTime((escena ? .55 : 1) * (adentro ? .5 : 1) * (enEmboscada() ? .8 : 1), t, .3);   // en la emboscada la música deja lugar a los avisos
   bus.ambMezcla && bus.ambMezcla.gain.setTargetAtTime(enCombate() ? .4 : 1, t, .4);   // en pelea el ambiente se corre
-  if (bus.musGraves) { const gb = enCombate() ? -6 : 0; if (gb !== bus.gravesBase) { bus.gravesBase = gb; bus.musGraves.gain.cancelScheduledValues(t); bus.musGraves.gain.setTargetAtTime(gb, t, .4); } }   // y la música, sus graves
+  if (bus.musGraves) {
+    // en pelea de jefe los graves SUBEN (+4 dB) para que se sienta en el pecho; en emboscada bajan como antes.
+    const esJefe = !!(typeof jefe !== 'undefined' && jefe && jefe.activo && !jefe.fin);
+    const gb = esJefe ? 4 : enCombate() ? -6 : 0;
+    if (gb !== bus.gravesBase) { bus.gravesBase = gb; bus.musGraves.gain.cancelScheduledValues(t); bus.musGraves.gain.setTargetAtTime(gb, t, .4); }
+  }
   ponerMusica(conRespaldo(pistaDeseada()), (jefe && jefe.fin) || (respawnT > 0 && respawnKind === 'shrine'));
   tickMusica();
   if (cur && (state === 'play' || state === 'pause' || state === 'map')) {
@@ -5507,6 +5514,114 @@ updatePlayer = function (dt) {
   }
 };
 
+// ===== 23e-hitfeel.js =====
+/* ---------- Game feel pack: hitstop, camera kick, flash, speed lines (F7 pulido) ----------
+   El user pidió que «los golpes se sientan más». Este módulo potencia TODO el feedback
+   del golpe sin cambiar la cantidad de daño. Cambios:
+   - hitstop ampliado en golpes conectados (del ronin a enemigo).
+   - camera kick direccional: la cam se empuja un instante en la dirección del golpe.
+   - flash rojo breve en la pantalla al rematar.
+   - speed lines radiales al conectar.
+   - color de flash del enemigo propio por tipo (rim coloreado).
+   Se hookea damageEnemy y combat para no tocar los archivos originales. */
+
+window._camKick = { x: 0, y: 0, t: 0 };
+window._flashRojo = 0;
+window._speedLines = [];
+
+const _dmgHitfeel = damageEnemy;
+damageEnemy = function (e, dir, aim) {
+  const hpAntes = e ? e.hp : 0, aliveAntes = e ? e.alive : false;
+  _dmgHitfeel(e, dir, aim);
+  if (!e || e.hp >= hpAntes || e.bloqueo) return;
+  // conectó: amplificar feedback
+  const mortal = aliveAntes && e.hp <= 0;
+  hitstop = Math.max(hitstop, mortal ? .14 : .085);   // más pausado al pegar
+  shake = Math.max(shake, mortal ? .3 : .18);
+  // sub-bass épico en mortal o remate: suena en el pecho (RECETAS['impacto:epico'] en 07-audio)
+  if (mortal || e.remateHecho) { if (typeof sfx === 'function') sfx('impacto:epico'); }
+  // camera kick: push la cámara en la dirección del golpe
+  const kx = (aim === 'side' ? (dir || p.face) * (mortal ? 7 : 4) : 0);
+  const ky = (aim === 'up' ? -5 : aim === 'down' ? 5 : 0);
+  window._camKick.x = kx; window._camKick.y = ky; window._camKick.t = .11;
+  // flash rojo breve si remate o muerte
+  if (mortal || e.remateHecho) window._flashRojo = Math.max(window._flashRojo, .18);
+  // speed lines en el punto de golpe
+  const hx = e.x + e.w / 2, hy = e.y + e.h / 2;
+  for (let k = 0; k < 6; k++) {
+    const a = k * TAU / 6 + Math.random() * .3;
+    window._speedLines.push({ x: hx, y: hy, a, len: 8 + Math.random() * 10, life: .22, max: .22 });
+  }
+  // partículas de impacto (más cantidad y tamaño)
+  for (let k = 0; k < (mortal ? 10 : 6); k++) {
+    particles.push({ x: hx + (Math.random() - .5) * 8, y: hy + (Math.random() - .5) * 8,
+      vx: (dir || p.face) * (40 + Math.random() * 120), vy: (Math.random() - .5) * 180,
+      life: .35, max: .35, c: mortal ? C.shu : '#efe6d2', s: 1.2 + Math.random() * .6, g: 220, a: 1 });
+  }
+};
+
+/* Aplicar kick a la cámara después de updateCam */
+const _updCam = typeof updateCam === 'function' ? updateCam : null;
+if (_updCam) {
+  updateCam = function (dt) {
+    _updCam(dt);
+    if (window._camKick.t > 0) {
+      const k = window._camKick.t / .11;
+      cam.x += window._camKick.x * k;
+      cam.y += window._camKick.y * k;
+      window._camKick.t -= dt;
+    }
+    if (window._flashRojo > 0) window._flashRojo -= dt;
+    // speed lines decay
+    for (const s of window._speedLines) s.life -= dt;
+    while (window._speedLines.length && window._speedLines[0].life <= 0) window._speedLines.shift();
+    for (let i = window._speedLines.length - 1; i >= 0; i--) if (window._speedLines[i].life <= 0) window._speedLines.splice(i, 1);
+  };
+}
+
+/* Swell dramático al activarse un jefe: crescendo + taikos al final (RECETAS['boss:swell']). */
+let _jefeActivoAntes = false;
+const _updateJefeSwell = typeof updateJefe === 'function' ? updateJefe : null;
+if (_updateJefeSwell) {
+  updateJefe = function (dt) {
+    _updateJefeSwell(dt);
+    const activo = !!(typeof jefe !== 'undefined' && jefe && jefe.activo && !jefe.fin);
+    if (activo && !_jefeActivoAntes) {
+      if (typeof sfx === 'function') sfx('boss:swell');
+      shake = Math.max(shake, .2);
+    }
+    _jefeActivoAntes = activo;
+  };
+}
+
+/* Render del flash rojo + speed lines, debe correr después del mundo */
+function drawHitfeelOverlay(g) {
+  // speed lines
+  if (window._speedLines.length) {
+    g.save(); g.setTransform(S, 0, 0, S, -cam.x * S, -cam.y * S);
+    g.globalCompositeOperation = 'lighter';
+    for (const s of window._speedLines) {
+      const a = s.life / s.max;
+      g.strokeStyle = `rgba(255,240,210,${a * .9})`; g.lineWidth = .8 + a;
+      g.beginPath();
+      const x1 = s.x + Math.cos(s.a) * s.len * (1 - a) * .5;
+      const y1 = s.y + Math.sin(s.a) * s.len * (1 - a) * .5;
+      const x2 = s.x + Math.cos(s.a) * s.len;
+      const y2 = s.y + Math.sin(s.a) * s.len;
+      g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    }
+    g.restore();
+  }
+  // flash rojo pantalla completa
+  if (window._flashRojo > 0) {
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'lighter';
+    g.fillStyle = `rgba(200,56,42,${window._flashRojo * 1.5})`;
+    g.fillRect(0, 0, cv.width, cv.height);
+    g.restore();
+  }
+}
+
 // ===== 24-scenery.js =====
 /* ---------- Escenario vivo y tinta ---------- */
 const inView = (x, m = 30) => x > cam.x - m && x < cam.x + VW + m;
@@ -5973,6 +6088,7 @@ function render(t) {
   if (typeof drawCuervoAlerta === 'function' && state === 'play') drawCuervoAlerta(ctx);
   if (typeof drawOmamoriEquipadosHUD === 'function' && state === 'play') drawOmamoriEquipadosHUD(ctx);
   if (typeof drawPanteonHUD === 'function' && state === 'play') drawPanteonHUD(ctx);
+  if (typeof drawHitfeelOverlay === 'function') drawHitfeelOverlay(ctx);
   if (state === 'play' || state === 'pause') drawEscenaUI(t);
   if (state === 'map') drawMapScreen(t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);

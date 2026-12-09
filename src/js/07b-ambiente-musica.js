@@ -238,7 +238,12 @@ function updateAudio(dt) {
   if (adentro && !(state === 'pause' || state === 'map')) bus.musFiltro.frequency.setTargetAtTime(600, t, .3);
   bus.musEntrada.gain.setTargetAtTime((escena ? .55 : 1) * (adentro ? .5 : 1) * (enEmboscada() ? .8 : 1), t, .3);   // en la emboscada la música deja lugar a los avisos
   bus.ambMezcla && bus.ambMezcla.gain.setTargetAtTime(enCombate() ? .4 : 1, t, .4);   // en pelea el ambiente se corre
-  if (bus.musGraves) { const gb = enCombate() ? -6 : 0; if (gb !== bus.gravesBase) { bus.gravesBase = gb; bus.musGraves.gain.cancelScheduledValues(t); bus.musGraves.gain.setTargetAtTime(gb, t, .4); } }   // y la música, sus graves
+  if (bus.musGraves) {
+    // en pelea de jefe los graves SUBEN (+4 dB) para que se sienta en el pecho; en emboscada bajan como antes.
+    const esJefe = !!(typeof jefe !== 'undefined' && jefe && jefe.activo && !jefe.fin);
+    const gb = esJefe ? 4 : enCombate() ? -6 : 0;
+    if (gb !== bus.gravesBase) { bus.gravesBase = gb; bus.musGraves.gain.cancelScheduledValues(t); bus.musGraves.gain.setTargetAtTime(gb, t, .4); }
+  }
   ponerMusica(conRespaldo(pistaDeseada()), (jefe && jefe.fin) || (respawnT > 0 && respawnKind === 'shrine'));
   tickMusica();
   if (cur && (state === 'play' || state === 'pause' || state === 'map')) {
