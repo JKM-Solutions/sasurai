@@ -22,7 +22,7 @@ Object.assign(OMAMORI, {
 const _updateOmamori = updateOmamori;
 updateOmamori = function (dt) {
   _updateOmamori(dt);
-  const vida = maxHpFor(save) + (om('kame') ? 1 : 0);
+  const vida = maxHpFor(save) + (om('kame') ? 1 : 0) + (om('panteon-ganador') ? 1 : 0);   // corona del Panteón: +1 máscara
   if (p.maxHp !== vida) { p.maxHp = vida; p.hp = Math.min(p.hp, vida); }
   if (om('orizuru') && p.vy > 150 && !keys.down) p.vy = 150;   // la grulla de papel: caída lenta (↓ para caer rápido)
   updateHierro(dt);
