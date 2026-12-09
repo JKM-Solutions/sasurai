@@ -154,6 +154,22 @@ if (typeof buscarArgolla === 'function') {
   };
 }
 
+/* HUD discreto: kanji de los omamori equipados abajo a la izquierda */
+function drawOmamoriEquipadosHUD(g) {
+  const eq = (save.equipados || []); if (!eq.length) return;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  const y = cv.height - 10 * S, pad = 3 * S;
+  let x = 6 * S;
+  for (const id of eq) {
+    const d = OMAMORI[id]; if (!d) continue;
+    g.fillStyle = 'rgba(14,16,30,.65)'; g.fillRect(x, y - 10 * S, 14 * S, 14 * S);
+    g.font = (10 * S) + 'px ' + SERIF; g.fillStyle = d.color || C.kin; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(d.kanji, x + 7 * S, y - 3 * S);
+    x += 14 * S + pad;
+  }
+  g.restore();
+}
+
 /* HUD: pluma de cuervo — marca roja si hay enemigo mirándote cerca */
 function drawCuervoAlerta(g) {
   if (!om('cuervo')) return;

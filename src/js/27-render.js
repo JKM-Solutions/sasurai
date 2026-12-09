@@ -165,6 +165,7 @@ function render(t) {
   if (typeof drawHiloHUD === 'function' && state === 'play' && !window.__cine) drawHiloHUD(ctx);
   if (typeof drawModoHUD === 'function') drawModoHUD(ctx);
   if (typeof drawCuervoAlerta === 'function' && state === 'play') drawCuervoAlerta(ctx);
+  if (typeof drawOmamoriEquipadosHUD === 'function' && state === 'play') drawOmamoriEquipadosHUD(ctx);
   if (state === 'play' || state === 'pause') drawEscenaUI(t);
   if (state === 'map') drawMapScreen(t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
