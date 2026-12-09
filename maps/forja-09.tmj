@@ -33,6 +33,11 @@
    "value": "El Oni de la fragua 鍛冶鬼"
   },
   {
+   "name": "habilidad",
+   "type": "string",
+   "value": "arte-gran"
+  },
+  {
    "name": "oscuro",
    "type": "bool",
    "value": true
