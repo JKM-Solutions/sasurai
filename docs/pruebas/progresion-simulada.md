@@ -6,7 +6,7 @@ Alcanzadas 228 de 231 salas.
 
 - ronda 0: jefe-sargento en aldea-guardia → — (94 salas abiertas)
 - ronda 0: capitan en aldea-quemada → shakuhachi (94 salas abiertas)
-- ronda 0: jefe-maestro-armas en arena-01 → — (94 salas abiertas)
+- ronda 0: jefe-maestro-armas en arena-01 → arte-circulo (94 salas abiertas)
 - ronda 0: jefe-kappa-dique en arrozales-09 → kappa (94 salas abiertas)
 - ronda 0: jefe-gran-tanuki en bosque-06 → iai (94 salas abiertas)
 - ronda 0: jefe-tetsu2 en bosque-19 → — (94 salas abiertas)

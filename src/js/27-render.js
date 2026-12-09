@@ -158,6 +158,7 @@ function render(t) {
   if ((state === 'play' || state === 'pause') && ESC.franjas < .02 && !ESC.recuerdo && !window.__cine) (window.__lite ? drawHUDLite : drawHUD)(t);   // __cine: grabación del tráiler (?dev)
   if (typeof drawFlautaHUD === 'function' && state === 'play' && !ESC.recuerdo && !window.__cine) drawFlautaHUD(ctx);
   if (typeof drawKagoHUD === 'function' && state === 'kago') drawKagoHUD(ctx);
+  if (typeof drawArteCirculo === 'function') drawArteCirculo(ctx);
   if (state === 'play' || state === 'pause') drawEscenaUI(t);
   if (state === 'map') drawMapScreen(t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);

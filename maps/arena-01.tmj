@@ -28,6 +28,11 @@
    "value": "Arena de los kenshi"
   },
   {
+   "name": "habilidad",
+   "type": "string",
+   "value": "arte-circulo"
+  },
+  {
    "name": "minijefe",
    "type": "string",
    "value": "Maestro de armas"
