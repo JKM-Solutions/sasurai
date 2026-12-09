@@ -5413,6 +5413,168 @@ function drawAmb(g) {
   g.globalAlpha = 1;
 }
 
+// ===== 23b-skins.js =====
+/* ---------- Skins del ronin (cambios de paleta) ----------
+   save.skin = id de paleta. Si no está seteada, se usa la original (azul).
+   Técnicamente overrideamos las propiedades de C mientras drawPlayer corre y las restauramos. */
+const SKINS = {
+  azul:   { kimono: '#3d4c86', kimonoHi: '#6878b4', hakama: '#232850', kasa: '#d6b47a', kasaLo: '#8a6a3c', shu: '#c8382a', nombre: 'Azul del maestro' },
+  rojo:   { kimono: '#8a2820', kimonoHi: '#c8382a', hakama: '#4a1810', kasa: '#8a5a30', kasaLo: '#5a3a20', shu: '#f0a428', nombre: 'Rojo de combate' },
+  negro:  { kimono: '#1a1824', kimonoHi: '#2a283a', hakama: '#0a0810', kasa: '#3a3028', kasaLo: '#1a1410', shu: '#c8382a', nombre: 'Noche cerrada' },
+  blanco: { kimono: '#d8d2c4', kimonoHi: '#efe6d2', hakama: '#8a8578', kasa: '#8a7050', kasaLo: '#5a4028', shu: '#c8382a', nombre: 'Luto blanco' },
+  jade:   { kimono: '#2a4a30', kimonoHi: '#5a8060', hakama: '#182820', kasa: '#8a9068', kasaLo: '#4a5038', shu: '#c88028', nombre: 'Jade del abismo' },
+  purpura:{ kimono: '#4a2868', kimonoHi: '#7a4898', hakama: '#2a1838', kasa: '#8a6098', kasaLo: '#4a3058', shu: '#e0a060', nombre: 'Flor del crepúsculo' },
+};
+const SKIN_ORDEN = ['azul', 'rojo', 'negro', 'blanco', 'jade', 'purpura'];
+
+if (typeof save !== 'undefined' && !save.skin) save.skin = 'azul';
+
+const _drawPlayerSkin = drawPlayer;
+drawPlayer = function (g, t) {
+  const skin = SKINS[save.skin || 'azul'];
+  let bak = null;
+  if (skin && skin !== SKINS.azul) {
+    bak = { kimono: C.kimono, kimonoHi: C.kimonoHi, hakama: C.hakama, kasa: C.kasa, kasaLo: C.kasaLo, shu: C.shu };
+    Object.assign(C, { kimono: skin.kimono, kimonoHi: skin.kimonoHi, hakama: skin.hakama, kasa: skin.kasa, kasaLo: skin.kasaLo, shu: skin.shu });
+  }
+  try { _drawPlayerSkin(g, t); }
+  finally { if (bak) Object.assign(C, bak); }
+};
+
+/* Botón «Skin» en el menú de pausa que cicla */
+(function () {
+  const pausaMenu = document.querySelector('#pausaMenu .menu'); if (!pausaMenu) return;
+  const btn = document.createElement('button'); btn.className = 'menu-item'; btn.id = 'btnSkin';
+  function actualizar() { const sk = SKINS[save.skin || 'azul']; btn.textContent = '装 Skin: ' + (sk && sk.nombre || save.skin); }
+  actualizar();
+  const antes = document.getElementById('btnPanteon') || document.getElementById('btnTablon') || document.getElementById('btnControles');
+  pausaMenu.insertBefore(btn, antes || null);
+  btn.onclick = () => {
+    const i = SKIN_ORDEN.indexOf(save.skin || 'azul');
+    save.skin = SKIN_ORDEN[(i + 1) % SKIN_ORDEN.length]; writeSave();
+    actualizar(); sfx('ui');
+    if (typeof invalidateArt === 'function') invalidateArt();
+  };
+})();
+
+// ===== 23c-accesorios.js =====
+/* ---------- Accesorios visuales del ronin según omamori equipados ----------
+   Se pintan sobre el jugador (en coordenadas del mundo) después de drawPlayer. Es un detalle: el
+   jugador «ve» lo que lleva colgado. */
+
+const _drawPlayerAcc = drawPlayer;
+drawPlayer = function (g, t) {
+  _drawPlayerAcc(g, t);
+  if (respawnT > 0 && respawnKind === 'shrine') return;
+  if (!save.equipados || !save.equipados.length) return;
+  g.save();
+  g.translate(p.x + p.w / 2, p.y + p.h);
+  g.scale(p.face, 1);
+  const eq = save.equipados;
+  // hachimaki (kiai): diadema roja en la frente con nudo que flamea
+  if (eq.includes('kiai')) {
+    g.fillStyle = '#c8382a'; g.fillRect(-2.6, -15.2, 5.4, 1.1);
+    g.fillStyle = '#8a1a14'; g.fillRect(-2.6, -14.8, 5.4, .3);
+    const fl = Math.sin(t * 6) * .4;
+    g.beginPath(); g.moveTo(-2.4, -15); g.lineTo(-4.2 + fl, -13.6); g.lineTo(-3.2, -13.1); g.closePath(); g.fill();
+  }
+  // moneda (oro): colgando del cuello
+  if (eq.includes('oro')) {
+    g.strokeStyle = '#8a7030'; g.lineWidth = .4;
+    g.beginPath(); g.moveTo(0, -11.8); g.lineTo(0, -10.2); g.stroke();
+    g.fillStyle = '#f0c850'; g.beginPath(); g.arc(0, -9.8, 1.2, 0, TAU); g.fill();
+    g.fillStyle = '#20150c'; g.fillRect(-.3, -10.1, .6, .6);
+  }
+  // campana (cascabel): sobre el hombro izquierdo
+  if (eq.includes('campana')) {
+    const sw = Math.sin(t * 3) * .4;
+    g.strokeStyle = '#8a6a3a'; g.lineWidth = .35;
+    g.beginPath(); g.moveTo(-1.8, -11); g.lineTo(-2.4 + sw, -9.4); g.stroke();
+    g.fillStyle = '#d8b04a'; g.beginPath(); g.arc(-2.4 + sw, -8.8, 1.1, 0, TAU); g.fill();
+    g.fillStyle = '#5a3a1a'; g.fillRect(-2.6 + sw, -8.5, .4, .6);
+  }
+  // pluma (tengu): detrás del kasa
+  if (eq.includes('pluma')) {
+    g.save(); g.translate(-3, -14); g.rotate(-.6 + Math.sin(t) * .1);
+    g.fillStyle = '#c8a070'; g.beginPath(); g.ellipse(0, -2, .6, 3.2, 0, 0, TAU); g.fill();
+    g.strokeStyle = '#8a6a40'; g.lineWidth = .3; g.beginPath(); g.moveTo(0, 1); g.lineTo(0, -5); g.stroke();
+    g.restore();
+  }
+  // estrella (astro caído): brillando sobre el kasa
+  if (eq.includes('estrella')) {
+    const br = .6 + Math.sin(t * 4) * .2;
+    g.globalCompositeOperation = 'lighter';
+    g.fillStyle = `rgba(200,220,255,${br})`;
+    for (let k = 0; k < 4; k++) { const a = k * TAU / 4; g.beginPath(); g.moveTo(0, -17); g.lineTo(Math.cos(a) * 1.4, -17 + Math.sin(a) * 1.4); g.lineTo(Math.cos(a + .3) * .8, -17 + Math.sin(a + .3) * .8); g.closePath(); g.fill(); }
+    g.globalCompositeOperation = 'source-over';
+  }
+  // onigiri (madre): bollo blanco colgando del obi
+  if (eq.includes('onigiri')) {
+    g.fillStyle = '#efe6d2'; g.beginPath(); g.moveTo(3.5, -6.6); g.lineTo(4.5, -4.6); g.lineTo(2.5, -4.6); g.closePath(); g.fill();
+    g.fillStyle = '#1a1410'; g.fillRect(2.8, -5.4, 1.4, .3);
+  }
+  // raiz (raíz vieja): tira marrón retorcida colgando atrás
+  if (eq.includes('raiz')) {
+    g.strokeStyle = '#4a2a14'; g.lineWidth = .6; g.beginPath();
+    g.moveTo(-3.4, -5); g.quadraticCurveTo(-4.4 + Math.sin(t * 2) * .4, -3, -3.6, -1);
+    g.stroke();
+  }
+  // lotus: flor rosa flotando a la izquierda
+  if (eq.includes('lotus')) {
+    const fx = -5 + Math.sin(t * 1.8) * 1.2, fy = -11 + Math.cos(t * 1.4) * .8;
+    g.fillStyle = '#e8a0c8'; g.beginPath(); g.arc(fx, fy, 1.1, 0, TAU); g.fill();
+    g.fillStyle = '#c86098'; g.beginPath(); g.arc(fx, fy, .5, 0, TAU); g.fill();
+  }
+  // sombra-plus: aureola oscura muy sutil detrás
+  if (eq.includes('sombra-plus')) {
+    g.globalCompositeOperation = 'multiply';
+    g.fillStyle = 'rgba(30,20,40,.4)'; g.beginPath(); g.arc(0, -8, 5, 0, TAU); g.fill();
+    g.globalCompositeOperation = 'source-over';
+  }
+  // panteon-ganador: corona dorada alrededor del kasa
+  if (eq.includes('panteon-ganador')) {
+    g.globalCompositeOperation = 'lighter';
+    g.strokeStyle = `rgba(255,208,74,${.6 + Math.sin(t * 3) * .2})`; g.lineWidth = .6;
+    g.beginPath(); g.arc(0, -15.4, 6, Math.PI * 1.2, Math.PI * 1.8); g.stroke();
+    for (let k = 0; k < 5; k++) { const a = -Math.PI + (k + 1) / 6 * Math.PI; g.fillStyle = `rgba(255,220,100,${.7 + Math.sin(t * 4 + k) * .2})`; g.beginPath(); g.arc(Math.cos(a) * 6, -15.4 + Math.sin(a) * 6, .4, 0, TAU); g.fill(); }
+    g.globalCompositeOperation = 'source-over';
+  }
+  g.restore();
+};
+
+// ===== 23d-efectos-pj.js =====
+/* ---------- Efectos extra del personaje (F7 pulido) ----------
+   - Polvo al aterrizar: cuando p.onGround transiciona de false a true, estalla polvo.
+   - Onda de salto: al presionar jump (p.vy < 0 después de estar en piso), anillo breve a los pies.
+   - Trail de carrera: cuando vx es alto y hay piso, chispitas de pasto detrás.
+   Todo via updatePlayer wrap, usando `particles` para que el sistema de render los junte. */
+
+const _updEfPj = updatePlayer;
+updatePlayer = function (dt) {
+  const wasGround = p.onGround, wasVy = p.vy;
+  _updEfPj(dt);
+  // aterrizaje
+  if (!wasGround && p.onGround && wasVy > 180) {
+    const n = Math.min(12, 4 + Math.floor(wasVy / 60));
+    for (let k = 0; k < n; k++) {
+      const s = k < n / 2 ? -1 : 1, a = s * (.3 + Math.random() * .8);
+      particles.push({ x: p.x + p.w / 2 + s * (2 + Math.random() * 4), y: p.y + p.h - 1, vx: a * 50, vy: -20 - Math.random() * 30, life: .4, max: .4, c: '#c8c0b0', s: .8, g: 200, a: 0 });
+    }
+    sfx('step');
+  }
+  // salto: p.vy negativo justo después de haber estado en piso
+  if (wasGround && !p.onGround && p.vy < -200) {
+    for (let k = 0; k < 8; k++) {
+      const a = k * TAU / 8;
+      particles.push({ x: p.x + p.w / 2 + Math.cos(a) * 3, y: p.y + p.h - 1, vx: Math.cos(a) * 30, vy: Math.sin(a) * 20 + 10, life: .3, max: .3, c: '#a8a098', s: .7, g: 100, a: 0 });
+    }
+  }
+  // trail de carrera (polvillo pequeño)
+  if (p.onGround && Math.abs(p.vx) > 70 && Math.random() < .25) {
+    particles.push({ x: p.x + p.w / 2 - Math.sign(p.vx) * 3, y: p.y + p.h - 1, vx: -Math.sign(p.vx) * 15 + (Math.random() - .5) * 10, vy: -8 - Math.random() * 6, life: .35, max: .35, c: 'rgba(200,190,170,.8)', s: .6, g: 80, a: 0 });
+  }
+};
+
 // ===== 24-scenery.js =====
 /* ---------- Escenario vivo y tinta ---------- */
 const inView = (x, m = 30) => x > cam.x - m && x < cam.x + VW + m;
