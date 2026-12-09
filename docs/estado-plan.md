@@ -1,0 +1,134 @@
+# Sasurai — estado del plan al cierre de la sesión larga
+
+> Este doc resume qué entregó la sesión de 2026-12-08 (desde el commit `ee37042`) y qué falta del
+> [plan maestro](plan-implementacion.md). Se puede mirar como el **boletín del mentat**: lo verde
+> ya corre en el navegador headless; lo amarillo es código con hooks pero necesita contenido en
+> mapas; lo rojo es autoring puro.
+
+## F1 — Motor de terreno, peligros y habilidades nuevas ✓
+
+**Los 20 peligros de la tabla 2.2 del plan están en el motor** y verificados con bot en Chrome
+headless (`tools/jugar/jugar.mjs`).
+
+| Peligro | Tile | Resuelve con | Estado |
+|---|---|---|---|
+| Estacas | `^` | salto/pogo | ya existía |
+| Espinas de tinta | `K` | sombra | ya existía |
+| Espinas de bambú | `J` | iai (impulso) | nuevo |
+| Espinas de hielo | `Q` | embestida | ya existía |
+| Brasas | `E` | ceniza | nuevo |
+| Calor | prop `calor` | ceniza | nuevo |
+| Sierras / péndulos | `C` | timing + iai (p.inv) | nuevo |
+| Barro | `U` | doble salto / iai | nuevo |
+| Agua profunda | `W` | kappa | ya existía |
+| Corrientes de aire | `V` | tengu | ya existía |
+| Pozos verticales | geometría | yamori | ya existía |
+| Argollas | `A` | kaginawa | ya existía |
+| Sellos de papel | `O` | shakuhachi (patrones) | nuevo |
+| Pisos que aparecen | `P` | shakuhachi (nota sostenida) | nuevo |
+| Oscuridad | prop `oscuro` | farol / ofuda-luz | ya existía |
+| Hielo resbaloso | `I` | tajo-ancla / embestida | ya existía |
+| Viento fuerte | prop `viento` | planeo/tengu | ya existía |
+| Alarmas (gong) | `N` | paso de sombra | nuevo |
+| Plataformas frágiles | `Y` | esquivar / planeo | nuevo |
+| Compuertas de agua | prop `compuertas` | palanca | nuevo |
+
+**Habilidades nuevas** (las 3 que pedía el plan): `shakuhachi` (dada por el Capitán tras el primer
+recuerdo), `ceniza` (Madre de los onibi) y `embestida` (ya existía, Daimyō). Todas con sus lecturas
+de enseñanza en `LECTURAS` y entries en `HAB_INFO`.
+
+Archivos nuevos: `68d-flauta.js`, `68e-fuego.js`, `68f-vegetal.js`, `68g-plataformas.js`,
+`68h-sierras.js`, `68i-alarma.js`, `68j-compuertas.js`.
+
+## F2 — Rediseñar zonas con reglas propias (piloto: Paso + Bosque) ⚠
+
+**Todo el motor está** pero la aplicación por mapa pide Tiled abierto: hay que decidir dónde va
+cada `J` / `U` / `O` / `P` / `E` / `Y` / `C` / `N` y qué patrón de flauta tiene cada sala. El plan
+describe la identidad por zona (tabla 2.3) y los gates obligatorios (sección 3). El Paso nevado
+ya tiene su piloto parcial (`docs/piloto-paso-nevado.md`); el Bosque de bambú está pendiente.
+
+## F3 — Música y audio por zona ⚠
+
+**Guía completa escrita**: `docs/musica-por-zona.md`. Para cada zona: paleta instrumental + 3
+prompts (base/combate/jefe) listos para pegar en ACE-Step. Reglas comunes, escalas japonesas,
+camas de ambiente por terreno y checklist por zona.
+
+Falta: generar con el ComfyUI del `.22` y pegar los .mp3 en `audio/musica/`. El motor de camas
+en `07b-ambiente-musica.js` ya hace el ducking en combate y el filtro en pausa.
+
+## F4 — Sistemas ✓ (6 de 7)
+
+| Sistema | Estado | Archivo |
+|---|---|---|
+| **Kagos (viaje rápido)** | ✓ tile Z + menú propio state='kago' | `71-kagos.js` |
+| **Mapa / Kōsuke vende** | ✓ los 13 mapas (Aldea + 12 zonas) | `62-kosuke.js` |
+| **Omamori (28-32)** | ✓ 29 en total (7 + 4 + 14 + 4) | `45`, `71c`, `71c2` |
+| **5 niveles de espada + 3 artes** | ⚠ artes 3/3 listas (círculo/cargado/gran); niveles aún no | `71b-artes.js` |
+| **Ki y curar** | ✓ (ya existía) | `08c-ki.js` |
+| **Herramientas (6-8)** | ✓ 8/8 completas con «hilo» | `71e-herramientas.js` |
+| **Bestiario (Libreta de Mame)** | ✓ cuenta caídas, overlay en pausa | `71d-bestiario-mame.js` |
+| **Tablón del puesto** | ✓ 8 misiones en overlay de pausa | `71f-tablon.js` |
+| **Sombra al morir** | ✓ (ya existía) | `43-moneda.js` |
+
+**Las 3 artes de espada**:
+- `arte-circulo` (円) — Maestro de armas, ↓+tajo en el aire = anillo radial
+- `arte-carga` (構) — Tetsu 2, mantener attack 0,4 s = tajo +11 px de alcance
+- `arte-gran` (大) — Oni de la fragua, mantener 0,9 s = +22 px y doble golpe
+
+**Las 8 herramientas**:
+- `kunai` (刃, 1 hilo) · `humo` (煙, 2) · `shuriken` (手, 1, rebota) · `abanico` (扇, 1, empuje)
+- `ofuda-luz` (光, 2) · `trampa` (罠, 2) · `cuerda` (縄, 1) · `tintero` (墨, 2)
+
+Selector cicla con ↑+T; HUD muestra kanji activo + 糸 hilo/max. Recurso «hilo» recarga +1 por golpe
+de tajo que conecta.
+
+**8 misiones iniciales**: cazar polillas/kodama/murciélagos/saru/langostas/shinobi, 200 mon, visitar
+paso-01. Progreso automático desde `save.bestiario` / `save.mon` / `save.visited`.
+
+## F5 — Historia y mundo vivo ⚠
+
+Base técnica lista (`67-mundo.js`: decisiones, huella, crónica, finales). Falta **escribir** por
+zona: recuerdos, lecturas, perdones de jefe, finales, nombres recordados. Trabajo de autoría
+puro, mejor con el editor abierto y la biblia a mano (`docs/biblia.md`, `docs/historia-v2.md`).
+
+## F6 — Contenido extra ⚠
+
+Sin tocar. Lista del plan: 3-4 zonas nuevas, 8 jefes, 3 escuelas de espada, Coliseo, Panteón.
+Todo requiere mapas nuevos y escenas nuevas.
+
+## F7 — Pulido, balance, QA ✓ (en progreso)
+
+- **NG+**: enemigos +25 % HP, mon ×1,2, mantiene omamori/mapas/bestiario. Botón en pantalla de
+  victoria. (`72-modos.js`)
+- **Rōnin sin retorno**: una vida. Botón en el título. Al die(): borra el save y vuelve al título.
+- **Stats de victoria**: pantalla de fin muestra tiempo, caídas, mon, omamori recogidos /
+  totales, especies anotadas, kagos, misiones cobradas, nombres recordados y modo.
+- **HUD de omamori equipados**: barra discreta abajo-izquierda con los kanji.
+- **Indicador de modo**: «＋ NG+» en oro o «無 sin retorno» en rojo, arriba-derecha.
+- Falta: balance de jefes con humanos; profiling del celular; accesibilidad (reducción de daño,
+  contraste, sin parpadeos); pasada humana completa de las 228 salas alcanzables.
+
+## Resumen numérico de la sesión
+
+**27 commits** entre `ee37042` y `2edbab2`. Ninguna regresión: la simulación
+`tools/progresion.py` sigue dando 228/231 salas alcanzables, misma cifra que al empezar.
+
+**Archivos nuevos (12)**: `68d-flauta.js`, `68e-fuego.js`, `68f-vegetal.js`, `68g-plataformas.js`,
+`68h-sierras.js`, `68i-alarma.js`, `68j-compuertas.js`, `71-kagos.js`, `71b-artes.js`,
+`71c-omamori-extra.js`, `71c2-omamori-mas.js`, `71d-bestiario-mame.js`, `71e-herramientas.js`,
+`71f-tablon.js`, `72-modos.js`.
+
+**Docs nuevos**: `musica-por-zona.md`, `estado-plan.md` (este archivo).
+
+**Mapas tocados**: `aldea-quemada.tmj` (habilidad=shakuhachi), `cuevas-12.tmj` (habilidad=ceniza),
+`arena-01.tmj` (habilidad=arte-circulo), `bosque-19.tmj` (habilidad=arte-carga),
+`forja-09.tmj` (habilidad=arte-gran). `tiles.tsj` + `tiles.png` agregan 9 tiles nuevos (ids 21-29).
+
+## Siguiente paso recomendado para una sesión con el editor abierto
+
+1. **F2 piloto Bosque** (ya hay piloto Paso): rediseñar el Bosque con `J` (espinas de bambú) en
+   los corredores que pide iai, `U` (barro) en las salidas de arrozal, `C` (sierras) en las trampas
+   del shinobi. Verificar con `tools/progresion.py` que iai sigue obligatorio.
+2. **F3 generar música**: pegar los prompts del `docs/musica-por-zona.md` en ACE-Step y mezclar.
+3. **Jugar los 228 salas** con un humano: las simulaciones no detectan sensaciones (ritmo, dificultad
+   percibida, confusión). Eso sólo lo da una pasada completa.
