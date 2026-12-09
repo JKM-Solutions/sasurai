@@ -34,8 +34,8 @@
   },
   {
    "name": "viento",
-   "type": "string",
-   "value": "55"
+   "type": "int",
+   "value": -35
   }
  ],
  "tilesets": [

@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Del otro lado"
+  },
+  {
+   "name": "ofuda",
+   "type": "string",
+   "value": "u-u-u"
   }
  ],
  "tilesets": [

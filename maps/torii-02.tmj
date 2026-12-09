@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Mil torii"
+  },
+  {
+   "name": "ofuda",
+   "type": "string",
+   "value": "sho-chi-sho"
   }
  ],
  "tilesets": [

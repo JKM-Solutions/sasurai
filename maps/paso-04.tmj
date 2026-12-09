@@ -36,6 +36,11 @@
    "name": "tinte",
    "type": "string",
    "value": "paso-ceniza"
+  },
+  {
+   "name": "viento",
+   "type": "int",
+   "value": 30
   }
  ],
  "tilesets": [

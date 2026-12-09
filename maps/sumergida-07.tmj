@@ -31,6 +31,11 @@
    "name": "oscuro",
    "type": "bool",
    "value": true
+  },
+  {
+   "name": "ofuda",
+   "type": "string",
+   "value": "sho-u-kaku"
   }
  ],
  "tilesets": [

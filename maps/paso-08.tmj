@@ -34,8 +34,8 @@
   },
   {
    "name": "viento",
-   "type": "string",
-   "value": "-35"
+   "type": "int",
+   "value": -30
   },
   {
    "name": "tinte",

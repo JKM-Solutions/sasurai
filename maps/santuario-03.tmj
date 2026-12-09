@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Santuario del maestro"
+  },
+  {
+   "name": "ofuda",
+   "type": "string",
+   "value": "sho-sho-chi"
   }
  ],
  "tilesets": [
@@ -1806,7 +1811,7 @@
     0,
     0,
     0,
-    0,
+    22,
     0,
     0,
     0,

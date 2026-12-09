@@ -31,6 +31,11 @@
    "name": "oscuro",
    "type": "bool",
    "value": true
+  },
+  {
+   "name": "calor",
+   "type": "int",
+   "value": 3
   }
  ],
  "tilesets": [
@@ -519,7 +524,7 @@
     0,
     0,
     0,
-    0,
+    24,
     1,
     1,
     1,
