@@ -6140,7 +6140,18 @@ function togglePause() {
 }
 function win() {
   save.done = true; writeSave(); state = 'win';
-  document.getElementById('winStats').innerHTML = `Tiempo: ${fmtTime(save.time)}<br>Caídas: ${save.deaths}`;
+  const totOmamori = typeof OMAMORI !== 'undefined' ? Object.keys(OMAMORI).length : 0;
+  const misOk = Object.values(save.misiones || {}).filter(s => s === 'cobrada').length;
+  const totMis = typeof MISIONES !== 'undefined' ? MISIONES.length : 0;
+  const bestN = Object.keys(save.bestiario || {}).length;
+  const kagos = (save.kagos || []).length;
+  const nomb = typeof nombresGanados === 'function' ? nombresGanados() : 0;
+  const modo = save.modo === 'ng+' ? ' · ＋ NG+' : save.modo === 'sinretorno' ? ' · 無 sin retorno' : '';
+  document.getElementById('winStats').innerHTML = `
+    <b>Tiempo:</b> ${fmtTime(save.time)}${modo}<br>
+    <b>Caídas:</b> ${save.deaths} · <b>Mon:</b> ${save.mon || 0}<br>
+    <b>Omamori:</b> ${(save.omamori || []).length}/${totOmamori} · <b>Bestiario:</b> ${bestN} especies<br>
+    <b>Kagos:</b> ${kagos} · <b>Misiones:</b> ${misOk}/${totMis} · <b>Nombres:</b> ${nomb}`;
   show('win'); document.getElementById('btnAgain').focus();
 }
 
