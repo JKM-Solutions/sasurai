@@ -8935,14 +8935,50 @@ B('polilla', { nombre: 'Polilla de brasa', kanji: '火蛾', zona: 'aldea', w: 10
   luz: 22, luzRgb: '255,140,60',
   dibujar(g, e, t) {
     g.translate(0, -4);
-    const a = Math.sin(t * 26 + e.anim) * .55;
-    for (const s of [-1, 1]) {   // alas oscuras con el borde encendido
+    const atq = e.st === 'ataque', aletF = atq ? 32 : 24;
+    const a = Math.sin(t * aletF + e.anim) * (atq ? .9 : .6);
+    // trail de brasas detrás (como el cuervo tiene trail cuando pica)
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let k = 1; k <= 3; k++) {
+      g.fillStyle = `rgba(255,${120 + Math.sin(t * 8 + k) * 30 | 0},50,${.28 - k * .07})`;
+      circle(g, -4 - k * 2, 0 + Math.sin(t * 6 + k) * .6, 1.6 - k * .3);
+    }
+    g.restore();
+    // alas (par superior/inferior) con rim encendido tipo sumi-e
+    for (const s of [-1, 1]) {
       g.save(); g.scale(1, s); g.rotate(-a);
-      g.fillStyle = '#1a1214'; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-3, -7, -7.5, -5); g.quadraticCurveTo(-5, -1.5, 0, 0); g.fill();
-      g.strokeStyle = `rgba(255,${140 + Math.sin(t * 9) * 30 | 0},60,.85)`; g.lineWidth = .6; g.beginPath(); g.moveTo(-1, -2.6); g.quadraticCurveTo(-3.5, -6.6, -7.3, -5); g.stroke();
+      // sombra del ala (trazo grueso)
+      g.fillStyle = '#20141a';
+      g.beginPath(); g.moveTo(.4, 0); g.quadraticCurveTo(-2.2, -5.4, -7, -5.6); g.quadraticCurveTo(-8, -3, -6.2, -.4); g.quadraticCurveTo(-3, -1, .4, 0); g.fill();
+      // mancha ocular del ala (patrón típico de polillas, estilo sumi-e)
+      g.fillStyle = 'rgba(200,50,30,.55)'; circle(g, -4.2, -3.2, 1.2);
+      g.fillStyle = 'rgba(255,220,180,.85)'; circle(g, -4.2, -3.2, .5);
+      // rim encendido del borde del ala (composite lighter: se despega del fondo oscuro)
+      g.save(); g.globalCompositeOperation = 'lighter';
+      g.strokeStyle = `rgba(255,${150 + Math.sin(t * 9) * 40 | 0},70,.95)`; g.lineWidth = .7;
+      g.beginPath(); g.moveTo(-.4, -.6); g.quadraticCurveTo(-3, -6, -7.2, -5.4); g.quadraticCurveTo(-7.8, -3.2, -6.2, -.8); g.stroke();
+      g.restore();
       g.restore();
     }
-    g.fillStyle = '#120a08'; ellipse(g, 0, 0, 3.4, 1.5); g.fillStyle = '#efe6d2'; circle(g, 2.6, -.3, .7);
+    // cuerpo peludo + antenas (coherencia con el resto: cabeza pequeña + rasgos visibles)
+    g.fillStyle = '#120a08'; ellipse(g, 0, 0, 3.4, 1.5);
+    // segmentos del cuerpo (líneas finas): detalle sumi-e
+    g.strokeStyle = 'rgba(100,60,50,.6)'; g.lineWidth = .3;
+    g.beginPath(); g.moveTo(-2, .4); g.lineTo(-2, -.4); g.moveTo(-.8, .5); g.lineTo(-.8, -.5); g.moveTo(.4, .5); g.lineTo(.4, -.5); g.stroke();
+    // antenas (en abanico, emplumadas)
+    g.strokeStyle = '#1a0e0c'; g.lineWidth = .35; g.lineCap = 'round';
+    for (const sa of [-1, 1]) {
+      g.save(); g.scale(1, sa);
+      g.beginPath(); g.moveTo(2.8, -.3); g.quadraticCurveTo(4.2, -1.4, 5, -2.6); g.stroke();
+      for (let k = 0; k < 3; k++) { const px = 3.6 + k * .5, py = -.9 - k * .5; g.beginPath(); g.moveTo(px, py); g.lineTo(px + .5, py - .8); g.stroke(); }
+      g.restore();
+    }
+    // ojos encendidos (coherente con ojos() del resto)
+    g.save(); g.globalCompositeOperation = 'lighter';
+    g.fillStyle = `rgba(255,150,60,${.75 + Math.sin(t * 12) * .15})`; circle(g, 2.4, -.4, .7); circle(g, 2.4, .4, .7);
+    g.restore();
+    // punto blanco de resalte en el cuerpo (como el resto de bestias)
+    g.fillStyle = '#efe6d2'; circle(g, 2.6, 0, .35);
   } });
 
 function dibujarPerro(c1, c2) {
