@@ -1,9 +1,9 @@
 /* ---------- Entrada ---------- */
-const keys = { left: false, right: false, up: false, down: false, jump: false, dash: false, attack: false, gancho: false, ki: false, flauta: false };
-const pressed = { jump: false, dash: false, attack: false, up: false, down: false, gancho: false, ki: false, flauta: false };   // up/down: hablar y elegir en diálogos
+const keys = { left: false, right: false, up: false, down: false, jump: false, dash: false, attack: false, gancho: false, ki: false, flauta: false, herramienta: false };
+const pressed = { jump: false, dash: false, attack: false, up: false, down: false, gancho: false, ki: false, flauta: false, herramienta: false };   // up/down: hablar y elegir en diálogos
 // teclas por acción; prefs.teclas[acción] reemplaza la lista de esa acción (Controles, en la pausa: 06b-mando.js)
 const TECLAS_DEF = { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
-  jump: ['KeyZ', 'Space'], attack: ['KeyX', 'KeyJ'], dash: ['KeyC', 'ShiftLeft', 'ShiftRight', 'KeyK'], gancho: ['KeyF', 'KeyL'], ki: ['KeyQ', 'KeyI'], flauta: ['KeyE', 'KeyR'] };   // ki: 08c-ki.js · gancho: kaginawa · flauta: shakuhachi (68d-flauta.js)
+  jump: ['KeyZ', 'Space'], attack: ['KeyX', 'KeyJ'], dash: ['KeyC', 'ShiftLeft', 'ShiftRight', 'KeyK'], gancho: ['KeyF', 'KeyL'], ki: ['KeyQ', 'KeyI'], flauta: ['KeyE'], herramienta: ['KeyT', 'KeyR'] };   // ki: 08c-ki.js · gancho: kaginawa · flauta: shakuhachi (68d-flauta.js) · herramienta: kunai (71e-herramientas.js)
 const KEYMAP = {};
 const teclasDe = a => (prefs.teclas && prefs.teclas[a]) || TECLAS_DEF[a];
 function armarKeymap() {

@@ -159,6 +159,8 @@ function render(t) {
   if (typeof drawFlautaHUD === 'function' && state === 'play' && !ESC.recuerdo && !window.__cine) drawFlautaHUD(ctx);
   if (typeof drawKagoHUD === 'function' && state === 'kago') drawKagoHUD(ctx);
   if (typeof drawArteCirculo === 'function') drawArteCirculo(ctx);
+  if (typeof drawKunais === 'function') drawKunais(ctx);
+  if (typeof drawHiloHUD === 'function' && state === 'play' && !window.__cine) drawHiloHUD(ctx);
   if (state === 'play' || state === 'pause') drawEscenaUI(t);
   if (state === 'map') drawMapScreen(t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
