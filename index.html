@@ -10782,6 +10782,17 @@ TIENDAS.kosuke = {
     { id: 'mapa-aldea', nombre: 'Mapa de la Aldea quemada', kanji: '地', precio: 30,
       desc: 'Dibuja en tu mapa las salas de la aldea que todavía no pisaste.',
       hay: () => !save.mapas['Aldea quemada'], dar() { save.mapas['Aldea quemada'] = true; } },
+    ...[
+      ['Camino del exilio', 20], ['Bosque de bambú', 45], ['Cuevas del pozo', 60], ['Arrozales anegados', 80],
+      ['Ciudad del castillo', 100], ['Muralla y torre', 120], ['Paso nevado', 140], ['Santuario del maestro', 160],
+      ['Mil torii', 180], ['Forja de Kanemori', 170], ['Aldea sumergida', 150], ['Arena de los kenshi', 110],
+    ].map(([zona, precio]) => ({
+      id: 'mapa-' + zona.toLowerCase().replace(/[^\wñáéíóú]+/g, '-'),
+      nombre: 'Mapa de ' + (zona.toLowerCase().startsWith('mil') || zona.toLowerCase().startsWith('arena') ? 'los ' : 'la ') + zona.toLowerCase(), kanji: '地', precio,
+      desc: 'Dibuja en tu mapa las salas de ' + zona + ' que todavía no pisaste.',
+      hay: () => !save.mapas[zona] && (save.visited || []).some(k => rooms[k] && rooms[k].zone === zona),
+      dar() { save.mapas[zona] = true; },
+    })),
     { id: 'rumor', nombre: 'Un rumor', kanji: '噂', precio: 8,
       desc: 'Kōsuke oye de todo. Por unas monedas te cuenta dónde la gente escondía cosas.',
       hay: () => (save.flags['rumores:kosuke'] || 0) < RUMORES_KOSUKE.length,
