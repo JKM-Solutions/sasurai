@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 2,
+ "nextobjectid": 3,
  "properties": [
   {
    "name": "nombre",
@@ -3138,6 +3138,17 @@
      "rotation": 0,
      "visible": true,
      "point": true
+    },
+    {
+     "id": 2,
+     "name": "arrozal-presa",
+     "type": "lectura",
+     "x": 408,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true
     }
    ],
    "opacity": 1,

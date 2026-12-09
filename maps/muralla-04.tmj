@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 3,
+ "nextobjectid": 4,
  "properties": [
   {
    "name": "nombre",
@@ -3150,6 +3150,17 @@
      "rotation": 0,
      "visible": true,
      "point": true
+    },
+    {
+     "id": 3,
+     "name": "muralla-guardia",
+     "type": "lectura",
+     "x": 360,
+     "y": 784,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true
     }
    ],
    "opacity": 1,
