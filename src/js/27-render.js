@@ -160,6 +160,8 @@ function render(t) {
   if (typeof drawKagoHUD === 'function' && state === 'kago') drawKagoHUD(ctx);
   if (typeof drawArteCirculo === 'function') drawArteCirculo(ctx);
   if (typeof drawKunais === 'function') drawKunais(ctx);
+  if (typeof drawTrampas === 'function') drawTrampas(ctx, t);
+  if (typeof drawLuzOfuda === 'function') drawLuzOfuda(ctx);
   if (typeof drawHiloHUD === 'function' && state === 'play' && !window.__cine) drawHiloHUD(ctx);
   if (state === 'play' || state === 'pause') drawEscenaUI(t);
   if (state === 'map') drawMapScreen(t);

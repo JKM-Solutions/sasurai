@@ -15,14 +15,29 @@ const HERRAMIENTAS = {
   humo:     { kanji: '煙', nombre: 'Bomba de humo', hilo: 2 },
   shuriken: { kanji: '手', nombre: 'Shuriken (rebota)', hilo: 1 },
   abanico:  { kanji: '扇', nombre: 'Abanico de viento', hilo: 1 },
+  'ofuda-luz': { kanji: '光', nombre: 'Ofuda de luz', hilo: 2 },
+  trampa:   { kanji: '罠', nombre: 'Trampa', hilo: 2 },
 };
-const _herrOrden = ['kunai', 'humo', 'shuriken', 'abanico'];
+const _herrOrden = ['kunai', 'humo', 'shuriken', 'abanico', 'ofuda-luz', 'trampa'];
+const _trampas = window._trampas = [];
 function _cicloHerramienta() {
   const i = _herrOrden.indexOf(save.herramientaSel);
   save.herramientaSel = _herrOrden[(i + 1) % _herrOrden.length];
   sfx('ui');
   const h = HERRAMIENTAS[save.herramientaSel];
   showBanner(h.kanji, h.nombre, 'Seleccionada. Costo ' + h.hilo + ' hilo.', 1.8);
+}
+function _lanzarOfudaLuz() {
+  if ((save.hilo || 0) < 2) { sfx('nop'); return false; }
+  save.hilo -= 2; p._luzOfuda = 3;
+  sfx('ofuda'); showBanner('光', 'Ofuda de luz', 'Una luz blanca te rodea tres segundos.', 1.8);
+  return true;
+}
+function _lanzarTrampa() {
+  if ((save.hilo || 0) < 2) { sfx('nop'); return false; }
+  save.hilo -= 2;
+  _trampas.push({ x: p.x + p.w / 2, y: p.y + p.h - 2, arma: .5, vida: 12 });
+  sfx('trampa'); return true;
 }
 function _lanzarShuriken() {
   if ((save.hilo || 0) <= 0) { sfx('nop'); return false; }
@@ -106,6 +121,8 @@ updatePlayer = function (dt) {
     else if (save.herramientaSel === 'humo') _lanzarHumo();
     else if (save.herramientaSel === 'shuriken') _lanzarShuriken();
     else if (save.herramientaSel === 'abanico') _lanzarAbanico();
+    else if (save.herramientaSel === 'ofuda-luz') _lanzarOfudaLuz();
+    else if (save.herramientaSel === 'trampa') _lanzarTrampa();
     else _lanzarKunai();
   }
   // tick kunais / shurikens
@@ -136,16 +153,69 @@ updatePlayer = function (dt) {
   if (_kunaiList.some(k => k.vida <= 0)) {
     for (let i = _kunaiList.length - 1; i >= 0; i--) if (_kunaiList[i].vida <= 0) _kunaiList.splice(i, 1);
   }
+  // tick ofuda de luz
+  if (p._luzOfuda > 0) p._luzOfuda -= dt;
+  // tick trampas
+  for (const tr of _trampas) {
+    if (tr.vida <= 0) continue;
+    tr.vida -= dt;
+    if (tr.arma > 0) { tr.arma -= dt; continue; }
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      if (Math.hypot((e.x + e.w / 2) - tr.x, (e.y + e.h / 2) - tr.y) < 24) {
+        // explosión: daño en 32 px
+        for (const o of enemies) {
+          if (!o.alive) continue;
+          if (Math.hypot((o.x + o.w / 2) - tr.x, (o.y + o.h / 2) - tr.y) < 32) damageEnemy(o, Math.sign((o.x + o.w / 2) - tr.x) || 1, 'side');
+        }
+        for (let k = 0; k < 20; k++) particles.push({ x: tr.x + (Math.random() - .5) * 8, y: tr.y + (Math.random() - .5) * 8, vx: (Math.random() - .5) * 180, vy: -60 - Math.random() * 120, life: .5, max: .5, c: k % 2 ? C.kin : '#c8382a', s: 1.1, g: 300, a: 1 });
+        sfx('boom'); shake = Math.max(shake, .35);
+        tr.vida = 0; break;
+      }
+    }
+  }
+  for (let i = _trampas.length - 1; i >= 0; i--) if (_trampas[i].vida <= 0) _trampas.splice(i, 1);
 };
 
 function drawKunais(g) {
   for (const k of _kunaiList) {
     if (k.vida <= 0) continue;
-    g.save(); g.translate(k.x, k.y); g.rotate(Math.atan2(k.vy, k.vx));
-    g.fillStyle = C.steel; g.fillRect(-4, -1, 8, 2);
-    g.fillStyle = '#20150c'; g.fillRect(-5, -.6, 2, 1.2);   // mango
+    g.save(); g.translate(k.x, k.y);
+    if (k.tipo === 'shuriken') {
+      g.rotate(clock * 24);
+      g.fillStyle = C.steel;
+      for (let a = 0; a < 4; a++) { g.save(); g.rotate(a * TAU / 4); g.fillRect(-1, -4, 2, 4); g.restore(); }
+      g.fillStyle = '#20150c'; g.beginPath(); g.arc(0, 0, 1.2, 0, TAU); g.fill();
+    } else {
+      g.rotate(Math.atan2(k.vy, k.vx));
+      g.fillStyle = C.steel; g.fillRect(-4, -1, 8, 2);
+      g.fillStyle = '#20150c'; g.fillRect(-5, -.6, 2, 1.2);
+    }
     g.restore();
   }
+}
+function drawTrampas(g, t) {
+  for (const tr of _trampas) {
+    if (tr.vida <= 0) continue;
+    g.save(); g.translate(tr.x, tr.y);
+    g.fillStyle = tr.arma > 0 ? '#5a4a1e' : '#c8382a';
+    g.fillRect(-4, -2, 8, 3);
+    if (tr.arma <= 0 && Math.sin(t * 14) > 0) {
+      g.fillStyle = C.kin; g.beginPath(); g.arc(0, -1, 1.1, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+}
+function drawLuzOfuda(g) {
+  if (!(p._luzOfuda > 0)) return;
+  g.save(); g.setTransform(S, 0, 0, S, -cam.x * S, -cam.y * S);
+  g.globalCompositeOperation = 'lighter';
+  const a = Math.min(1, p._luzOfuda / 3);
+  const grad = g.createRadialGradient(p.x + p.w / 2, p.y + p.h / 2, 0, p.x + p.w / 2, p.y + p.h / 2, 80);
+  grad.addColorStop(0, `rgba(255,248,210,${.55 * a})`); grad.addColorStop(1, 'rgba(255,248,210,0)');
+  g.fillStyle = grad; g.fillRect(cam.x, cam.y, VW, VH);
+  g.globalCompositeOperation = 'source-over';
+  g.restore();
 }
 
 /* HUD: kanji de la herramienta activa + contador de hilo */
