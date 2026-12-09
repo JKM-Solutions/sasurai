@@ -12883,6 +12883,11 @@ Object.assign(OMAMORI, {
   estrella: { nombre: 'Astro caído',       kanji: '星', color: '#a8c8f0', ranuras: 1, desc: 'Las máscaras de los jefes se dejan ver desde el primer tajo.' },
   pluma:    { nombre: 'Pluma del tengu',   kanji: '羽', color: '#c8a070', ranuras: 1, desc: 'El viento te empuja a la mitad.' },
   olas:     { nombre: 'Collar de olas',    kanji: '波', color: '#4a90c0', ranuras: 1, desc: 'Nadando, recuperás ki de a poco con el movimiento.' },
+  // tercera tanda (F4 — cerrar el pack a 28+)
+  viudo:    { nombre: 'Luto blanco',       kanji: '喪', color: '#f8f0e0', ranuras: 2, desc: 'Al caer, sólo perdés la mitad de la bolsa (la otra mitad se te queda).' },
+  descanso: { nombre: 'Esterilla de junco', kanji: '休', color: '#c0a060', ranuras: 1, desc: 'Al sentarte en una linterna, recuperás el ki a tope.' },
+  jade:     { nombre: 'Jade del abismo',   kanji: '翠', color: '#5aa088', ranuras: 2, desc: 'El pogo rebota más alto; podés encadenar más saltos sobre enemigos.' },
+  kiai:     { nombre: 'Grito del maestro', kanji: '喝', color: '#c8382a', ranuras: 3, desc: 'El kiai cuesta 20 ki en vez de 33.' },
 });
 
 /* Efectos hookeados al final del updatePlayer (un wrapper más) */
@@ -12899,6 +12904,46 @@ updatePlayer = function (dt) {
     p._olasT = (p._olasT || 0) + dt; if (p._olasT >= .9) { p._olasT = 0; ganarKi(1); }
   }
 };
+
+/* viudo: perderBolsa devuelve la mitad extra */
+if (typeof perderBolsa === 'function') {
+  const _pb = perderBolsa;
+  perderBolsa = function () {
+    if (om('viudo')) {
+      // dejar al jugador con la mitad antes de la llamada original
+      const q = Math.floor((save.mon || 0) / 2);
+      // combinamos con el nudo: si ambos, queda 3/4 (half and half)
+      _pb();
+      save.mon = Math.max(save.mon || 0, q); HUDMON.ver = save.mon;
+      writeSave();
+    } else _pb();
+  };
+}
+
+/* jade: el pogo sube más alto */
+if (typeof pogo === 'function') {
+  const _pg2 = pogo;
+  pogo = function () {
+    _pg2();
+    if (om('jade')) p.vy *= 1.25;   // 25% más alto
+  };
+}
+
+/* kiai: costo 20 ki */
+if (typeof KI_COSTO !== 'undefined') {
+  // KI_COSTO es const; usamos un override vía window.__kiCostoOm que 08c-ki.js puede consultar
+  window.__kiCostoKiai = () => (om('kiai') ? 20 : 33);
+}
+
+/* descanso: sentarse en linterna rellena ki a tope */
+if (typeof sentarShrine === 'function') {
+  const _ss = sentarShrine;
+  sentarShrine = function (...args) {
+    const r = _ss(...args);
+    if (om('descanso')) { p.ki = (typeof KI_MAX !== 'undefined') ? KI_MAX : 99; }
+    return r;
+  };
+}
 
 /* sal: vasijas */
 if (typeof romperVasija === 'function') {
