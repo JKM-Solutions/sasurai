@@ -12935,8 +12935,32 @@ function _entradasBestiario() {
 if (typeof save !== 'undefined') {
   save.hilo = save.hilo || 0;
   save.maxHilo = save.maxHilo || 3;
+  save.herramientaSel = save.herramientaSel || 'kunai';
 }
 const _kunaiList = window._kunaiList = [];
+const HERRAMIENTAS = {
+  kunai: { kanji: '刃', nombre: 'Kunai', hilo: 1 },
+  humo:  { kanji: '煙', nombre: 'Bomba de humo', hilo: 2 },
+};
+const _herrOrden = ['kunai', 'humo'];
+function _cicloHerramienta() {
+  const i = _herrOrden.indexOf(save.herramientaSel);
+  save.herramientaSel = _herrOrden[(i + 1) % _herrOrden.length];
+  sfx('ui');
+  const h = HERRAMIENTAS[save.herramientaSel];
+  showBanner(h.kanji, h.nombre, 'Seleccionada. Costo ' + h.hilo + ' hilo.', 1.8);
+}
+function _lanzarHumo() {
+  if ((save.hilo || 0) < 2) { sfx('nop'); return false; }
+  save.hilo -= 2;
+  p.inv = Math.max(p.inv, 1.4); shake = Math.max(shake, .18);
+  for (let k = 0; k < 24; k++) {
+    const a = k * TAU / 24;
+    particles.push({ x: p.x + p.w / 2 + Math.cos(a) * 4, y: p.y + p.h / 2 + Math.sin(a) * 4, vx: Math.cos(a) * 40 + (Math.random() - .5) * 20, vy: Math.sin(a) * 40 - 30, life: 1.1, max: 1.1, c: k % 2 ? '#3a3a3a' : '#6a6a6a', s: 2.2, g: -20, a: .85 });
+  }
+  sfx('humo');
+  return true;
+}
 
 /* recarga del hilo al tajar */
 if (typeof damageEnemy === 'function') {
@@ -12971,7 +12995,11 @@ updatePlayer = function (dt) {
   // edge-trigger sobre la tecla «herramienta»
   const edge = keys.herramienta && !p._herrWas;
   p._herrWas = keys.herramienta;
-  if (edge) _lanzarKunai();
+  if (edge) {
+    if (keys.up) _cicloHerramienta();
+    else if (save.herramientaSel === 'humo') _lanzarHumo();
+    else _lanzarKunai();
+  }
   // tick kunais
   for (const k of _kunaiList) {
     if (k.vida <= 0) continue;
@@ -13006,13 +13034,16 @@ function drawKunais(g) {
   }
 }
 
-/* HUD mínimo: contador de hilo arriba a la derecha */
+/* HUD: kanji de la herramienta activa + contador de hilo */
 function drawHiloHUD(g) {
   if (!save || !save.maxHilo) return;
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-  const x = cv.width - 22 * S, y = 42 * S;
-  g.fillStyle = 'rgba(14,16,30,.75)'; g.fillRect(x - 24 * S, y - 7 * S, 28 * S, 14 * S);
-  g.font = (9 * S) + 'px ' + SERIF; g.fillStyle = C.steel; g.textAlign = 'right'; g.textBaseline = 'middle';
+  const x = cv.width - 2 * S, y = 42 * S;
+  const h = HERRAMIENTAS[save.herramientaSel] || HERRAMIENTAS.kunai;
+  g.fillStyle = 'rgba(14,16,30,.75)'; g.fillRect(x - 44 * S, y - 7 * S, 44 * S, 14 * S);
+  g.font = (11 * S) + 'px ' + SERIF; g.fillStyle = C.kin; g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText(h.kanji, x - 42 * S, y);
+  g.font = (9 * S) + 'px ' + SERIF; g.fillStyle = C.steel; g.textAlign = 'right';
   g.fillText('糸 ' + (save.hilo || 0) + '/' + save.maxHilo, x - 2 * S, y);
   g.restore();
 }
