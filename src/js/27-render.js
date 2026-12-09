@@ -163,6 +163,7 @@ function render(t) {
   if (typeof drawTrampas === 'function') drawTrampas(ctx, t);
   if (typeof drawLuzOfuda === 'function') drawLuzOfuda(ctx);
   if (typeof drawHiloHUD === 'function' && state === 'play' && !window.__cine) drawHiloHUD(ctx);
+  if (typeof drawModoHUD === 'function') drawModoHUD(ctx);
   if (state === 'play' || state === 'pause') drawEscenaUI(t);
   if (state === 'map') drawMapScreen(t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
