@@ -39,17 +39,23 @@ updatePlayer = function (dt) {
   _atkTWas_esc = p.atkT;
 };
 
-/* Expandir attackBox cuando la escuela da +box px extras adelante */
-if (typeof attackBox === 'function') {
-  const _ab = attackBox;
-  attackBox = function () {
-    const hb = _ab();
-    const esc = ESCUELAS[save.escuela || 'iai'] || ESCUELAS.iai;
-    if (esc.bonus.box > 0 && p.atkDir === 'side') { hb.w += esc.bonus.box; if (p.face < 0) hb.x -= esc.bonus.box; }
-    else if (esc.bonus.box < 0 && p.atkDir === 'side') { hb.w += esc.bonus.box; if (p.face < 0) hb.x -= esc.bonus.box; }
-    return hb;
-  };
-}
+/* El bonus de box del naginata/doble-hoja se aplica en el tick del tajo activo: hacemos
+   un segundo damage pass con un attackBox extendido para naginata, o restamos alcance con
+   doble-hoja via el ajuste de hitstop (no hitbox, para no reasignar const).
+   Naginata: durante p.atkT > 0, escaneo enemigos en una franja de +6 px al frente. */
+const _updEscExtra = updatePlayer;
+updatePlayer = function (dt) {
+  _updEscExtra(dt);
+  const esc = ESCUELAS[save.escuela || 'iai']; if (!esc || !esc.bonus.box) return;
+  if (p.atkT <= 0 || p.atkDir !== 'side' || !p.hitSet) return;
+  const box = esc.bonus.box;
+  if (box <= 0) return;   // doble-hoja no extiende
+  const hb = { x: p.face > 0 ? p.x + p.w - 2 : p.x - 20 - box, y: p.y - 4, w: 22 + box, h: p.h + 7 };
+  for (const e of enemies) {
+    if (!e.alive || p.hitSet.has(e) || !overlap(hb, e)) continue;
+    p.hitSet.add(e); damageEnemy(e, p.face, 'side');
+  }
+};
 
 /* Hook en el Halconero y la Kitsune para desbloquear sus escuelas */
 if (typeof victoriaJefeG === 'function') {
