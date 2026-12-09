@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 12,
+ "nextobjectid": 13,
  "properties": [
   {
    "name": "nombre",
@@ -2228,7 +2228,7 @@
     },
     {
      "id": 11,
-     "name": "polilla",
+     "name": "cuervo",
      "type": "enemigo",
      "x": 728,
      "y": 80,
@@ -2237,6 +2237,17 @@
      "rotation": 0,
      "visible": true,
      "point": true
+    },
+    {
+     "id": 13,
+     "name": "raiz",
+     "type": "omamori",
+     "x": 888,
+     "y": 128,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true
     }
    ],
    "opacity": 1,

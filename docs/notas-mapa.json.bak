@@ -6,7 +6,119 @@
     "y": 165,
     "tipo": "error",
     "texto": "Entre desde arriba y me quede encerrado",
+    "estado": "resuelta",
+    "creada": "2026-12-05T03:40:50.058Z",
+    "respuesta": "Se entraba por el agujero del techo y no había cómo volver a subir. Le puse tres repisas escalonadas hasta la salida (commit 54efdcd). El fragmento de máscara de acá pasó a ser una vasija con monedas."
+  },
+  {
+    "id": "mx9va11ln1zp",
+    "sala": "molino-de-agua",
+    "x": 452,
+    "y": 491,
+    "tipo": "error",
+    "texto": "Esto esta bastante feo el diseño",
+    "estado": "resuelta",
+    "creada": "2026-12-05T03:42:38.793Z",
+    "respuesta": "El agua era un bloque cuadrado parado en el aire. Ahora es un estanque con orilla y superficie pareja; el pasaje nadando a la Rueda sigue por abajo. Lo mismo del otro lado (commit 54efdcd). Si lo feo era el resto de la sala (las repisas iguales), decime y lo rehago entero."
+  },
+  {
+    "id": "mxfktvcdceh3",
+    "sala": "campanario",
+    "x": 299,
+    "y": 472,
+    "tipo": "error",
+    "texto": "flota en la nada",
     "estado": "abierta",
-    "creada": "2026-12-05T03:40:50.058Z"
+    "creada": "2026-12-09T03:36:45.805Z"
+  },
+  {
+    "id": "mxfku416nspu",
+    "sala": "tejados",
+    "x": 109,
+    "y": 123,
+    "tipo": "error",
+    "texto": "esta sala es como que no es una buena recompensa que conecte a algun lado o darle otro sentido",
+    "estado": "abierta",
+    "creada": "2026-12-09T03:36:57.066Z"
+  },
+  {
+    "id": "mxfkuoype8no",
+    "sala": "tejados",
+    "x": 719,
+    "y": 75,
+    "tipo": "error",
+    "texto": "el arte de la polilla esta en desacorde con los demas enemigos",
+    "estado": "abierta",
+    "creada": "2026-12-09T03:37:24.193Z"
+  },
+  {
+    "id": "mxfkvhpnr340",
+    "sala": "aldea-cem-templo",
+    "x": 356,
+    "y": 81,
+    "tipo": "error",
+    "texto": "cuervos dificil de ver y pegar porque ataca y sube",
+    "estado": "abierta",
+    "creada": "2026-12-09T03:38:01.451Z"
+  },
+  {
+    "id": "mxfkw68eceyj",
+    "sala": "plaza-del-mercado",
+    "x": 346,
+    "y": 227,
+    "tipo": "error",
+    "texto": "el pozo esta raro porque no tien agua debajo no tiene coherencia",
+    "estado": "abierta",
+    "creada": "2026-12-09T03:38:33.230Z"
+  },
+  {
+    "id": "mxfkx0v44s0x",
+    "sala": "aldea-cementerio",
+    "x": 205,
+    "y": 175,
+    "tipo": "error",
+    "texto": "muy raro este piso aca no tiene sentido y es muy dificil esquivarlo",
+    "estado": "abierta",
+    "creada": "2026-12-09T03:39:12.928Z"
+  },
+  {
+    "id": "mxfkxtlsxoo6",
+    "sala": "camino-del-exilio",
+    "x": 53,
+    "y": 122,
+    "tipo": "error",
+    "texto": "las skines las cambio en el selector pero sigo igual",
+    "estado": "abierta",
+    "creada": "2026-12-09T03:39:50.176Z"
+  },
+  {
+    "id": "mxflaio9fpsn",
+    "sala": "molino-de-agua",
+    "x": 201,
+    "y": 509,
+    "tipo": "error",
+    "texto": "dice que al agua baja pero se sigue viendo y pueda entrar sin poder no me deja ir para la derecha y no puedo salir sin doble salto",
+    "estado": "abierta",
+    "creada": "2026-12-09T03:49:42.537Z"
+  },
+  {
+    "id": "mxflnj3v0s7p",
+    "sala": "bosque-07",
+    "x": 153,
+    "y": 462,
+    "tipo": "error",
+    "texto": "flota en el aire",
+    "estado": "abierta",
+    "creada": "2026-12-09T03:59:49.627Z"
+  },
+  {
+    "id": "mxflqrdxu14e",
+    "sala": "bosque-08",
+    "x": 338,
+    "y": 457,
+    "tipo": "error",
+    "texto": "flota",
+    "estado": "abierta",
+    "creada": "2026-12-09T04:02:20.325Z"
   }
 ]

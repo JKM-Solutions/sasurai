@@ -25,6 +25,34 @@ drawPlayer = function (g, t) {
   finally { if (bak) Object.assign(C, bak); }
 };
 
+/* Si el sprite está activo, el cambio de C no se ve: pintamos el sprite tintado por encima.
+   Usamos un canvas-buffer por (sprite, color) cacheado para que sea barato por frame. */
+const _skinBufCache = new Map();
+function _spriteTintado(img, color, alpha) {
+  const key = color + ':' + Math.round(alpha * 100);
+  let m = _skinBufCache.get(img); if (!m) _skinBufCache.set(img, m = new Map());
+  let c = m.get(key);
+  if (!c) {
+    c = (typeof mk === 'function') ? mk(img.naturalWidth, img.naturalHeight) : document.createElement('canvas');
+    if (!c.width) { c.width = img.naturalWidth; c.height = img.naturalHeight; }
+    const bg = c.getContext('2d');
+    bg.drawImage(img, 0, 0);
+    bg.globalCompositeOperation = 'source-atop'; bg.globalAlpha = alpha;
+    bg.fillStyle = color; bg.fillRect(0, 0, c.width, c.height);
+    m.set(key, c);
+  }
+  return c;
+}
+const _drawRoninSprite0 = typeof drawRoninSprite === 'function' ? drawRoninSprite : null;
+if (_drawRoninSprite0) {
+  drawRoninSprite = function (g, img) {
+    const skin = SKINS[save.skin || 'azul'];
+    if (!skin || skin === SKINS.azul) return _drawRoninSprite0(g, img);
+    const tint = _spriteTintado(img, skin.kimono, .5);
+    _drawRoninSprite0(g, tint);
+  };
+}
+
 /* Botón «Skin» en el menú de pausa que cicla */
 (function () {
   const pausaMenu = document.querySelector('#pausaMenu .menu'); if (!pausaMenu) return;

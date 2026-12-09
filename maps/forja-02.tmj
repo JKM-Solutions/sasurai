@@ -2152,18 +2152,6 @@
      "rotation": 0,
      "visible": true,
      "point": true
-    },
-    {
-     "id": 4,
-     "name": "30",
-     "type": "vasija",
-     "x": 296,
-     "y": 32,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true
     }
    ],
    "opacity": 1,

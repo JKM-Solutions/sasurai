@@ -68,12 +68,25 @@ function dibujarCuervo(cuerpo, ala, ojo) {
   return function (g, e, t) {
     const at = e.st === 'ataque', aleteo = at ? -.2 : Math.sin(e.anim * 14) * .8;
     g.translate(0, -e.h / 2);
+    // Rim visible para que el cuervo se despegue del fondo oscuro (nota del visor:
+    // «cuervos difícil de ver y pegar porque ataca y sube»).
+    g.save(); g.globalCompositeOperation = 'lighter';
+    g.strokeStyle = `rgba(${ojo},${at ? .9 : .45})`; g.lineWidth = .6;
+    ellipse(g, 0, 0, 5.6, 3.1, at ? .5 : 0); g.stroke();
+    g.restore();
     g.fillStyle = cuerpo; ellipse(g, 0, 0, 5, 2.6, at ? .5 : 0);
     g.beginPath(); g.moveTo(4, -1); g.lineTo(8, .2); g.lineTo(4, 1); g.fill();
     g.fillStyle = '#c8a050'; g.beginPath(); g.moveTo(6.5, -.2); g.lineTo(9, .4); g.lineTo(6.5, .9); g.fill();
     g.fillStyle = cuerpo; g.beginPath(); g.moveTo(-4, 0); g.lineTo(-8, -1.5); g.lineTo(-7.5, 1.5); g.fill();
     for (const s of [-1, 1]) { g.save(); g.scale(1, s); g.rotate(aleteo * s); g.fillStyle = ala; g.beginPath(); g.moveTo(-2, -1); g.quadraticCurveTo(-1, -9, -7, -8); g.quadraticCurveTo(-3, -4, -3, 0); g.fill(); g.restore(); }
-    ojos(g, 4.6, -.8, ojo, .45, 0);
+    ojos(g, 4.6, -.8, ojo, .55, 0);
+    // trail cuando pica: línea roja atrás para leer el vector
+    if (at) {
+      g.save(); g.globalCompositeOperation = 'lighter';
+      g.strokeStyle = `rgba(${ojo},.7)`; g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(-6, 0); g.lineTo(-14, 2 + Math.sin(t * 20) * .4); g.stroke();
+      g.restore();
+    }
   };
 }
 B('cuervo', { nombre: 'Cuervo de ceniza', kanji: '灰烏', zona: 'aldea', w: 12, h: 9, escala: 1.4, ojoHueso: true, hp: 1, tipo: 'cuervo', picada: true, vel: 30, vista: 120, velAtq: 210, cdAtq: 1.8, vuelaDibujo: true,

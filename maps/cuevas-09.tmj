@@ -2108,18 +2108,6 @@
    "draworder": "topdown",
    "objects": [
     {
-     "id": 1,
-     "name": "30",
-     "type": "vasija",
-     "x": 552,
-     "y": 144,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true
-    },
-    {
      "id": 2,
      "name": "murcielago",
      "type": "enemigo",
@@ -2137,18 +2125,6 @@
      "type": "enemigo",
      "x": 264,
      "y": 80,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true
-    },
-    {
-     "id": 4,
-     "name": "30",
-     "type": "vasija",
-     "x": 584,
-     "y": 32,
      "width": 0,
      "height": 0,
      "rotation": 0,

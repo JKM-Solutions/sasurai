@@ -20,8 +20,16 @@ function _aplicarCompuertas(room, extraLever) {
   let cambio = false;
   const tirada = id => save.levers.includes(id) || id === extraLever;
   for (const c of cs) if (tirada(c.id)) {
+    // vaciar agua
     for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) {
       if (room.grid[y] && room.grid[y][x] === 'W') { room.grid[y][x] = '.'; cambio = true; }
+    }
+    // la última fila del rect se vuelve piso sólido: así el jugador puede caminar sin caer al vacío
+    const yPiso = c.y1;
+    if (yPiso < room.grid.length) {
+      for (let x = c.x0; x <= c.x1; x++) {
+        if (room.grid[yPiso][x] === '.') { room.grid[yPiso][x] = '#'; cambio = true; }
+      }
     }
   }
   if (cambio && room === cur && room.art) room.art.terrain = null;
