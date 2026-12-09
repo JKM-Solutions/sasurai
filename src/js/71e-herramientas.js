@@ -11,16 +11,50 @@ if (typeof save !== 'undefined') {
 }
 const _kunaiList = window._kunaiList = [];
 const HERRAMIENTAS = {
-  kunai: { kanji: '刃', nombre: 'Kunai', hilo: 1 },
-  humo:  { kanji: '煙', nombre: 'Bomba de humo', hilo: 2 },
+  kunai:    { kanji: '刃', nombre: 'Kunai', hilo: 1 },
+  humo:     { kanji: '煙', nombre: 'Bomba de humo', hilo: 2 },
+  shuriken: { kanji: '手', nombre: 'Shuriken (rebota)', hilo: 1 },
+  abanico:  { kanji: '扇', nombre: 'Abanico de viento', hilo: 1 },
 };
-const _herrOrden = ['kunai', 'humo'];
+const _herrOrden = ['kunai', 'humo', 'shuriken', 'abanico'];
 function _cicloHerramienta() {
   const i = _herrOrden.indexOf(save.herramientaSel);
   save.herramientaSel = _herrOrden[(i + 1) % _herrOrden.length];
   sfx('ui');
   const h = HERRAMIENTAS[save.herramientaSel];
   showBanner(h.kanji, h.nombre, 'Seleccionada. Costo ' + h.hilo + ' hilo.', 1.8);
+}
+function _lanzarShuriken() {
+  if ((save.hilo || 0) <= 0) { sfx('nop'); return false; }
+  save.hilo--;
+  _kunaiList.push({
+    x: p.x + p.w / 2, y: p.y + p.h / 2,
+    vx: p.face * 260, vy: 0,
+    vida: 2, r: 2, dano: 1, hit: new Set(),
+    rebotes: 2, tipo: 'shuriken',
+  });
+  sfx('kunai'); shake = Math.max(shake, .08);
+  return true;
+}
+function _lanzarAbanico() {
+  if ((save.hilo || 0) <= 0) { sfx('nop'); return false; }
+  save.hilo--;
+  const cx = p.x + p.w / 2, cy = p.y + p.h / 2, R = 44;
+  for (const e of enemies) {
+    if (!e.alive) continue;
+    const ex = e.x + e.w / 2, ey = e.y + e.h / 2, dx = ex - cx, dy = ey - cy;
+    if (p.face > 0 && dx < -4) continue; if (p.face < 0 && dx > 4) continue;
+    if (Math.hypot(dx, dy) > R) continue;
+    e.vx = (e.vx || 0) + p.face * 240;
+    e.vy = (e.vy || 0) - 60;
+    e.kbT = Math.max(e.kbT || 0, .18);
+  }
+  for (let k = 0; k < 14; k++) {
+    const d = (Math.random() - .5) * .6;
+    particles.push({ x: cx, y: cy + (Math.random() - .5) * 14, vx: p.face * (120 + Math.random() * 60), vy: d * 90, life: .5, max: .5, c: 'rgba(224,232,255,.8)', s: 1.2, g: 0, a: 1 });
+  }
+  sfx('abanico');
+  return true;
 }
 function _lanzarHumo() {
   if ((save.hilo || 0) < 2) { sfx('nop'); return false; }
@@ -70,22 +104,30 @@ updatePlayer = function (dt) {
   if (edge) {
     if (keys.up) _cicloHerramienta();
     else if (save.herramientaSel === 'humo') _lanzarHumo();
+    else if (save.herramientaSel === 'shuriken') _lanzarShuriken();
+    else if (save.herramientaSel === 'abanico') _lanzarAbanico();
     else _lanzarKunai();
   }
-  // tick kunais
+  // tick kunais / shurikens
   for (const k of _kunaiList) {
     if (k.vida <= 0) continue;
-    k.x += k.vx * dt; k.y += k.vy * dt; k.vy += 180 * dt;   // gravedad corta: el kunai cae
+    k.x += k.vx * dt; k.y += k.vy * dt;
+    if (k.tipo !== 'shuriken') k.vy += 180 * dt;   // el shuriken vuela recto (sin gravedad)
     k.vida -= dt;
-    // choque con pared
-    if (isSolid(Math.floor(k.x / TILE), Math.floor(k.y / TILE))) { k.vida = 0; sfx('clink'); continue; }
+    // choque con pared: shuriken rebota mientras le quedan rebotes
+    if (isSolid(Math.floor(k.x / TILE), Math.floor(k.y / TILE))) {
+      if (k.tipo === 'shuriken' && k.rebotes > 0) {
+        k.rebotes--; k.vx = -k.vx; k.hit = new Set(); sfx('clink');
+        k.x += k.vx * dt * 2;   // despegar de la pared
+      } else { k.vida = 0; sfx('clink'); continue; }
+    }
     // choque con enemigos
     for (const e of enemies) {
       if (!e.alive || k.hit.has(e)) continue;
       if (k.x >= e.x && k.x <= e.x + e.w && k.y >= e.y && k.y <= e.y + e.h) {
         k.hit.add(e);
         damageEnemy(e, Math.sign(k.vx) || p.face, 'side');
-        k.vida = 0; break;
+        if (k.tipo !== 'shuriken') { k.vida = 0; break; }   // el shuriken sigue viaje tras pegar
       }
     }
   }
