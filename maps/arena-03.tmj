@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 6,
+ "nextobjectid": 8,
  "properties": [
   {
    "name": "nombre",
@@ -1110,30 +1110,6 @@
      "point": true
     },
     {
-     "id": 2,
-     "name": "langosta",
-     "type": "enemigo",
-     "x": 88,
-     "y": 160,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true
-    },
-    {
-     "id": 4,
-     "name": "langosta",
-     "type": "enemigo",
-     "x": 120,
-     "y": 160,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true
-    },
-    {
      "id": 5,
      "name": "prueba-cronometro",
      "type": "hito",
@@ -1143,6 +1119,30 @@
      "height": 208,
      "rotation": 0,
      "visible": true
+    },
+    {
+     "id": 6,
+     "name": "shinobi-bronce",
+     "type": "enemigo",
+     "x": 120,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 7,
+     "name": "acorazado",
+     "type": "enemigo",
+     "x": 328,
+     "y": 208,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
     }
    ],
    "opacity": 1,
