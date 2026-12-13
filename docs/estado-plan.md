@@ -199,3 +199,11 @@ Ronda **r2** (6 roles con bots por CDP) sobre las 12 zonas distintas de la Aldea
 - Paso: `yeti` → `yama-oni` (山鬼) y `cabra-nieve` → `kamoshika`, en bestias, 8 mapas y sprite `b-yama-oni`. El motor interno sigue llamándose `tipo:'yeti'` en 46-bestiario.js (fuera de alcance, no se ve en juego).
 - Pendiente: comentario "vagonetas" en 21d-biomas.js y art-lab (fieras.py/bestias_puppet.py) siguen con el nombre viejo; `docs/mundo-boceto.json` menciona "Lago subterráneo".
 - progresion.py: 228 de 231 alcanzables (sin cambios).
+
+### Agentes paralelos tanda 2 2026-12-13 — motor
+- **Barro `U`**: sí existía un wrapper (68f-vegetal), pero 08-player recalcula `p.vx` cada cuadro y el `p.vx *= .55` llegaba después del `moveX`: no frenaba nada. `src/js/04b-barro.js` envuelve `moveX` (×0,6 sobre barro, no frena el impulso ni el aire). Sin tocar 04-physics.
+- **Sierras `C` en Muralla**: sí se construyen (17 tiles en 14 salas; `tools/verificar-tiles.py`). No aparecen en la rejilla porque 68h-sierras las convierte en objetos móviles al entrar a la sala. No hay bug.
+- **Arena**: `src/js/44c-arena-pruebas.js` — flags `arena:prueba-jefe-rush` (Maestro en ≤ 80 s de pelea, una vida), `arena:prueba-oleadas` (gradas sin bichos vivos), `arena:prueba-cronometro` (sala de armas limpia en ≤ 30 s); con las 3 → `arena:pruebas-completas` y el Maestro Sōzen entrega la licencia (`arena:licencia`, +150 mon).
+- **Banner «鉄 剣 n/5»**: `src/js/71h-niveles-hud.js` lo envuelve: 3 s al empezar a jugar o al cambiar de nivel, con fundido. 71g/50b intactos.
+- **`K`/`Q`**: tenían 2-3 tiles de alto y el salto llega a ~54 px (3,4 tiles). 04b los alza a 4 tiles al entrar a la sala (por celdas libres) y reconstruye el arte.
+- **Sin verificar en navegador**: el Chrome compartido (9555) no respondió a `jugar.mjs` (timeouts). Verificado: sintaxis, `node tools/build.mjs` y `progresion.py` = 228 alcanzables. Falta probar a mano barro, K/Q alzadas y las pruebas de Arena.
