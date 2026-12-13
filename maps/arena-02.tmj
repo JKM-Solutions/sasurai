@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 4,
+ "nextobjectid": 5,
  "properties": [
   {
    "name": "nombre",
@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Arena de los kenshi"
+  },
+  {
+   "name": "prueba",
+   "type": "string",
+   "value": "oleadas"
   }
  ],
  "tilesets": [
@@ -1589,6 +1594,7 @@
     0,
     0,
     0,
+    10,
     0,
     0,
     0,
@@ -1602,8 +1608,7 @@
     0,
     0,
     0,
-    0,
-    0,
+    10,
     0,
     0,
     0,
@@ -2142,6 +2147,17 @@
      "rotation": 0,
      "visible": true,
      "point": true
+    },
+    {
+     "id": 4,
+     "name": "prueba-oleadas",
+     "type": "hito",
+     "x": 16,
+     "y": 16,
+     "width": 896,
+     "height": 208,
+     "rotation": 0,
+     "visible": true
     }
    ],
    "opacity": 1,

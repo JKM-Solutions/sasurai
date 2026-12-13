@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Arena de los kenshi"
+  },
+  {
+   "name": "prueba",
+   "type": "string",
+   "value": "hub"
   }
  ],
  "tilesets": [

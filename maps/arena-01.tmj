@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 3,
+ "nextobjectid": 4,
  "properties": [
   {
    "name": "nombre",
@@ -36,6 +36,11 @@
    "name": "minijefe",
    "type": "string",
    "value": "Maestro de armas"
+  },
+  {
+   "name": "prueba",
+   "type": "string",
+   "value": "jefe-rush"
   }
  ],
  "tilesets": [
@@ -1116,6 +1121,17 @@
      "y": 240,
      "width": 0,
      "height": 0,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 3,
+     "name": "prueba-jefe-rush",
+     "type": "hito",
+     "x": 40,
+     "y": 30,
+     "width": 1,
+     "height": 1,
      "rotation": 0,
      "visible": true
     }
