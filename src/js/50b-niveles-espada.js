@@ -1,95 +1,88 @@
-/* ---------- 5 niveles de espada (F4) ----------
-   save.espadaNivel va 1..5.
-   Nivel  1 (base)        — tajo 1 de daño
-   Nivel  2 (afilada)     — tajo pega +1 cada 2 golpes  (agregado a damageEnemy)
-   Nivel  3 (reforjada)   — tajo pega +1 por golpe
-   Nivel  4 (doble templado) — tajo pega +1 por golpe + hitstop extra
-   Nivel  5 (del Panteón) — tajo pega +2 por golpe + shake extra
+/* ---------- 5 niveles de espada (F4) — reescrito 2026-12-12 (agente JEFES) ----------
+   save.espadaNivel va 1..5 (se conserva la clave: las partidas viejas siguen valiendo).
+   Nivel  nombre        daño   alcance (px, acumulado)   cómo se gana (lo forja Kanemori, el fantasma de la Forja)
+     1    hierro  鉄    ×1,00      0                      inicial
+     2    hueso   骨    ×1,15     +2                      2 hierros
+     3    acero   鋼    ×1,30     +4                      4 hierros + haber vencido al Capitán de los arcabuces
+     4    luna    月    ×1,50     +7                      6 hierros + haber vencido al Oni de la fragua
+     5    estrella 星   ×1,75    +10                      8 hierros + haber vencido al Maestro
+   Hierros: las 4 vetas de la Forja (save.hierro) + los que sueltan los jefes (save.hierroExtra, ver 49c-recompensas-jefes.js)
+   menos los ya gastados (save.hierroGastado). El «hierro de estrella» de Kanemori (cuatro vetas = +1 daño) no se toca.
+   El daño no entero se acumula (save.espadaAcc): ×1,15 son +1 de daño cada ~7 tajos; ningún HP queda fraccionario.
+   El alcance extra es una franja delante del tajo lateral (como la naginata de 71g-escuelas-espada.js). */
 
-   Se obtiene así:
-   - Nivel 2: Kōsuke lo vende (120 mon) tras hablar con él 3 veces.
-   - Nivel 3: Kanemori lo da cuando le llevás 2 fragmentos de hierro extras (post-estrella).
-   - Nivel 4: premio del Maestro de armas (además del arte-circulo, se marca el nivel).
-   - Nivel 5: completar el Panteón (73-panteon.js lo setea cuando terminarPanteon(true)). */
-
+const NIVELES_ESPADA = [
+  { id: 'hierro',  nombre: 'Hierro',  kanji: '鉄', mult: 1,    alcance: 0,  hierros: 0, jefe: null },
+  { id: 'hueso',   nombre: 'Hueso',   kanji: '骨', mult: 1.15, alcance: 2,  hierros: 2, jefe: null },
+  { id: 'acero',   nombre: 'Acero',   kanji: '鋼', mult: 1.3,  alcance: 4,  hierros: 4, jefe: 'capitan-arcabuces', jefeN: 'el Capitán de los arcabuces' },
+  { id: 'luna',    nombre: 'Luna',    kanji: '月', mult: 1.5,  alcance: 7,  hierros: 6, jefe: 'oni-fragua', jefeN: 'el Oni de la fragua' },
+  { id: 'estrella', nombre: 'Estrella', kanji: '星', mult: 1.75, alcance: 10, hierros: 8, jefe: 'maestro', jefeN: 'el Maestro' },
+];
+const nivelEspada = () => Math.max(1, Math.min(5, (save && save.espadaNivel) || 1));
+const hierrosLibres = () => (save.hierro || 0) + (save.hierroExtra || 0) - (save.hierroGastado || 0);
 if (typeof save !== 'undefined' && !save.espadaNivel) save.espadaNivel = 1;
 
-/* Hook sobre damageEnemy para sumar daño extra según nivel */
+/* Daño: lo que ya hizo damageEnemy (1, +1 por hoja pesada / hierro de estrella) × el multiplicador del nivel */
 const _dmgEspada = damageEnemy;
 damageEnemy = function (e, dir, aim) {
   const hpAntes = e ? e.hp : 0;
   _dmgEspada(e, dir, aim);
-  if (!e || e.hp >= hpAntes || e.bloqueo) return;
-  const n = save.espadaNivel || 1;
-  let extra = 0;
-  if (n === 2) extra = ((save._esp2 = (save._esp2 || 0) + 1) % 2 === 0) ? 1 : 0;   // nivel 2: +1 cada 2 golpes
-  else if (n === 3) extra = 1;
-  else if (n === 4) extra = 1;
-  else if (n >= 5) extra = 2;
-  if (extra > 0) e.hp -= extra;
-  if (n >= 4) hitstop = Math.max(hitstop, .095);
-  if (n >= 5) shake = Math.max(shake, .22);
-  if (e.hp <= 0) e.alive = false;
+  if (!e || e.hp >= hpAntes || e.bloqueo || !e.alive) return;
+  const N = NIVELES_ESPADA[nivelEspada() - 1];
+  if (N.mult > 1) {
+    save.espadaAcc = (save.espadaAcc || 0) + (hpAntes - e.hp) * (N.mult - 1);
+    const extra = Math.floor(save.espadaAcc + 1e-9);
+    if (extra > 0) { save.espadaAcc -= extra; e.hp -= extra; }
+  }
+  if (nivelEspada() >= 4) hitstop = Math.max(hitstop, .07);
+  if (nivelEspada() >= 5) shake = Math.max(shake, .2);
+  if (e.hp <= 0) matarEnemigo(e, dir);
 };
 
-/* Hook en el Panteón ganado: subir espadaNivel a 5 */
-if (typeof terminarPanteon === 'function') {
-  const _tp = terminarPanteon;
-  terminarPanteon = function (gano) {
-    _tp(gano);
-    if (gano && (save.espadaNivel || 1) < 5) {
-      save.espadaNivel = 5; writeSave();
-      showBanner('五', 'Espada nivel 5', 'El acero recuerda los veinte duelos. +2 daño por tajo.', 4);
-    }
-  };
-}
+/* Alcance: franja extra delante del tajo lateral */
+const _updNivEsp = updatePlayer;
+updatePlayer = function (dt) {
+  _updNivEsp(dt);
+  const N = NIVELES_ESPADA[nivelEspada() - 1];
+  if (!N.alcance || p.atkT <= 0 || p.atkDir !== 'side' || !p.hitSet) return;
+  const hb = { x: p.face > 0 ? p.x + p.w + 20 : p.x - 20 - N.alcance, y: p.y - 4, w: N.alcance, h: p.h + 7 };
+  for (const e of enemies) {
+    if (!e.alive || p.hitSet.has(e) || !overlap(hb, e)) continue;
+    p.hitSet.add(e); damageEnemy(e, p.face, 'side');
+  }
+};
 
-/* Hook en el Maestro de armas: sube nivel 3→4 al vencerlo */
-const _vj = typeof victoriaJefeG === 'function' ? victoriaJefeG : null;
-if (_vj) {
-  victoriaJefeG = function* (E, j, d) {
-    yield* _vj(E, j, d);
-    if (j.id === 'maestro-armas' && (save.espadaNivel || 1) < 4) {
-      save.espadaNivel = 4; writeSave();
-      yield E.aviso('四', 'Espada nivel 4', 'El Maestro reforja tu hoja. Daño +1 y golpe más pesado.', 4);
-    }
-  };
-}
-
-/* Kōsuke vende el nivel 2 (precio 120 mon). Lo agregamos vía TIENDAS si existe. */
-if (typeof TIENDAS !== 'undefined' && TIENDAS.kosuke) {
-  TIENDAS.kosuke.articulos.splice(TIENDAS.kosuke.articulos.findIndex(a => a.id === 'cordon'), 0, {
-    id: 'espada-nivel-2', nombre: 'Afilar la espada', kanji: '二', precio: 120,
-    desc: 'Kōsuke tiene una piedra de afilar. Cada dos tajos pegan 1 más.',
-    hay: () => (save.espadaNivel || 1) < 2,
-    dar() { save.espadaNivel = 2; writeSave(); showBanner('二', 'Espada nivel 2', 'La hoja corta más fino.', 3); },
-  });
-}
-
-/* Kanemori da nivel 3 cuando le llevás 2 fragmentos de hierro EXTRA (post-estrella).
-   La interacción vive como hook sobre NPCS.kanemori.hablar — demasiado específico;
-   para no tocar 63-personajes-zonas.js, agregamos aquí un hook en el flujo de hablar: */
+/* Kanemori forja el nivel siguiente (se suma a lo que ya dice 63-personajes-zonas.js) */
 if (typeof NPCS !== 'undefined' && NPCS.kanemori) {
   const _hablarKane = NPCS.kanemori.hablar;
   NPCS.kanemori.hablar = function* (E, n, vez) {
     yield* _hablarKane(E, n, vez);
-    const nivel = save.espadaNivel || 1;
-    if (save.flags['espada:estrella'] && nivel < 3 && (save.hierroExtra || 0) >= 2) {
-      yield E.decir('kanemori', 'Dos vetas más. Las voy a soldar en el filo. Volvé en un rato.');
-      save.espadaNivel = 3; save.hierroExtra -= 2; writeSave();
-      yield E.aviso('三', 'Espada nivel 3', 'Reforjada con hierro extra. +1 daño por tajo.', 4);
-    } else if (save.flags['espada:estrella'] && nivel < 3 && !save.flags['dicho:espada3']) {
-      save.flags['dicho:espada3'] = 1;
-      yield E.decir('kanemori', 'Si traés dos vetas más del hierro de estrella, puedo reforjarla una vez más.');
+    const nv = nivelEspada(); if (nv >= 5) return;
+    const sig = NIVELES_ESPADA[nv], libres = hierrosLibres();
+    if (sig.jefe && !save.flags['jefe:' + sig.jefe]) {
+      if (!save.flags['dicho:espada' + (nv + 1)]) { save.flags['dicho:espada' + (nv + 1)] = 1; yield E.decir('kanemori', [`Una hoja de ${sig.nombre.toLowerCase()} pide más que hierro: pide haber vencido a ${sig.jefeN}.`, `Cuando lo hagas, traeme ${sig.hierros} hierros.`]); }
+      return;
     }
+    if (libres < sig.hierros) {
+      yield E.decir('kanemori', [`Para la hoja de ${sig.nombre.toLowerCase()} necesito ${sig.hierros} hierros. Tenés ${Math.max(0, libres)}.`, 'Los jefes caídos dejan hierro; las vetas de acá, también.']);
+      return;
+    }
+    yield E.decir('kanemori', [`${sig.hierros} hierros. Alcanza.`, `Dame la espada. La hoja de ${sig.nombre.toLowerCase()}…`, '…Listo. Cortá limpio.']);
+    save.hierroGastado = (save.hierroGastado || 0) + sig.hierros; save.espadaNivel = nv + 1; writeSave();
+    yield E.aviso(sig.kanji, `Hoja de ${sig.nombre.toLowerCase()} · nivel ${nv + 1}`, `Daño ×${sig.mult.toString().replace('.', ',')}, alcance +${sig.alcance} px.`, 4);
   };
 }
 
-/* HUD: estrellita del nivel bajo el emblema cuando >1 */
+/* HUD: kanji del nivel de la hoja, debajo del selector de herramientas (71e) */
 function drawEspadaNivelHUD(g) {
-  const n = save.espadaNivel || 1; if (n <= 1) return;
+  if (typeof state !== 'undefined' && state !== 'play') return;
+  const N = NIVELES_ESPADA[nivelEspada() - 1];
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-  g.font = (8 * S) + 'px ' + SERIF; g.fillStyle = C.kin; g.textAlign = 'left'; g.textBaseline = 'middle';
-  g.fillText('剣' + ['一','二','三','四','五'][n - 1], 62 * S, 55 * S);
+  const x = cv.width - 2 * S, y = 58 * S;
+  g.fillStyle = 'rgba(14,16,30,.75)'; g.fillRect(x - 44 * S, y - 7 * S, 44 * S, 14 * S);
+  g.font = (11 * S) + 'px ' + SERIF; g.fillStyle = C.kin; g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText(N.kanji, x - 42 * S, y);
+  g.font = (8 * S) + 'px ' + SERIF; g.fillStyle = C.steel; g.textAlign = 'right';
+  g.fillText('剣 ' + nivelEspada() + '/5', x - 2 * S, y);
   g.restore();
 }

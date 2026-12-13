@@ -22,10 +22,19 @@ const PREMIOS_JEFES = {
   'hermanos-ninja':    { mon: 130, omamori: 'mano',    msg: 'En el humo queda una mano de yamori de yeso.' },
 };
 
+// hierro que suelta cada jefe (total 23; los 5 niveles de la espada piden 20 sumando las 4 vetas de la Forja)
+const HIERRO_JEFES = { 'gran-tanuki': 1, tetsu2: 1, sargento: 1, tsuchigumo: 1, 'madre-onibi': 1, 'kappa-dique': 1, 'hermanos-ninja': 1, 'capitan-arcabuces': 2,
+  halconero: 2, 'maestro-armas': 1, daimyo: 2, 'yuki-onna': 1, 'gran-tengu': 1, 'oni-fragua': 2, tetsu3: 1, umibozu: 1, kitsune: 1, sellado: 1 };
+
 if (typeof victoriaJefeG === 'function') {
   const _vj = victoriaJefeG;
   victoriaJefeG = function* (E, j, d) {
     yield* _vj(E, j, d);
+    const hj = HIERRO_JEFES[j.id];   // hierro para forjar los niveles de la espada (50b-niveles-espada.js)
+    if (hj && !save.flags['hierroj:' + j.id]) {
+      save.flags['hierroj:' + j.id] = 1; save.hierroExtra = (save.hierroExtra || 0) + hj; writeSave();
+      yield E.aviso('鉄', 'Hierro', `Entre los restos hay ${hj === 1 ? 'un trozo' : hj + ' trozos'} de hierro bueno. Kanemori sabría qué hacer con él.`, 3.2);
+    }
     const premio = PREMIOS_JEFES[j.id];
     if (!premio) return;
     if (save.flags['premio:' + j.id]) return;
