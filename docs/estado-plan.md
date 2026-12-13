@@ -191,3 +191,11 @@ Ronda **r2** (6 roles con bots por CDP) sobre las 12 zonas distintas de la Aldea
 - **Jefes**: sonda con bot reactivo (`scratchpad/critico-jefes.mjs`): 16/18 matan al bot y llegan a fase 2 con el jefe <30 % de HP (balance sano).
 - **`progresion.py`**: 228 salas alcanzables (sin cambios).
 - **Pendiente / r3**: ver «Recomendaciones» del resumen. Limitación: el audio no estaba activo en CDP, así que el lag de música de primera sala y los `pista null` no se confirmaron; falta pasada humana completa.
+
+### Agentes paralelos tanda 2 2026-12-13 — limpieza
+- `tools/dedup-enemigos.py` (con `--dry`): quita enemigos con (nombre,x,y) idénticos en una capa. Sacó 9 (arrozales ×6, arena ×2, bosque ×1).
+- `tools/originalidad.py`: lista títulos repetidos, sufijos numerales y términos ajenos. Estado actual: 0 sospechas.
+- Salas renombradas: cuevas-07 "Covachuela del koji"; forja-01 y forja-12 "Pasillo de las forjas calladas"(+ "al fondo"); cuevas-19 "Estanque de las goteras" (era Lago subterráneo duplicado); 17 salas con sufijo "II" con nombre propio.
+- Paso: `yeti` → `yama-oni` (山鬼) y `cabra-nieve` → `kamoshika`, en bestias, 8 mapas y sprite `b-yama-oni`. El motor interno sigue llamándose `tipo:'yeti'` en 46-bestiario.js (fuera de alcance, no se ve en juego).
+- Pendiente: comentario "vagonetas" en 21d-biomas.js y art-lab (fieras.py/bestias_puppet.py) siguen con el nombre viejo; `docs/mundo-boceto.json` menciona "Lago subterráneo".
+- progresion.py: 228 de 231 alcanzables (sin cambios).
