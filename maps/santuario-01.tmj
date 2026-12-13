@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 2,
+ "nextobjectid": 3,
  "properties": [
   {
    "name": "nombre",
@@ -2117,6 +2117,18 @@
      "name": "komainu",
      "type": "enemigo",
      "x": 744,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 2,
+     "name": "35",
+     "type": "vasija",
+     "x": 568,
      "y": 240,
      "width": 0,
      "height": 0,
