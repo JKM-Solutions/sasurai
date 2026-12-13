@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 6,
+ "nextobjectid": 7,
  "properties": [
   {
    "name": "nombre",
@@ -4201,6 +4201,18 @@
      "type": "enemigo",
      "x": 808,
      "y": 432,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 6,
+     "name": "sombra-shide",
+     "type": "enemigo",
+     "x": 376,
+     "y": 480,
      "width": 0,
      "height": 0,
      "rotation": 0,
