@@ -126,11 +126,11 @@ MOVS.ofudasamurai = function (e, d, dt, v) {
 
 // Acecho: sombra-shide (紙垂影). Cuelga de la cuerda sagrada entre las tiras de papel (no se mecen: ése es el aviso). Cae encima,
 // tajea al pisar y vuelve a subir por su cuerda.
-B('sombra-shide', { nombre: 'Sombra-shide', kanji: '紙垂影', zona: 'santuario', w: 10, h: 14, hp: 3, tipo: 'colgante', cuelga: true, vuelaDibujo: true,
+B('sombra-shide', { nombre: 'Sombra-shide', kanji: '紙垂影', zona: 'santuario', w: 10, h: 14, hp: 3, tipo: 'colgante', cuelga: 80, vuelaDibujo: true,
   colg: { modo: 'cae', suelta: 22, alcance: 150, prep: .34, ventana: 1.0 }, mon: [6, 9],
   dibujar(g, e, t) {
-    const top = -(e.h + (e.y - e.y0)), ocul = e.st === 'cuelga';
-    g.strokeStyle = '#8a7a5a'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, top); g.lineTo(0, e.cuerda || ocul ? -e.h + 2 : -e.h + 2); g.stroke();   // la cuerda (hasta el techo)
+    const top = (e.techoY || 0) - (e.y + e.h), ocul = e.st === 'cuelga';
+    g.strokeStyle = '#8a7a5a'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, top); g.lineTo(0, -e.h + 2); g.stroke();   // la cuerda (hasta el techo)
     if (e.st === 'cuelga') {
       // tiras de shide: cuatro papeles en zigzag, quietos
       g.fillStyle = '#efe6d0'; for (let i = 0; i < 4; i++) { const x = -3.6 + i * 2.4, y0 = -e.h + 1 + (i % 2) * 1.5, L = 8 + (i % 2) * 2; g.beginPath(); g.moveTo(x, y0); g.lineTo(x + 1.8, y0); g.lineTo(x + 2.4, y0 + L * .35); g.lineTo(x + .6, y0 + L * .5); g.lineTo(x + 1.8, y0 + L * .75); g.lineTo(x + .2, y0 + L); g.lineTo(x - .2, y0 + L * .7); g.lineTo(x + .6, y0 + L * .5); g.lineTo(x - .4, y0 + L * .3); g.fill(); }

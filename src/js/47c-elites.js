@@ -12,8 +12,11 @@
 const _crearBestiaBase = crearBestia;
 crearBestia = function (id, fx, fy, invocado) {
   const e = _crearBestiaBase(id, fx, fy, invocado), d = BESTIAS[id];
-  if (d && d.cuelga && !invocado) {
-    while (e.y > 2 && !isSolid(Math.floor((e.x + e.w / 2) / TILE), Math.floor((e.y - 1) / TILE))) e.y -= 1;
+  if (d && d.cuelga && !invocado) {   // `cuelga` = cuántos px sube como máximo desde el piso (si el techo está más alto, la cuerda llega hasta él)
+    const cx = Math.floor((e.x + e.w / 2) / TILE), tope = d.cuelga === true ? 9999 : d.cuelga; let sube = 0;
+    while (e.y > 2 && sube < tope && !isSolid(cx, Math.floor((e.y - 1) / TILE))) { e.y -= 1; sube++; }
+    let ty = Math.floor((e.y - 1) / TILE); while (ty >= 0 && !isSolid(cx, ty)) ty--;
+    e.techoY = (ty + 1) * TILE;   // la cara de abajo del techo: de ahí cuelga la cuerda
     e.y0 = e.y; e.st = 'cuelga'; e.oculto = true; e.ext = 0;
   }
   return e;
@@ -228,15 +231,17 @@ B('jabali', { nombre: 'Jabalí cerril', kanji: '猪', zona: 'bosque', w: 18, h: 
   } });
 
 // Acecho: hiedra colgante (蔦). Una enredadera más del dosel que no se mece con el viento; azota hacia abajo.
-B('hiedra', { nombre: 'Hiedra colgante', kanji: '蔦', zona: 'bosque', w: 9, h: 12, hp: 2, tipo: 'colgante', cuelga: true, firme: true, vuelaDibujo: true,
+B('hiedra', { nombre: 'Hiedra colgante', kanji: '蔦', zona: 'bosque', w: 9, h: 12, hp: 2, tipo: 'colgante', cuelga: 64, firme: true, vuelaDibujo: true,
   colg: { modo: 'latigo', suelta: 24, alcance: 120, prep: .5, atq: .3, largo: 52, ventana: 1.0 }, mon: [5, 8],
   dibujar(g, e, t) {
-    const top = -(e.h + (e.ext || 0)), ocul = e.st === 'cuelga', ext = e.ext || 0;
+    const top = (e.techoY || 0) - (e.y + e.h), ocul = e.st === 'cuelga', ext = e.ext || 0, len = Math.max(8, -e.h - top);
     // la enredadera, del techo al cuerpo
     const hoja = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, r, r * .5, .7, 0, TAU); g.fill(); };
-    g.strokeStyle = '#3a5a26'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(0, top); const sw = ocul ? 0 : Math.sin(t * 9) * .8; g.bezierCurveTo(-2, top + (ext + e.h) * .35, 2 + sw, top + (ext + e.h) * .7, 0, -e.h + 2); g.stroke();
-    g.strokeStyle = '#5a8a3a'; g.lineWidth = .5; g.beginPath(); g.moveTo(.8, top); g.bezierCurveTo(-1, top + (ext + e.h) * .4, 3 + sw, top + (ext + e.h) * .75, .8, -e.h + 2); g.stroke();
-    for (let i = 0; i < 4 + (ext > 8 ? 4 : 0); i++) { const f = (i + .5) / (4 + (ext > 8 ? 4 : 0)); hoja(-1.8 + (i % 2) * 3.6, top + (ext + e.h) * f, 2.4, i % 2 ? '#4a7a30' : '#3a6a28'); }
+    const sw = ocul ? 0 : Math.sin(t * 9) * .8;
+    g.strokeStyle = '#3a5a26'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(0, top); g.bezierCurveTo(-2, top + len * .35, 2 + sw, top + len * .7, 0, -e.h + 2); g.stroke();
+    g.strokeStyle = '#5a8a3a'; g.lineWidth = .5; g.beginPath(); g.moveTo(.8, top); g.bezierCurveTo(-1, top + len * .4, 3 + sw, top + len * .75, .8, -e.h + 2); g.stroke();
+    const nh = Math.min(14, 3 + Math.floor(len / 9));
+    for (let i = 0; i < nh; i++) { const f = (i + .5) / nh; hoja(-1.8 + (i % 2) * 3.6, top + len * f, 2.4, i % 2 ? '#4a7a30' : '#3a6a28'); }
     if (ocul) { g.fillStyle = '#3a6a28'; hoja(-2.4, -e.h + 3, 2.6, '#3a6a28'); hoja(2.4, -e.h + 4, 2.6, '#4a7a30'); hoja(0, -e.h + 6.5, 2.6, '#3a6a28'); if (Math.sin(t * 1.9 + e.anim) > .95) { g.fillStyle = 'rgba(255,220,100,.9)'; g.fillRect(-1.6, -e.h + 5, .8, .8); g.fillRect(.8, -e.h + 5, .8, .8); } return; }
     // la vaina: un bulbo con dos ojos y espinas
     const abre = e.st === 'ataque' ? 1 : e.st === 'prepara' ? .5 : 0;
