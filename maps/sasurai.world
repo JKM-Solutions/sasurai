@@ -1632,6 +1632,20 @@
       "height": 272
     },
     {
+      "fileName": "arena-05.tmj",
+      "x": 20160,
+      "y": 4624,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "arena-06.tmj",
+      "x": 20640,
+      "y": 4352,
+      "width": 480,
+      "height": 544
+    },
+    {
       "fileName": "casa-del-farol.tmj",
       "x": -3200,
       "y": -1600,
