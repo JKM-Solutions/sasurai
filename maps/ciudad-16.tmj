@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 3,
+ "nextobjectid": 4,
  "properties": [
   {
    "name": "nombre",
@@ -2124,6 +2124,18 @@
      "name": "sohei",
      "type": "enemigo",
      "x": 120,
+     "y": 512,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 3,
+     "name": "25",
+     "type": "vasija",
+     "x": 424,
      "y": 512,
      "width": 0,
      "height": 0,
