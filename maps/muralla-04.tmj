@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 4,
+ "nextobjectid": 7,
  "properties": [
   {
    "name": "nombre",
@@ -3166,6 +3166,42 @@
      "height": 0,
      "rotation": 0,
      "visible": true
+    },
+    {
+     "id": 4,
+     "name": "ninja",
+     "type": "enemigo",
+     "x": 104,
+     "y": 784,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 5,
+     "name": "arcabucero",
+     "type": "enemigo",
+     "x": 200,
+     "y": 768,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 6,
+     "name": "halcon",
+     "type": "enemigo",
+     "x": 424,
+     "y": 720,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
     }
    ],
    "opacity": 1,

@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 2,
+ "nextobjectid": 4,
  "properties": [
   {
    "name": "nombre",
@@ -1098,6 +1098,30 @@
      "type": "vasija",
      "x": 88,
      "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 2,
+     "name": "ninja",
+     "type": "enemigo",
+     "x": 360,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 3,
+     "name": "halcon",
+     "type": "enemigo",
+     "x": 152,
+     "y": 176,
      "width": 0,
      "height": 0,
      "rotation": 0,
