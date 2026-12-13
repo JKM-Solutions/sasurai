@@ -132,3 +132,14 @@ Todo requiere mapas nuevos y escenas nuevas.
 2. **F3 generar música**: pegar los prompts del `docs/musica-por-zona.md` en ACE-Step y mezclar.
 3. **Jugar los 228 salas** con un humano: las simulaciones no detectan sensaciones (ritmo, dificultad
    percibida, confusión). Eso sólo lo da una pasada completa.
+
+### Agentes paralelos 2026-12-12 — PELIGROS-B
+F2 (tabla 2.3) sembrada con scripts reproducibles sobre los `.tmj` (carpeta de trabajo, no en el repo). Cada cambio verificado con `build.mjs`, `progresion.py` (sigue **228 de 231**; las 3 no alcanzadas son de Aldea, no de estas zonas) y una visita sala por sala con el visor (`?dev`).
+- **Muralla**: sierras `C` en 01/13/15/19 (se suman a las de 02-11) y argollas `A` lejanas en las verticales 03/04/05/09/10/11/15.
+- **Santuario**: pilares de tinta `K` junto a los sellos `O` en 05-13 (tutorial `O` = santuario-01, tutorial `K` = santuario-03; después se combinan).
+- **Torii**: tutorial de sierra en torii-06, combo en torii-09, más `Q` y `K` (04 enseña `Q`); sigue sin linternas.
+- **Forja**: brasas `E` y `calor` escalado (1→4) en todas las salas del tramo, prensas = `C` vertical (01/03/10/12/14); oscuridad sólo en 04/06/10/12/15 (+ jefe) en vez de 15/16.
+- **Cuevas**: cuevas-02 sin caída libre >12 tiles (repisas + `Y`); `Y` en pozos 14 y 15; oscuridad en 04/06/13/14. Nota: el motor NO tiene daño por caída; los 98 HP del informe r1 venían de otra causa (enemigos/bot).
+- **Sumergida**: pilares `K` en 02/04/05/06/09/10/11 (sala oscura + sombra útil). **Abismo**: `P` extra en 06/07 y `K` en la pre-jefe abismo-03.
+- **Arena**: `prueba=hub|jefe-rush|oleadas|cronometro` + hitos `prueba-*` (no hacen nada todavía: la mecánica real la cablea otro) y sierras en el cronómetro.
+- **Pendiente**: los pilares `K`/`Q` son obstáculos saltables (2 tiles), no compuertas: ningún peligro nuevo bloquea ruta principal (no tocó el alcance). `tools/salas.py` no conoce `C O E P Y J U N Z` (importar borraría esos tiles) — hay que sumarlos a su `CLASE`. Falta una pasada de feeling jugando (no se probaron los tiempos de las sierras con bot).
