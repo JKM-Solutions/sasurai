@@ -14,7 +14,7 @@ Segunda ronda formal (agente crítico, sólo mediciones). Compara contra `santua
 | Niveles | 5,5 | 5,8 | +0,3 |
 | Sonido | 5,5 | 5,5 | 0 |
 | Crítico duro | 5,2 | 5,3 | +0,1 |
-| **Promedio** | **5,83** | **5,92** | **+0,09** |
+| **Promedio** | **5,83** | **5,95** | **+0,12** |
 
 ## Qué cambió desde r1 (verificado)
 
