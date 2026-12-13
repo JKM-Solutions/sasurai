@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 5,
+ "nextobjectid": 6,
  "properties": [
   {
    "name": "nombre",
@@ -1133,6 +1133,18 @@
      "name": "collado-estela",
      "type": "lectura",
      "x": 312,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 5,
+     "name": "30",
+     "type": "vasija",
+     "x": 376,
      "y": 240,
      "width": 0,
      "height": 0,

@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 8,
+ "nextobjectid": 9,
  "properties": [
   {
    "name": "nombre",
@@ -1184,6 +1184,18 @@
      "height": 96,
      "rotation": 0,
      "visible": true
+    },
+    {
+     "id": 8,
+     "name": "30",
+     "type": "vasija",
+     "x": 184,
+     "y": 48,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
     }
    ],
    "opacity": 1,
