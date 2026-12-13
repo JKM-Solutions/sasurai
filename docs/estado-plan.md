@@ -174,3 +174,12 @@ F2 (tabla 2.3) en Bosque, Arrozales y Ciudad, editando sólo `maps/bosque-*`, `a
 - **25 nombres recordables** (`67b-nombres.js`, extensible) + 3 que las decisiones de 67b ya nombraban sin registrar. Total 29 con el Paso: el final Hana pide 22.
 - Verificado: `progresion.py` sigue en 228 salas alcanzables; todas las escenas (11 recuerdos, 11 decisiones, 12 perdones, 3 finales y las variantes del maestro) corridas con `devMundo.probar` sin errores.
 - **Pendiente**: la pasada humana de las 55 posiciones (heurística, no garantiza alcanzabilidad en salas con plataformas aisladas); un perdón del Sellado en el Abismo (hoy el final Hana ocupa ese lugar); balance de los costos en monedas; el «doce años» del final original en 67-mundo.js (no era mío) contra el «diez» del resto.
+
+### Agentes paralelos 2026-12-13 — feel
+Pasada de «juice» sobre el ronin y el mundo, sólo con envoltorios nuevos (no se tocó `08-player`, `10-loop`, `20-camera`, `07-audio`). Checklist A–F completo en `docs/feel-checklist.md`; contadores en `window.__feel` y bots en `scratchpad/feel-zonas.sh` / `feel-hit.sh`.
+- **A parallax**: `21j-parallax.js` suma far-3 (.1), far-2 (.2), far-1 (.4) pintadas por sala + near-1 (1.0, decorado que cuelga/crece de la sala, con viento) + near-2 (1.4, primer plano fuera de foco). 5 capas medidas en los 14 temas.
+- **B ambient**: `21k-ambient.js`, pool fijo de 120 partículas, receta por tema (hojas perlin, luciérnagas, cenizas, copos + vaho, espigas, libélulas, chispas de yunque, vapor, burbujas, pétalos, rayos de luz con motas, humo, faroles titilantes). 14/14 temas con partículas.
+- **C tajo**: `10b-game-feel.js` + `20b-camera-feel.js` + `07c-sub-bass.js`: hit-stop 70/95/110/120 ms, kick 2,4–4 px, flash blanco + destello aditivo, 3–5 chispas por clase de enemigo, sub 50 Hz × 60 ms. Medido en partida.
+- **D idle**: `08d-idle-vida.js`: respiración 1 px, kimono ±2 px, parpadeo 3–5 s. **E transiciones**: `22c-transiciones.js` (oscurece ~150 ms antes de cruzar, revela ~200 ms; la música ya cruzaba con solape en `07b`). **F micro-feel**: polvo cada 6 pasos, squash/stretch ±2 px, brillo en hielo.
+- Verificado: `build.mjs` sin errores nuevos; `progresion.py` sigue en **228 de 231** alcanzables.
+- Pendiente: afinar near-2 por sala, sprite propio de idle (parpadeo/kimono hoy son overlays) y una pasada con mando para juzgar la sensación real.
