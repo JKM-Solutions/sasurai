@@ -259,3 +259,73 @@ B('shinobi-bronce', variante('shinobi', { nombre: 'Shinobi de bronce', kanji: '�
     g.save(); g.translate(3, -8.4); g.rotate(at ? -.2 : prep ? -1.2 : .5); g.fillStyle = '#9a7a50'; g.fillRect(0, -.4, 8, .8); g.restore();       // ninjatō corto de bronce
     if (prep) { g.save(); g.globalCompositeOperation = 'lighter'; softGlow(g, 4, -9, 7, '255,190,80', .35); g.restore(); }
   } }));
+
+/* ---------- Títeres de las 12 bestias nuevas (agente arte, 2026-12-13) ----------
+   art-lab/pixelforge/scripts/finas/<bicho>.py → src/sprites/b-<id>/<estado>/frame_N.png. Se engancha envolviendo
+   spriteBestia (46-bestiario.js, sin tocar): la rama del motor ya dibuja el sprite con flash, silueta y cadáver; si el
+   sprite no cargó (o `prefs.sprite` está apagado) devuelve null y queda el dibujo por código de arriba.
+   Las que cuelgan (hiedra, sombra-shide) se devuelven como un lienzo con la liana pegada arriba: el motor ancla por los pies. */
+const SPR_NUEVOS = (() => {
+  const prog = (S, n, k) => S[n] && pickByProgress(S[n], Math.max(0, Math.min(.999, k)));
+  const lazo = (S, n, fps, clk) => S[n] && pickFrame(S[n], fps, clk);
+  const cuelgaLiana = (e, img, color, ancho) => {   // lienzo: liana (hasta el techo) + el cuerpo abajo
+    const k = .375, alto = Math.max(0, (e.y + e.h) - (e.techoY || 0)), px = Math.ceil(alto / k);
+    if (px <= img.naturalHeight) return img;
+    const clave = img.src + '|' + px, c = (cuelgaLiana.cache = cuelgaLiana.cache || new Map()).get(clave);
+    if (c) return c;
+    const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = px;
+    const x = cv.getContext('2d'), cx = Math.floor(cv.width / 2);
+    x.fillStyle = color[0]; x.fillRect(cx - ancho, 0, ancho * 2, px - img.naturalHeight + 6);
+    x.fillStyle = color[1]; x.fillRect(cx - ancho, 0, 1, px - img.naturalHeight + 6);
+    x.drawImage(img, 0, px - img.naturalHeight);
+    cv.naturalWidth = cv.width; cv.naturalHeight = cv.height;
+    cuelgaLiana.cache.set(clave, cv);
+    return cv;
+  };
+  return {
+    'jabali': (e, t, S) => e.st === 'prepara' ? lazo(S, 'prepara', 6, t) : e.st === 'ataque' ? lazo(S, 'ataque', 14, t) : e.st === 'aturdido' ? lazo(S, 'aturdido', 4, t) : lazo(S, 'base', 8, e.anim),
+    'hiedra': (e, t, S) => {
+      let i;
+      if (e.st === 'cuelga') i = prog(S, 'cuelga', Math.sin(t * 1.9 + e.anim) > .95 ? .9 : 0);
+      else i = e.st === 'prepara' ? prog(S, 'prepara', 1 - e.stT / .5) : e.st === 'ataque' ? lazo(S, 'ataque', 10, t) : e.st === 'recover' ? lazo(S, 'recover', 4, t) : lazo(S, 'base', 4, t);
+      return i && cuelgaLiana(e, i, ['#3a5a26', '#5a8a3a'], 1);
+    },
+    'sombra-shide': (e, t, S) => {
+      let i;
+      if (e.st === 'cuelga') i = prog(S, 'cuelga', Math.sin(t * 1.4 + e.anim) > .95 ? .9 : 0);
+      else i = e.st === 'prepara' ? lazo(S, 'prepara', 20, t) : e.st === 'ataque' ? lazo(S, 'ataque', 12, t) : e.st === 'tajo' ? prog(S, 'tajo', 1 - e.stT / .24) : e.st === 'retrae' ? lazo(S, 'retrae', 8, t) : lazo(S, 'recover', 5, t);
+      return i && ((e.st === 'cuelga' || e.st === 'retrae' || e.cuerda) ? cuelgaLiana(e, i, ['#8a7a5a', '#b8a880'], 1) : i);
+    },
+    'garza-cuervo': (e, t, S) => {
+      if (e.st === 'prepara') {   // la marca de la picada (el motor no la sabe: era parte del dibujo por código)
+        try {
+          const dist = Math.min(pisoBajo(e.x + e.w / 2, e.y + e.h, 14) - (e.y + e.h), 150), k = Math.max(0, 1 - e.stT / .6);
+          ctx.save(); ctx.strokeStyle = `rgba(255,110,70,${.25 + .5 * k})`; ctx.lineWidth = .8; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, dist);
+          ctx.setLineDash([]); ctx.ellipse(0, dist, 12 - 6 * k, 2.2, 0, 0, TAU); ctx.stroke(); ctx.restore();
+        } catch (_) { /* sin marca */ }
+        return lazo(S, 'prepara', 10, t);
+      }
+      return e.st === 'ataque' ? lazo(S, 'ataque', 10, t) : e.st === 'clavado' ? lazo(S, 'clavado', 4, t) : e.st === 'remonta' || e.st === 'recover' ? lazo(S, 'remonta', 12, t) : lazo(S, 'base', 7, t);
+    },
+    'boca-arroz': (e, t, S) => e.st === 'oculto' ? prog(S, 'oculto', Math.sin(t * 1.7 + e.anim) > .93 ? .9 : 0) : e.st === 'hundido' ? prog(S, 'hundido', 1 - e.stT / .6) : e.st === 'surge' ? prog(S, 'surge', 1 - e.stT / .34) :
+      e.st === 'prepara' ? prog(S, 'prepara', 1 - e.stT / .2) : e.st === 'ataque' ? prog(S, 'ataque', 1 - e.stT / .9) : e.st === 'recover' ? lazo(S, 'recover', 6, t) : lazo(S, 'base', 4, t),
+    'eco-partido': (e, t, S) => e.st === 'prepara' ? prog(S, 'prepara', 1 - e.stT / .6) : e.st === 'ataque' ? S.ataque && S.ataque[e.stT > .12 ? 0 : 1] : e.st === 'recover' ? lazo(S, 'recover', 4, t) : lazo(S, 'base', 8, e.anim),
+    'eco-mitad': (e, t, S) => e.st === 'ataque' ? lazo(S, 'ataque', 14, t) : lazo(S, 'base', 12, e.anim),
+    'pie-torii': (e, t, S) => e.st === 'oculto' ? prog(S, 'oculto', Math.sin(t * 2.2 + e.anim) > .3 ? .9 : 0) : e.st === 'hundido' ? prog(S, 'hundido', 1 - e.stT / .5) : e.st === 'surge' ? prog(S, 'surge', 1 - e.stT / .5) :
+      e.st === 'prepara' ? lazo(S, 'prepara', 12, t) : e.st === 'ataque' ? lazo(S, 'ataque', 14, t) : lazo(S, 'recover', 5, t),
+    'ofuda-samurai': (e, t, S) => e.st === 'prepara' ? prog(S, 'prepara', 1 - e.stT / .6) : e.st === 'ataque' ? prog(S, 'ataque', 1 - e.stT / .18) : e.st === 'amague' ? lazo(S, 'amague', 10, t) :
+      e.st === 'ataque2' ? prog(S, 'ataque2', 1 - e.stT / .2) : e.st === 'recover' ? lazo(S, 'recover', 4, t) : lazo(S, 'base', 8, e.anim),
+    'kanabo': (e, t, S) => e.st === 'prepara' ? prog(S, 'prepara', 1 - e.stT / .85) : e.st === 'ataque' ? prog(S, 'ataque', 1 - e.stT / .16) : e.st === 'clavado' ? lazo(S, 'clavado', 3, t) : lazo(S, 'base', 6, e.anim),
+    'nobori': (e, t, S) => e.st === 'oculto' ? prog(S, 'oculto', Math.sin(t * 1.6 + e.anim) > .94 ? .9 : 0) : e.st === 'hundido' ? prog(S, 'hundido', 1 - e.stT / .6) : e.st === 'surge' ? prog(S, 'surge', 1 - e.stT / .42) :
+      e.st === 'prepara' ? lazo(S, 'prepara', 10, t) : e.st === 'ataque' ? lazo(S, 'ataque', 10, t) : lazo(S, 'recover', 5, t),
+    'ashigaru-veterano': (e, t, S) => e.st === 'prepara' ? prog(S, 'prepara', 1 - e.stT / .65) : e.st === 'ataque' ? prog(S, 'ataque', 1 - e.stT / .3) : e.st === 'contra' ? prog(S, 'contra', 1 - e.stT / .38) :
+      e.st === 'abierto' ? lazo(S, 'abierto', 4, t) : lazo(S, 'base', 8, e.anim),
+    'shinobi-bronce': (e, t, S) => e.st === 'prepara' ? lazo(S, 'prepara', 10, t) : e.st === 'ataque' ? lazo(S, 'ataque', 10, t) : e.st === 'retrocede' ? lazo(S, 'retrocede', 12, e.anim) : lazo(S, 'base', 9, e.anim),
+  };
+})();
+const _spriteBestia48c = spriteBestia;
+spriteBestia = function (e, t) {
+  const f = SPR_NUEVOS[e.id], S = f && ENT_SPRITES['b-' + e.id];
+  if (!S || !S.base && !S.cuelga && !S.oculto) return _spriteBestia48c(e, t);
+  try { return f(e, t, S) || null; } catch (_) { return null; }
+};
