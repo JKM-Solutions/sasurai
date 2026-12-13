@@ -266,7 +266,7 @@ ENEMIGOS = {
     "ciudad": [("samurai", 2, "suelo"), ("arcabucero", 2, "suelo"), ("ninja", 2, "suelo"), ("sohei", 1, "suelo"), ("farolero", 1, "suelo"), ("perro-guardia", 1, "suelo"), ("e", 1, "suelo")],
     "muralla": [("tronera", 2, "suelo"), ("acorazado", 1, "suelo"), ("halcon", 2, "aire"), ("ninja", 1, "suelo"), ("arcabucero", 1, "suelo"), ("samurai", 1, "suelo")],
     "forja": [("salamandra", 2, "suelo"), ("golem", 1, "suelo"), ("oni-herrero", 2, "suelo"), ("chispa", 2, "aire")],
-    "paso": [("lobo", 2, "suelo"), ("karasu", 2, "aire"), ("monje-helado", 1, "suelo"), ("bola", 1, "suelo"), ("yeti", 1, "suelo")],
+    "paso": [("lobo", 2, "suelo"), ("karasu", 2, "aire"), ("monje-helado", 1, "suelo"), ("bola", 1, "suelo"), ("yama-oni", 1, "suelo")],
     "santuario": [("komainu", 2, "suelo"), ("ofuda", 2, "aire"), ("sombra", 1, "suelo"), ("sellador", 2, "suelo")],
     "sumergida": [("kappa-viejo", 2, "suelo"), ("anguila", 2, "aire"), ("ahogado", 2, "suelo"), ("pez", 2, "aire")],
     "abismo": [("eco", 2, "suelo"), ("nada", 1, "aire")],

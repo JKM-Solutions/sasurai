@@ -15,7 +15,7 @@
   {
    "name": "nombre",
    "type": "string",
-   "value": "Paso estrecho II"
+   "value": "Paso estrecho, garganta"
   },
   {
    "name": "tema",
@@ -2178,7 +2178,7 @@
     },
     {
      "id": 9,
-     "name": "cabra-nieve",
+     "name": "kamoshika",
      "type": "enemigo",
      "x": 152,
      "y": 288,
@@ -2190,7 +2190,7 @@
     },
     {
      "id": 10,
-     "name": "cabra-nieve",
+     "name": "kamoshika",
      "type": "enemigo",
      "x": 312,
      "y": 464,

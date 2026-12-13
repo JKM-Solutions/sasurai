@@ -181,7 +181,7 @@ B('bola', { nombre: 'Bola de nieve', kanji: '雪玉', zona: 'paso', w: 14, h: 14
     g.fillStyle = '#7a7a80'; circle(g, -4, 2, 1.2);
   } });
 
-B('yeti', { nombre: 'Yeti de los picos', kanji: '雪男', zona: 'paso', w: 18, h: 20, hp: 12, tipo: 'yeti', vista: 150, vel: 18, persigue: true, firme: true, golpe: [18, 14], alcance: 30, prep: .7, atq: .3, cdAtq: 1.8,
+B('yama-oni', { nombre: 'Yama-oni de los picos', kanji: '山鬼', zona: 'paso', w: 18, h: 20, hp: 12, tipo: 'yeti', vista: 150, vel: 18, persigue: true, firme: true, golpe: [18, 14], alcance: 30, prep: .7, atq: .3, cdAtq: 1.8,
   dibujar(g, e, t) {
     const ph = e.anim * 4, prep = e.st === 'prepara', at = e.st === 'ataque';
     patas(g, [-3, 3], -6, 6, e.st === 'base' ? ph : 0, '#b8c0cc', 4);

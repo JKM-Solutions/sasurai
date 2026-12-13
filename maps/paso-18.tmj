@@ -15,7 +15,7 @@
   {
    "name": "nombre",
    "type": "string",
-   "value": "Sendero helado II"
+   "value": "Sendero helado, lado del barranco"
   },
   {
    "name": "tema",
@@ -1152,7 +1152,7 @@
     },
     {
      "id": 5,
-     "name": "cabra-nieve",
+     "name": "kamoshika",
      "type": "enemigo",
      "x": 392,
      "y": 240,

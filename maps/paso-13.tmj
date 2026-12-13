@@ -3175,7 +3175,7 @@
     },
     {
      "id": 5,
-     "name": "cabra-nieve",
+     "name": "kamoshika",
      "type": "enemigo",
      "x": 936,
      "y": 224,
@@ -3187,7 +3187,7 @@
     },
     {
      "id": 6,
-     "name": "cabra-nieve",
+     "name": "kamoshika",
      "type": "enemigo",
      "x": 456,
      "y": 240,
