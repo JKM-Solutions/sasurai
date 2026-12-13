@@ -34,13 +34,13 @@ PISTAS = {
     "arrozal": (100, "calm, pastoral, koto and shakuhachi duet, gentle, rainy rice fields, nostalgic, pentatonic, 80 bpm"),
     "bambu": (100, "mysterious, airy, shakuhachi breathy, bamboo flute, light percussion, wooden clappers, forest, meditative, 75 bpm"),
     "ciudad": (100, "night town, shamisen melody, quiet taiko, lanterns, tense undertone, edo street, 90 bpm"),
-    "castillo": (100, "martial, solemn, taiko drums, low brass drones, shamisen, castle walls, determined, 85 bpm"),
+    "castillo": (100, "distant horagai conch calls, soft marching taiko, wind over stone walls, iwato scale, no melody yet, sparse with long silences, military, no synth pads, 60 bpm"),   # musica tanda 2: prompt de docs/musica-por-zona.md
     "dojo": (100, "focused, disciplined, sparse taiko hits, shakuhachi, wooden percussion, training hall, calm intensity, 80 bpm"),
-    "templo": (100, "sacred, peaceful, temple bells, low chanting drone, koto harp, incense, spiritual, 60 bpm"),
+    "templo": (100, "gagaku ensemble, sho mouth organ cluster chords, hichiriki melody, ryuteki flute, soft taiko, imperial court ritual, sacred, long silences, no synth pads, 50 bpm"),   # musica tanda 2
     "torii": (100, "ethereal, otherworldly, kagura bells, ryuteki flute, fox spirits, mysterious shrine path, 70 bpm"),
     "nieve": (100, "cold vast snowy mountain pass, sparse female choir humming, glass harmonics, distant shakuhachi, wind textures, a slow taiko heartbeat far away, long silences, desolate and beautiful, 50 bpm"),   # r11 piloto: coro, vidrio y silencio (antes: koto)
     "cueva": (100, "dark ambient, deep drones, distant water drops, low biwa notes, underground, eerie, 55 bpm"),
-    "minas": (100, "industrial, heavy, metallic percussion, forge hammers rhythm, low taiko, deep drones, oppressive, 90 bpm"),
+    "minas": (100, "anvil hammer rhythm, bellows, distant shakuhachi, iwato scale, forge, heat, no synth, traditional Japanese, 65 bpm"),   # musica tanda 2
     "sumergida": (100, "underwater, dreamy, muffled koto, slow drones, drowned village, haunting, ambient, 55 bpm"),
     "tinta": (100, "surreal, dissonant, eerie ambient, reversed sounds, whispering drones, void, unsettling, 50 bpm"),
     # subzonas de la aldea (r4 ítem 13): bajo tierra sin melodía, y la emboscada con su propio taiko
