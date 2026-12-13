@@ -156,7 +156,7 @@ function actualizarJefeG(e, d, dt, activo) {
       break;
     case 'golpe':
       if (e.mov.tick) e.mov.tick(e, d, dt, f, v);
-      if (e.stT <= 0) { e.st = 'pausa'; e.stT = (!e.acerto && d.pausaFallo && d.pausaFallo[e.mov.n] || e.mov.pausa || .6) / f; if (e.mov.fin) e.mov.fin(e, d, f); }   // si falló, más expuesto (d.pausaFallo)
+      if (e.stT <= 0) { e.st = 'pausa'; e.stT = (!e.acerto && d.pausaFallo && d.pausaFallo[e.mov.n] || e.mov.pausa || .6) * (d.pausaMul || 1) / f; if (e.mov.fin) e.mov.fin(e, d, f); if (d.recarga && d.recarga.includes(e.mov.n)) sfx('e:recarga', (e.x + e.w / 2 - p.x - p.w / 2) / 160); }   // d.pausaMul alarga la ventana de castigo; d.recarga: movimientos que cierran con el sonido de recarga   // si falló, más expuesto (d.pausaFallo)
       break;
     case 'pausa':
       e.vx *= .85; if (vuela) e.vy *= .85;
@@ -402,7 +402,7 @@ jefeG('sargento', { nombre: 'Sargento del tambor', kanji: '太鼓', sub: 'Puesto
   } });
 
 // ================= Bosque de bambú =================
-jefeG('gran-tanuki', { nombre: 'Gran tanuki', kanji: '大狸', sub: 'El que guarda el impulso', minijefe: true, hp: 20, w: 26, h: 24, vel: 40, dist: 40, saltoV: 500,
+jefeG('gran-tanuki', { nombre: 'Gran tanuki', kanji: '大狸', sub: 'El que guarda el impulso', minijefe: true, hp: 24, w: 26, h: 24, vel: 40, dist: 40, saltoV: 500, pausaMul: 1.25,
   frase: '…¿Una estatua que respira? No: una estatua no se ríe.', adiosQuien: null, adios: 'El tanuki se hace humo y deja una hoja seca. Detrás había un pergamino.',
   golpes: [M.salto({ velOnda: 170, prep: .6 }), M.embestida({ vel: 240, prep: .5 }), M.lluvia({ tipo: 'semilla', cada: .16, dur: 1.4 })],
   golpes2: [M.teleporte({ w: 34, h: 20 }), M.salto({ velOnda: 200, peso: 2, prep: .55 })],
@@ -424,7 +424,7 @@ function dibujarDuelista(asp, color, fantasma) {
     g.restore();
   };
 }
-jefeG('tetsu2', { nombre: 'Tetsu', kanji: '鉄', sub: 'El otro discípulo · duelo 2', hp: 26, w: 12, h: 22, vel: 70, dist: 44, saltoV: 470, quien: 'tetsu',
+jefeG('tetsu2', { nombre: 'Tetsu', kanji: '鉄', sub: 'El otro discípulo · duelo 2', hp: 22, w: 12, h: 22, vel: 70, dist: 44, saltoV: 470, quien: 'tetsu',
   frase: ['Esta vez no me contengo.', 'Si el maestro te echó, por algo fue. Demostrame que se equivocó.'],
   adios: ['…Mejoraste. O yo empeoré.', 'Andá. Pero en la montaña no voy a perder.'],
   golpes: [M.tajo({ cerca: 56, prep: .35, w: 26 }), M.embestida({ vel: 300, prep: .45, dur: .55 }), M.salto({ velOnda: 150, prep: .3 }), M.disparo({ tipo: 'viento', recto: true, vel: 230, r: 3.5, lejos: 70 })],
@@ -475,10 +475,11 @@ jefeG('hermanos-ninja', { nombre: 'Hermanos ninja', kanji: '兄弟', sub: 'Uno s
   dibujar(g, e, t, pose) { g.save(); g.scale(1.3, 1.3); BESTIAS.ninja.dibujar(g, { def: BESTIAS.ninja, anim: e.anim, st: pose === 'tajo' || pose === 'teleporte' ? 'ataque' : pose === 'disparo' ? 'lanza' : 'base', stT: .1 }, t); g.restore();
     g.fillStyle = C.shu; g.fillRect(-1, -22, 3, 1); } });
 
-jefeG('capitan-arcabuces', { nombre: 'Capitán de los arcabuces', kanji: '鉄砲頭', sub: 'Guardián del portón de la muralla', minijefe: true, hp: 22, w: 14, h: 22, vel: 30, dist: 110,
+jefeG('capitan-arcabuces', { nombre: 'Capitán de los arcabuces', kanji: '鉄砲頭', sub: 'Guardián del portón de la muralla', minijefe: true, hp: 20, w: 14, h: 22, vel: 38, dist: 62, pausaMul: 1.35, recarga: ['disparo', 'muro', 'lluvia'],
   frase: ['¡Fuego a discreción!', 'El portón no se abre para nadie que no sea del clan.'], adios: 'El capitán suelta las llaves del portón.',
-  golpes: [M.disparo({ tipo: 'bala', recto: true, vel: 340, prep: .9, r: 2 }), M.invocar({ ids: ['arcabucero'], n: 2, max: 2 }), M.tajo({ w: 30, cerca: 50 })],
-  golpes2: [M.disparo({ tipo: 'bala', n: 3, abanico: .15, vel: 330, rafagas: 2, cada: .5, prep: .8 }), M.lluvia({ tipo: 'bala', vel: 160, g: 200, cada: .2 })],
+  // jefes: balance 2026-12-12: se queda a media distancia (no a 110 px) y tras cada descarga RECARGA (pausa larga) = ventana de castigo
+  golpes: [M.disparo({ tipo: 'bala', recto: true, vel: 340, prep: .9, r: 2, pausa: 1.1 }), M.invocar({ ids: ['arcabucero'], n: 2, max: 2, pausa: 1 }), M.tajo({ w: 30, cerca: 50, pausa: .8 })],
+  golpes2: [M.disparo({ tipo: 'bala', n: 3, abanico: .15, vel: 330, rafagas: 2, cada: .5, prep: .8, pausa: 1.1 }), M.lluvia({ tipo: 'bala', vel: 160, g: 200, cada: .2 })],
   dibujar(g, e, t, pose) {
     g.save(); g.scale(1.3, 1.3); figura(g, 0, 0, 1, t, ASP.capitan2);
     g.save(); g.translate(1.5, -9); g.rotate(pose.startsWith('prep:disparo') || pose === 'disparo' ? 0 : .6);
@@ -524,7 +525,7 @@ jefeG('daimyo', { nombre: 'El señor del castillo', kanji: '殿', sub: 'Kuroda, 
   } });
 
 // ================= Forja =================
-jefeG('oni-fragua', { nombre: 'El Oni de la fragua', kanji: '鍛冶鬼', sub: 'El que robó el fuego de Kanemori', hp: 36, w: 24, h: 30, vel: 34, dist: 50, saltoV: 520, luz: 120, luzRgb: '255,130,60',
+jefeG('oni-fragua', { nombre: 'El Oni de la fragua', kanji: '鍛冶鬼', sub: 'El que robó el fuego de Kanemori', hp: 26, w: 24, h: 30, vel: 34, dist: 46, saltoV: 520, luz: 120, pausaMul: 1.4, luzRgb: '255,130,60',
   frase: '¡HIERRO! ¡Hierro de estrella! ¡El tuyo también lo quiero!', adios: 'El oni se enfría y se vuelve escoria. La fragua de Kanemori vuelve a respirar.',
   golpes: [M.salto({ velOnda: 200 }), M.tajo({ w: 34, h: 22 }), M.chorro({ w: 100 }), M.lluvia({ tipo: 'fuego', vel: 30, g: 280, cada: .14 })],
   golpes2: [M.embestida({ vel: 250 }), M.onda({ velOnda: 230 }), M.invocar({ ids: ['chispa', 'salamandra'], n: 2, max: 3 })],

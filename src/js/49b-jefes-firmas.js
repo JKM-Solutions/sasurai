@@ -9,6 +9,9 @@ const suelo = x => {   // y del piso debajo de x, empezando a la altura del juga
 };
 const lineaAviso = (y, c) => { for (let i = 0; i < 6; i++) particles.push({ x: TILE + Math.random() * (W - 2 * TILE), y: y + (Math.random() - .5) * 2, vx: 0, vy: 0, life: .25, max: .25, c, s: .8, g: 0, a: 1 }); };
 
+// recarga del arcabuz del Capitán: cerrojo metálico + chasquido (la ventana de castigo se anuncia con el oído)
+RECETAS['e:recarga'] = (o, t) => { tono(o, t, { f0: 900, f1: 420, dur: .05, tipo: 'square', vol: .07 }); ruido(o, t + .05, { f0: 3200, f1: 1200, dur: .05, vol: .09 }); tono(o, t + .34, { f0: 520, f1: 300, dur: .08, tipo: 'triangle', vol: .08 }); ruido(o, t + .36, { f0: 2400, f1: 900, dur: .04, vol: .08 }); };
+
 const FIRMAS = {
   // Sargento: tres golpes de tambor, cada onda más rápida; la tropa invocada se pone alerta
   sargento: { n: 'tambor', prep: .5, dur: 1.3, pausa: 1.0, peso: 1.1, magia: true,   // r9 ítem 5: de 1,6 a 1,1 (salía 1 de cada 3)
@@ -73,13 +76,13 @@ const FIRMAS = {
       if ((e.dir > 0 && e.x >= W - TILE - e.w - 4) || (e.dir < 0 && e.x <= TILE + 4)) { if (++e.pasadas >= 2) e.stT = 0; else { e.dir *= -1; sfx('slash'); } }
     } },
   // Capitán: muro de balas en columna con un solo hueco; dos muros seguidos con el hueco en otro lado
-  'capitan-arcabuces': { n: 'muro', prep: .8, dur: .8, pausa: .7, peso: 1.6, magia: true,
+  'capitan-arcabuces': { n: 'muro', prep: .8, dur: .8, pausa: 1.1, peso: 1.6, magia: true,
     inicio(e) { e.tiros = 0; e.tT = 0; },
     tick(e, d, dt) {
       e.vx = 0; e.tT -= dt;
       if (e.tT <= 0 && e.tiros < 2) {
-        e.tT = .55; e.tiros++; const hueco = Math.floor(Math.random() * 5), y0 = p.y + p.h - 4;
-        for (let k = 0; k < 6; k++) if (k !== hueco && k !== hueco + 1) balas.push({ x: e.x + e.w / 2 + e.dir * 8, y: y0 - k * 9, vx: e.dir * 170, vy: 0, g: 0, r: 2.2, vida: 4, tipo: 'bala', guiada: 0 });
+        e.tT = .55; e.tiros++; const hueco = Math.floor(Math.random() * 4), y0 = p.y + p.h - 4;   // hueco de 3 casillas (27 px): se pasa saltando o agachado de verdad
+        for (let k = 0; k < 6; k++) if (k < hueco || k > hueco + 2) balas.push({ x: e.x + e.w / 2 + e.dir * 8, y: y0 - k * 9, vx: e.dir * 170, vy: 0, g: 0, r: 2.2, vida: 4, tipo: 'bala', guiada: 0 });
         sfx('tiro'); shake = Math.max(shake, .15);
       }
     } },
@@ -110,7 +113,7 @@ const FIRMAS = {
         for (let x = a; x < b; x += 6) particles.push({ x, y: e.y + e.h * .55, vx: 0, vy: 0, life: .3, max: .3, c: '#fff4d0', s: 1.1, g: 0, a: 1 }); }
     } },
   // Oni de la fragua: martillazo y una fila de columnas de fuego que avanza hacia vos
-  'oni-fragua': { n: 'yunque', prep: .7, dur: .9, pausa: .7, peso: 1.6,
+  'oni-fragua': { n: 'yunque', prep: .7, dur: .9, pausa: .8, peso: 1.6,
     inicio(e) { e.vx = 0; e.picos = 0; e.tT = 0; shake = .4; sfx('e:choque'); },
     tick(e, d, dt) {
       e.vx = 0; e.tT -= dt;
