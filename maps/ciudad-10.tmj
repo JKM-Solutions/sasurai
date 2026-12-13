@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Ciudad del castillo"
+  },
+  {
+   "name": "alarma-refuerzos",
+   "type": "string",
+   "value": "samurai"
   }
  ],
  "tilesets": [
@@ -881,7 +886,7 @@
     0,
     0,
     0,
-    0,
+    29,
     0,
     0,
     0,
