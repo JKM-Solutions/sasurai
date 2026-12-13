@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 9,
+ "nextobjectid": 10,
  "properties": [
   {
    "name": "nombre",
@@ -3221,6 +3221,18 @@
      "name": "eco-torii",
      "type": "enemigo",
      "x": 328,
+     "y": 208,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 9,
+     "name": "30",
+     "type": "vasija",
+     "x": 344,
      "y": 208,
      "width": 0,
      "height": 0,

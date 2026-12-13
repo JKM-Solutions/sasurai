@@ -1324,10 +1324,24 @@
       "height": 272
     },
     {
+      "fileName": "torii-13.tmj",
+      "x": 5760,
+      "y": 544,
+      "width": 480,
+      "height": 272
+    },
+    {
       "fileName": "torii-11.tmj",
       "x": 4320,
       "y": 272,
       "width": 1440,
+      "height": 272
+    },
+    {
+      "fileName": "torii-12.tmj",
+      "x": 8640,
+      "y": 272,
+      "width": 480,
       "height": 272
     },
     {
