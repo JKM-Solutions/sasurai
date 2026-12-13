@@ -1122,18 +1122,6 @@
      "point": true
     },
     {
-     "id": 3,
-     "name": "langosta",
-     "type": "enemigo",
-     "x": 88,
-     "y": 160,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true
-    },
-    {
      "id": 4,
      "name": "langosta",
      "type": "enemigo",
