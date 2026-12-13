@@ -250,3 +250,10 @@ Ronda **r3** (6 roles + vara feel A-F) sobre las 12 zonas, con los cierres de li
 - **Pistas `null`:** al pedir `null`, `ponerMusica` suelta el reproductor con 0,3 s de fundido + 0,2 s de gracia, y `tickMusica` lo filtra al quedar en pausa: ~0,5 s ≈ 30 cuadros a 60 fps (antes ~2,7 s). Verificado por lectura del código, no con una sonda en navegador.
 - **Música nueva de Muralla / Santuario / Forja: NO generada.** El .22 no responde (ping 100 % perdido, ssh «No route to host», túnel 8188 caído). Detalle y comandos para cerrarlo en `docs/musica-pendiente.md`. Los prompts de `musica.py` (`castillo`, `templo`, `minas`) quedaron alineados con `docs/musica-por-zona.md`.
 - Nota: `tools/progresion.py` da hoy 233 de 236 alcanzadas (no 228); no lo causan estos cambios. Los html compilados no se commitearon (tienen cambios de otros agentes).
+
+### Agentes paralelos tanda 2 2026-12-13 — legibilidad
+- **Sumergida legible**: `src/js/22d-luz-sumergida.js` envuelve `drawLighting` en la Aldea sumergida (14/14 salas «oscuro»): ambient baja de .94/.62 a .66 (sin Farol) / .50 (con Farol) y suma un halo cian aditivo de 118-150 px con pulso de marea. La oscuridad sigue, pero se leen piso, algas y casas. Verificado con foto en `sumergida-04`.
+- **Banner 鉄 剣 n/5**: revisado `71h-niveles-hud.js`; no hay bug de visibilidad. Con el build actual desaparece a los 3 s (foto a los ~8 s de juego sin banner). Las capturas r3 con banner se sacaron dentro de los primeros 3 s tras entrar a `play`.
+- **near-2**: alfa de .16/.20 → .36 (claros) / .38 (oscuros) en `21j-parallax.js`.
+- **Parallax variado**: 10 motivos nuevos: far-1 `tejados` (Ciudad) y `pagoda` (Santuario); near-1 `jirones` (Aldea), `estandarte` (Castillo), `tablilla` (Dōjō); near-2 `brasa`, `gota`, `astilla`, `luciernaga`, `incienso`. Ya no se repiten `cuerda` (queda solo en Casa), `polvo` (solo Casa), `casas` ni `torii` entre zonas.
+- Pendiente: `astilla` y `incienso` usan los blobs genéricos; ajustar forma si el crítico lo marca. `progresion.py` da 233/236 alcanzables (otros agentes sumaron salas; no es de legibilidad).
