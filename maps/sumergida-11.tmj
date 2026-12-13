@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 1,
+ "nextobjectid": 5,
  "properties": [
   {
    "name": "nombre",
@@ -515,8 +515,8 @@
     0,
     0,
     0,
-    0,
-    0,
+    2,
+    2,
     0,
     0,
     0,
@@ -1091,7 +1091,56 @@
    "name": "objetos",
    "type": "objectgroup",
    "draworder": "topdown",
-   "objects": [],
+   "objects": [
+    {
+     "id": 1,
+     "name": "kappa-viejo",
+     "type": "enemigo",
+     "x": 88,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 2,
+     "name": "kappa-viejo",
+     "type": "enemigo",
+     "x": 168,
+     "y": 256,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 3,
+     "name": "pez",
+     "type": "enemigo",
+     "x": 312,
+     "y": 96,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 4,
+     "name": "25",
+     "type": "vasija",
+     "x": 216,
+     "y": 256,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    }
+   ],
    "opacity": 1,
    "visible": true,
    "x": 0,
