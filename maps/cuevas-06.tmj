@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Cuevas del pozo"
+  },
+  {
+   "name": "oscuro",
+   "type": "bool",
+   "value": true
   }
  ],
  "tilesets": [

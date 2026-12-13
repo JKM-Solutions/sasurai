@@ -28,14 +28,14 @@
    "value": "Forja de Kanemori"
   },
   {
-   "name": "oscuro",
-   "type": "bool",
-   "value": true
-  },
-  {
    "name": "calor",
    "type": "int",
    "value": 2
+  },
+  {
+   "name": "sierras",
+   "type": "string",
+   "value": "v 2 1.5"
   }
  ],
  "tilesets": [
@@ -948,7 +948,7 @@
     0,
     0,
     0,
-    0,
+    28,
     0,
     0,
     0,

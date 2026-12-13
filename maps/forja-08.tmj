@@ -28,11 +28,6 @@
    "value": "Forja de Kanemori"
   },
   {
-   "name": "oscuro",
-   "type": "bool",
-   "value": true
-  },
-  {
    "name": "calor",
    "type": "int",
    "value": 4

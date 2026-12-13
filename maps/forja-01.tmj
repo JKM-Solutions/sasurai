@@ -28,14 +28,19 @@
    "value": "Forja de Kanemori"
   },
   {
-   "name": "oscuro",
-   "type": "bool",
-   "value": true
-  },
-  {
    "name": "kago-nombre",
    "type": "string",
    "value": "Forja · fuelle"
+  },
+  {
+   "name": "sierras",
+   "type": "string",
+   "value": "v 2.5 1.8"
+  },
+  {
+   "name": "calor",
+   "type": "int",
+   "value": 1
   }
  ],
  "tilesets": [
@@ -1160,6 +1165,9 @@
     0,
     0,
     0,
+    24,
+    24,
+    24,
     0,
     0,
     0,
@@ -1698,6 +1706,9 @@
     0,
     0,
     0,
+    24,
+    24,
+    24,
     0,
     0,
     0,
@@ -1946,13 +1957,7 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    28,
     0,
     0,
     0,

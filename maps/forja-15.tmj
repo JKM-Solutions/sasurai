@@ -33,6 +33,11 @@
    "value": true
   },
   {
+   "name": "calor",
+   "type": "int",
+   "value": 4
+  },
+  {
    "name": "oscuro",
    "type": "bool",
    "value": true
@@ -976,11 +981,11 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    24,
+    24,
+    24,
+    24,
+    24,
     0,
     0,
     0,
