@@ -183,3 +183,11 @@ Pasada de «juice» sobre el ronin y el mundo, sólo con envoltorios nuevos (no 
 - **D idle**: `08d-idle-vida.js`: respiración 1 px, kimono ±2 px, parpadeo 3–5 s. **E transiciones**: `22c-transiciones.js` (oscurece ~150 ms antes de cruzar, revela ~200 ms; la música ya cruzaba con solape en `07b`). **F micro-feel**: polvo cada 6 pasos, squash/stretch ±2 px, brillo en hielo.
 - Verificado: `build.mjs` sin errores nuevos; `progresion.py` sigue en **228 de 231** alcanzables.
 - Pendiente: afinar near-2 por sala, sprite propio de idle (parpadeo/kimono hoy son overlays) y una pasada con mando para juzgar la sensación real.
+
+### Agentes paralelos 2026-12-12 — CRÍTICO
+Ronda **r2** (6 roles con bots por CDP) sobre las 12 zonas distintas de la Aldea, medida sobre `main` ya integrado con las tandas de peligros, enemigos, jefes y feel. Sólo docs y scripts propios (`scratchpad/critico-*`), sin tocar código ni mapas.
+- **Resultado**: media **5,79** (r1 5,59, +0,20). Mejor: Bosque 6,22, Paso 6,12, Cuevas 6,08. Peor: Arena 5,33, Arrozales 5,37 (la que más sube: +0,54). Única que baja: Sumergida (−0,07, ilegible por oscuridad total + pilares K). Detalle en `docs/pruebas/resumen-r2-todas.md` y `docs/pruebas/<zona>-2026-12-12-r2.md`.
+- **Bugs ALTA hallados**: (1) objetos `enemigo` duplicados en el `.tmj` → 2 bichos en el mismo píxel en 9 salas (Arrozales ×6, Arena ×2, Bosque ×1); (2) el barro `U` no es sólido ni frena (verificado, Arrozales ×57 tiles sin efecto); (3) las 3 pruebas de Arena son `hito` sin lógica; (4) sala «Hongos azules» (cuevas-07) roza la lista de referencias prohibidas; (5) bosque-19 sigue plano; (6) Sellado y Madre de los onibi casi no reciben daño; Capitán y Yuki-onna los gana un bot torpe.
+- **Jefes**: sonda con bot reactivo (`scratchpad/critico-jefes.mjs`): 16/18 matan al bot y llegan a fase 2 con el jefe <30 % de HP (balance sano).
+- **`progresion.py`**: 228 salas alcanzables (sin cambios).
+- **Pendiente / r3**: ver «Recomendaciones» del resumen. Limitación: el audio no estaba activo en CDP, así que el lag de música de primera sala y los `pista null` no se confirmaron; falta pasada humana completa.
