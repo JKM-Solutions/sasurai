@@ -15,6 +15,15 @@ function idleRespira(t) {
   const _pose = playerPose;
   playerPose = function (t) {
     const o = _pose.apply(this, arguments);
+    // squash/stretch de ±2 px (la receta del motor llegaba a ±5): agacha 2 px al despegar, estira 2 px subiendo y cayendo, aplasta 2 px al caer
+    const sq = p.squash || 0, base = 1 + .22 * sq, k = 1 / 12;   // 24 px de alto → 2 px = 1/12
+    let ky = 0;
+    if (sq < -.85) ky = -k;                         // instante del despegue: agacha
+    else if (sq < 0) ky = k * Math.min(1, -sq / .85);   // sube estirándose
+    else if (sq > .05) ky = -k * Math.min(1, sq);       // aterriza aplastándose
+    else if (!p.onGround && p.vy > 250) ky = k;       // cae estirado
+    else if (!p.onGround && p.vy < -120) ky = k * .7;
+    if (base > .2) { o.sy = o.sy / (1 - .22 * sq) * (1 + ky); o.sx = o.sx / base * (1 - ky * .6); }
     const quieto = idleActivo();
     idleQuietoT = quieto ? idleQuietoT + 1 / 60 : 0;
     window.__feel.idle = { quieto, bob: 0, parpadeo: false };

@@ -53,6 +53,31 @@ function feelInstalar() {
     window.__feel.hit.n++; window.__feel.hit.ultimo = { hs: hitstop, kick: mag, mortal, jefe, clase: feelClase(e), en: clock };
     return r;
   };
+  // F) micro-feel del movimiento: polvo de carrera 1 cada 6 pasos (23d-efectos-pj lo tira al azar ~1 cada 4 y se ve exagerado)
+  //    y rastro de brillo corto al patinar en hielo. Se ejecuta como envoltura externa de updatePlayer.
+  const _up = updatePlayer; let paso = 0;
+  updatePlayer = function (dt) {
+    const n0 = particles.length, run = p.onGround && Math.abs(p.vx) > 70;
+    const r = _up.apply(this, arguments);
+    paso++;
+    if (run && particles.length > n0) {   // se quitan los polvillos de carrera que no caen en un paso múltiplo de 6
+      const quedan = [];
+      for (let i = n0; i < particles.length; i++) { const q = particles[i]; if (typeof q.c === 'string' && q.c.startsWith('rgba(200,190') && paso % 6 !== 0) continue; quedan.push(q); }
+      particles.length = n0; for (const q of quedan) particles.push(q);
+    }
+    if (run && paso % 6 === 0 && !particles.some((q, i) => i >= n0 && typeof q.c === 'string' && q.c.startsWith('rgba(200,190')))
+      window.__feel.polvo = (window.__feel.polvo || 0) + 1,
+      particles.push({ x: p.x + p.w / 2 - Math.sign(p.vx) * 3, y: p.y + p.h - 1, vx: -Math.sign(p.vx) * 14 + (Math.random() - .5) * 8, vy: -7 - Math.random() * 5, life: .32, max: .32, c: 'rgba(200,190,176,.45)', s: .8, g: 10, a: 0 });
+    // hielo: tile 'I' bajo los pies y velocidad: destellos azulados que se apagan rápido
+    if (p.onGround && Math.abs(p.vx) > 40 && cur && cur.grid) {
+      const tx = Math.floor((p.x + p.w / 2) / TILE), ty = Math.floor((p.y + p.h + 1) / TILE), fila = cur.grid[ty];
+      if (fila && fila[tx] === 'I' && paso % 3 === 0) {
+        particles.push({ x: p.x + p.w / 2 - Math.sign(p.vx) * 4 + (Math.random() - .5) * 3, y: p.y + p.h - 1, vx: -Math.sign(p.vx) * 10, vy: -4 - Math.random() * 8, life: .3, max: .3, c: Math.random() < .5 ? '#d8f4ff' : '#8ad0f0', s: .7, g: 20, a: 1, chispa: 1 });
+        window.__feel.hielo = (window.__feel.hielo || 0) + 1;
+      }
+    }
+    return r;
+  };
   // destello aditivo de contacto: se dibuja con el resto de los efectos (por encima del mundo)
   const _ov = typeof drawHitfeelOverlay === 'function' ? drawHitfeelOverlay : null;
   drawHitfeelOverlay = function (g) {
