@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 3,
+ "nextobjectid": 4,
  "properties": [
   {
    "name": "nombre",
@@ -26,6 +26,11 @@
    "name": "zona",
    "type": "string",
    "value": "Mil torii"
+  },
+  {
+   "name": "sierras",
+   "type": "string",
+   "value": "h 2 2"
   }
  ],
  "tilesets": [
@@ -972,7 +977,7 @@
     0,
     0,
     0,
-    0,
+    28,
     0,
     0,
     0,
@@ -1109,6 +1114,18 @@
      "height": 0,
      "rotation": 0,
      "visible": true
+    },
+    {
+     "id": 3,
+     "name": "toro",
+     "type": "enemigo",
+     "x": 104,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
     }
    ],
    "opacity": 1,
