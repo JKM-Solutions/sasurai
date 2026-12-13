@@ -63,7 +63,7 @@ en `07b-ambiente-musica.js` ya hace el ducking en combate y el filtro en pausa.
 | **Kagos (viaje rápido)** | ✓ tile Z + menú propio state='kago' | `71-kagos.js` |
 | **Mapa / Kōsuke vende** | ✓ los 13 mapas (Aldea + 12 zonas) | `62-kosuke.js` |
 | **Omamori (28-32)** | ✓ 29 en total (7 + 4 + 14 + 4) | `45`, `71c`, `71c2` |
-| **5 niveles de espada + 3 artes** | ⚠ artes 3/3 listas (círculo/cargado/gran); niveles aún no | `71b-artes.js` |
+| **5 niveles de espada + 3 artes** | ✅ artes 3/3 + 5 niveles (hierro/hueso/acero/luna/estrella) | `71b-artes.js`, `50b-niveles-espada.js` |
 | **Ki y curar** | ✓ (ya existía) | `08c-ki.js` |
 | **Herramientas (6-8)** | ✓ 8/8 completas con «hilo» | `71e-herramientas.js` |
 | **Bestiario (Libreta de Mame)** | ✓ cuenta caídas, overlay en pausa | `71d-bestiario-mame.js` |
@@ -157,3 +157,9 @@ F2 (tabla 2.3) en Bosque, Arrozales y Ciudad, editando sólo `maps/bosque-*`, `a
 - **Arte diferenciado** de 8 zonas en `21h-adornos.js` (capas, decorados fijos y partículas sumadas).
 - Verificado por CDP: mukade (prepara→ataque), dormilón (oculto→prepara→rueda), toro (prepara/dispara), sin errores en consola.
 - Pendiente: sprites de títere para las bestias nuevas y pasada humana de balance. Detalle en `docs/enemigos-notas.md`.
+
+### Agentes paralelos 2026-12-12 — JEFES
+- **Balance de 4 jefes** (49-jefes-zonas.js, 49b-jefes-firmas.js; medición en `docs/pruebas/jefes-notas.md`). Nuevos datos por jefe: `pausaMul` (alarga la ventana de castigo) y `recarga` (sonido `e:recarga` al cerrar disparo/muro). Capitán arcabuces: se planta a 62 px (antes 110), pausas largas, muro con hueco de 3; Oni fragua hp 26 y pausas ×1,4; Gran tanuki hp 24; Tetsu 2 hp 22. Bot cauteloso (sólo pega en la pausa): 4-6 golpes/20 s en tanuki/Tetsu 2/Oni, 1-4 en el Capitán (mejor que 0-1; con alto desvío, el bot sigue siendo lento con las balas).
+- **5 niveles de espada**: ya había un `50b-niveles-espada.js` de otro sistema; por decisión del usuario se *adaptó* (no hay 71g). Daño ×1/1,15/1,3/1,5/1,75 (acumulado entero), alcance +0/2/4/7/10 px, los forja Kanemori con 2/4/6/8 hierros y haber vencido al Capitán arcabuces (3), Oni fragua (4) y Maestro (5). Como el mundo sólo trae 4 vetas, cada jefe suelta hierro (`HIERRO_JEFES` en 49c, total 23). El «Oni» del encargo se leyó como Kanemori (único herrero). HUD: kanji del nivel bajo el selector de herramientas. Se quitó la venta de Kōsuke y los hooks de Maestro de armas/Panteón.
+- Pendiente: verificar en partida real el diálogo de Kanemori (probado sólo por sintaxis y daño con bot); el Capitán sigue siendo el jefe más áspero para un bot.
+
