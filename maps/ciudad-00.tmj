@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 2,
+ "nextobjectid": 5,
  "properties": [
   {
    "name": "nombre",
@@ -1092,6 +1092,42 @@
      "name": "ciudad-1",
      "type": "lectura",
      "x": 40,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 2,
+     "name": "arcabucero",
+     "type": "enemigo",
+     "x": 392,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 3,
+     "name": "perro-guardia",
+     "type": "enemigo",
+     "x": 296,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 4,
+     "name": "25",
+     "type": "vasija",
+     "x": 328,
      "y": 240,
      "width": 0,
      "height": 0,
