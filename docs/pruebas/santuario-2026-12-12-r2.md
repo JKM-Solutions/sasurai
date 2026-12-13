@@ -33,7 +33,7 @@ Segunda ronda formal (agente crítico, sólo mediciones). Compara contra `santua
 3. **Tetsu 3 y Maestro (46 HP) no llegan a fase 2 con el bot**: peleas de ~30 s en fase 1 sin pausa; para un humano con 5 HP es larga sin checkpoint de sala (Combate).
 
 ### MEDIA
-4. **55 `K` + 16 `O` en 16 salas**: ambos son obstáculos «con llave» (sombra / flauta); si el jugador no los entiende tutorialmente no pasa. Verificar que los tutoriales (01 y 03) se lean sin texto (Jugador).
+4. **55 `K` (10 salas) + 16 `O` en 16 salas**: ambos son obstáculos «con llave» (sombra / flauta); si el jugador no los entiende tutorialmente no pasa. Verificar que los tutoriales (01 y 03) se lean sin texto (Jugador).
 5. **santuario-04 «Puente de Tetsu» es sala de escena + NPC + 3 `^`**: poco espacio para el duelo (30×34) (Niveles).
 6. **Secreta única (santuario-15 Biblioteca)** con `mame` y vasija (Niveles).
 7. **Sin gate propio**: ninguna habilidad nueva se estrena aquí (Niveles).
@@ -41,7 +41,7 @@ Segunda ronda formal (agente crítico, sólo mediciones). Compara contra `santua
 
 ### BAJA
 9. HUD banner «鉄 剣 1/5» (global).
-10. Salas `60×34` ×3 con fondo casi igual (Arte).
+10. Salas `60×34` ×4 con fondo casi igual (Arte).
 11. Nombres «Corredor de los sellos» y su II (Jugador).
 
 ## Dudas abiertas

@@ -21,7 +21,7 @@ Mayor mejora de r2, pero sigue siendo de las más bajas.
 ## Qué cambió desde r1 (verificado)
 
 - **Cero salas sin enemigos** (r1: 8): 62 enemigos en 7 tipos (`langosta` 29, `kakashi` 13, `kappa-joven` 7, `rana` 6, `kappa` 3, `garza` 2, `oni` 2). Nuevo: kappa joven.
-- Barro `U` ×57 en 7 salas (peligros-a), compuertas con palanca en arrozales-12/16, `W` ×102 (aguas).
+- Barro `U` ×57 en 11 salas medidas (peligros-a), compuertas con palanca en arrozales-12/16, `W` ×102 (aguas).
 - Arte diferenciado (enemigos 0a1ba4c): captura arrozales-04 es verde-oliva con aldeas de fondo y pasto; muy distinta de Aldea/Bosque.
 - Jefe **Kappa del dique** (arrozales-09, 26 HP): bot 19 HP en 25 s, fase 2, murió. Combate parejo.
 - Música `arrozal` propia en 17/19; la sala del molino reporta `molino/aldea` (tema propio del molino).
