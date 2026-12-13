@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 4,
+ "nextobjectid": 5,
  "properties": [
   {
    "name": "nombre",
@@ -2141,6 +2141,18 @@
      "name": "mukade",
      "type": "enemigo",
      "x": 328,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 4,
+     "name": "hiedra",
+     "type": "enemigo",
+     "x": 552,
      "y": 240,
      "width": 0,
      "height": 0,

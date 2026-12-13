@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 5,
+ "nextobjectid": 6,
  "properties": [
   {
    "name": "nombre",
@@ -2149,6 +2149,18 @@
      "type": "enemigo",
      "x": 552,
      "y": 208,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 5,
+     "name": "hiedra",
+     "type": "enemigo",
+     "x": 104,
+     "y": 240,
      "width": 0,
      "height": 0,
      "rotation": 0,
