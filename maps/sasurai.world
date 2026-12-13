@@ -1576,6 +1576,13 @@
       "height": 272
     },
     {
+      "fileName": "abismo-08.tmj",
+      "x": 11040,
+      "y": 2176,
+      "width": 480,
+      "height": 272
+    },
+    {
       "fileName": "abismo-03.tmj",
       "x": 10560,
       "y": 2448,
@@ -1606,6 +1613,13 @@
     {
       "fileName": "abismo-07.tmj",
       "x": 9600,
+      "y": 3536,
+      "width": 480,
+      "height": 272
+    },
+    {
+      "fileName": "abismo-09.tmj",
+      "x": 9120,
       "y": 3536,
       "width": 480,
       "height": 272
