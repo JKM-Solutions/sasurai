@@ -160,7 +160,7 @@ const PISTA_FONDO = { aldea: { cueva: 'aldea-bajo' } };
 // si falta el archivo de una pista nueva, suena la de antes
 const PISTA_RESPALDO = { 'aldea-bajo': 'cueva', emboscada: 'minijefe', sargento: 'minijefe' };
 const conRespaldo = pista => { let q = pista; while (q && mus.falta[q] && PISTA_RESPALDO[q]) q = PISTA_RESPALDO[q]; return q; };
-const FUNDIDO = 2.5, LAZO = 5;   // LAZO: fundido largo entre una vuelta y la siguiente (sin hueco)
+const FUNDIDO = .3, LAZO = 5;   // FUNDIDO: cambio de pista (300 ms, corte limpio al cruzar zona); LAZO: fundido largo entre una vuelta y la siguiente (sin hueco)
 const curva = (sube, n = 64) => Float32Array.from({ length: n }, (_, i) => { const x = i / (n - 1); return sube ? Math.sin(x * Math.PI / 2) : Math.cos(x * Math.PI / 2); });   // potencia constante
 let mus = { pista: undefined, jug: [], falta: {}, pos: {} };
 function reproductor(pista) {

@@ -1,7 +1,7 @@
 /* ---------- Transiciones entre salas (game feel) ----------
    Entrar en una salida: se oscurece en ~150 ms antes de cruzar (la sala no cambia hasta que el ronin pasa el borde,
    como en Hollow Knight: no hay corte), y al llegar la sala nueva se revela en ~200 ms (fade 0,6 → 0 a 3/s).
-   La música ya cruza con solape: 07b-ambiente-musica.js entra la pista nueva mientras la anterior sale (FUNDIDO 2,5 s,
+   La música ya cruza con solape: 07b-ambiente-musica.js entra la pista nueva mientras la anterior sale (FUNDIDO 0,3 s,
    mucho más largo que 300 ms para que no se note el empalme; los jefes entran de golpe a 0,25 s). Envuelve checkTransition y render. */
 window.__feel = window.__feel || {};
 window.__feel.trans = { aprox: 0, cambios: 0, revela: 0 };
