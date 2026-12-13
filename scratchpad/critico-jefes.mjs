@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Sonda de jefes r2: bot reactivo simple por jefe. Uso: node scratchpad/critico-jefes.mjs sala1 sala2 ...
 const SALAS = process.argv.slice(2);
-const base = 'http://127.0.0.1:9555';
+const base = 'http://127.0.0.1:' + (process.env.CDP_PORT || 9555);
 const tab = await (await fetch(base + '/json/new?about:blank', { method: 'PUT' })).json();
 const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
 let id = 0; const pend = new Map();
@@ -12,12 +12,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 await send('Runtime.enable'); await send('Page.enable');
 await send('Page.navigate', { url: 'http://127.0.0.1:8788/index.html' }); await sleep(700);
 await ev('localStorage.clear()');
-await send('Page.navigate', { url: 'http://127.0.0.1:8788/index.html?dev' }); await sleep(2500);
+await send('Page.navigate', { url: 'http://127.0.0.1:8788/index.html?dev' }); for (let i = 0; i < 60 && (await ev('typeof dev')) !== 'object'; i++) await sleep(1000); await sleep(500);
 await ev(`document.querySelector('#slots .slot-main').click()`); await sleep(800);
 await ev('window.__congelado = true');
 const res = [];
 for (const k of SALAS) {
-  await send('Page.navigate', { url: 'http://127.0.0.1:8788/index.html?dev' }); await sleep(2500);
+  await send('Page.navigate', { url: 'http://127.0.0.1:8788/index.html?dev' }); for (let i = 0; i < 60 && (await ev('typeof dev')) !== 'object'; i++) await sleep(1000); await sleep(500);
   await ev(`document.querySelector('#slots .slot-main').click()`); await sleep(800); await ev('window.__congelado = true');
   const r = await ev(`(() => { const K = dev.keys, P = dev.pressed; const R = dev.rooms[${JSON.stringify(k)}]; const esc = (R.objs||[]).find(o => o.t === 'escena');
     if (!esc) return { k: ${JSON.stringify(k)}, error: 'sin escena' };

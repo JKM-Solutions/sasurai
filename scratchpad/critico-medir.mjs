@@ -3,7 +3,7 @@
 import fs from 'fs';
 const ZONA = process.argv[2], FOTO = process.argv[3] === 'fotos';
 const DIR = process.env.FOTOS || '/tmp/critico-fotos'; fs.mkdirSync(DIR, { recursive: true });
-const base = 'http://127.0.0.1:9555';
+const base = 'http://127.0.0.1:' + (process.env.CDP_PORT || 9555);
 const tab = await (await fetch(base + '/json/new?about:blank', { method: 'PUT' })).json();
 const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
 let id = 0; const pend = new Map();
@@ -14,7 +14,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 await send('Runtime.enable'); await send('Page.enable');
 await send('Page.navigate', { url: 'http://127.0.0.1:8788/index.html' }); await sleep(700);
 await ev('localStorage.clear()');
-await send('Page.navigate', { url: 'http://127.0.0.1:8788/index.html?dev' }); await sleep(2500);
+await send('Page.navigate', { url: 'http://127.0.0.1:8788/index.html?dev' }); for (let i = 0; i < 60 && (await ev('typeof dev')) !== 'object'; i++) await sleep(1000); await sleep(500);
 await ev(`document.querySelector('#slots .slot-main').click()`); await sleep(800);
 await ev('window.__congelado = true');
 const claves = await ev(`Object.keys(dev.rooms).filter(k => dev.rooms[k].zone === ${JSON.stringify(ZONA)})`);
