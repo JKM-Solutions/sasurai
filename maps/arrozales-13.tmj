@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 8,
+ "nextobjectid": 9,
  "properties": [
   {
    "name": "nombre",
@@ -3152,18 +3152,6 @@
      "point": true
     },
     {
-     "id": 4,
-     "name": "langosta",
-     "type": "enemigo",
-     "x": 216,
-     "y": 160,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true
-    },
-    {
      "id": 5,
      "name": "kakashi",
      "type": "enemigo",
@@ -3193,6 +3181,18 @@
      "type": "enemigo",
      "x": 856,
      "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 8,
+     "name": "boca-arroz",
+     "type": "enemigo",
+     "x": 392,
+     "y": 208,
      "width": 0,
      "height": 0,
      "rotation": 0,

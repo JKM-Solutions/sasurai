@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 6,
+ "nextobjectid": 7,
  "properties": [
   {
    "name": "nombre",
@@ -2156,10 +2156,10 @@
      "point": true
     },
     {
-     "id": 5,
-     "name": "langosta",
+     "id": 6,
+     "name": "boca-arroz",
      "type": "enemigo",
-     "x": 600,
+     "x": 104,
      "y": 240,
      "width": 0,
      "height": 0,

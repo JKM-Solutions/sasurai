@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 4,
+ "nextobjectid": 5,
  "properties": [
   {
    "name": "nombre",
@@ -1100,11 +1100,11 @@
      "point": true
     },
     {
-     "id": 3,
-     "name": "langosta",
+     "id": 4,
+     "name": "garza-cuervo",
      "type": "enemigo",
-     "x": 344,
-     "y": 176,
+     "x": 104,
+     "y": 240,
      "width": 0,
      "height": 0,
      "rotation": 0,
