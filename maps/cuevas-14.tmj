@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 4,
+ "nextobjectid": 5,
  "properties": [
   {
    "name": "nombre",
@@ -2137,6 +2137,18 @@
      "type": "enemigo",
      "x": 264,
      "y": 512,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 4,
+     "name": "gusano-ciego",
+     "type": "enemigo",
+     "x": 328,
+     "y": 384,
      "width": 0,
      "height": 0,
      "rotation": 0,
