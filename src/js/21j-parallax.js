@@ -13,11 +13,11 @@ window.__feel = window.__feel || {};
 window.__feel.capas = { dibujadas: [], zona: null };
 // motivo de cada familia de tema para far-1 y qué cuelga/crece en near-1 y qué flota en near-2
 const PX_MOTIVO = {
-  aldea: { far1: 'casas', n1: 'cuerda', n2: 'ceniza' }, bambu: { far1: 'bambu', n1: 'liana', n2: 'hoja' },
-  castillo: { far1: 'castillo', n1: 'cuerda', n2: 'polvo' }, cueva: { far1: 'estalac', n1: 'estalac', n2: 'polvo' },
-  templo: { far1: 'torii', n1: 'ofuda', n2: 'petalo' }, casa: { far1: 'vigas', n1: 'cuerda', n2: 'polvo' },
-  arrozal: { far1: 'espigas', n1: 'espiga', n2: 'petalo' }, ciudad: { far1: 'casas', n1: 'farol', n2: 'humo' },
-  dojo: { far1: 'vigas', n1: 'cuerda', n2: 'polvo' }, minas: { far1: 'chimeneas', n1: 'cadena', n2: 'ceniza' },
+  aldea: { far1: 'casas', n1: 'jirones', n2: 'ceniza' }, bambu: { far1: 'bambu', n1: 'liana', n2: 'hoja' },
+  castillo: { far1: 'castillo', n1: 'estandarte', n2: 'brasa' }, cueva: { far1: 'estalac', n1: 'estalac', n2: 'gota' },
+  templo: { far1: 'pagoda', n1: 'ofuda', n2: 'incienso' }, casa: { far1: 'vigas', n1: 'cuerda', n2: 'polvo' },
+  arrozal: { far1: 'espigas', n1: 'espiga', n2: 'luciernaga' }, ciudad: { far1: 'tejados', n1: 'farol', n2: 'humo' },
+  dojo: { far1: 'vigas', n1: 'tablilla', n2: 'astilla' }, minas: { far1: 'chimeneas', n1: 'cadena', n2: 'ceniza' },
   nieve: { far1: 'pinos', n1: 'carambano', n2: 'copo' }, sumergida: { far1: 'algas', n1: 'alga', n2: 'burbuja' },
   tinta: { far1: 'tinta', n1: 'hilo', n2: 'tinta' }, torii: { far1: 'torii', n1: 'shimenawa', n2: 'petalo' } };
 const pxFam = room => room.theme.split('-')[0];
@@ -26,13 +26,15 @@ const pxMix = (a, b, k) => { const c = mezclaRgb(rgbDe(a), rgbDe(b), k); return 
 
 function pxMotivo(g, kind, w, lh, base, col, nodo, r, esc) {
   g.fillStyle = col; g.strokeStyle = col;
-  const paso = (kind === 'bambu' ? 15 : kind === 'castillo' ? 140 : kind === 'torii' ? 90 : 46) / esc;
+  const paso = (kind === 'bambu' ? 15 : kind === 'castillo' ? 140 : kind === 'torii' ? 90 : kind === 'pagoda' ? 110 : 46) / esc;
   switch (kind) {
     case 'bambu': for (let x = 6; x < w; x += paso * (.6 + r() * .9)) bamboo(g, x, base - (60 + r() * 70) * esc, base + 4, 3 * esc + r() * 2, col, nodo, r, true); break;
     case 'casas': for (let x = 4; x < w; x += paso * (.8 + r())) house(g, x, base, (16 + r() * 16) * esc, (14 + r() * 12) * esc, col, r, true); break;
     case 'castillo': for (let x = 30; x < w; x += paso * (.9 + r() * .8)) { if (r() < .55) tenshu(g, x, base, esc * (.8 + r() * .5), col, '255,190,110'); else { g.fillRect(x - 28 * esc, base - 22 * esc, 56 * esc, 22 * esc); for (let k = 0; k < 7; k++) g.fillRect(x - 28 * esc + k * 9 * esc, base - 26 * esc, 5 * esc, 4 * esc); } } break;
     case 'estalac': for (let x = 0; x < w; x += paso * (.5 + r() * .9)) { const h = (10 + r() * 36) * esc, ww = (4 + r() * 6) * esc; g.beginPath(); g.moveTo(x - ww, -2); g.lineTo(x + ww, -2); g.lineTo(x + (r() - .5) * 3, h); g.fill(); if (r() < .6) { const h2 = (8 + r() * 28) * esc; g.beginPath(); g.moveTo(x + 14 - ww, base + 4); g.lineTo(x + 14 + ww, base + 4); g.lineTo(x + 14, base - h2); g.fill(); } } break;
     case 'torii': for (let x = 30; x < w; x += paso * (.9 + r() * .7)) { if (r() < .7) torii(g, x, base, esc * (.8 + r() * .5), col); else pine(g, x, base, esc * 1.2, col, r); } break;
+    case 'tejados': for (let x = 0; x < w; x += paso * (.9 + r() * .8)) { const ww = (26 + r() * 22) * esc, h = (14 + r() * 12) * esc; g.fillRect(x, base - h, ww, h + 4); g.beginPath(); g.moveTo(x - 5 * esc, base - h + 1); g.quadraticCurveTo(x + ww * .15, base - h - 2 * esc, x + ww * .5, base - h - 9 * esc); g.quadraticCurveTo(x + ww * .85, base - h - 2 * esc, x + ww + 5 * esc, base - h + 1); g.fill(); } break;
+    case 'pagoda': for (let x = 40; x < w; x += paso * (1 + r() * .9)) { const pisos = 3 + (r() * 3 | 0); let ww = 22 * esc, y = base; g.fillRect(x - ww * .3, y - 8 * esc, ww * .6, 8 * esc); y -= 8 * esc; for (let k = 0; k < pisos; k++) { g.beginPath(); g.moveTo(x - ww, y); g.quadraticCurveTo(x - ww * .4, y - 2 * esc, x, y - 8 * esc); g.quadraticCurveTo(x + ww * .4, y - 2 * esc, x + ww, y); g.fill(); g.fillRect(x - ww * .55, y - 7 * esc, ww * 1.1, 7 * esc); y -= 11 * esc; ww *= .82; } g.fillRect(x - .6 * esc, y - 12 * esc, 1.2 * esc, 14 * esc); } break;
     case 'vigas': for (let x = 10; x < w; x += paso * (.7 + r() * .8)) g.fillRect(x, -2, (3 + r() * 3) * esc, base + 6); g.fillRect(0, base * .22, w, 3 * esc); g.fillRect(0, base * .6, w, 2 * esc); break;
     case 'espigas': for (let x = 0; x < w; x += 3 * esc) { const h = (8 + r() * 14) * esc; g.lineWidth = .8; g.beginPath(); g.moveTo(x, base + 4); g.quadraticCurveTo(x + 2, base - h * .6, x + (r() - .3) * 6, base - h); g.stroke(); } for (let x = 20; x < w; x += 110 / esc) pine(g, x, base, esc, col, r); break;
     case 'chimeneas': for (let x = 14; x < w; x += paso * (.9 + r() * .9)) { const h = (30 + r() * 46) * esc, ww = (6 + r() * 5) * esc; g.beginPath(); g.moveTo(x - ww, base + 4); g.lineTo(x - ww * .7, base - h); g.lineTo(x + ww * .7, base - h); g.lineTo(x + ww, base + 4); g.fill(); g.fillRect(x - ww * .9, base - h - 2, ww * 1.8, 3); } break;
@@ -53,7 +55,7 @@ function pxPintar(room) {
     far1: makeLayer(.40, (g, w, lh) => { const r = seeded(room.seed + 33); g.globalAlpha = .85; pxMotivo(g, M.far1, w, lh, lh - 2, col1, nodo, r, .8); g.globalAlpha = 1; })
   };
   // anclas de near-1: techos (cuelga) o pisos (crece) de la propia sala, semilla fija (no baila al volver)
-  const r = seeded(room.seed + 34), g = room.grid, techo = ['cuerda', 'liana', 'ofuda', 'farol', 'cadena', 'carambano', 'estalac', 'hilo', 'shimenawa'].includes(M.n1), anc = [];
+  const r = seeded(room.seed + 34), g = room.grid, techo = ['jirones', 'estandarte', 'tablilla', 'cuerda', 'liana', 'ofuda', 'farol', 'cadena', 'carambano', 'estalac', 'hilo', 'shimenawa'].includes(M.n1), anc = [];
   const sol = (x, y) => x < 0 || x >= COLS || y < 0 || y >= ROWS || '#XBG'.includes(g[y][x]);
   for (let tries = 0; tries < 200 && anc.length < 12; tries++) {
     const x = 1 + Math.floor(r() * (COLS - 2)), y = 1 + Math.floor(r() * (ROWS - 3));
@@ -82,6 +84,9 @@ function pxNear1(t) {   // en coordenadas del mundo, por detrás del terreno
       case 'espiga': case 'alga': case 'liana': ctx.lineWidth = M.n1 === 'liana' ? 1 : .8; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(a.x + sw * .5, a.y + dir * a.len * .5, ex, ey); ctx.stroke(); if (M.n1 !== 'liana') { ctx.beginPath(); ctx.ellipse(ex, ey, 1, 2.4, sw * .1, 0, TAU); ctx.fill(); } else { ctx.beginPath(); ctx.ellipse(ex, a.y + a.len * .6, 2.4, .9, .5, 0, TAU); ctx.fill(); } break;
       case 'farol': ctx.lineWidth = .4; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(ex, a.y + 6); ctx.stroke(); ctx.fillStyle = '#e8703f'; ctx.globalAlpha = .55 + .2 * Math.sin(t * 9 + a.ph * 7) * (Math.sin(t * 3.1 + a.ph) > 0 ? 1 : .4); ctx.beginPath(); ctx.ellipse(ex, a.y + 8, 2, 2.8, 0, 0, TAU); ctx.fill(); break;
       case 'shimenawa': ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x - 8, a.y); ctx.quadraticCurveTo(a.x, a.y + 5 + sw * .3, a.x + 8, a.y); ctx.stroke(); ctx.fillStyle = '#e8e0cc'; for (let k = -1; k <= 1; k += 2) ctx.fillRect(a.x + k * 3.5 + sw * .1, a.y + 3, .8, 3.5); break;
+      case 'jirones': ctx.lineWidth = .5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + sw * .2, a.y + 3); ctx.stroke(); ctx.beginPath(); ctx.moveTo(a.x - 2.5, a.y + 3); ctx.lineTo(a.x + 2.5, a.y + 3); ctx.lineTo(a.x + 1.6 + sw * .5, a.y + a.len * .6); ctx.lineTo(a.x + .4 + sw * .6, a.y + a.len * .45); ctx.lineTo(a.x - 1.2 + sw * .6, a.y + a.len * .8); ctx.lineTo(a.x - 2 + sw * .3, a.y + a.len * .5); ctx.fill(); break;
+      case 'estandarte': ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(a.x - 4, a.y); ctx.lineTo(a.x + 4, a.y); ctx.stroke(); ctx.fillStyle = '#7a2a30'; ctx.globalAlpha = .7; ctx.beginPath(); ctx.moveTo(a.x - 3, a.y); ctx.lineTo(a.x + 3, a.y); ctx.lineTo(a.x + 3 + sw * .4, a.y + a.len * .8); ctx.lineTo(a.x + sw * .4, a.y + a.len * .65); ctx.lineTo(a.x - 3 + sw * .4, a.y + a.len * .8); ctx.fill(); ctx.fillStyle = '#d8b878'; ctx.fillRect(a.x - .5 + sw * .15, a.y + 3, 1, a.len * .3); break;
+      case 'tablilla': ctx.lineWidth = .4; ctx.beginPath(); ctx.moveTo(a.x - 2, a.y); ctx.lineTo(a.x - 2 + sw * .15, a.y + a.len * .5); ctx.moveTo(a.x + 2, a.y); ctx.lineTo(a.x + 2 + sw * .15, a.y + a.len * .5); ctx.stroke(); ctx.save(); ctx.translate(a.x + sw * .15, a.y + a.len * .5); ctx.rotate(sw * .04); ctx.fillStyle = '#6a4c32'; ctx.globalAlpha = .75; ctx.fillRect(-4, 0, 8, 6); ctx.fillStyle = '#e8dcc0'; ctx.globalAlpha = .5; ctx.fillRect(-.4, 1, .8, 4); ctx.restore(); break;
       default: ctx.lineWidth = M.n1 === 'cadena' ? 1.1 : .7; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(a.x + sw * .4, a.y + a.len * .5, ex, ey); ctx.stroke();
     }
   }
@@ -91,14 +96,14 @@ function pxNear2(t) {   // en pantalla, parallax 1.4, blobs fuera de foco que se
   const A = cur.art, P = A && A.px; if (!P || window.__lite) return;
   const T = pxTema(cur), M = PX_MOTIVO[pxFam(cur)] || PX_MOTIVO.aldea;
   const oscuro = ['cueva', 'sumergida', 'minas', 'tinta', 'casa'].includes(pxFam(cur));
-  const col = pxMix(T.fg || '#050505', T.mid, oscuro ? .5 : .25), claro = M.n2 === 'copo' || M.n2 === 'burbuja' || M.n2 === 'polvo';
+  const col = pxMix(T.fg || '#050505', T.mid, oscuro ? .5 : .25), claro = ['copo', 'burbuja', 'polvo', 'gota', 'brasa', 'luciernaga', 'incienso'].includes(M.n2);
   const spanX = VW + 80, spanY = VH + 60, vien = Math.sin(t * .7) * 14;
   ctx.save(); ctx.setTransform(S, 0, 0, S, 0, 0);
   for (const b of P.n2) {
     const ox = -cam.x * 1.4 + b.u * spanX * 2 + t * 6 * (b.ph - 3) + vien * b.s * .1, oy = -cam.y * 1.4 + b.v * spanY * 2 + t * (M.n2 === 'burbuja' ? -9 : 8);
     const x = ((ox % spanX) + spanX) % spanX - 40, y = ((oy % spanY) + spanY) % spanY - 30;
-    ctx.globalAlpha = claro ? .16 : .2;
-    if (claro) { ctx.fillStyle = M.n2 === 'burbuja' ? '#a8f0ff' : M.n2 === 'copo' ? '#ffffff' : '#e8d8b8'; ctx.beginPath(); ctx.arc(x, y, b.s * .9, 0, TAU); ctx.fill(); }
+    ctx.globalAlpha = claro ? .36 : .38;   // r3: a .16-.2 no se veían; ahora se leen sin tapar
+    if (claro) { ctx.fillStyle = { burbuja: '#a8f0ff', copo: '#ffffff', gota: '#9fd8e8', brasa: '#ff8a3c', luciernaga: '#d8f070', incienso: '#c8b8d8' }[M.n2] || '#e8d8b8'; ctx.beginPath(); ctx.arc(x, y, b.s * .9, 0, TAU); ctx.fill(); }
     else { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, b.s * 1.6, b.s * .6, b.rot + t * .4 * (b.ph - 3) * .3, 0, TAU); ctx.fill(); }
   }
   ctx.restore(); ctx.globalAlpha = 1;
