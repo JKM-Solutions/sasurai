@@ -163,3 +163,14 @@ F2 (tabla 2.3) en Bosque, Arrozales y Ciudad, editando sólo `maps/bosque-*`, `a
 - **5 niveles de espada**: ya había un `50b-niveles-espada.js` de otro sistema; por decisión del usuario se *adaptó* (no hay 71g). Daño ×1/1,15/1,3/1,5/1,75 (acumulado entero), alcance +0/2/4/7/10 px, los forja Kanemori con 2/4/6/8 hierros y haber vencido al Capitán arcabuces (3), Oni fragua (4) y Maestro (5). Como el mundo sólo trae 4 vetas, cada jefe suelta hierro (`HIERRO_JEFES` en 49c, total 23). El «Oni» del encargo se leyó como Kanemori (único herrero). HUD: kanji del nivel bajo el selector de herramientas. Se quitó la venta de Kōsuke y los hooks de Maestro de armas/Panteón.
 - Pendiente: verificar en partida real el diálogo de Kanemori (probado sólo por sintaxis y daño con bot); el Capitán sigue siendo el jefe más áspero para un bot.
 
+
+### Agentes paralelos 2026-12-12 — Historia
+
+**F5 (historia v2 bajada a contenido escrito) — cerrada en lo escrito, pendiente la pasada humana de ubicación.** Detalle en `docs/historia-notas.md`.
+
+- **11 zonas** (bosque, cuevas, arrozales, ciudad, muralla, santuario, forja, torii, sumergida, abismo, arena) con `60b…60l-historia-*.js`: cada una trae 1 recuerdo (tinta sobre washi que suma un nombre), 3 lecturas, 1 decisión del mundo vivo con efecto bueno y malo, y (salvo Abismo) 1 perdón de jefe condicionado a lo que hiciste antes. Muralla suma un segundo perdón (Kuroda). **55 objetos plantados** sin tocar los mapas: `plantar()` los pone en el piso plano más bajo cerca de una columna elegida.
+- **Los perdones cierran huecos del motor**: `decidido('tetsu:3')` y `decidido('kuroda')` se leían en `finalDelPozo` pero nadie los fijaba; ahora los fijan el perdón de Tetsu (santuario) y de Kuroda (muralla).
+- **3 finales en texto** (`40b-finales.js`): Aceptar (desenvainar), Silencio (dejarla), Hana (nombres). El maestro vuelve en los tres con tono distinto (`HIST.maestroVuelve`, en 60g). El rōnin sólo habla en «Hana».
+- **25 nombres recordables** (`67b-nombres.js`, extensible) + 3 que las decisiones de 67b ya nombraban sin registrar. Total 29 con el Paso: el final Hana pide 22.
+- Verificado: `progresion.py` sigue en 228 salas alcanzables; todas las escenas (11 recuerdos, 11 decisiones, 12 perdones, 3 finales y las variantes del maestro) corridas con `devMundo.probar` sin errores.
+- **Pendiente**: la pasada humana de las 55 posiciones (heurística, no garantiza alcanzabilidad en salas con plataformas aisladas); un perdón del Sellado en el Abismo (hoy el final Hana ocupa ese lugar); balance de los costos en monedas; el «doce años» del final original en 67-mundo.js (no era mío) contra el «diez» del resto.
