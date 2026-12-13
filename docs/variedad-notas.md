@@ -23,7 +23,7 @@ Problema (r2): monotipo dominante por zona (Torii 69 % sierras, Arrozales 44-47 
 
 | Zona | Antes (mayor tipo) | Después (mayor tipo) | Nuevos |
 |---|---|---|---|
-| Torii | sierra 29/42 = 69 % | sierra 10/37 = **27 %** | 5 ecos partidos, 9 pies |
+| Torii | sierra 29/42 = 69 % | sierra 10/36 = **28 %** | 5 ecos partidos, 8 pies |
 | Arrozales | langosta 24/55 = 44 % | langosta 15/58 = **26 %** | 4 garzas-cuervo, 8 bocas |
 | Santuario | ofuda 15/37 = 41 % | ofuda 13/44 = **30 %** | 4 ofuda-samuráis, 5 sombras-shide |
 | Muralla | ninja y halcón 11/37 = 30 % (tronera+halcón 56 % en r2) | ninja y halcón 11/45 = **24 %** | 3 kanabō, 5 nobori |
@@ -34,5 +34,6 @@ Notas honestas:
 - La «sierra» de Torii es una trampa invulnerable (`tipo: 'trampa'`), no un enemigo; las sierras de peligros (tile `C` / propiedad `sierras`) no se tocaron. Se quitaron 19 objetos `sierra` (no los de las salas tutorial de peligros-b) para que el recuento bruto baje del 30 %.
 - Santuario queda justo en 29,5 %: no se quitaron más ofudas para no vaciar las salas.
 - Las posiciones salen de un script (`piso plano + 3 tiles de aire, sin peligros a ≤ 3 tiles, ≥ 6 tiles de otros enemigos, ≥ 8,3 tiles de una linterna S`, porque el motor no siembra enemigos cerca de ellas). No se plantó nada en salas de jefe, en la primera sala de cada zona ni en las salas-tutorial (torii-00/04/06, arrozales-01, santuario-01/03, bosque-01).
-- `progresion.py` sigue en **228 de 231** alcanzables.
+- `progresion.py` da **233 de 236** alcanzables (las mismas 3 de la Aldea de siempre: ninguna sala nueva queda inalcanzable; los números subieron porque otro agente sumó 5 salas secretas).
+- Verificado en el juego (Chrome 9555, `?dev`): las 39 salas con bichos nuevos cargan sin errores, los 12 aparecen vivos tras 180 cuadros y se dibujaron en todos sus estados (hoja de arte en `scratchpad`). Ciclos medidos por simulación: pie del torii (surge 0,5 s → aviso 0,4 → columna 0,26 → ventana 1,3 s → se hunde), ofuda-samurái (aviso 0,95 s con ritmo, tajo, respiro, tajo alto, ventana 1 s), portador de kanabō (aviso 1,2 s, mazazo, ventana 1,3 s), nobori (surge 0,27 s, estocada, ventana, se re-disfraza), hiedra (la vaina baja 52 px y queda colgando 1 s), sombra-shide (cae, tajea al pisar, sube), jabalí (escarba, carga, choque), garza-cuervo (planea, marca, pica, pico clavado), boca de arroz (salto), eco partido (se parte al primer tajo: queda la mitad original y su gemela invocada).
 - Pendiente: pasada humana de ritmo/dificultad, sprites de títere (hoy dibujo por código), y sonidos propios de los avisos (hoy cae al `aviso` genérico).
