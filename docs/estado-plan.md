@@ -207,3 +207,9 @@ Ronda **r2** (6 roles con bots por CDP) sobre las 12 zonas distintas de la Aldea
 - **Banner «鉄 剣 n/5»**: `src/js/71h-niveles-hud.js` lo envuelve: 3 s al empezar a jugar o al cambiar de nivel, con fundido. 71g/50b intactos.
 - **`K`/`Q`**: tenían 2-3 tiles de alto y el salto llega a ~54 px (3,4 tiles). 04b los alza a 4 tiles al entrar a la sala (por celdas libres) y reconstruye el arte.
 - **Sin verificar en navegador**: el Chrome compartido (9555) no respondió a `jugar.mjs` (timeouts). Verificado: sintaxis, `node tools/build.mjs` y `progresion.py` = 228 alcanzables. Falta probar a mano barro, K/Q alzadas y las pruebas de Arena.
+
+### Agentes paralelos tanda 2 2026-12-13 — vacias
+- Censo de salas sin enemigos en Ciudad, Muralla, Paso, Forja y Sumergida: 36 sobre HEAD. Se poblaron **22 (61 %)** con 2-4 enemigos de la zona, estacas y una vasija; **14 quedan de respiro** (arenas de jefe/minijefe, secretas de tesoro o narrativas, salas con linterna ya duras). Detalle sala por sala en `docs/vacias-notas.md`.
+- 5 commits `vacias:` (uno por zona) + notas. Sólo `maps/` de esas zonas; ningún `.js`.
+- Verificado: build ok; `progresion.py` sin salas nuevas inalcanzables (232/236; las 4 faltantes son Aldea quemada ×3 y torii-13, ajenas); `salas.py analizar` sin avisos nuevos.
+- No probado en navegador (emplazamiento automático revisado en texto).
